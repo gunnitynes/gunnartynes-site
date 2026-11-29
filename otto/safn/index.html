@@ -209,6 +209,9 @@
   /* Videos read left to right, row by row, so newest-first order is clear. */
   #vgrid { columns: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; align-items: start; }
   #vgrid button { margin: 0; }
+  /* Every video preview the same landscape shape; tall phone videos show their middle. */
+  #vgrid button { aspect-ratio: 16 / 9; }
+  #vgrid img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
   /* Music: all songs or by album. */
   .mview { display: flex; justify-content: center; margin: -6px auto 30px; width: max-content; border: 1px solid var(--faint); border-radius: 999px; padding: 3px; }
   .mview[hidden], .albums[hidden], .albumhead[hidden] { display: none; }
@@ -366,7 +369,7 @@
 </div>
 
 <script>
-const BUILD = '2026-11-29.2233';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-11-29.2241';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
