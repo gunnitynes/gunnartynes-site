@@ -195,6 +195,7 @@
 
 <script>
 // The Apps Script web app URL (ends in /exec).
+const BUILD = '2026-11-29.2233';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 const SINGLE = 2 * 1024 * 1024;         // small files go in one request through the otto script
@@ -531,6 +532,29 @@ function update() {
 }
 
 addEventListener('beforeunload', e => { if (finished < total || batchesWaiting()) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---- staying up to date ------------------------------------------------------
+// When the pages change, otto/version.json gets a new number; an open or cached page that is
+// older reloads itself (once per new version), at a moment when it won't interrupt anything.
+function checkVersion() {
+  fetch('/otto/version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.json())
+    .then(v => {
+      if (!v.v || v.v === BUILD) return;
+      const k = 'otto-reload-' + v.v;
+      try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+      const go = () => location.replace(location.pathname + '?v=' + encodeURIComponent(v.v) + location.hash);
+      (function wait() { if (finished < total || batchesWaiting() || document.activeElement && document.activeElement.matches('input')) setTimeout(wait, 3000); else go(); })();
+    })
+    .catch(() => {});
+}
+let lastCheck = 0;
+// A reload after an update arrives as ?v=…; tidy the address bar.
+if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+checkVersion();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - lastCheck > 60000) { lastCheck = Date.now(); checkVersion(); }
+});
 </script>
 </body>
 </html>
