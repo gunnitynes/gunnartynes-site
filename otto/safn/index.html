@@ -243,8 +243,6 @@
   }
   .tedit:hover, .tedit:focus-visible { color: var(--ink); background: var(--hover); outline: none; }
   .tedit svg { width: 14px; height: 14px; }
-  .aedit { font: 14px/1.4 var(--sans); color: var(--muted); background: none; border: 1px solid var(--faint); border-radius: 999px; padding: 8px 18px; margin-top: 14px; cursor: pointer; }
-  .aedit:hover { color: var(--ink); border-color: var(--ink); }
   .editrow { list-style: none; border-bottom: 1px solid var(--line); }
   .editor { padding: 18px 18px 14px; margin: 10px 0 14px; background: var(--tile); border-radius: 3px; text-align: left; }
   .albumhead .editor { max-width: 560px; margin: 18px auto 4px; box-sizing: border-box; }
@@ -283,6 +281,8 @@
   }
   .editor textarea:focus { outline: none; border-color: var(--mark); }
   .editor .hint { font: 13px/1.4 var(--sans); color: var(--muted); letter-spacing: 0; }
+  .editor p.hint { margin: 12px 0 0; }
+  .editor .hint[hidden] { display: none; }
   /* Section headings in the same book face as the name. */
   section > h2 {
     font: 400 clamp(30px, 6vw, 38px)/1.1 var(--serif); letter-spacing: .01em; text-transform: none;
@@ -337,7 +337,6 @@
       <p class="aname" id="aname"></p>
       <p class="ayear" id="ayear"></p>
       <div class="ainfo" id="ainfo"></div>
-      <button type="button" class="aedit" id="aedit">Breyta upplýsingum</button>
     </div>
     <datalist id="bandlist"></datalist>
     <ul class="tracks" id="tracks"></ul>
@@ -541,10 +540,7 @@ function showView(v) {
 function openAlbum(a, stay) {
   closeEditor();
   openKey = a.key;
-  $('aedit').hidden = a.other;
   const info = a.other ? null : albumInfo[a.key];
-  $('aedit').textContent = info ? 'Breyta upplýsingum' : 'Bæta við upplýsingum';
-  $('aedit').onclick = () => openEditor({ songs: a.songs, where: $('albumhead'), album: true, title: `Plata (${a.songs.length} ${a.songs.length % 10 === 1 && a.songs.length % 100 !== 11 ? 'lag' : 'lög'})`, band: a.band, year: a.year, members: info ? info.members || [] : [], place: info ? info.place || '' : '' });
   const box = $('ainfo');
   box.textContent = '';
   if (info && info.members && info.members.length) {
@@ -580,9 +576,12 @@ function related(f) {
   return allTracks.filter(g => g !== f && !g.band && ((f.path && g.path === f.path) || (s && s.length > 2 && stem(g) === s)));
 }
 
+// The pencil on a song opens everything: band, year, the album's members and where it was recorded.
+// Band and year can go to more songs at once: the rest of its album, or (for songs without a band)
+// the songs that look like they belong with it.
 function editSong(f, li) {
-  const rel = f.band ? [] : related(f);
-  openEditor({ songs: [f], related: rel, where: li, title: `„${songTitle(f)}“`, band: f.band || '', year: f.year || '' });
+  const mates = f.band ? allTracks.filter(g => g !== f && albumKey(g) === albumKey(f)) : related(f);
+  openEditor({ song: f, mates, where: li });
 }
 
 let editing = null;
@@ -590,6 +589,7 @@ function closeEditor() { if (editing) { editing.remove(); editing = null; } }
 
 function openEditor(o) {
   closeEditor();
+  const f0 = o.song;
   const form = document.createElement('form');
   form.className = 'editor';
   form.noValidate = true;
@@ -598,28 +598,49 @@ function openEditor(o) {
       <label class="f band">Hljómsveit<input type="text" name="band" list="bandlist" autocomplete="off" maxlength="120"></label>
       <label class="f year">Útgáfuár<input type="text" name="year" inputmode="numeric" maxlength="4" placeholder="t.d. 1998"></label>
     </div>
-    <div class="er extra" hidden>
+    <div class="er extra">
       <label class="f wide">Hljómsveitarmeðlimir <span class="hint">eitt nafn í línu, t.d. „Ottó Tynes – gítar og söngur“</span><textarea name="members" rows="4" maxlength="4000"></textarea></label>
       <label class="f wide">Hvar var tekið upp?<input type="text" name="place" maxlength="300" placeholder="t.d. Sundlaugin, Mosfellsbæ"></label>
     </div>
+    <p class="hint needband" hidden>Skrifaðu nafn hljómsveitar til að geta skráð meðlimi og hvar var tekið upp.</p>
     <div class="eb"><button type="submit" class="save">Vista</button><button type="button" class="cancel">Hætta við</button></div>
     <p class="en" aria-live="polite"></p>`;
-  form.querySelector('.eh').textContent = o.title;
-  form.band.value = o.band || '';
-  form.year.value = o.year || '';
-  if (o.album) {
-    form.querySelector('.extra').hidden = false;
-    form.members.value = (o.members || []).join('\n');
-    form.place.value = o.place || '';
-  }
+  form.querySelector('.eh').textContent = `„${songTitle(f0)}“`;
+  form.band.value = f0.band || '';
+  form.year.value = f0.year || '';
+  const tidy = v => v.replace(/\s+/g, ' ').trim();
+  const keyOf = () => albumKey({ band: tidy(form.band.value), year: form.year.value.trim() });
+  // Members and place belong to the album the band and year point at; follow them as they're typed,
+  // until the person writes in those fields themselves.
+  let touched = false, shownKey = null;
+  const fillInfo = () => {
+    const hasBand = !!tidy(form.band.value);
+    form.querySelector('.extra').hidden = !hasBand;
+    form.querySelector('.needband').hidden = hasBand;
+    const k = keyOf();
+    if (touched || k === shownKey) return;
+    shownKey = k;
+    const info = albumInfo[k];
+    form.members.value = info ? (info.members || []).join('\n') : '';
+    form.place.value = info ? info.place || '' : '';
+  };
+  fillInfo();
+  form.band.addEventListener('input', fillInfo);
+  form.year.addEventListener('input', fillInfo);
+  form.members.addEventListener('input', () => { touched = true; });
+  form.place.addEventListener('input', () => { touched = true; });
+
   let also = null;
-  if (o.related && o.related.length) {
-    const n = o.related.length;
+  const mates = o.mates || [];
+  if (mates.length) {
+    const n = mates.length, many = n % 10 === 1 && n % 100 !== 11 ? 'annað lag' : 'önnur lög';
     const lab = document.createElement('label');
     lab.className = 'also';
     lab.innerHTML = '<input type="checkbox" checked><span></span>';
-    const names = o.related.slice(0, 3).map(songTitle).join(', ') + (n > 3 ? ' …' : '');
-    lab.querySelector('span').textContent = `Líka fyrir ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'annað lag' : 'önnur lög'} sem virðast eiga saman: ${names}`;
+    const names = mates.slice(0, 3).map(songTitle).join(', ') + (n > 3 ? ' …' : '');
+    lab.querySelector('span').textContent = f0.band
+      ? `Hljómsveit og ár líka fyrir ${n} ${many} á sömu plötu`
+      : `Hljómsveit og ár líka fyrir ${n} ${many} sem virðast eiga saman: ${names}`;
     form.querySelector('.er').after(lab);
     also = lab.querySelector('input');
   }
@@ -629,21 +650,26 @@ function openEditor(o) {
   form.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditor(); });
   form.onsubmit = async e => {
     e.preventDefault();
-    const band = form.band.value.replace(/\s+/g, ' ').trim(), year = form.year.value.trim();
+    const band = tidy(form.band.value), year = form.year.value.trim();
     if (year && !/^(1[89]|20)\d\d$/.test(year)) { say('Útgáfuár þarf að vera ártal, t.d. 1998.', true); form.year.focus(); return; }
-    const songs = o.songs.concat(also && also.checked ? o.related : []);
+    const songs = [f0].concat(also && also.checked ? mates : []);
+    const oldKey = albumKey(f0), newKey = albumKey({ band, year });
+    const renamed = songs.some(f => (f.band || '') !== band || (f.year || '') !== year);
+    const members = form.members.value.split('\n').map(tidy).filter(Boolean);
+    const place = tidy(form.place.value);
+    // The whole old album is moving (renamed): its details move with it.
+    const wholeAlbum = f0.band && allTracks.filter(g => albumKey(g) === oldKey).every(g => songs.includes(g));
+    const infoChanged = band && (members.join('\n') !== ((albumInfo[newKey] || {}).members || []).join('\n') || place !== ((albumInfo[newKey] || {}).place || '') || (wholeAlbum && oldKey !== newKey && albumInfo[oldKey]));
     const btn = form.querySelector('.save');
     btn.disabled = true; say('Vista…');
     const send = body => fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); return j; });
-    const renamed = !o.album || band !== (o.band || '') || year !== (o.year || '');
-    const members = o.album ? form.members.value.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean) : null;
-    const place = o.album ? form.place.value.replace(/\s+/g, ' ').trim() : '';
     try {
       if (renamed) await send({ op: 'meta', ids: songs.map(f => f.id), band, year });
-      if (o.album && band) {
-        await send({ op: 'album', band, year, members: members.join('\n'), place, oldBand: o.band, oldYear: o.year });
-        delete albumInfo[albumKey({ band: o.band, year: o.year })];
-        if (members.length || place) albumInfo[albumKey({ band, year })] = { members, place };
+      if (infoChanged) {
+        const move = wholeAlbum && oldKey !== newKey;
+        await send(Object.assign({ op: 'album', band, year, members: members.join('\n'), place }, move ? { oldBand: f0.band, oldYear: f0.year || '' } : {}));
+        if (move) delete albumInfo[oldKey];
+        if (members.length || place) albumInfo[newKey] = { members, place }; else delete albumInfo[newKey];
       }
     } catch (err) {
       btn.disabled = false; say('Ekki tókst að vista. Reyndu aftur.', true); return;
@@ -652,9 +678,8 @@ function openEditor(o) {
       if (band) f.band = band; else delete f.band;
       if (year) f.year = year; else delete f.year;
     }
-    // Regroup and stay where the person was; an edited album follows its new name.
-    const wasAlbum = openKey !== null && o.where === $('albumhead');
-    const keep = wasAlbum ? albumKey(songs[0]) : openKey;
+    // Regroup and stay where the person was; an album that was renamed as a whole follows its new name.
+    const keep = openKey !== null && wholeAlbum ? newKey : openKey;
     closeEditor();
     groupAlbums();
     if (openKey !== null) {
@@ -663,16 +688,11 @@ function openEditor(o) {
     } else if (mview === 'albums') showView('albums');
     else showView('all');
   };
-  if (o.where.tagName === 'LI') {
-    const row = document.createElement('li');
-    row.className = 'editrow';
-    row.append(form);
-    o.where.after(row);
-    editing = row;
-  } else {
-    o.where.append(form);
-    editing = form;
-  }
+  const row = document.createElement('li');
+  row.className = 'editrow';
+  row.append(form);
+  o.where.after(row);
+  editing = row;
   form.band.focus();
 }
 
