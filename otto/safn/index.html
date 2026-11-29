@@ -267,6 +267,22 @@
   .editor .cancel:hover { color: var(--ink); border-color: var(--ink); }
   .editor .en { font: 14px/1.45 var(--sans); color: var(--muted); margin: 10px 0 0; min-height: 1.45em; }
   .editor .en.bad { color: var(--bad, #c98b7c); }
+  /* Album details: who played and where it was recorded. */
+  .ainfo { max-width: 560px; margin: 0 auto; }
+  .ainfo:empty { display: none; }
+  .ainfo .ai { margin: 18px 0 0; }
+  .ainfo .al { font: 500 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .ainfo ul { list-style: none; padding: 0; margin: 0; font: 16px/1.6 var(--sans); }
+  .ainfo .ap { font: 16px/1.5 var(--sans); margin: 0; }
+  .editor label.f.wide { flex: 1 1 100%; }
+  .editor .er[hidden] { display: none; }
+  .editor .extra { margin-top: 12px; }
+  .editor textarea {
+    font: 16px/1.45 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 3px; padding: 10px 12px; width: 100%; box-sizing: border-box; resize: vertical; min-height: 96px;
+  }
+  .editor textarea:focus { outline: none; border-color: var(--mark); }
+  .editor .hint { font: 13px/1.4 var(--sans); color: var(--muted); letter-spacing: 0; }
   /* Section headings in the same book face as the name. */
   section > h2 {
     font: 400 clamp(30px, 6vw, 38px)/1.1 var(--serif); letter-spacing: .01em; text-transform: none;
@@ -320,6 +336,7 @@
       <button type="button" class="back" id="albumback">← Allar plötur</button>
       <p class="aname" id="aname"></p>
       <p class="ayear" id="ayear"></p>
+      <div class="ainfo" id="ainfo"></div>
       <button type="button" class="aedit" id="aedit">Breyta upplýsingum</button>
     </div>
     <datalist id="bandlist"></datalist>
@@ -386,6 +403,7 @@ async function load() {
     const r = await fetch(API + '?list=1');
     const j = await r.json();
     if (!j.ok) throw new Error(j.error);
+    albumInfo = j.albums || {};
     render(j.files);
   } catch (e) {
     $('state').textContent = 'Ekki tókst að sækja safnið. Reyndu aftur eftir smástund.';
@@ -448,7 +466,7 @@ function fetchTrack(f) {
 const ICON_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor"/></svg>';
 
-let allTracks = [], albumList = [], playingId = null, mview = 'all';
+let allTracks = [], albumList = [], albumInfo = {}, playingId = null, mview = 'all';
 const OTHER = 'Önnur lög';
 
 function renderTracks(tracks) {
@@ -524,7 +542,23 @@ function openAlbum(a, stay) {
   closeEditor();
   openKey = a.key;
   $('aedit').hidden = a.other;
-  $('aedit').onclick = () => openEditor({ songs: a.songs, where: $('albumhead'), title: `Breyta plötunni (${a.songs.length} ${a.songs.length % 10 === 1 && a.songs.length % 100 !== 11 ? 'lag' : 'lög'})`, band: a.band, year: a.year });
+  const info = a.other ? null : albumInfo[a.key];
+  $('aedit').textContent = info ? 'Breyta upplýsingum' : 'Bæta við upplýsingum';
+  $('aedit').onclick = () => openEditor({ songs: a.songs, where: $('albumhead'), album: true, title: `Plata (${a.songs.length} ${a.songs.length % 10 === 1 && a.songs.length % 100 !== 11 ? 'lag' : 'lög'})`, band: a.band, year: a.year, members: info ? info.members || [] : [], place: info ? info.place || '' : '' });
+  const box = $('ainfo');
+  box.textContent = '';
+  if (info && info.members && info.members.length) {
+    const d = document.createElement('div'); d.className = 'ai';
+    d.innerHTML = '<p class="al">Hljómsveitina skipuðu</p><ul></ul>';
+    for (const m of info.members) { const li = document.createElement('li'); li.textContent = m; d.querySelector('ul').append(li); }
+    box.append(d);
+  }
+  if (info && info.place) {
+    const d = document.createElement('div'); d.className = 'ai';
+    d.innerHTML = '<p class="al">Tekið upp</p><p class="ap"></p>';
+    d.querySelector('.ap').textContent = info.place;
+    box.append(d);
+  }
   $('albums').hidden = true;
   $('albumhead').hidden = false;
   $('aname').textContent = a.band;
@@ -564,11 +598,20 @@ function openEditor(o) {
       <label class="f band">Hljómsveit<input type="text" name="band" list="bandlist" autocomplete="off" maxlength="120"></label>
       <label class="f year">Útgáfuár<input type="text" name="year" inputmode="numeric" maxlength="4" placeholder="t.d. 1998"></label>
     </div>
+    <div class="er extra" hidden>
+      <label class="f wide">Hljómsveitarmeðlimir <span class="hint">eitt nafn í línu, t.d. „Ottó Tynes – gítar og söngur“</span><textarea name="members" rows="4" maxlength="4000"></textarea></label>
+      <label class="f wide">Hvar var tekið upp?<input type="text" name="place" maxlength="300" placeholder="t.d. Sundlaugin, Mosfellsbæ"></label>
+    </div>
     <div class="eb"><button type="submit" class="save">Vista</button><button type="button" class="cancel">Hætta við</button></div>
     <p class="en" aria-live="polite"></p>`;
   form.querySelector('.eh').textContent = o.title;
   form.band.value = o.band || '';
   form.year.value = o.year || '';
+  if (o.album) {
+    form.querySelector('.extra').hidden = false;
+    form.members.value = (o.members || []).join('\n');
+    form.place.value = o.place || '';
+  }
   let also = null;
   if (o.related && o.related.length) {
     const n = o.related.length;
@@ -591,9 +634,17 @@ function openEditor(o) {
     const songs = o.songs.concat(also && also.checked ? o.related : []);
     const btn = form.querySelector('.save');
     btn.disabled = true; say('Vista…');
+    const send = body => fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); return j; });
+    const renamed = !o.album || band !== (o.band || '') || year !== (o.year || '');
+    const members = o.album ? form.members.value.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean) : null;
+    const place = o.album ? form.place.value.replace(/\s+/g, ' ').trim() : '';
     try {
-      const j = await fetch(API, { method: 'POST', body: JSON.stringify({ op: 'meta', ids: songs.map(f => f.id), band, year }) }).then(r => r.json());
-      if (!j.ok) throw new Error(j.error);
+      if (renamed) await send({ op: 'meta', ids: songs.map(f => f.id), band, year });
+      if (o.album && band) {
+        await send({ op: 'album', band, year, members: members.join('\n'), place, oldBand: o.band, oldYear: o.year });
+        delete albumInfo[albumKey({ band: o.band, year: o.year })];
+        if (members.length || place) albumInfo[albumKey({ band, year })] = { members, place };
+      }
     } catch (err) {
       btn.disabled = false; say('Ekki tókst að vista. Reyndu aftur.', true); return;
     }
