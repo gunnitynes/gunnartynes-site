@@ -196,6 +196,21 @@
   .jump[hidden], .jump a[hidden] { display: none; }
   .jump a { font: 16px/1.4 var(--sans); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: var(--faint); }
   .jump a:hover { text-decoration-color: var(--ink); }
+  /* Quick links as quiet outlined buttons. */
+  .jump { gap: 14px; margin-top: 6px; }
+  .jump a {
+    display: inline-block; text-decoration: none; letter-spacing: .02em;
+    padding: 11px 26px; border: 1px solid var(--faint); border-radius: 999px;
+    transition: background .25s, border-color .25s;
+  }
+  .jump a:hover { background: var(--hover); border-color: var(--ink); }
+  .jump a:focus-visible { outline: 1px solid var(--mark); outline-offset: 3px; }
+  .add:has(+ .jump:not([hidden])) { margin-bottom: 18px; }
+  /* Section headings in the same book face as the name. */
+  section > h2 {
+    font: 400 clamp(30px, 6vw, 38px)/1.1 var(--serif); letter-spacing: .01em; text-transform: none;
+    color: var(--ink); margin: 0 0 26px;
+  }
   #videos, #music { scroll-margin-top: 32px; }
   /* Clearer separation between photos, videos and music: more air and a short rule. */
   #photos, #videos, #music { margin-bottom: 0; }
