@@ -216,7 +216,8 @@
     font: 15px/1 var(--sans); color: var(--muted); background: none; border: 0; border-radius: 999px;
     padding: 10px 22px; cursor: pointer; transition: background .25s, color .25s;
   }
-  .mview button[aria-pressed="true"] { background: var(--hover); color: var(--ink); }
+  .mview button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .mview button[aria-pressed="false"]:hover { color: var(--ink); }
   .mview button:focus-visible { outline: 1px solid var(--mark); outline-offset: 2px; }
   .albums { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
   .album {
