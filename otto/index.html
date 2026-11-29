@@ -142,6 +142,26 @@
   }
   /* On computers everything is a little larger. */
   @media (min-width: 900px) and (hover: hover) { main { zoom: 1.15; } }
+  /* Optional band and year for songs being uploaded. */
+  .musicinfo { margin: 22px 0 4px; padding: 20px 20px 16px; background: var(--box); border: 1px solid var(--line); border-radius: 3px; }
+  .musicinfo .mi-head { font: 500 16px/1.35 var(--sans); margin: 0 0 4px; }
+  .musicinfo .mi-sub { font: 14px/1.45 var(--sans); color: var(--muted); margin: 0 0 14px; }
+  .mi-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .mi-row label { display: flex; flex-direction: column; gap: 6px; font: 13px/1 var(--sans); color: var(--muted); letter-spacing: .04em; }
+  .mi-row label.band { flex: 1 1 220px; }
+  .mi-row label.year { flex: 0 0 110px; }
+  .mi-row input {
+    font: 17px/1.3 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 3px; padding: 10px 12px; width: 100%; box-sizing: border-box;
+  }
+  .mi-row input:focus { outline: none; border-color: var(--mark); }
+  .mi-save {
+    margin-top: 14px; font: 15px/1 var(--sans); color: var(--ink); background: none; cursor: pointer;
+    border: 1px solid var(--faint); border-radius: 999px; padding: 11px 24px;
+  }
+  .mi-save:hover { border-color: var(--ink); background: var(--hover); }
+  .mi-note { font: 14px/1.45 var(--sans); color: var(--muted); margin: 10px 0 0; min-height: 1.45em; }
+  .mi-note.bad { color: var(--bad); }
 </style>
 </head>
 <body>
@@ -168,6 +188,7 @@
     <div class="summary"><span id="headline">Hleð upp…</span><span class="count" id="count"></span></div>
     <div class="bar" id="bar"><i></i></div>
     <p class="note" id="note"></p>
+    <div id="infos"></div>
     <ul id="list"></ul>
   </section>
 </main>
@@ -268,11 +289,70 @@ async function walk(entry, dir, out) {
   }
 }
 
+const AUDIO_EXT = /\.(mp3|m4a|wav|aiff?|flac|ogg|oga|opus|aac)$/i;
+function isAudio(f) { return (f.type && f.type.startsWith('audio/')) || AUDIO_EXT.test(f.name); }
+
+// ---- band and year for songs (optional) --------------------------------------
+// Uploads never wait for this. The details are sent once every song in the batch has arrived.
+function musicCard(songs) {
+  const b = { songs, saved: null, busy: false, sentFor: '' };
+  allBatches.add(b);
+  songs.forEach(s => { s.batch = b; });
+  const el = document.createElement('div');
+  el.className = 'musicinfo';
+  el.innerHTML = `<p class="mi-head"></p>
+    <p class="mi-sub">Má sleppa. Ef þú skráir hljómsveit birtast lögin saman sem plata.</p>
+    <div class="mi-row">
+      <label class="band">Hljómsveit<input type="text" autocomplete="off" maxlength="120"></label>
+      <label class="year">Útgáfuár<input type="text" inputmode="numeric" maxlength="4" placeholder="t.d. 1998"></label>
+    </div>
+    <button type="button" class="mi-save">Vista</button>
+    <p class="mi-note" aria-live="polite"></p>`;
+  el.querySelector('.mi-head').textContent = songs.length === 1
+    ? `Upplýsingar um lagið „${songs[0].file.name.replace(/\.[^.]+$/, '')}“`
+    : `Upplýsingar um ${songs.length} lögin`;
+  const [band, year] = el.querySelectorAll('input');
+  const note = el.querySelector('.mi-note');
+  b.say = (text, bad) => { note.textContent = text; note.classList.toggle('bad', !!bad); };
+  const save = () => {
+    const v = { band: band.value.trim(), year: year.value.trim() };
+    if (v.year && !/^(1[89]|20)\d\d$/.test(v.year)) { b.say('Útgáfuár þarf að vera ártal, t.d. 1998.', true); year.focus(); return; }
+    if (!v.band && !v.year) { b.say('Skrifaðu nafn hljómsveitar eða útgáfuár.', true); band.focus(); return; }
+    b.saved = v;
+    b.say(songs.every(s => s.settled) ? 'Vista…' : 'Vistast um leið og lögin eru komin.');
+    sendInfo(b);
+  };
+  el.querySelector('.mi-save').onclick = save;
+  [band, year].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } }));
+  document.getElementById('infos').append(el);
+}
+
+async function sendInfo(b) {
+  if (!b.saved || b.busy || !b.songs.every(s => s.settled)) return;
+  const key = JSON.stringify(b.saved);
+  if (b.sentFor === key) return;
+  const ids = b.songs.map(s => s.id).filter(Boolean);
+  if (!ids.length) { b.sentFor = key; b.say('Engin lög komust til skila, svo ekkert var vistað.', true); return; }
+  b.busy = true;
+  try {
+    await retry(() => post({ op: 'meta', ids, band: b.saved.band, year: b.saved.year }));
+    b.sentFor = key;
+    b.say(b.saved.band ? 'Vistað. Lögin birtast saman sem plata í safninu.' : 'Vistað.');
+  } catch (err) {
+    b.say('Ekki tókst að vista. Reyndu aftur.', true);
+  }
+  b.busy = false;
+  if (JSON.stringify(b.saved) !== key) sendInfo(b);   // changed while saving
+}
+function batchesWaiting() { return [...allBatches].some(b => b.saved && b.sentFor !== JSON.stringify(b.saved)); }
+const allBatches = new Set();
+
 function dirOf(rel) { const i = rel.lastIndexOf('/'); return i > 0 ? rel.slice(0, i) : ''; }
 function isImage(f) { return (f.type && /^(image|audio|video)\//.test(f.type)) || IMAGE_EXT.test(f.name); }
 
 // ---- queue ------------------------------------------------------------
 function add(items) {
+  const songs = [];
   for (const it of items) {
     if (it.file.name.startsWith('.') || !isImage(it.file)) { skipped++; continue; }
     const li = document.createElement('li');
@@ -282,7 +362,9 @@ function add(items) {
     it.li = li;
     if (it.file.size > MAX_BYTES) { mark(it, 'bad', 'Of stór (yfir 5 GB)'); total++; finished++; failed++; continue; }
     queue.push(it); total++; bytesTotal += it.file.size;
+    if (isAudio(it.file)) songs.push(it);
   }
+  if (songs.length) musicCard(songs);
   if (!ticker && queue.length) { startedAt = performance.now(); ticker = setInterval(tick, 250); }
   shown = Math.min(shown, estimate());   // more files were added, so the share already sent is smaller
   document.getElementById('status').classList.add('on');
@@ -297,6 +379,7 @@ function pump() {
     it.t0 = performance.now(); it.sent = 0; it.cur = Math.min(it.file.size, it.file.size > SINGLE ? PIECE : SINGLE);
     inflight.add(it);
     send(it).finally(() => {
+      it.settled = true; if (it.batch) sendInfo(it.batch);
       inflight.delete(it); bytesDone += it.file.size - it.sent;
       running--; finished++; tick(); update(); pump();
     });
@@ -314,7 +397,7 @@ async function send(it) {
         body: JSON.stringify({ name: it.file.name, type: it.file.type, path: it.path, data })
       });
       const j = await r.json();
-      if (j.ok) { learn(it); mark(it, 'ok', 'Komin'); return; }
+      if (j.ok) { it.id = j.id; learn(it); mark(it, 'ok', 'Komin'); return; }
       throw new Error(j.error || 'failed');
     } catch (err) {
       if (attempt === 3) { failed++; mark(it, 'bad', 'Mistókst'); return; }
@@ -350,20 +433,20 @@ async function sendPieces(it) {
         it.live = 0;
         const r = await putPiece(s.url, f.slice(offset, end), offset, size, n => { it.live = n; });
         it.live = null;
-        if (r.status === 200 || r.status === 201) { done = true; next = size; }
+        if (r.status === 200 || r.status === 201) { done = true; next = size; it.id = r.id || it.id; }
         else if (r.status === 308) next = r.range ? Number(r.range.split('-')[1]) + 1 : 0;
         else if (++misses >= 3 && offset === 0) direct = false;   // never got through: use the script
       } else {
         try {
           const data = await base64(f.slice(offset, end));
           const j = await retry(() => post({ op: 'piece', key: s.key, offset, data }), 3);
-          done = !!j.done; next = done ? size : j.next; shared = done;
+          done = !!j.done; next = done ? size : j.next; shared = done; if (j.id) it.id = j.id;
         } catch (err) { if (/expired/.test(err.message)) throw err; }
       }
       if (next === null) {                                  // a piece failed: ask Drive what it has
         await new Promise(r => setTimeout(r, 1500));
         const j = await retry(() => post({ op: 'status', key: s.key }));
-        done = !!j.done; next = done ? size : j.next; shared = done;
+        done = !!j.done; next = done ? size : j.next; shared = done; if (j.id) it.id = j.id;
         if (next <= offset && ++misses > 8) throw new Error('stuck');
       }
       if (next > offset) { learn(it); bytesDone += next - offset; it.sent += next - offset; offset = next; }
@@ -371,7 +454,7 @@ async function sendPieces(it) {
       pct(offset);
     }
     // Drive has the whole file; the script shares it for the gallery (unless it already did).
-    if (!shared) await retry(() => post({ op: 'status', key: s.key }));
+    if (!shared) { const j = await retry(() => post({ op: 'status', key: s.key })); if (j.id) it.id = j.id; }
     mark(it, 'ok', 'Komin');
   } catch (err) {
     failed++; mark(it, 'bad', 'Mistókst');
@@ -384,7 +467,10 @@ function putPiece(url, blob, offset, size, onProgress) {
     x.open('PUT', url);
     x.setRequestHeader('Content-Range', `bytes ${offset}-${offset + blob.size - 1}/${size}`);
     x.upload.onprogress = e => onProgress(e.loaded);
-    x.onload = () => resolve({ status: x.status, range: x.getResponseHeader('Range') });
+    x.onload = () => {
+      let id = null; try { id = JSON.parse(x.responseText).id; } catch (e) {}
+      resolve({ status: x.status, range: x.getResponseHeader('Range'), id });
+    };
     x.onerror = x.ontimeout = () => resolve({ status: 0 });
     x.timeout = 10 * 60 * 1000;
     x.send(blob);
@@ -444,7 +530,7 @@ function update() {
     failed ? `Búið — ekki tókst að hlaða upp ${failed}` : 'Móttekið, takk fyrir!';
 }
 
-addEventListener('beforeunload', e => { if (finished < total) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (finished < total || batchesWaiting()) { e.preventDefault(); e.returnValue = ''; } });
 </script>
 </body>
 </html>

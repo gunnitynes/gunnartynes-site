@@ -209,6 +209,32 @@
   /* Videos read left to right, row by row, so newest-first order is clear. */
   #vgrid { columns: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; align-items: start; }
   #vgrid button { margin: 0; }
+  /* Music: all songs or by album. */
+  .mview { display: flex; justify-content: center; margin: -6px auto 30px; width: max-content; border: 1px solid var(--faint); border-radius: 999px; padding: 3px; }
+  .mview[hidden], .albums[hidden], .albumhead[hidden] { display: none; }
+  .mview button {
+    font: 15px/1 var(--sans); color: var(--muted); background: none; border: 0; border-radius: 999px;
+    padding: 10px 22px; cursor: pointer; transition: background .25s, color .25s;
+  }
+  .mview button[aria-pressed="true"] { background: var(--hover); color: var(--ink); }
+  .mview button:focus-visible { outline: 1px solid var(--mark); outline-offset: 2px; }
+  .albums { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .album {
+    text-align: left; background: var(--tile); border: 1px solid transparent; border-radius: 3px;
+    padding: 22px 20px 18px; cursor: pointer; color: var(--ink); transition: border-color .25s, background .25s;
+    display: flex; flex-direction: column; gap: 10px; min-height: 118px;
+  }
+  .album:hover { border-color: var(--faint); background: var(--hover); }
+  .album:focus-visible { outline: 1px solid var(--mark); outline-offset: 3px; }
+  .album .ab { font: 400 24px/1.15 var(--serif); }
+  .album .am { font: 14px/1.3 var(--sans); color: var(--muted); margin-top: auto; }
+  .album.other .ab { color: var(--muted); }
+  .albumhead { text-align: center; margin: -6px 0 26px; }
+  .albumhead .back { font: 15px/1.4 var(--sans); color: var(--muted); background: none; border: 0; cursor: pointer; padding: 6px 10px; margin-bottom: 14px; }
+  .albumhead .back:hover { color: var(--ink); }
+  .aname { font: 400 28px/1.15 var(--serif); margin: 0; }
+  .ayear { font: 14px/1.4 var(--sans); color: var(--muted); margin: 6px 0 0; }
+  .tname .tb { color: var(--muted); }
   /* Section headings in the same book face as the name. */
   section > h2 {
     font: 400 clamp(30px, 6vw, 38px)/1.1 var(--serif); letter-spacing: .01em; text-transform: none;
@@ -254,6 +280,15 @@
 
   <section id="music" hidden>
     <h2>Tónlist</h2>
+    <div class="mview" id="mview" role="group" aria-label="Sýna tónlist" hidden>
+      <button type="button" data-v="all">Öll lög</button><button type="button" data-v="albums">Plötur</button>
+    </div>
+    <div class="albums" id="albums" hidden></div>
+    <div class="albumhead" id="albumhead" hidden>
+      <button type="button" class="back" id="albumback">← Allar plötur</button>
+      <p class="aname" id="aname"></p>
+      <p class="ayear" id="ayear"></p>
+    </div>
     <ul class="tracks" id="tracks"></ul>
   </section>
 
@@ -379,20 +414,88 @@ function fetchTrack(f) {
 const ICON_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor"/></svg>';
 
+let allTracks = [], albumList = [], playingId = null, mview = 'all';
+const OTHER = 'Önnur lög';
+
 function renderTracks(tracks) {
-  trackList = tracks;
+  allTracks = tracks;
   $('music').hidden = false;
   $('tomusic').hidden = false;
   $('jump').hidden = false;
   // Have the first song ready by the time anyone presses play.
   setTimeout(() => { if (location.hostname !== 'gunnartynes.com' && tracks[0].size <= BIG_AUDIO) fetchTrack(tracks[0]); }, 1200);
+  // Albums: songs that share a band and year. Songs without a band go under "Önnur lög", last.
+  const byKey = new Map();
+  for (const f of tracks) {
+    const key = f.band ? f.band.toLowerCase() + '|' + (f.year || '') : '';
+    if (!byKey.has(key)) byKey.set(key, { band: f.band || OTHER, year: f.band ? f.year || '' : '', other: !f.band, songs: [] });
+    byKey.get(key).songs.push(f);
+  }
+  albumList = [...byKey.values()].sort((a, b) => (a.other - b.other) || ((a.year || '9999') < (b.year || '9999') ? -1 : (a.year || '9999') > (b.year || '9999') ? 1 : 0) || a.band.localeCompare(b.band, 'is'));
+  const hasAlbums = albumList.some(a => !a.other);
+  $('mview').hidden = !hasAlbums;
+  try { mview = hasAlbums && localStorage.getItem('otto-mview') === 'albums' ? 'albums' : 'all'; } catch (e) {}
+  showView(mview);
+}
+
+$('mview').addEventListener('click', e => {
+  const v = e.target.closest('button')?.dataset.v;
+  if (!v) return;
+  try { localStorage.setItem('otto-mview', v); } catch (err) {}
+  showView(v);
+});
+$('albumback').onclick = () => { showView('albums'); $('music').scrollIntoView({ block: 'start' }); };
+
+function showView(v) {
+  mview = v;
+  $('mview').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  $('albumhead').hidden = true;
+  if (v === 'albums') {
+    $('albums').hidden = false;
+    $('tracks').hidden = true;
+    const box = $('albums');
+    box.textContent = '';
+    for (const a of albumList) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'album' + (a.other ? ' other' : '');
+      b.innerHTML = '<span class="ab"></span><span class="am"></span>';
+      b.querySelector('.ab').textContent = a.band;
+      const n = a.songs.length;
+      b.querySelector('.am').textContent = [a.year, `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'lag' : 'lög'}`].filter(Boolean).join(' · ');
+      b.onclick = () => openAlbum(a);
+      box.append(b);
+    }
+  } else {
+    $('albums').hidden = true;
+    $('tracks').hidden = false;
+    setList(allTracks, true);
+  }
+}
+
+function openAlbum(a) {
+  $('albums').hidden = true;
+  $('albumhead').hidden = false;
+  $('aname').textContent = a.band;
+  $('ayear').textContent = a.year || '';
+  $('ayear').hidden = !a.year;
+  $('tracks').hidden = false;
+  setList([...a.songs].sort((x, y) => x.name.localeCompare(y.name, 'is', { numeric: true, sensitivity: 'base' })), false);
+  $('music').scrollIntoView({ block: 'start' });
+}
+
+function setList(tracks, showBand) {
+  trackList = tracks;
+  current = playingId ? tracks.findIndex(f => f.id === playingId) : -1;
   const ul = $('tracks');
+  ul.textContent = '';
   tracks.forEach((f, i) => {
     const li = document.createElement('li');
     li.className = 'track';
     li.innerHTML = `<button class="play" aria-label="Spila">${ICON_PLAY}</button>
       <span class="tname"></span><span class="ttime"></span><div class="tbar"><i></i></div>`;
     li.querySelector('.tname').textContent = f.name.replace(/\.[^.]+$/, '');
+    if (showBand && f.band) { const sp = document.createElement('span'); sp.className = 'tb'; sp.textContent = ' · ' + f.band; li.querySelector('.tname').append(sp); }
     li.querySelector('.play').onclick = () => toggle(i);
     // Songs take several seconds to prepare, so start fetching as soon as someone reaches for one.
     const early = () => { if (location.hostname !== 'gunnartynes.com' && f.size <= BIG_AUDIO) fetchTrack(f); };
@@ -406,6 +509,7 @@ function renderTracks(tracks) {
     };
     ul.append(li);
   });
+  paint();
 }
 
 function rows() { return [...$('tracks').children]; }
@@ -420,6 +524,7 @@ function toggle(i) {
   // the player allowed to start the song once it has arrived.
   if (!unlocked) { audio.src = SILENT; audio.play().catch(() => {}); unlocked = true; }
   current = i;
+  playingId = trackList[i].id;
   rows().forEach((li, k) => li.classList.toggle('on', k === i));
   setTime(i, 'Hleð…');
   const f = trackList[i];
@@ -455,7 +560,7 @@ function paint() {
 ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => audio.addEventListener(ev, paint));
 audio.addEventListener('ended', () => {
   if (audio.src.startsWith('data:')) return;
-  if (current + 1 < trackList.length) toggle(current + 1);
+  if (current >= 0 && current + 1 < trackList.length) toggle(current + 1);
   else if (sOn && sMusic) toggle(0);   // the slideshow keeps the music going
   else paint();
 });
