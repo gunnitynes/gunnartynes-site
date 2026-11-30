@@ -113,6 +113,29 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4 2.5v7l6-3.5z' fill='white'/%3E%3C/svg%3E") 55% 50% / 18px no-repeat;
   }
   .grid button.vid.noimg { aspect-ratio: 16 / 9; }
+  /* Photo columns are laid out by the page, so a new photo only slides its own column down. */
+  .grid.mason { columns: auto; display: flex; gap: 14px; align-items: flex-start; }
+  .mcol { flex: 1 1 0; min-width: 0; }
+  /* The space for each photo is held before it arrives. */
+  .grid button.sized img { height: 100%; object-fit: cover; }
+  /* Something that just arrived: fades in and keeps a faint outline for a while. */
+  .grid button.fresh { animation: freshIn 1.4s ease both, freshRing 9s ease-out both; }
+  @keyframes freshIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes freshRing { 0%, 55% { outline: 1px solid var(--mark); outline-offset: 3px; } 100% { outline: 1px solid transparent; outline-offset: 3px; } }
+  /* A quiet note at the bottom while the page looks for new things. */
+  .note {
+    position: fixed; left: 50%; bottom: 22px; z-index: 5; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); box-sizing: border-box;
+    font: 14px/1.35 var(--sans); color: var(--ink); background: var(--box); border: 1px solid var(--line);
+    border-radius: 999px; padding: 10px 18px; transition: opacity .5s ease, transform .5s ease; cursor: default;
+  }
+  .note.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .note.link { cursor: pointer; }
+  .note.link:hover { border-color: var(--faint); }
+  .note i { width: 7px; height: 7px; border-radius: 50%; background: var(--mark); flex: none; animation: breathe 1.6s ease-in-out infinite; }
+  .note.done i { animation: none; }
+  @keyframes breathe { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .grid button.fresh { animation: freshRing 9s ease-out both; } .note i { animation: none; } }
   .vname { position: absolute; left: 12px; right: 12px; bottom: 10px; font: 12px/1.3 var(--sans); color: var(--muted); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* viewer */
@@ -329,6 +352,7 @@
   </nav>
 
   <p id="state">Sæki…</p>
+  <div class="note" id="note" role="status" aria-live="polite"><i></i><span id="notetext"></span></div>
 
   <section id="photos" hidden>
     <h2 id="photosHead">Myndir</h2>
@@ -386,7 +410,7 @@
 </div>
 
 <script>
-const BUILD = '2026-11-30.0049';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-11-30.2311';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -429,6 +453,8 @@ async function load() {
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
   if (cached && cached.files) apply(cached);
+  // Returning visitors already see the collection; say quietly that we're checking for more.
+  const lookT = cached && cached.files ? setTimeout(() => note('Athuga hvort eitthvað nýtt hefur bæst við…'), 700) : 0;
   try {
     const r = await fetch(API + '?list=1');
     const j = await r.json();
@@ -437,8 +463,13 @@ async function load() {
       for (const k of Object.keys(localStorage)) if (k.startsWith('otto-list-') && k !== CACHE_KEY) localStorage.removeItem(k);
       localStorage.setItem(CACHE_KEY, JSON.stringify({ files: j.files, albums: j.albums || {} }));
     } catch (e) {}
-    if (sigOf(j) !== shownSig) whenFree(() => apply(j));
+    clearTimeout(lookT);
+    if (sigOf(j) !== shownSig) {
+      if (shownIds && busy() && j.files.some(f => !shownIds.has(f.id))) note('Nýtt efni hefur borist. Það birtist þegar þú lokar.', { done: true });
+      whenFree(() => apply(j));
+    } else hideNote();
   } catch (e) {
+    clearTimeout(lookT); hideNote();
     if (!cached) $('state').textContent = 'Ekki tókst að sækja safnið. Reyndu aftur eftir smástund.';
   }
 }
@@ -450,8 +481,9 @@ function whenFree(fn) { if (busy()) setTimeout(() => whenFree(fn), 3000); else f
 
 function apply(j) {
   // Keep the same thing in view while new items appear above it.
+  // (Not when they're still at the top of the page: then the new things simply appear in front of them.)
   let anchor = null, top = 0;
-  if (shownSig) {
+  if (shownSig && scrollY > 400) {
     for (const el of document.querySelectorAll('[data-id]')) {
       const t = el.getBoundingClientRect().top;
       if (t >= 0 && t < innerHeight) { anchor = el.dataset.id; top = t; break; }
@@ -459,13 +491,45 @@ function apply(j) {
   }
   const keepAlbum = openKey;
   albumInfo = j.albums || {};
+  seen = shownIds;
+  const fresh = seen ? j.files.filter(f => !seen.has(f.id)) : [];
   render(j.files);
+  shownIds = new Set(j.files.map(f => f.id));
   if (keepAlbum !== null) { const a = albumList.find(x => x.key === keepAlbum); if (a) openAlbum(a, true); }
   shownSig = sigOf(j);
   if (anchor) {
     const el = document.querySelector(`[data-id="${CSS.escape(anchor)}"]`);
     if (el) window.scrollBy(0, el.getBoundingClientRect().top - top);
   }
+  if (fresh.length) {
+    note('Nýtt í safninu: ' + newWords(fresh) + ' — sýna', {
+      done: true, hide: 9000,
+      go: () => { const el = document.querySelector('.fresh') || (fresh.some(isAudio) ? $('music') : null); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); hideNote(); }
+    });
+  } else if (seen) hideNote();
+}
+
+// ---- the quiet note -----------------------------------------------------
+let shownIds = null, noteHide = 0;
+function note(text, o = {}) {
+  const n = $('note');
+  $('notetext').textContent = text;
+  n.classList.toggle('done', !!o.done);
+  n.classList.toggle('link', !!o.go);
+  n.onclick = o.go || null;
+  n.classList.add('on');
+  clearTimeout(noteHide);
+  if (o.hide) noteHide = setTimeout(hideNote, o.hide);
+}
+function hideNote() { clearTimeout(noteHide); $('note').classList.remove('on'); }
+const plural = (n, one, many) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? one : many);
+function newWords(files) {
+  const p = files.filter(isImage).length, v = files.filter(isVideo).length, a = files.filter(isAudio).length;
+  const parts = [];
+  if (p) parts.push(plural(p, 'mynd', 'myndir'));
+  if (v) parts.push(plural(v, 'myndband', 'myndbönd'));
+  if (a) parts.push(plural(a, 'lag', 'lög'));
+  return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' og ' + parts[parts.length - 1] : parts[0] || '';
 }
 
 function render(files) {
@@ -866,11 +930,35 @@ function renderPhotos(photos) {
     if (!list.length) continue;
     if (name) { const h = document.createElement('h3'); h.textContent = name.split('/').pop(); wrap.append(h); }
     const grid = document.createElement('div');
-    grid.className = 'grid';
-    for (const f of list) grid.append(tile(f, index++, photoList));
+    grid.className = 'grid mason';
     wrap.append(grid);
+    grid._items = list.map(f => ({ el: tile(f, index++, photoList), r: f.w && f.h ? f.w / f.h : 4 / 3 }));
+    mason(grid);
   }
 }
+
+// Columns are filled oldest photo first, each into the shortest column, and shown newest on top.
+// So a new photo never moves an older one to another column; it only pushes its own column down.
+const colCount = w => Math.max(1, Math.min(3, Math.floor((w + 14) / (260 + 14))));
+function mason(grid) {
+  const items = grid._items, n = colCount(grid.clientWidth || 900);
+  grid._cols = n;
+  const cols = Array.from({ length: n }, () => { const c = document.createElement('div'); c.className = 'mcol'; return c; });
+  const h = new Array(n).fill(0);
+  for (let k = items.length - 1; k >= 0; k--) {
+    let j = 0;
+    for (let q = 1; q < n; q++) if (h[q] < h[j] - 1e-9) j = q;
+    cols[j].prepend(items[k].el);
+    h[j] += 1 / items[k].r + 0.06;
+  }
+  grid.textContent = '';
+  grid.append(...cols);
+}
+let masonT = 0;
+addEventListener('resize', () => {
+  clearTimeout(masonT);
+  masonT = setTimeout(() => document.querySelectorAll('.grid.mason').forEach(g => { if (colCount(g.clientWidth) !== g._cols) mason(g); }), 150);
+});
 
 // Videos in a folder inside the otto folder show as one folder card; open it to see them.
 let openFolder = null, allVideos = [];
@@ -902,7 +990,17 @@ function renderVideos(videos) {
   loose.forEach((f, i) => grid.append(tile(f, i, loose, true)));
 }
 function folderTile(p, list) {
-  const b = tile(list[0], 0, list, true);
+  const key = 'f:' + p + ':' + list[0].id;
+  let b = tiles.get(key);
+  if (b) {
+    b.querySelector('.vfc').textContent = nVideos(list.length);
+    b.onclick = () => openFolderAt(p);
+    if (seen && list.some(f => !seen.has(f.id))) markFresh(b, '');
+    return b;
+  }
+  b = makeTile(list[0], true);
+  tiles.set(key, b);
+  if (seen && list.some(f => !seen.has(f.id))) markFresh(b, '');
   b.classList.add('vfolder');
   b.dataset.id = 'folder:' + p;
   b.setAttribute('aria-label', 'Opna möppuna ' + p.split('/').pop());
@@ -911,9 +1009,10 @@ function folderTile(p, list) {
   const n = document.createElement('span'); n.className = 'vfn'; n.textContent = p.split('/').pop();
   const c = document.createElement('span'); c.className = 'vfc'; c.textContent = nVideos(list.length);
   t.append(n, c); b.append(t);
-  b.onclick = () => { openFolder = p; renderVideos(allVideos); $('videos').scrollIntoView({ block: 'start' }); $('vback').focus({ preventScroll: true }); };
+  b.onclick = () => openFolderAt(p);
   return b;
 }
+function openFolderAt(p) { openFolder = p; renderVideos(allVideos); $('videos').scrollIntoView({ block: 'start' }); $('vback').focus({ preventScroll: true }); }
 $('vback').onclick = () => {
   const p = openFolder; openFolder = null; renderVideos(allVideos);
   const el = document.querySelector(`[data-id="${CSS.escape('folder:' + p)}"]`);
@@ -921,8 +1020,27 @@ $('vback').onclick = () => {
   if (el) el.focus({ preventScroll: true });
 };
 
+// Tiles are kept between redraws, so a picture that is already showing is never loaded again.
+const tiles = new Map();
+let seen = null;   // ids shown before the latest redraw (null on the first one)
 function tile(f, i, list, video) {
+  const key = (video ? 'v:' : 'p:') + f.id;
+  let b = tiles.get(key);
+  if (!b) { b = makeTile(f, video); tiles.set(key, b); }
+  b.onclick = () => openViewer(list, i);
+  markFresh(b, f.id);
+  return b;
+}
+function markFresh(b, id) {
+  if (seen && !seen.has(id) && !b.dataset.freshDone) { b.classList.add('fresh'); b.dataset.freshDone = 1; b.addEventListener('animationend', e => { if (e.animationName === 'freshRing') b.classList.remove('fresh'); }); }
+}
+function makeTile(f, video) {
   const b = document.createElement('button');
+  if (!video) {
+    // Hold the photo's real shape (or a guess, corrected when it arrives).
+    b.classList.add('sized');
+    b.style.aspectRatio = f.w && f.h ? `${f.w} / ${f.h}` : '4 / 3';
+  }
   b.dataset.id = f.id;
   b.setAttribute('aria-label', video ? 'Spila myndband' : 'Opna mynd');
   if (video) {
@@ -934,7 +1052,10 @@ function tile(f, i, list, video) {
   img.loading = 'lazy';
   img.alt = '';
   img.src = gridSrc(f.id);
-  img.onload = () => img.classList.add('ready');
+  img.onload = () => {
+    img.classList.add('ready');
+    if (!video && !(f.w && f.h) && img.naturalWidth) b.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+  };
   // A brand-new upload may not have a preview yet; try once more a little later.
   img.onerror = () => {
     if (img.dataset.retry) { b.classList.add('noimg'); img.remove(); return; }
@@ -942,7 +1063,6 @@ function tile(f, i, list, video) {
     setTimeout(() => { img.src = thumb(f.id, GRID_W) + '-rj'; }, 4000);
   };
   b.prepend(img);
-  b.onclick = () => openViewer(list, i);
   return b;
 }
 
