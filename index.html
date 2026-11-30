@@ -631,7 +631,7 @@ setTimeout(loadFull,2500);
 if(!smallLeft)loadFull();
 function loadCover(e){
   if(!e.cover)return;
-  const im=new Image();im.onload=()=>{
+  const im=new Image();im.decoding='async';im.onload=()=>{
     /* Every tile is square: a poster or a wide still is cut to a square at e.crop (0 top/left .. 1 bottom/right),
        chosen by tools/pick_crops.py so the title stays in view. The details window still shows the whole poster. */
     let src=im;
@@ -640,6 +640,7 @@ function loadCover(e){
       const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,nw>nh?(nw-sd)*f:0,nh>nw?(nh-sd)*f:0,sd,sd,0,0,S,S);src=c;
     }
     e.img=src;
+    if(src!==im)e._ready=true;else if(im.decode)im.decode().then(()=>{e._ready=true;dirty=true},()=>{e._ready=true});else e._ready=true;
     const c=document.createElement('canvas');c.width=c.height=128;const tx=c.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(src,0,0,128,128);e.thumb=c;dirty=true;
   };im.src=e.cover;
 }
@@ -692,13 +693,31 @@ function drawMissing(x,y,s,e,round){
   if(s>64){const ls=Math.max(7,s*.052);g.font=`500 ${ls}px "IBM Plex Mono",monospace`;g.fillStyle=COL.p;g.globalAlpha*=.9;g.fillText('COVER COMING',tx,y+s-ip-ls*1.1)}
   g.textAlign='left';
 }
+/* Covers are scaled with the best filter only while the view rests. While it moves (zoom, pan, a cover lifting) they use
+   the plain mipmapped filter: the 'high' filter resamples every large cover again on every frame, which made zooming
+   stutter wherever the covers come from large images. The moment the view rests, it is drawn once more at full quality. */
+let drawQ='high',drawMoving=false;
+/* Large covers: the full image is only used once the browser has unpacked it in the background (img.decode, started as
+   soon as it loads). Drawing a full image that was not yet unpacked made the browser unpack it in the middle of a zoom
+   (up to 200 ms the first time near each group of releases); until it is ready the cover shows its small image.
+   The first time a full image is drawn the graphics card has to take it in as well, so only a few covers switch to
+   their full image per frame; the rest follow over the next frames. */
+let drawFrame=0,upBudget=3,upWait=false;
+function coverSrc(e,px){
+  if(px<=150&&e.thumb)return e.thumb;
+  if(px<=250&&e.wimg)return e.wimg;
+  if(e.img&&!e.wimg)return e.img;
+  if(e.img&&e._ready&&(e._up||upBudget>0)){if(!e._up){e._up=true;upBudget--}return e.img}
+  if(e.img&&e._ready)upWait=true;   /* draw again next frame so it can switch */
+  return e.wimg||e.thumb||e.img;
+}
 function drawTileAt(e,cxs,cys,s,rot,alpha,outline){
   if(alpha<=.003)return;
   g.save();g.translate(cxs,cys);if(rot)g.rotate(rot);
   const x=-s/2,y=-s/2;
   g.globalAlpha=alpha;
-  const px=s*DPR,src=px<=150&&e.thumb?e.thumb:px<=250&&e.wimg?e.wimg:e.img||e.wimg||e.thumb;
-  if(src){g.imageSmoothingQuality='high';g.drawImage(src,x,y,s,s)}
+  const px=s*DPR,src=coverSrc(e,px);
+  if(src){g.imageSmoothingQuality=drawQ;g.drawImage(src,x,y,s,s)}
   else if(!e.cover)drawMissing(x,y,s,e);
   else{
     g.fillStyle=e.screen?COL.plate2:COL.plate;g.fillRect(x,y,s,s);
@@ -797,13 +816,179 @@ function drawAura(){
   gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,M*.78);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(${a0},${a1},${a2},${sh})`);g.fillStyle=gr;g.fillRect(0,0,W,H);
   g.restore();
 }
+/* ---------- the void: lines from every cover into the dark (horizontal timeline; ?nomesh turns them off) ----------
+   From the four corners of every cover a thin line runs back into the dark, toward one shared vanishing point.
+   The lines thin out with depth, as in fog, and dissolve before they reach the point, so the point itself stays empty.
+   Arriving: while the covers travel onto the horizontal timeline the lines are brighter and swing with each cover in
+   flight; when a cover lands they settle, quieter, and stay.
+   Looking: the vanishing point drifts toward the year in the middle of the view; on a phone the tilt of the phone leans it. The cover under the pointer brightens its lines.
+   Opening a release, or zooming close, fades the lines away so the cover stands clean.
+   Leaving: for Record or the vertical layout the void lets go of the covers as they fly to their new places; for Live
+   or Play every cover is drawn down its own lines into the void before the next page opens.
+   Cost: the lines are drawn into their own half-resolution layer, and only redrawn when something they depend on
+   has moved; otherwise the finished layer is simply laid under the covers. */
+const MESH=!/[?&]nomesh\b/.test(location.search);
+const mesh={tx:0,ty:0,px:0,py:0,until:0,hot:new Set(),vx:null,vy:null,exit:null,tilt:null,sf:1,zf:1,lz:0,zt:-1e9};
+const VOID_SET=1400,VOID_FLY=1.35,VOID_EXIT=1050;
+/* phones: the tilt of the phone leans the vanishing point, measured from however the phone is being held */
+function meshTilt(ev){
+  if(ev.beta==null||ev.gamma==null)return;
+  const ang=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0);
+  let x=ev.gamma,y=ev.beta;
+  if(ang===90){x=ev.beta;y=-ev.gamma}else if(ang===-90||ang===270){x=-ev.beta;y=ev.gamma}else if(ang===180){x=-ev.gamma;y=-ev.beta}
+  const t=mesh.tilt||(mesh.tilt={bx:x,by:y});
+  t.bx+=(x-t.bx)*.015;t.by+=(y-t.by)*.015;
+  /* a steady hand does not count: only clear turns move it */
+  const nx=clamp((x-t.bx)/18,-1,1),ny=clamp((y-t.by)/18,-1,1);
+  if(Math.abs(nx-mesh.tx)>.06||Math.abs(ny-mesh.ty)>.06){mesh.tx=Math.round(nx*20)/20;mesh.ty=Math.round(ny*20)/20}
+}
+if(MESH&&!REDUCED&&matchMedia('(hover: none)').matches&&window.DeviceOrientationEvent){
+  const listen=()=>addEventListener('deviceorientation',meshTilt);
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+    const ask=()=>{removeEventListener('pointerdown',ask,true);DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')listen()}).catch(()=>{})};
+    addEventListener('pointerdown',ask,true);
+  }else listen();
+}
+function voidTarget(){
+  let yr=null;
+  {const cx=wx(W/2);let bd=1e18;for(const y in yearX){const c=yearX[y];const d=Math.abs(c.x+c.w/2-cx);if(d<bd){bd=d;yr=y}}}
+  const c=yearX[yr],fx=c?sx(c.x+c.w/2):W/2;
+  return[lerp(W/2,clamp(fx,W*.1,W*.9),.62)-.12*W*mesh.px,H*(.35-.12*mesh.py)];
+}
+function tickMesh(dt){
+  if(!MESH||orient!=='h'||mode!=='browse'||view.name!=='line'||view.mix>0)return false;
+  let busy=!!mesh.exit||performance.now()<mesh.until;
+  const [tx,ty]=voidTarget(),snap=REDUCED||mesh.vx==null;
+  const k=snap?1:1-Math.exp(-dt/.9),kv=snap?1:1-Math.exp(-dt/1.1);
+  mesh.px+=(mesh.tx-mesh.px)*k;mesh.py+=(mesh.ty-mesh.py)*k;
+  if(mesh.vx==null){mesh.vx=tx;mesh.vy=ty}
+  mesh.vx+=(tx-mesh.vx)*kv;mesh.vy+=(ty-mesh.vy)*kv;
+  if(Math.abs(tx-mesh.vx)>.5||Math.abs(ty-mesh.vy)>.5||Math.abs(mesh.tx-mesh.px)>.003||Math.abs(mesh.ty-mesh.py)>.003)busy=true;
+  /* while the view zooms the lines step back, and return once it rests: nothing is redrawn during a zoom */
+  const now=performance.now();
+  if(mesh.lz&&intro.t0===null&&Math.abs(Math.log(cam.z/mesh.lz))/Math.max(dt,.001)>.35)mesh.zt=now;
+  mesh.lz=cam.z;
+  const zft=REDUCED||now-mesh.zt>160?1:0,kz=REDUCED?1:1-Math.exp(-dt/(zft?.3:.09));
+  mesh.zf+=(zft-mesh.zf)*kz;if(Math.abs(zft-mesh.zf)>.004)busy=true;else mesh.zf=zft;
+  /* an open release stands clean: the lines fade away while it is open */
+  const sft=sel?0:1,ks=REDUCED?1:1-Math.exp(-dt/.22);
+  mesh.sf+=(sft-mesh.sf)*ks;if(Math.abs(sft-mesh.sf)>.004)busy=true;else mesh.sf=sft;
+  /* the cover under the pointer eases its lines brighter instead of switching */
+  if(hover)mesh.hot.add(hover);
+  const kh=REDUCED?1:1-Math.exp(-dt/.28);
+  for(const e of mesh.hot){const t=e===hover?1:0;e._vh=(e._vh||0)+(t-(e._vh||0))*kh;if(Math.abs(t-e._vh)>.004)busy=true;else{e._vh=t;if(!t)mesh.hot.delete(e)}}
+  return busy;
+}
+/* when each cover sets off and lands, for whichever way it is arriving */
+function voidTimes(e,fly0,land){e._vf=fly0;e._vl=land;if(land+VOID_SET>mesh.until)mesh.until=land+VOID_SET}
+const voidEase=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+function voidStrength(e,now){
+  if(REDUCED||e._vl==null)return 1;
+  if(now<e._vf)return 0;
+  if(now<e._vl)return VOID_FLY*sstep(0,.3,(now-e._vf)/Math.max(1,e._vl-e._vf));
+  const r=Math.min(1,(now-e._vl)/VOID_SET);return lerp(VOID_FLY,1,voidEase(r));
+}
+const VOID_NB=8,VOID_AMAX=2.5;
+/* the layer the lines are drawn into, at half the screen's resolution on sharp screens */
+const vlay={c:null,x:null,key:'',w:0,h:0,r:1};
+function voidCtx(){
+  if(!vlay.c){vlay.c=document.createElement('canvas');vlay.x=vlay.c.getContext('2d')}
+  const r=DPR>1.5?1:.8,w=Math.round(W*r),h=Math.round(H*r);
+  if(vlay.w!==w||vlay.h!==h){vlay.c.width=w;vlay.c.height=h;vlay.w=w;vlay.h=h;vlay.key=''}
+  vlay.r=r;const c=vlay.x;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.setTransform(r,0,0,r,0,0);return c;
+}
+function voidPaint(al=1){if(al<.003)return;if(al<1){g.save();g.globalAlpha=al}g.drawImage(vlay.c,0,0,W,H);if(al<1)g.restore()}
+/* the last drawn layer, moved and scaled with the camera since it was drawn (used only while it fades during a zoom) */
+function voidPaintMoved(al){
+  const c=vlay.cam;if(!c||al<.003)return;
+  const k=cam.z/c.z,dx=-W/2*k+(c.x-cam.x)*cam.z+W/2,dy=-H/2*k+(c.y-cam.y)*cam.z+H/2;
+  g.save();g.globalAlpha=al;g.drawImage(vlay.c,dx,dy,W*k,H*k);g.restore();
+}
+/* list: [{e,x,y,s,u?,a?}] on screen now. u (0..1) = the void letting go: the line slides off the cover into the point.
+   a overrides the strength. vis: overall fade */
+function voidRender(c,list,now,vis){
+  const vx=mesh.vx,vy=mesh.vy,R=Math.hypot(Math.max(vx,W-vx),Math.max(vy,H-vy));
+  const paths=new Array(VOID_NB).fill(null);
+  for(const p of list){
+    const {e,x,y,s}=p;
+    if(s<.5||x+s<-W*.5||x-s>W*1.5)continue;
+    let a=p.a!=null?p.a:voidStrength(e,now),n0=0;
+    if(p.u!=null){if(p.u>=1)continue;n0=voidEase(p.u);a*=1-p.u*p.u}
+    if(a<.02)continue;
+    a*=1+.9*(e._vh||0);
+    const bk=Math.min(VOID_NB-1,Math.floor(a/VOID_AMAX*VOID_NB)),P=paths[bk]||(paths[bk]=new Path2D());
+    const t0=Math.min(n0,.93);
+    for(const [cx,cy] of [[x-s/2,y-s/2],[x+s/2,y-s/2],[x+s/2,y+s/2],[x-s/2,y+s/2]]){
+      P.moveTo(cx+(vx-cx)*t0,cy+(vy-cy)*t0);P.lineTo(vx+(cx-vx)*.06,vy+(cy-vy)*.06);
+    }
+  }
+  c.lineWidth=1/Math.max(.8,vlay.r);
+  paths.forEach((P,bk)=>{if(!P)return;const al=Math.min(.6,.15*(bk+.5)/VOID_NB*VOID_AMAX*vis);
+    const gr=c.createRadialGradient(vx,vy,0,vx,vy,R);
+    gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.035,'rgba(255,255,255,0)');
+    gr.addColorStop(.16,`rgba(255,255,255,${al*.3})`);gr.addColorStop(.38,`rgba(255,255,255,${al*.8})`);gr.addColorStop(1,`rgba(255,255,255,${al})`);
+    c.strokeStyle=gr;c.stroke(P)});
+}
+/* for passing moments (flights, leaving): always drawn fresh */
+function drawVoid(list,now,vis){
+  if(!MESH||vis<=.005||mesh.vx==null)return;
+  voidRender(voidCtx(),list,now,vis);vlay.key='';voidPaint();
+}
+/* the timeline at rest: redrawn only when something the lines depend on has moved */
+function drawMesh(now){
+  if(!MESH||orient!=='h'||mode!=='browse'||!items.length||mesh.vx==null)return;
+  if(mesh.zf<1&&performance.now()-mesh.zt<=160&&intro.t0===null){if(vlay.key)voidPaintMoved(mesh.zf);return}
+  const vis=sstep(H*.3,H*.14,T*cam.z)*mesh.sf;if(vis<=.005)return;
+  let h=0;for(const e of items)h=(h*31+((e._g||1)*997+(e._dx||0)*13+(e._dy||0)*7+(e._iy||0)*3+(e._vh||0)*101)|0)|0;
+  const live=now<mesh.until||intro.t0!==null;
+  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.vy.toFixed(1),vis.toFixed(3),W,H,h,query,active.size].join();
+  if(key&&key===vlay.key){voidPaint(mesh.zf);return}
+  const list=[];
+  for(const e of items){if(!matches(e))continue;
+    list.push({e,x:sx(e.cx)+(e._dx||0),y:sy(e.cy)+(e._dy||0)+(e._iy||0),s:T*cam.z*(e._g||1)})}
+  voidRender(voidCtx(),list,now,vis);vlay.key=key||'live';vlay.cam={x:cam.x,y:cam.y,z:cam.z};voidPaint(mesh.zf);
+}
+/* Leaving for another page: every cover is drawn down its own lines into the void, nearest the point first, then the page changes. */
+function voidLeave(href){
+  if(!MESH||REDUCED||orient!=='h'||mode!=='browse'||view.name!=='line'||view.mix>0||mesh.vx==null)return false;
+  select(null);hover=null;lens.on=false;$('#tip').style.display='none';hidePeek();
+  const far=Math.hypot(W,H);
+  items.forEach(e=>{const x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0);e._xd=Math.hypot(x-mesh.vx,y-mesh.vy)/far});
+  mesh.exit={t0:performance.now(),href};dirty=true;
+  setTimeout(()=>{location.href=href},VOID_EXIT+260);
+  return true;
+}
+function drawLeave(now){
+  const el=now-mesh.exit.t0,vx=mesh.vx,vy=mesh.vy,list=[],tiles=[];
+  g.save();g.globalAlpha=1-sstep(0,.5,el/VOID_EXIT);drawAxis(null);g.restore();
+  for(const e of items){
+    if(!matches(e))continue;
+    const x0=sx(e.cx)+(e._dx||0),y0=sy(e.cy)+(e._dy||0),s0=T*cam.z*(e._g||1);
+    const p=clamp((el-e._xd*VOID_EXIT*.45)/(VOID_EXIT*.55),0,1),k=p*p*p;
+    const f=1-k*.94,x=vx+(x0-vx)*f,y=vy+(y0-vy)*f,s=s0*f*(1-k*.6);
+    list.push({e,x,y,s,a:1+1.2*Math.sin(Math.PI*Math.min(1,p*1.15))});
+    tiles.push({e,x,y,s,al:1-sstep(.7,1,p)});
+  }
+  drawVoid(list,now,Math.max(sstep(H*.3,H*.14,T*cam.z),.6));
+  tiles.forEach(t=>{if(t.al>.01&&t.s>.5)drawTileAt(t.e,t.x,t.y,t.s,0,t.al,false)});
+}
+if(MESH){
+  document.querySelectorAll('a[href="live/"],a[href="play/"]').forEach(l=>l.addEventListener('click',ev=>{
+    if(ev.defaultPrevented||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button)return;
+    if(l.getAttribute('href')==='live/'&&nowPlaying())return;
+    if(voidLeave(l.href))ev.preventDefault();
+  }));
+  addEventListener('pageshow',()=>{if(mesh.exit){mesh.exit=null;dirty=true}});
+}
 function draw(){
+  drawFrame++;upBudget=3;upWait=false;
   g.setTransform(DPR,0,0,DPR,0,0);
   if(wall.phase!=='show'||wall.fade<1)drawScene();
   if(wall.phase)drawWall(performance.now());
 }
 function drawScene(){
-  g.fillStyle=COL.ground;g.fillRect(0,0,W,H);drawAura();
+  g.fillStyle=COL.ground;g.fillRect(0,0,W,H);
+  drawAura();
   if(mode==='talk'){
     drawAxis(talk.cur?talk.cur.year:null);
     const cur=talk.seq[talk.i];
@@ -817,17 +1002,22 @@ function drawScene(){
   if(morph.t0!==null){drawMorph(now);return}
   if(hx){drawHelix();return}
   if(orient==='x'){drawHV();return}
+  if(mesh.exit){drawLeave(now);return}
   drawAxis(sel?sel.year:null);
+  drawMesh(now);
   [...items].sort((a,b)=>(a===sel)-(b===sel)||(a._g||1)-(b._g||1)).forEach(e=>{
     let a=matches(e)?1:.09,gr=(e._g||1)*(e===sel?1.03:1);
     e._iy=0;
     if(intro.t0!==null){
+      if(MESH&&intro.t0<=now&&e._vi0!==intro.t0){e._vi0=intro.t0;const f0=intro.t0+(e._idel!=null?e._idel:e.seq*intro.gap);voidTimes(e,f0,f0+520)}
       const p=clamp((now-intro.t0-(e._idel!=null?e._idel:e.seq*intro.gap))/520,0,1),o=1-Math.pow(1-p,3),back=1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2);
       a*=o;gr*=lerp(.72,1,back);e._iy=(1-o)*46;
     }
     if(lensMode()==='lift'&&lift.amt){const lf=e._lf||0;a*=1-.42*lift.amt*(1-lf);
-      if(lf>.01){const s=T*cam.z*gr,x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0)+(e._iy||0);
-        g.save();g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=34*lf;g.shadowOffsetY=14*lf;g.fillStyle=COL.ground;g.globalAlpha=lf;g.fillRect(x-s/2,y-s/2,s,s);g.restore()}}
+      /* the shadow belongs to the lift: a cover that does not grow casts none */
+      const sh=lf*clamp((gr-1)/.6,0,1);
+      if(sh>.01){const s=T*cam.z*gr,x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0)+(e._iy||0);
+        g.save();g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=34*sh;g.shadowOffsetY=14*sh;g.fillStyle=COL.ground;g.globalAlpha=sh;g.fillRect(x-s/2,y-s/2,s,s);g.restore()}}
     drawTile(e,a,gr,e===sel||e===peek.e||(mode==='browse'&&e.id===audio.id));
   });
   drawHoverPlay();
@@ -982,7 +1172,9 @@ function drawMorph(now){
     const k=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,b=Math.sin(Math.PI*k);
     let x1=sx(e.cx),y1=sy(e.cy),e1=s1;if(orient==='x'){const q=hvProj(e._vi,MG)||{x:MG.cx,y:-200,s:MG.S};x1=q.x;y1=q.y;e1=q.s}
     const dx=x1-m.x,dy=y1-m.y,L=Math.hypot(dx,dy)||1,arc=Math.min(L*.28,Math.max(W,H)*.22)*b*morph.dir;
-    list.push({e,x:lerp(m.x,x1,k)-dy/L*arc,y:lerp(m.y,y1,k)+dx/L*arc,s:lerp(m.s,e1,k)*(1-.22*b),r:b*.32*morph.dir,b})}
+    if(MESH&&e._vm0!==morph.t0){e._vm0=morph.t0;const f0=morph.t0+e._md*morph.spread;voidTimes(e,f0,f0+morph.dur)}
+    list.push({e,x:lerp(m.x,x1,k)-dy/L*arc,y:lerp(m.y,y1,k)+dx/L*arc,s:lerp(m.s,e1,k)*(1-.22*b),r:b*.32*morph.dir,b,u:orient==='h'?null:sstep(0,.75,t)})}
+  if(orient==='h')drawVoid(list,now,1);else if(!wall.phase)drawVoid(list.filter(p=>p.u<1),now,1);
   list.sort((a,b)=>a.b-b.b).forEach(p=>drawTileAt(p.e,p.x,p.y,p.s,p.r,1,false));
   if(done){morph.t0=null;morph.dur=1000;morph.spread=900;dirty=true;items.forEach(e=>{e._m=null})}
 }
@@ -1115,14 +1307,18 @@ function dockLens(dt){
 /* hold: once the mouse rests on a lifted cover it stays picked up while the mouse is anywhere over it, so its corner button can be reached */
 const lift={amt:0,hold:null,fast:0,ax:0,ay:0};
 function liftLens(dt){
-  const s0=T*cam.z,on=lensOn(),tgt=on?hover:null,k=1-Math.exp(-dt/.09),S=clamp(118/s0,1.7,4.4),top=barH()+10;
+  /* how much the cover under the mouse grows depends on how big it already is: small covers (the whole career in view)
+     grow to about 120 px, the closer you zoom the less they grow, and from about 120 px on screen they do not grow at all
+     (the name card still shows). */
+  const s0=T*cam.z,on=lensOn(),tgt=on?hover:null,k=1-Math.exp(-dt/.09),S=clamp(120/s0,1,3),top=barH()+10;
+  const lg=clamp((S-1)/.6,0,1);   /* how much of a lift there is at this zoom: none when the cover does not grow */
   const a0=lift.amt;lift.amt+=((tgt?1:0)-lift.amt)*k;if(lift.amt<.002&&!tgt)lift.amt=0;
   let busy=Math.abs(lift.amt-a0)>.0005;
   if(!tgt)lift.hold=null;else if(tgt!==lift.hold&&(tgt._lf||0)>.85&&performance.now()-lift.fast>160)lift.hold=tgt;
   for(const e of items){
     const f0=e._lf||0;let f=f0+((e===tgt?1:0)-f0)*k;if(f<.002&&e!==tgt)f=0;if(Math.abs(f-f0)>.0005)busy=true;e._lf=f;
     const gr=1+(S-1)*f;let dx=0,dy=0;
-    if(f){const s=s0*gr,x=sx(e.cx),y=sy(e.cy);dy=(Math.max(y-s0*.12,top+s/2)-y)*f;dx=(clamp(x,s/2+8,W-s/2-8)-x)*f}
+    if(f&&lg){const s=s0*gr,x=sx(e.cx),y=sy(e.cy);dy=(Math.max(y-s0*.12,top+s/2)-y)*f*lg;dx=(clamp(x,s/2+8,W-s/2-8)-x)*f*lg}
     e._g=gr;e._dx=dx;e._dy=dy;
   }
   return busy;
@@ -1225,13 +1421,16 @@ function frame(now){
   }
   const cineOn=tickCine(now)||tickHelix(now)||tickHV(dt);
   const breathing=tickAura(dt);
+  const meshing=tickMesh(dt);
   const moving=step(dt);
   if(mode==='talk')talkTick(now);
   const lensBusy=mode==='browse'&&view.name==='line'&&view.mix===0&&updateLens(dt);
   const discBusy=mode==='browse'&&tickDisc(dt,now);
   let intros=false;
   if(intro.t0!==null){intros=true;if(now-intro.t0>(intro.span||items.length*intro.gap+560)){intro.t0=null;intro.span=0;items.forEach(e=>{e._iy=0;e._idel=null})}}
-  if(moving||dirty||mode==='talk'||lensBusy||glide||intros||discBusy||cineOn||breathing||!!wall.phase||morph.t0!==null){draw();positionPeek();if(lensMode())placeTip();dirty=false}
+  const inMotion=moving||lensBusy||glide||intros||discBusy||cineOn||mode==='talk'||!!wall.phase||morph.t0!==null;
+  if(inMotion){drawQ='medium';drawMoving=true}else if(drawMoving){drawMoving=false;drawQ='high';dirty=true}
+  if(moving||dirty||mode==='talk'||lensBusy||glide||intros||discBusy||cineOn||breathing||meshing||!!wall.phase||morph.t0!==null){draw();positionPeek();if(lensMode())placeTip();dirty=upWait}
   requestAnimationFrame(frame);
 }
 
@@ -2114,6 +2313,9 @@ function drawDisc(m){
   }
   g.globalAlpha=1;
   const tile=disc.tile*R,N=items.length;
+  /* the void lets go of the covers as they leave for the groove, and takes them back on the way home */
+  if(MESH&&orient==='h'&&m<1&&!PH.on){const vd=[];items.forEach(e=>{if(!matches(e))return;const p=discPos(e,phi),k=clamp((em*1.35)-(e.seq/N)*.35,0,1),q=k*k*(3-2*k);
+    if(q<1)vd.push({e,x:lerp(sx(e.cx),p.x,q),y:lerp(sy(e.cy),p.y,q),s:lerp(T*cam.z,p.s,q),u:sstep(0,.7,q),a:1})});drawVoid(vd,performance.now(),1-solid*.5)}
   items.forEach(e=>{
     if(e===cur&&m===1)return;
     const p=discPos(e,phi),a=matches(e)?1:.1;
