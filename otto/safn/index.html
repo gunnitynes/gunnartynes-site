@@ -410,7 +410,7 @@
 </div>
 
 <script>
-const BUILD = '2026-11-30.2311';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-11-30.2321';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -454,7 +454,7 @@ async function load() {
   try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
   if (cached && cached.files) apply(cached);
   // Returning visitors already see the collection; say quietly that we're checking for more.
-  const lookT = cached && cached.files ? setTimeout(() => note('Athuga hvort eitthvað nýtt hefur bæst við…'), 700) : 0;
+  const lookT = cached && cached.files ? setTimeout(() => note('Er að athuga hvort eitthvað nýtt hefur bæst við…'), 700) : 0;
   try {
     const r = await fetch(API + '?list=1');
     const j = await r.json();
