@@ -826,9 +826,9 @@ function drawAura(){
    Leaving: for Record or the vertical layout the void lets go of the covers as they fly to their new places; for Live
    or Play every cover is drawn down its own lines into the void before the next page opens.
    Cost: the lines are drawn into their own half-resolution layer, and only redrawn when something they depend on
-   has moved; otherwise the finished layer is simply laid under the covers. */
+   has moved; otherwise the finished layer is simply laid under the covers. Zooming close fades them out smoothly. */
 const MESH=!/[?&]nomesh\b/.test(location.search);
-const mesh={tx:0,ty:0,px:0,py:0,until:0,hot:new Set(),vx:null,vy:null,exit:null,tilt:null,sf:1,zf:1,lz:0,zt:-1e9};
+const mesh={tx:0,ty:0,px:0,py:0,until:0,hot:new Set(),vx:null,vy:null,exit:null,tilt:null,sf:1,zf:1};
 const VOID_SET=1400,VOID_FLY=1.35,VOID_EXIT=1050;
 /* phones: the tilt of the phone leans the vanishing point, measured from however the phone is being held */
 function meshTilt(ev){
@@ -864,12 +864,6 @@ function tickMesh(dt){
   if(mesh.vx==null){mesh.vx=tx;mesh.vy=ty}
   mesh.vx+=(tx-mesh.vx)*kv;mesh.vy+=(ty-mesh.vy)*kv;
   if(Math.abs(tx-mesh.vx)>.5||Math.abs(ty-mesh.vy)>.5||Math.abs(mesh.tx-mesh.px)>.003||Math.abs(mesh.ty-mesh.py)>.003)busy=true;
-  /* while the view zooms the lines step back, and return once it rests: nothing is redrawn during a zoom */
-  const now=performance.now();
-  if(mesh.lz&&intro.t0===null&&Math.abs(Math.log(cam.z/mesh.lz))/Math.max(dt,.001)>.35)mesh.zt=now;
-  mesh.lz=cam.z;
-  const zft=REDUCED||now-mesh.zt>160?1:0,kz=REDUCED?1:1-Math.exp(-dt/(zft?.3:.09));
-  mesh.zf+=(zft-mesh.zf)*kz;if(Math.abs(zft-mesh.zf)>.004)busy=true;else mesh.zf=zft;
   /* an open release stands clean: the lines fade away while it is open */
   const sft=sel?0:1,ks=REDUCED?1:1-Math.exp(-dt/.22);
   mesh.sf+=(sft-mesh.sf)*ks;if(Math.abs(sft-mesh.sf)>.004)busy=true;else mesh.sf=sft;
@@ -898,12 +892,6 @@ function voidCtx(){
   vlay.r=r;const c=vlay.x;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.setTransform(r,0,0,r,0,0);return c;
 }
 function voidPaint(al=1){if(al<.003)return;if(al<1){g.save();g.globalAlpha=al}g.drawImage(vlay.c,0,0,W,H);if(al<1)g.restore()}
-/* the last drawn layer, moved and scaled with the camera since it was drawn (used only while it fades during a zoom) */
-function voidPaintMoved(al){
-  const c=vlay.cam;if(!c||al<.003)return;
-  const k=cam.z/c.z,dx=-W/2*k+(c.x-cam.x)*cam.z+W/2,dy=-H/2*k+(c.y-cam.y)*cam.z+H/2;
-  g.save();g.globalAlpha=al;g.drawImage(vlay.c,dx,dy,W*k,H*k);g.restore();
-}
 /* list: [{e,x,y,s,u?,a?}] on screen now. u (0..1) = the void letting go: the line slides off the cover into the point.
    a overrides the strength. vis: overall fade */
 function voidRender(c,list,now,vis){
@@ -937,7 +925,6 @@ function drawVoid(list,now,vis){
 /* the timeline at rest: redrawn only when something the lines depend on has moved */
 function drawMesh(now){
   if(!MESH||orient!=='h'||mode!=='browse'||!items.length||mesh.vx==null)return;
-  if(mesh.zf<1&&performance.now()-mesh.zt<=160&&intro.t0===null){if(vlay.key)voidPaintMoved(mesh.zf);return}
   const vis=sstep(H*.3,H*.14,T*cam.z)*mesh.sf;if(vis<=.005)return;
   let h=0;for(const e of items)h=(h*31+((e._g||1)*997+(e._dx||0)*13+(e._dy||0)*7+(e._iy||0)*3+(e._vh||0)*101)|0)|0;
   const live=now<mesh.until||intro.t0!==null;
