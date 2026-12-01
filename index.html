@@ -631,7 +631,7 @@ setTimeout(loadFull,2500);
 if(!smallLeft)loadFull();
 function loadCover(e){
   if(!e.cover)return;
-  const im=new Image();im.decoding='async';im.onload=()=>{
+  const im=new Image();im.onload=()=>{
     /* Every tile is square: a poster or a wide still is cut to a square at e.crop (0 top/left .. 1 bottom/right),
        chosen by tools/pick_crops.py so the title stays in view. The details window still shows the whole poster. */
     let src=im;
@@ -640,8 +640,7 @@ function loadCover(e){
       const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,nw>nh?(nw-sd)*f:0,nh>nw?(nh-sd)*f:0,sd,sd,0,0,S,S);src=c;
     }
     e.img=src;
-    if(src!==im)e._ready=true;else if(im.decode)im.decode().then(()=>{e._ready=true;dirty=true},()=>{e._ready=true});else e._ready=true;
-    const c=document.createElement('canvas');c.width=c.height=128;const tx=c.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(src,0,0,128,128);e.thumb=c;dirty=true;
+    const c=document.createElement('canvas');c.width=c.height=128;const tx=c.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(src,0,0,128,128);e.thumb=c;e._ready=true;dirty=true;
   };im.src=e.cover;
 }
 
@@ -697,10 +696,9 @@ function drawMissing(x,y,s,e,round){
    the plain mipmapped filter: the 'high' filter resamples every large cover again on every frame, which made zooming
    stutter wherever the covers come from large images. The moment the view rests, it is drawn once more at full quality. */
 let drawQ='high',drawMoving=false;
-/* Large covers: the full image is only used once the browser has unpacked it in the background (img.decode, started as
-   soon as it loads). Drawing a full image that was not yet unpacked made the browser unpack it in the middle of a zoom
-   (up to 200 ms the first time near each group of releases); until it is ready the cover shows its small image.
-   The first time a full image is drawn the graphics card has to take it in as well, so only a few covers switch to
+/* Large covers: the first time a full image is drawn large the browser has to take it in (up to 200 ms near each group
+   of releases in the middle of a zoom). (Do not call img.decode() on these: Safari then draws the image blank when the
+   thumbnail is made from it right after.) The first time a full image is drawn the graphics card has to take it in as well, so only a few covers switch to
    their full image per frame; the rest follow over the next frames. */
 let drawFrame=0,upBudget=3,upWait=false;
 function coverSrc(e,px){
