@@ -191,10 +191,31 @@
     transform: translate(-50%, -50%);
     box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.05);
   }
-  /* A very slow drift closer while a photo is up. */
-  #show .slide.in .spic { animation: drift 13s linear both; }
-  @keyframes drift { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.035); } }
-  @media (prefers-reduced-motion: reduce) { #show .slide.in .spic { animation: none; } }
+  /* Asked once before the show begins: music, and how long each photo stays. */
+  #sask {
+    position: absolute; inset: 0; z-index: 2; display: none; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #1c1a18 0%, #0c0b0a 75%); color: #e8e4dd; cursor: default; padding: 16px;
+  }
+  #show.asking #sask { display: flex; }
+  #show.asking #sbar { display: none; }
+  .askbox { width: min(560px, 100%); text-align: center; }
+  .askbox h2 { font: 400 clamp(30px, 6vw, 40px)/1.1 var(--serif); letter-spacing: 0; text-transform: none; margin: 0 0 34px; color: #e8e4dd; }
+  .askq { font: 13px/1.3 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: #a39d93; margin: 0 0 12px; }
+  .askopts { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; }
+  .askopts button {
+    font: 16px/1 var(--sans); color: #c9c3ba; background: none; border: 1px solid #45413c; border-radius: 999px;
+    padding: 12px 20px; cursor: pointer; transition: background .25s, color .25s, border-color .25s;
+  }
+  .askopts button:hover { border-color: #8a847a; color: #e8e4dd; }
+  .askopts button[aria-pressed="true"] { background: #e8e4dd; border-color: #e8e4dd; color: #141312; }
+  .askopts button:focus-visible, .askgo:focus-visible, .askno:focus-visible { outline: 1px solid #b5afa5; outline-offset: 3px; }
+  .askgo {
+    font: 17px/1 var(--sans); color: #141312; background: #e8e4dd; border: 0; border-radius: 999px;
+    padding: 15px 34px; cursor: pointer; margin-top: 4px;
+  }
+  .askgo:hover { background: #fff; }
+  .askno { display: block; margin: 18px auto 0; font: 15px/1.4 var(--sans); color: #a39d93; background: none; border: 0; cursor: pointer; padding: 6px 10px; }
+  .askno:hover { color: #e8e4dd; }
   #sbar { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; gap: 10px; opacity: 0; transition: opacity .6s; pointer-events: none; }
   #show.awake #sbar { opacity: 1; pointer-events: auto; }
   #sbar button { font: 15px/1 var(--sans); color: #d8d2c9; background: rgba(22,21,20,.78); border: 1px solid #3d3a36; padding: 12px 18px; border-radius: 3px; cursor: pointer; }
@@ -419,6 +440,21 @@
 <div id="show" role="dialog" aria-modal="true" aria-label="Myndasýning">
   <div class="slide"><div class="sbg"></div><div class="sveil"></div><img class="spic" alt=""></div>
   <div class="slide"><div class="sbg"></div><div class="sveil"></div><img class="spic" alt=""></div>
+  <div id="sask">
+    <div class="askbox">
+      <h2>Myndasýning</h2>
+      <p class="askq" id="askmq">Tónlist</p>
+      <div class="askopts" id="askmusic" role="group" aria-labelledby="askmq">
+        <button type="button" data-v="0">Án tónlistar</button><button type="button" data-v="1">Með tónlist</button>
+      </div>
+      <p class="askq" id="asksq">Hver mynd í</p>
+      <div class="askopts" id="askspeed" role="group" aria-labelledby="asksq">
+        <button type="button" data-v="4">4 sek.</button><button type="button" data-v="6">6 sek.</button><button type="button" data-v="8">8 sek.</button><button type="button" data-v="12">12 sek.</button><button type="button" data-v="20">20 sek.</button>
+      </div>
+      <button type="button" class="askgo" id="askgo">Hefja sýningu</button>
+      <button type="button" class="askno" id="askno">Hætta við</button>
+    </div>
+  </div>
   <div id="sbar">
     <button id="spause" type="button">Hlé</button>
     <button id="smusic" type="button">Tónlist: á</button>
@@ -427,7 +463,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-02.2250';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-02.2318';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -1234,15 +1270,40 @@ addEventListener('resize', () => { if (Z.s > 1) { clampZ(); applyZ(); } });
 // ---- slideshow ------------------------------------------------------------
 // The photos one after another, full screen, fading slowly, with the music underneath — for a
 // screen at the gathering. Moving the mouse or tapping shows the buttons for a few seconds.
-const SHOW_MS = 8000;
-let sOn = false, sAt = -1, sTimer = 0, sPaused = false, sMusic = true, sLayer = 0, sLock = null, sIdle = 0, sTok = 0, sFull = false, sFails = 0;
+let SHOW_MS = 8000;
+let sOn = false, sAt = -1, sTimer = 0, sPaused = false, sMusic = false, sLayer = 0, sLock = null, sIdle = 0, sTok = 0, sFull = false, sFails = 0;
 const SH = $('show');
 const slideSrc = f => thumb(f.id, Math.min(2400, Math.ceil(Math.max(screen.width, screen.height) * Math.min(2, devicePixelRatio || 1) / 100) * 100));
 
+// First a short question: music or not (no music unless chosen), and seconds per photo.
+let sAsking = false;
 function startShow() {
   if (!photoList.length) return;
-  sOn = true; sAt = -1; sPaused = false; sFails = 0; sFull = false;
-  SH.classList.add('on'); document.body.style.overflow = 'hidden';
+  sOn = true; sAsking = true;
+  SH.classList.add('on', 'asking'); document.body.style.overflow = 'hidden';
+  sMusic = false;
+  let sec = 8;
+  try { sec = Number(localStorage.getItem('otto-show-sec')) || 8; } catch (e) {}
+  SHOW_MS = sec * 1000;
+  $('askmq').hidden = $('askmusic').hidden = !trackList.length;
+  paintAsk();
+  $('askgo').focus();
+}
+function paintAsk() {
+  for (const b of $('askmusic').children) b.setAttribute('aria-pressed', String(b.dataset.v === (sMusic ? '1' : '0')));
+  for (const b of $('askspeed').children) b.setAttribute('aria-pressed', String(Number(b.dataset.v) * 1000 === SHOW_MS));
+}
+$('askmusic').onclick = e => { const b = e.target.closest('button'); if (!b) return; sMusic = b.dataset.v === '1'; paintAsk(); };
+$('askspeed').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  SHOW_MS = Number(b.dataset.v) * 1000; paintAsk();
+  try { localStorage.setItem('otto-show-sec', b.dataset.v); } catch (e) {}
+};
+$('askgo').onclick = () => beginShow();
+$('askno').onclick = () => stopShow();
+function beginShow() {
+  sAsking = false; SH.classList.remove('asking');
+  sAt = -1; sPaused = false; sFails = 0; sFull = false;
   SH.requestFullscreen?.().then(() => { sFull = true; }).catch(() => {});
   keepAwake();
   $('smusic').hidden = !trackList.length;
@@ -1251,8 +1312,8 @@ function startShow() {
 }
 function stopShow() {
   if (!sOn) return;
-  sOn = false; clearTimeout(sTimer); clearTimeout(sIdle); sTok++;
-  SH.classList.remove('on', 'awake'); document.body.style.overflow = '';
+  sOn = false; sAsking = false; clearTimeout(sTimer); clearTimeout(sIdle); sTok++;
+  SH.classList.remove('on', 'awake', 'asking'); document.body.style.overflow = '';
   SH.querySelectorAll('.slide').forEach(s => { s.classList.remove('in'); s.querySelector('.spic').removeAttribute('src'); s.querySelector('.sbg').style.backgroundImage = ''; });
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   sLock?.release?.().catch(() => {}); sLock = null;
@@ -1288,15 +1349,14 @@ function sStep(d) {
   im.src = slideSrc(f);
 }
 // Fit the whole photo inside the screen with a margin around it, and never blow a small
-// photo up so far that it turns soft (about twice its own size), yet never show it smaller
-// than about two thirds of the space.
+// photo up so far that it turns soft, yet never show it smaller than most of the space.
 function fitPic(pic) {
   if (!pic._w) return;
-  const m = Math.max(28, Math.min(innerWidth, innerHeight) * 0.08);
+  const m = Math.max(10, Math.min(innerWidth, innerHeight) * 0.025);
   const bw = innerWidth - 2 * m, bh = innerHeight - 2 * m;
   const dpr = Math.min(2, devicePixelRatio || 1);
   const fit = Math.min(bw / pic._w, bh / pic._h);
-  const k = Math.min(fit, Math.max(2.2 / dpr, fit * 0.66));
+  const k = Math.min(fit, Math.max(2.6 / dpr, fit * 0.85));
   pic.style.width = Math.round(pic._w * k) + 'px';
   pic.style.height = Math.round(pic._h * k) + 'px';
 }
@@ -1321,11 +1381,12 @@ $('smusic').onclick = e => {
   if (!sMusic) { if (!audio.paused) audio.pause(); }
   else if (!sPaused && trackList.length && (current < 0 || audio.paused)) toggle(current < 0 ? 0 : current);
 };
-SH.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') wake(); });
-SH.addEventListener('pointerdown', e => { if (!e.target.closest('button')) wake(); });
+SH.addEventListener('pointermove', e => { if (!sAsking && e.pointerType === 'mouse') wake(); });
+SH.addEventListener('pointerdown', e => { if (!sAsking && !e.target.closest('button')) wake(); });
 addEventListener('keydown', e => {
   if (!sOn) return;
   if (e.key === 'Escape') stopShow();
+  else if (sAsking) return;
   else if (e.key === 'ArrowRight') { sStep(1); wake(); }
   else if (e.key === 'ArrowLeft') { sStep(-1); wake(); }
   else if (e.key === ' ') { e.preventDefault(); $('spause').click(); }
