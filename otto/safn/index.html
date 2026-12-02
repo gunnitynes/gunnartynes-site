@@ -177,8 +177,24 @@
   #show { position: fixed; inset: 0; z-index: 20; background: #0c0b0a; display: none; cursor: none; }
   #show.on { display: block; }
   #show.awake { cursor: default; }
-  #show .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 2.5s ease; }
+  /* Each photo is shown whole, like a print on a soft field made from its own colours.
+     Two layers take turns so one fades slowly into the next. */
+  #show .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 2.6s ease; overflow: hidden; }
   #show .slide.in { opacity: 1; }
+  #show .sbg {
+    position: absolute; inset: -12%; background: center / cover no-repeat;
+    filter: blur(48px) brightness(.4) saturate(.8); transform: scale(1.05);
+  }
+  #show .sveil { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(12,11,10,0) 35%, rgba(12,11,10,.55) 100%); }
+  #show .spic {
+    position: absolute; left: 50%; top: 50%; display: block; max-width: none;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.05);
+  }
+  /* A very slow drift closer while a photo is up. */
+  #show .slide.in .spic { animation: drift 13s linear both; }
+  @keyframes drift { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.035); } }
+  @media (prefers-reduced-motion: reduce) { #show .slide.in .spic { animation: none; } }
   #sbar { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; gap: 10px; opacity: 0; transition: opacity .6s; pointer-events: none; }
   #show.awake #sbar { opacity: 1; pointer-events: auto; }
   #sbar button { font: 15px/1 var(--sans); color: #d8d2c9; background: rgba(22,21,20,.78); border: 1px solid #3d3a36; padding: 12px 18px; border-radius: 3px; cursor: pointer; }
@@ -401,7 +417,8 @@
 </div>
 
 <div id="show" role="dialog" aria-modal="true" aria-label="Myndasýning">
-  <img class="slide" alt=""><img class="slide" alt="">
+  <div class="slide"><div class="sbg"></div><div class="sveil"></div><img class="spic" alt=""></div>
+  <div class="slide"><div class="sbg"></div><div class="sveil"></div><img class="spic" alt=""></div>
   <div id="sbar">
     <button id="spause" type="button">Hlé</button>
     <button id="smusic" type="button">Tónlist: á</button>
@@ -410,7 +427,7 @@
 </div>
 
 <script>
-const BUILD = '2026-11-30.2321';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-02.2250';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -1236,7 +1253,7 @@ function stopShow() {
   if (!sOn) return;
   sOn = false; clearTimeout(sTimer); clearTimeout(sIdle); sTok++;
   SH.classList.remove('on', 'awake'); document.body.style.overflow = '';
-  SH.querySelectorAll('.slide').forEach(im => { im.classList.remove('in'); im.removeAttribute('src'); });
+  SH.querySelectorAll('.slide').forEach(s => { s.classList.remove('in'); s.querySelector('.spic').removeAttribute('src'); s.querySelector('.sbg').style.backgroundImage = ''; });
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   sLock?.release?.().catch(() => {}); sLock = null;
   if (!audio.paused) audio.pause();
@@ -1251,13 +1268,39 @@ function sStep(d) {
     if (tok !== sTok || !sOn) return;
     sFails = 0;
     const L = SH.querySelectorAll('.slide'); sLayer ^= 1;
-    L[sLayer].src = im.src; L[sLayer].classList.add('in'); L[sLayer ^ 1].classList.remove('in');
-    if (photoList.length > 1) new Image().src = slideSrc(photoList[(sAt + 1) % photoList.length]);   // the next one, ready
+    const S = L[sLayer], pic = S.querySelector('.spic');
+    S.querySelector('.sbg').style.backgroundImage = `url("${im.src}")`;   // the same picture, already here
+    pic.src = im.src;
+    pic._w = im.naturalWidth; pic._h = im.naturalHeight;
+    fitPic(pic);
+    S.classList.remove('in'); void S.offsetWidth;   // restart the drift
+    S.classList.add('in'); L[sLayer ^ 1].classList.remove('in');
+    if (photoList.length > 1) { const n = photoList[(sAt + 1) % photoList.length]; new Image().src = slideSrc(n); }   // the next one, ready
     if (!sPaused) sTimer = setTimeout(() => sStep(1), SHOW_MS);
   };
-  im.onerror = () => { if (tok === sTok && sOn && ++sFails < photoList.length) sStep(d < 0 ? -1 : 1); };
+  // Google's image server now and then turns a request down; ask once more in another form
+  // before skipping the photo.
+  im.onerror = () => {
+    if (tok !== sTok || !sOn) return;
+    if (!im.dataset.retry) { im.dataset.retry = 1; setTimeout(() => { if (tok === sTok) im.src = slideSrc(f) + '-rj'; }, 400); return; }
+    if (++sFails < photoList.length) sStep(d < 0 ? -1 : 1);
+  };
   im.src = slideSrc(f);
 }
+// Fit the whole photo inside the screen with a margin around it, and never blow a small
+// photo up so far that it turns soft (about twice its own size), yet never show it smaller
+// than about two thirds of the space.
+function fitPic(pic) {
+  if (!pic._w) return;
+  const m = Math.max(28, Math.min(innerWidth, innerHeight) * 0.08);
+  const bw = innerWidth - 2 * m, bh = innerHeight - 2 * m;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const fit = Math.min(bw / pic._w, bh / pic._h);
+  const k = Math.min(fit, Math.max(2.2 / dpr, fit * 0.66));
+  pic.style.width = Math.round(pic._w * k) + 'px';
+  pic.style.height = Math.round(pic._h * k) + 'px';
+}
+addEventListener('resize', () => { if (sOn) SH.querySelectorAll('.spic').forEach(fitPic); });
 function paintShow() {
   $('spause').textContent = sPaused ? 'Áfram' : 'Hlé';
   $('smusic').textContent = sMusic ? 'Tónlist: á' : 'Tónlist: af';
