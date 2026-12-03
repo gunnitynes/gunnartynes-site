@@ -519,7 +519,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-03.0950';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-03.0959';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -1476,6 +1476,14 @@ function stopShow() {
 function keepAwake() { navigator.wakeLock?.request('screen').then(l => { sLock = l; }).catch(() => {}); }
 function sStep(d) {
   clearTimeout(sTimer);
+  // The show goes round until it is stopped. In random order each new round is shuffled
+  // afresh (look-alikes still kept apart), so a long-running show does not repeat itself.
+  if (d > 0 && sAt === sList.length - 1 && sOrder === 'random' && sList.length > 2) {
+    const last = sList[sAt];
+    let next = spreadOut(photoList);
+    for (let k = 0; k < 5 && next[0] === last; k++) next = spreadOut(photoList);
+    sList = next; sAt = -1;
+  }
   sAt = (sAt + d + sList.length) % sList.length;
   const f = sList[sAt], tok = ++sTok, im = new Image();
   im.onload = () => {
