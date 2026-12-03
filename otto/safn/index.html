@@ -179,8 +179,19 @@
   #show.awake { cursor: default; }
   /* Each photo is shown whole, like a print on a soft field made from its own colours.
      Two layers take turns so one fades slowly into the next. */
-  #show .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 2.6s ease; overflow: hidden; }
-  #show .slide.in { opacity: 1; }
+  /* The change from one photo to the next, in three overlapping parts, so the screen never dips
+     to black and two photos are never seen through each other:
+     the soft colour field glides from one photo's colours to the next (slow), the old photo
+     fades away into it, and the new one comes up once the old has mostly gone. The newer layer
+     always lies on top; the older one is cleared away underneath once it is fully covered. */
+  #show .slide { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+  #show .slide.top { z-index: 2; }
+  #show .sbg, #show .sveil { opacity: 0; transition: opacity 3.4s cubic-bezier(.45, 0, .25, 1); }
+  #show .slide.in .sbg, #show .slide.in .sveil { opacity: 1; }
+  #show .spic { opacity: 0; transition: opacity 1.3s cubic-bezier(.4, 0, .6, 1); }
+  #show .slide.in .spic { opacity: 1; transition: opacity 2.1s cubic-bezier(.3, 0, .2, 1) .95s; }
+  #show .slide.in.leaving .spic { opacity: 0; transition: opacity 1.3s cubic-bezier(.4, 0, .6, 1); }
+  #show .slide.gone .sbg, #show .slide.gone .sveil, #show .slide.gone .spic { transition: none; }
   #show .sbg {
     position: absolute; inset: -12%; background: center / cover no-repeat;
     filter: blur(48px) brightness(.4) saturate(.8); transform: scale(1.05);
@@ -550,7 +561,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-03.1039';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-03.2340';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -1559,7 +1570,7 @@ function stopShow() {
   if (!sOn) return;
   sOn = false; sAsking = false; clearTimeout(sTimer); clearTimeout(sIdle); sTok++;
   SH.classList.remove('on', 'awake', 'asking'); document.body.style.overflow = '';
-  SH.querySelectorAll('.slide').forEach(s => { s.classList.remove('in'); s.querySelector('.spic').removeAttribute('src'); s.querySelector('.sbg').style.backgroundImage = ''; });
+  SH.querySelectorAll('.slide').forEach(s => { clearTimeout(s._clear); s.classList.remove('in', 'leaving', 'top'); s.querySelector('.spic').removeAttribute('src'); s.querySelector('.sbg').style.backgroundImage = ''; });
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   sLock?.release?.().catch(() => {}); sLock = null;
   if (!audio.paused) audio.pause();
@@ -1587,8 +1598,18 @@ function sStep(d) {
     pic.src = im.src;
     pic._w = im.naturalWidth; pic._h = im.naturalHeight;
     fitPic(pic);
-    S.classList.remove('in'); void S.offsetWidth;   // restart the drift
-    S.classList.add('in'); L[sLayer ^ 1].classList.remove('in');
+    const O = L[sLayer ^ 1];
+    // Start only once the picture is ready to paint, so the change never stutters.
+    const go = () => {
+      if (tok !== sTok || !sOn) return;
+      clearTimeout(S._clear);
+      S.classList.add('gone'); S.classList.remove('in', 'leaving', 'top'); void S.offsetWidth; S.classList.remove('gone');
+      S.classList.add('top', 'in');
+      O.classList.remove('top'); O.classList.add('leaving');
+      clearTimeout(O._clear);
+      O._clear = setTimeout(() => { O.classList.add('gone'); O.classList.remove('in', 'leaving'); void O.offsetWidth; O.classList.remove('gone'); }, 3600);
+    };
+    (pic.decode ? pic.decode() : Promise.resolve()).then(go, go);
     if (sList.length > 1) { const n = sList[(sAt + 1) % sList.length]; new Image().src = slideSrc(n); }   // the next one, ready
     if (!sPaused) sTimer = setTimeout(() => sStep(1), SHOW_MS);
   };
