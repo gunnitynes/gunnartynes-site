@@ -372,6 +372,44 @@
   }
   #all { margin-top: 64px; }
   html { scroll-behavior: smooth; }
+
+  /* One page, four views: the menu, and photos, videos and music each on their own. */
+  body:not([data-view="menu"]) #menu,
+  body:not([data-view="photos"]) #photos,
+  body:not([data-view="videos"]) #videos,
+  body:not([data-view="music"]) #music { display: none; }
+  #videos::before, #music::before { display: none; }
+  section > h2:focus { outline: none; }
+  body[data-view="menu"] .add { margin-bottom: 26px; }
+  #menu #all { margin: 0 0 60px; }
+  #menu #all[hidden] { display: none; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px 22px; }
+  .card[hidden] { display: none; }
+  .card { display: block; text-decoration: none; color: var(--ink); }
+  .card:focus-visible { outline: 1px solid var(--mark); outline-offset: 6px; }
+  .ccover {
+    display: block; aspect-ratio: 4 / 3; background: var(--tile); overflow: hidden; position: relative;
+    transition: opacity .3s;
+  }
+  .card:hover .ccover { opacity: .82; }
+  .ccover img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; }
+  .ccover img.ready { opacity: 1; }
+  .ccover.quad { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: var(--bg); }
+  .ccover.quad > span { background: var(--tile); overflow: hidden; }
+  .ccover.quad img { object-position: center 30%; }
+  .ccover.vcov::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,.85); background: rgba(20,19,18,.35)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4 2.5v7l6-3.5z' fill='white'/%3E%3C/svg%3E") 55% 50% / 18px no-repeat;
+  }
+  .ccover.mcov { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px; text-align: center; }
+  .mcov span { font: italic 400 20px/1.25 var(--serif); color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cname { display: block; text-align: center; font: 400 30px/1.1 var(--serif); margin: 16px 0 5px; }
+  .ccount { display: block; text-align: center; font: 15px/1.4 var(--sans); color: var(--muted); }
+  /* Photos in time order: a quiet heading for each decade. */
+  #groups h3.dec { margin-top: 56px; }
+  #groups h3.dec:first-child { margin-top: 8px; }
+  #porder { margin-bottom: 18px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
@@ -382,23 +420,34 @@
     <h1>Ottó Tynes</h1>
     <hr class="rule">
   </header>
-  <a class="add" href="../">Til baka</a>
-  <nav class="jump" id="jump" hidden>
-    <a id="tovideos" href="#videos" hidden>Myndbönd</a>
-    <a id="tomusic" href="#music" hidden>Tónlist</a>
-  </nav>
+  <a class="add" id="back" href="../">Til baka</a>
+
+  <div id="menu">
+    <section id="all" hidden>
+      <button class="alllink" id="allbtn" type="button">Sækja allt safnið</button>
+      <p id="allnote"></p>
+    </section>
+    <nav class="cards" aria-label="Safnið">
+      <a class="card" id="cphotos" href="#myndir" hidden><span class="ccover quad"></span><span class="cname">Myndir</span><span class="ccount"></span></a>
+      <a class="card" id="cvideos" href="#myndbond" hidden><span class="ccover vcov"></span><span class="cname">Myndbönd</span><span class="ccount"></span></a>
+      <a class="card" id="cmusic" href="#tonlist" hidden><span class="ccover mcov"></span><span class="cname">Tónlist</span><span class="ccount"></span></a>
+    </nav>
+  </div>
 
   <p id="state">Sæki…</p>
   <div class="note" id="note" role="status" aria-live="polite"><i></i><span id="notetext"></span></div>
 
   <section id="photos" hidden>
-    <h2 id="photosHead">Myndir</h2>
+    <h2 id="photosHead" tabindex="-1">Myndir</h2>
+    <div class="mview" id="porder" role="group" aria-label="Röð myndanna">
+      <button type="button" data-v="new">Nýjast fyrst</button><button type="button" data-v="time">Í tímaröð</button>
+    </div>
     <button class="showbtn" id="showbtn" type="button">Sýna sem myndasýningu</button>
     <div id="groups"></div>
   </section>
 
   <section id="videos" hidden>
-    <h2>Myndbönd</h2>
+    <h2 tabindex="-1">Myndbönd</h2>
     <div class="albumhead vhead" id="vhead" hidden>
       <button type="button" class="back" id="vback">← Öll myndbönd</button>
       <p class="aname" id="vfname"></p>
@@ -408,7 +457,7 @@
   </section>
 
   <section id="music" hidden>
-    <h2>Tónlist</h2>
+    <h2 tabindex="-1">Tónlist</h2>
     <div class="mview" id="mview" role="group" aria-label="Sýna tónlist" hidden>
       <button type="button" data-v="all">Öll lög</button><button type="button" data-v="albums">Plötur</button>
     </div>
@@ -423,10 +472,6 @@
     <ul class="tracks" id="tracks"></ul>
   </section>
 
-  <section id="all" hidden>
-    <button class="alllink" id="allbtn" type="button">Sækja allt safnið</button>
-    <p id="allnote"></p>
-  </section>
 </main>
 
 <div id="viewer" role="dialog" aria-modal="true" aria-label="Skoða">
@@ -467,7 +512,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-02.2330';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-03.0207';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -542,6 +587,7 @@ function apply(j) {
   let anchor = null, top = 0;
   if (shownSig && scrollY > 400) {
     for (const el of document.querySelectorAll('[data-id]')) {
+      if (!el.getClientRects().length) continue;   // on another page of the collection
       const t = el.getBoundingClientRect().top;
       if (t >= 0 && t < innerHeight) { anchor = el.dataset.id; top = t; break; }
     }
@@ -561,7 +607,12 @@ function apply(j) {
   if (fresh.length) {
     note('Nýtt í safninu: ' + newWords(fresh) + ' — sýna', {
       done: true, hide: 9000,
-      go: () => { const el = document.querySelector('.fresh') || (fresh.some(isAudio) ? $('music') : null); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); hideNote(); }
+      go: () => {
+        hideNote();
+        const v = fresh.some(isImage) ? 'photos' : fresh.some(isVideo) ? 'videos' : 'music';
+        if (view !== v) { history.pushState(null, '', '#' + PAGE[v]); route(); }
+        setTimeout(() => { const el = [...document.querySelectorAll('.fresh')].find(e => e.getClientRects().length); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
+      }
     });
   } else if (seen) hideNote();
 }
@@ -612,13 +663,13 @@ function render(files) {
   $('state').textContent = 'Ekkert hefur borist enn.';
   $('groups').textContent = '';
   $('vgrid').textContent = '';
-  $('music').hidden = $('tomusic').hidden = !tracks.length;
+  $('music').hidden = !tracks.length;
   $('photos').hidden = !photos.length;
-  $('videos').hidden = $('tovideos').hidden = !videos.length;
-  $('jump').hidden = !tracks.length && !videos.length;
+  $('videos').hidden = !videos.length;
   if (tracks.length) renderTracks(tracks);
   if (photos.length) renderPhotos(photos);
   if (videos.length) renderVideos(videos);
+  renderMenu(photos, videos, tracks);
   if (files.length && location.hostname === 'gunnartynes.com') {
     $('all').hidden = false;
     $('allbtn').textContent = `Sækja allt safnið (${files.length} skrár, ${mb(files.reduce((a, f) => a + (f.size || 0), 0))})`;
@@ -657,8 +708,6 @@ const OTHER = 'Önnur lög';
 function renderTracks(tracks) {
   allTracks = tracks;
   $('music').hidden = false;
-  $('tomusic').hidden = false;
-  $('jump').hidden = false;
   // Have the first song ready by the time anyone presses play.
   setTimeout(() => { if (location.hostname !== 'gunnartynes.com' && tracks[0].size <= BIG_AUDIO) fetchTrack(tracks[0]); }, 1200);
   groupAlbums();
@@ -971,21 +1020,50 @@ audio.addEventListener('error', () => { if (audio.src && !audio.src.startsWith('
 // ---- photos -------------------------------------------------------------
 let photoList = [];
 
+// Photos are shown newest first (as they arrived), or, if the visitor chooses, in time order:
+// oldest first, under a heading for each decade, using the dates in photos.json.
+let photoOrder = 'new', allPhotos = [], uploadList = [];
+try { photoOrder = sessionStorage.getItem('otto-porder') === 'time' ? 'time' : 'new'; } catch (e) {}
+$('porder').addEventListener('click', async e => {
+  const v = e.target.closest('button')?.dataset.v;
+  if (!v || v === photoOrder) return;
+  photoOrder = v;
+  try { sessionStorage.setItem('otto-porder', v); } catch (err) {}
+  if (v === 'time') await loadPhotoInfo();
+  renderPhotos(allPhotos);
+  const top = $('photos').getBoundingClientRect().top + scrollY - 24;
+  if (scrollY > top) window.scrollTo({ top, behavior: 'instant' });
+});
 function renderPhotos(photos) {
+  allPhotos = photos;
   $('photos').hidden = false;
   // Loose photos first, then each uploaded folder under its own name (the most recently added folder first).
-  const groups = new Map([['', []]]);
+  let groups = new Map([['', []]]);
   for (const f of photos) {
     const key = f.path || '';
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(f);
   }
+  uploadList = [...groups.values()].flat();
+  const timed = photoOrder === 'time' && Object.keys(photoInfo).length;
+  if (photoOrder === 'time' && !timed) loadPhotoInfo()?.then(() => { if (photoOrder === 'time' && Object.keys(photoInfo).length) renderPhotos(allPhotos); });
+  if (timed) {
+    groups = new Map();
+    for (const f of byTime(photos)) {
+      const y = yearOf(f);
+      const key = y ? Math.floor(y / 10) * 10 + '–' + (Math.floor(y / 10) * 10 + 9) : 'Ártal óþekkt';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(f);
+    }
+  }
+  $('porder').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (timed ? 'time' : 'new'))));
   photoList = [...groups.values()].flat();
   const wrap = $('groups');
+  wrap.textContent = '';
   let index = 0;
   for (const [name, list] of groups) {
     if (!list.length) continue;
-    if (name) { const h = document.createElement('h3'); h.textContent = name.split('/').pop(); wrap.append(h); }
+    if (name) { const h = document.createElement('h3'); h.textContent = timed ? name : name.split('/').pop(); if (timed) h.className = 'dec'; wrap.append(h); }
     const grid = document.createElement('div');
     grid.className = 'grid mason';
     wrap.append(grid);
@@ -1023,8 +1101,6 @@ const nVideos = n => n + (n % 10 === 1 && n % 100 !== 11 ? ' myndband' : ' myndb
 function renderVideos(videos) {
   allVideos = videos;
   $('videos').hidden = false;
-  $('tovideos').hidden = false;
-  $('jump').hidden = false;
   // Inside a folder: by track number when the names carry one ("… - 07 - …"), then by name.
   const num = f => { const m = f.name.match(/(?:^|[\s_-])(\d{1,3})(?=[\s._-])/); return m ? +m[1] : 1e9; };
   const byName = (a, b) => num(a) - num(b) || a.name.localeCompare(b.name, 'is', { numeric: true, sensitivity: 'base' });
@@ -1385,7 +1461,7 @@ async function beginShow() {
   const tok = sTok;
   if (sOrder !== 'new') await loadPhotoInfo();
   if (!sOn || tok !== sTok) return;
-  sList = sOrder === 'time' ? byTime(photoList) : sOrder === 'random' ? spreadOut(photoList) : photoList.slice();
+  sList = sOrder === 'time' ? byTime(photoList) : sOrder === 'random' ? spreadOut(photoList) : uploadList.slice();
   sStep(1);
 }
 function stopShow() {
@@ -1537,6 +1613,83 @@ $('allbtn').onclick = async () => {
 };
 
 // ---- staying up to date ------------------------------------------------------
+// ---- pages: the menu, and photos, videos and music each on their own ------------
+// One page with four views, so music keeps playing from one to the next and Back works.
+const PAGE = { menu: '', photos: 'myndir', videos: 'myndbond', music: 'tonlist' };
+const NAME = { menu: '', photos: 'Myndir', videos: 'Myndbönd', music: 'Tónlist' };
+let view = null;
+const scrolls = {};
+function route() {
+  let h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  const old = { photos: 'myndir', videos: 'myndbond', music: 'tonlist' };   // earlier links
+  if (old[h]) { h = old[h]; history.replaceState(null, '', '#' + h); }
+  const v = Object.keys(PAGE).find(k => PAGE[k] === h) || 'menu';
+  if (v === view) return;
+  if (view) scrolls[view] = scrollY;
+  view = v;
+  document.body.dataset.view = v;
+  document.title = v === 'menu' ? 'Ottó Tynes — myndir, myndbönd og tónlist' : NAME[v] + ' — Ottó Tynes';
+  const back = $('back');
+  if (v === 'menu') { back.href = '../'; back.textContent = 'Til baka'; }
+  else { back.href = '#'; back.textContent = '← Allt safnið'; }
+  window.scrollTo({ top: scrolls[v] || 0, behavior: 'instant' });
+  if (v !== 'menu' && !scrolls[v]) $(v).querySelector('h2')?.focus({ preventScroll: true });
+  if (v === 'photos') requestAnimationFrame(() => document.querySelectorAll('#groups .grid.mason').forEach(g => { if (colCount(g.clientWidth) !== g._cols) mason(g); }));
+}
+$('back').addEventListener('click', e => {
+  if (view === 'menu') return;
+  e.preventDefault();
+  // Back to the menu the way they came, if they came from it.
+  if (history.state && history.state.fromMenu) history.back();
+  else { history.pushState(null, '', location.pathname); route(); }
+});
+document.querySelectorAll('.card').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  history.pushState({ fromMenu: true }, '', a.getAttribute('href'));
+  route();
+}));
+addEventListener('popstate', route);
+addEventListener('hashchange', route);
+route();
+
+// The menu: each part of the collection as a card, with how much is in it.
+function coverImg(id) {
+  const img = new Image(); img.alt = ''; img.decoding = 'async';
+  img.onload = () => img.classList.add('ready');
+  img.onerror = () => { if (!img.dataset.retry) { img.dataset.retry = 1; setTimeout(() => { img.src = thumb(id, 500) + '-rj'; }, 3000); } };
+  img.src = thumb(id, 500) + '-rw';
+  return img;
+}
+let coverKey = '';
+function renderMenu(photos, videos, tracks) {
+  $('cphotos').hidden = !photos.length;
+  $('cvideos').hidden = !videos.length;
+  $('cmusic').hidden = !tracks.length;
+  $('cphotos').querySelector('.ccount').textContent = plural(photos.length, 'mynd', 'myndir');
+  $('cvideos').querySelector('.ccount').textContent = nVideos(videos.length);
+  const albums = albumList.filter(a => !a.other);
+  $('cmusic').querySelector('.ccount').textContent = plural(tracks.length, 'lag', 'lög') + (albums.length ? ' · ' + plural(albums.length, 'plata', 'plötur') : '');
+  const mc = $('cmusic').querySelector('.mcov');
+  mc.textContent = '';
+  for (const band of [...new Set(albums.map(a => a.band.split(' - ')[0].trim()))].slice(0, 4)) { const t = document.createElement('span'); t.textContent = band; mc.append(t); }
+  if (!mc.children.length) { const t = document.createElement('span'); t.textContent = tracks.slice(0, 4).map(f => f.name.replace(/\.[^.]+$/, '')).join(' · '); mc.append(t); }
+  // Four photos across his life, from the earliest to the latest (once the dates are in).
+  const pick = list => [0, 0.34, 0.67, 1].map(q => list[Math.round(q * (list.length - 1))]).filter((f, i, a) => f && a.indexOf(f) === i);
+  const four = photos.length >= 4 ? pick(Object.keys(photoInfo).length ? byTime(photos) : photos) : photos.slice(0, 4);
+  const v = videos[0];
+  const key = four.map(f => f.id).join() + '|' + (v ? v.id : '');
+  if (key !== coverKey) {
+    coverKey = key;
+    const q = $('cphotos').querySelector('.quad');
+    q.textContent = '';
+    for (const f of four) { const c = document.createElement('span'); c.append(coverImg(f.id)); q.append(c); }
+    const vc = $('cvideos').querySelector('.vcov');
+    vc.textContent = '';
+    if (v) vc.append(coverImg(v.id));
+  }
+  if (!Object.keys(photoInfo).length && photos.length >= 4) loadPhotoInfo()?.then(() => { if (Object.keys(photoInfo).length) renderMenu(allPhotos, allVideos, allTracks || []); });
+}
+
 // When the pages change, otto/version.json gets a new number; an open or cached page that is
 // older reloads itself (once per new version), at a moment when it won't interrupt anything.
 function checkVersion() {
