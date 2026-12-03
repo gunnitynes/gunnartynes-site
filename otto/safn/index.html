@@ -216,8 +216,11 @@
   .askgo:hover { background: #fff; }
   .askno { display: block; margin: 18px auto 0; font: 15px/1.4 var(--sans); color: #a39d93; background: none; border: 0; cursor: pointer; padding: 6px 10px; }
   .askno:hover { color: #e8e4dd; }
+  .askhint { font: 14px/1.4 var(--sans); color: #8a847a; margin: 22px 0 0; }
   #sbar { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; gap: 10px; opacity: 0; transition: opacity .6s; pointer-events: none; }
   #show.awake #sbar { opacity: 1; pointer-events: auto; }
+  /* No buttons over the photos: a tap or click ends the show (Esc too; space pauses). */
+  #sbar { display: none !important; }
   #sbar button { font: 15px/1 var(--sans); color: #d8d2c9; background: rgba(22,21,20,.78); border: 1px solid #3d3a36; padding: 12px 18px; border-radius: 3px; cursor: pointer; }
   #sbar button:hover { border-color: #6c675f; }
 
@@ -380,8 +383,7 @@
   body:not([data-view="music"]) #music { display: none; }
   #videos::before, #music::before { display: none; }
   section > h2:focus { outline: none; }
-  body[data-view="menu"] .add { margin-bottom: 26px; }
-  #menu #all { margin: 0 0 60px; }
+  #menu #all { margin: 64px 0 0; }
   #menu #all[hidden] { display: none; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px 22px; }
   .card[hidden] { display: none; }
@@ -406,9 +408,13 @@
   .mcov span { font: italic 400 20px/1.25 var(--serif); color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cname { display: block; text-align: center; font: 400 30px/1.1 var(--serif); margin: 16px 0 5px; }
   .ccount { display: block; text-align: center; font: 15px/1.4 var(--sans); color: var(--muted); }
-  /* Photos in time order: a quiet heading for each decade. */
-  #groups h3.dec { margin-top: 56px; }
-  #groups h3.dec:first-child { margin-top: 8px; }
+  /* On phones each card's name stands above its picture. */
+  @media (max-width: 600px) {
+    .card { display: flex; flex-direction: column; }
+    .card .cname { order: -1; margin: 0 0 14px; }
+    .card .ccount { margin-top: 10px; }
+    .cards { gap: 52px; }
+  }
   #porder { margin-bottom: 18px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -423,15 +429,15 @@
   <a class="add" id="back" href="../">Til baka</a>
 
   <div id="menu">
-    <section id="all" hidden>
-      <button class="alllink" id="allbtn" type="button">Sækja allt safnið</button>
-      <p id="allnote"></p>
-    </section>
     <nav class="cards" aria-label="Safnið">
       <a class="card" id="cphotos" href="#myndir" hidden><span class="ccover quad"></span><span class="cname">Myndir</span><span class="ccount"></span></a>
       <a class="card" id="cvideos" href="#myndbond" hidden><span class="ccover vcov"></span><span class="cname">Myndbönd</span><span class="ccount"></span></a>
       <a class="card" id="cmusic" href="#tonlist" hidden><span class="ccover mcov"></span><span class="cname">Tónlist</span><span class="ccount"></span></a>
     </nav>
+    <section id="all" hidden>
+      <button class="alllink" id="allbtn" type="button">Sækja allt safnið</button>
+      <p id="allnote"></p>
+    </section>
   </div>
 
   <p id="state">Sæki…</p>
@@ -502,6 +508,7 @@
       </div>
       <button type="button" class="askgo" id="askgo">Hefja sýningu</button>
       <button type="button" class="askno" id="askno">Hætta við</button>
+      <p class="askhint">Smelltu á mynd til að ljúka sýningunni.</p>
     </div>
   </div>
   <div id="sbar">
@@ -512,7 +519,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-03.0307';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-03.0950';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -1021,7 +1028,7 @@ audio.addEventListener('error', () => { if (audio.src && !audio.src.startsWith('
 let photoList = [];
 
 // Photos are shown newest first (as they arrived), or, if the visitor chooses, in time order:
-// oldest first, under a heading for each decade, using the dates in photos.json.
+// oldest first, using the dates in photos.json.
 let photoOrder = 'new', allPhotos = [], uploadList = [];
 try { photoOrder = sessionStorage.getItem('otto-porder') === 'time' ? 'time' : 'new'; } catch (e) {}
 $('porder').addEventListener('click', async e => {
@@ -1047,15 +1054,7 @@ function renderPhotos(photos) {
   uploadList = [...groups.values()].flat();
   const timed = photoOrder === 'time' && Object.keys(photoInfo).length;
   if (photoOrder === 'time' && !timed) loadPhotoInfo()?.then(() => { if (photoOrder === 'time' && Object.keys(photoInfo).length) renderPhotos(allPhotos); });
-  if (timed) {
-    groups = new Map();
-    for (const f of byTime(photos)) {
-      const y = yearOf(f);
-      const key = y ? Math.floor(y / 10) * 10 + '–' + (Math.floor(y / 10) * 10 + 9) : 'Ártal óþekkt';
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(f);
-    }
-  }
+  if (timed) groups = new Map([['', byTime(photos)]]);   // one run, oldest first, no headings
   $('porder').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (timed ? 'time' : 'new'))));
   photoList = [...groups.values()].flat();
   const wrap = $('groups');
@@ -1063,7 +1062,7 @@ function renderPhotos(photos) {
   let index = 0;
   for (const [name, list] of groups) {
     if (!list.length) continue;
-    if (name) { const h = document.createElement('h3'); h.textContent = timed ? name : name.split('/').pop(); if (timed) h.className = 'dec'; wrap.append(h); }
+    if (name) { const h = document.createElement('h3'); h.textContent = name.split('/').pop(); wrap.append(h); }
     const grid = document.createElement('div');
     grid.className = 'grid mason';
     wrap.append(grid);
@@ -1536,7 +1535,7 @@ $('smusic').onclick = e => {
   else if (!sPaused && trackList.length && (current < 0 || audio.paused)) toggle(current < 0 ? 0 : current);
 };
 SH.addEventListener('pointermove', e => { if (!sAsking && e.pointerType === 'mouse') wake(); });
-SH.addEventListener('pointerdown', e => { if (!sAsking && !e.target.closest('button')) wake(); });
+SH.addEventListener('click', e => { if (sOn && !sAsking && !e.target.closest('#sask')) stopShow(); });
 addEventListener('keydown', e => {
   if (!sOn) return;
   if (e.key === 'Escape') stopShow();
