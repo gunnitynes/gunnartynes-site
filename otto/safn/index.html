@@ -307,6 +307,34 @@
   .album:focus-visible { outline: 1px solid var(--mark); outline-offset: 3px; }
   .album .ab { font: 400 24px/1.15 var(--serif); }
   .album .am { font: 14px/1.3 var(--sans); color: var(--muted); margin-top: auto; }
+  /* Album covers: a square on every card; a quiet record outline where there is no cover yet. */
+  .album { padding: 0; gap: 0; overflow: hidden; min-height: 0; }
+  .album .acov { display: block; aspect-ratio: 1; background: #1f1e1c; position: relative; }
+  .album .acov img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
+  .album .acov img.ready { opacity: 1; }
+  .album .acov.none::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    border: 1px solid #3a3733; border-radius: 50%;
+  }
+  .album .acov.none::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 9%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    border: 1px solid #3a3733; border-radius: 50%;
+  }
+  .album .ab { padding: 14px 16px 0; font-size: 21px; }
+  .album .am { padding: 6px 16px 15px; }
+  .acover { display: block; width: min(260px, 70vw); aspect-ratio: 1; object-fit: cover; margin: 0 auto 22px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+  .acover[hidden] { display: none; }
+  .acbtn {
+    font: 14px/1.4 var(--sans); color: var(--muted); background: none; border: 0; cursor: pointer; padding: 6px 10px; margin-top: 10px;
+    text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: var(--faint);
+  }
+  .acbtn:hover { color: var(--ink); }
+  .acbtn:disabled { cursor: progress; }
+  .acnote { font: 14px/1.4 var(--sans); color: var(--muted); margin: 2px 0 0; min-height: 0; }
+  .acnote:empty { display: none; }
+  /* Off until the otto script with op 'cover' is deployed (Code.gs in gunnitynes/otto has it). */
+  .acbtn, .acnote { display: none !important; }
+  .acnote.bad { color: var(--bad, #c98b7c); }
   .albumhead { text-align: center; margin: -6px 0 26px; }
   .albumhead .back { font: 15px/1.4 var(--sans); color: var(--muted); background: none; border: 0; cursor: pointer; padding: 6px 10px; margin-bottom: 14px; }
   .albumhead .back:hover { color: var(--ink); }
@@ -469,8 +497,12 @@
     <div class="albums" id="albums" hidden></div>
     <div class="albumhead" id="albumhead" hidden>
       <button type="button" class="back" id="albumback">← Allar plötur</button>
+      <img class="acover" id="acover" alt="" hidden>
       <p class="aname" id="aname"></p>
       <p class="ayear" id="ayear"></p>
+      <button type="button" class="acbtn" id="acbtn">Bæta við umslagi</button>
+      <input type="file" id="acfile" accept="image/*" hidden>
+      <p class="acnote" id="acnote" role="status"></p>
       <div class="ainfo" id="ainfo"></div>
     </div>
     <datalist id="bandlist"></datalist>
@@ -518,7 +550,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-03.1002';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-03.1039';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -709,6 +741,53 @@ const ICON_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9
 const ICON_PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor"/></svg>';
 
 let allTracks = [], albumList = [], albumInfo = {}, playingId = null, mview = 'all';
+// Album covers, by album (band and year, as the album list groups them).
+const COVERS = {
+  'formaika|1991': 'covers/formaika.jpg',
+  'íslenskir tónar - af safnplötunni icerave (alsæla)|1992': 'covers/alsaela.jpg',
+  'íslenskir tónar - af safnplötunni núll & nix|1993': 'covers/null-og-nix.jpg',
+};
+// A cover someone chose on this page (kept in Drive) comes before these.
+const coverOf = a => {
+  const id = albumInfo[a.key] && albumInfo[a.key].cover;
+  if (id) return thumb(id, 800);
+  return COVERS[a.key] ? COVERS[a.key] + '?v=' + BUILD : '';
+};
+let openAlbumObj = null;
+// Anyone can add or change an album's cover. The picture is made smaller here first
+// (at most 1200 px, JPEG), so even a big phone photo is sent quickly.
+$('acbtn').onclick = () => $('acfile').click();
+$('acfile').onchange = async () => {
+  const file = $('acfile').files[0], a = openAlbumObj;
+  $('acfile').value = '';
+  if (!file || !a) return;
+  const say = (t, bad) => { $('acnote').textContent = t; $('acnote').classList.toggle('bad', !!bad); };
+  let blob;
+  try {
+    const url = URL.createObjectURL(file);
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9));
+    if (!blob) throw new Error('no blob');
+  } catch (e) { say('Ekki tókst að lesa myndina. Prófaðu JPEG eða PNG mynd.', true); return; }
+  $('acbtn').disabled = true; say('Vista umslag…');
+  try {
+    const data = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+    const band = a.band, year = a.year || '';
+    const j = await fetch(API, { method: 'POST', body: JSON.stringify({ op: 'cover', band, year, data }) }).then(r => r.json());
+    if (!j.ok) throw new Error(j.error);
+    albumInfo[a.key] = Object.assign({ members: [], place: '' }, albumInfo[a.key], { cover: j.id });
+    $('acover').src = URL.createObjectURL(blob);   // show it at once; Drive's copy takes a moment
+    $('acover').hidden = false;
+    $('acbtn').textContent = 'Skipta um umslag';
+    say('Umslagið er komið.');
+  } catch (e) { say('Ekki tókst að vista umslagið. Reyndu aftur.', true); }
+  $('acbtn').disabled = false;
+};
 const OTHER = 'Ottó Tynes';   // songs nobody has given an album yet
 
 function renderTracks(tracks) {
@@ -768,7 +847,10 @@ function showView(v) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'album' + (a.other ? ' other' : '');
-      b.innerHTML = '<span class="ab"></span><span class="am"></span>';
+      b.innerHTML = '<span class="acov"></span><span class="ab"></span><span class="am"></span>';
+      const cv = b.querySelector('.acov'), src = coverOf(a);
+      if (src) { const im = new Image(); im.alt = ''; im.onload = () => im.classList.add('ready'); im.src = src; cv.append(im); }
+      else cv.classList.add('none');
       b.querySelector('.ab').textContent = a.band;
       const n = a.songs.length;
       b.querySelector('.am').textContent = [a.year, `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'lag' : 'lög'}`].filter(Boolean).join(' · ');
@@ -802,6 +884,12 @@ function openAlbum(a, stay) {
   }
   $('albums').hidden = true;
   $('albumhead').hidden = false;
+  const src = coverOf(a);
+  openAlbumObj = a;
+  $('acbtn').textContent = src ? 'Skipta um umslag' : 'Bæta við umslagi';
+  $('acnote').textContent = '';
+  $('acover').hidden = !src;
+  if (src) $('acover').src = src; else $('acover').removeAttribute('src');
   $('aname').textContent = a.band;
   $('ayear').textContent = a.year || '';
   $('ayear').hidden = !a.year;
@@ -913,8 +1001,9 @@ function openEditor(o) {
       if (infoChanged) {
         const move = wholeAlbum && oldKey !== newKey;
         await send(Object.assign({ op: 'album', band, year, members: members.join('\n'), place }, move ? { oldBand: f0.band, oldYear: f0.year || '' } : {}));
+        const cover = (albumInfo[newKey] || {}).cover || (move && (albumInfo[oldKey] || {}).cover) || '';
         if (move) delete albumInfo[oldKey];
-        if (members.length || place) albumInfo[newKey] = { members, place }; else delete albumInfo[newKey];
+        if (members.length || place || cover) albumInfo[newKey] = Object.assign({ members, place }, cover ? { cover } : {}); else delete albumInfo[newKey];
       }
     } catch (err) {
       btn.disabled = false; say('Ekki tókst að vista. Reyndu aftur.', true); return;
