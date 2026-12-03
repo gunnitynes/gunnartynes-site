@@ -307,7 +307,6 @@
   .album:focus-visible { outline: 1px solid var(--mark); outline-offset: 3px; }
   .album .ab { font: 400 24px/1.15 var(--serif); }
   .album .am { font: 14px/1.3 var(--sans); color: var(--muted); margin-top: auto; }
-  .album.other .ab { color: var(--muted); }
   .albumhead { text-align: center; margin: -6px 0 26px; }
   .albumhead .back { font: 15px/1.4 var(--sans); color: var(--muted); background: none; border: 0; cursor: pointer; padding: 6px 10px; margin-bottom: 14px; }
   .albumhead .back:hover { color: var(--ink); }
@@ -465,7 +464,7 @@
   <section id="music" hidden>
     <h2 tabindex="-1">Tónlist</h2>
     <div class="mview" id="mview" role="group" aria-label="Sýna tónlist" hidden>
-      <button type="button" data-v="all">Öll lög</button><button type="button" data-v="albums">Plötur</button>
+      <button type="button" data-v="albums">Plötur</button><button type="button" data-v="all">Öll lög</button>
     </div>
     <div class="albums" id="albums" hidden></div>
     <div class="albumhead" id="albumhead" hidden>
@@ -519,7 +518,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-03.0959';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-03.1002';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -710,7 +709,7 @@ const ICON_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9
 const ICON_PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor"/></svg>';
 
 let allTracks = [], albumList = [], albumInfo = {}, playingId = null, mview = 'all';
-const OTHER = 'Önnur lög';
+const OTHER = 'Ottó Tynes';   // songs nobody has given an album yet
 
 function renderTracks(tracks) {
   allTracks = tracks;
@@ -718,7 +717,10 @@ function renderTracks(tracks) {
   // Have the first song ready by the time anyone presses play.
   setTimeout(() => { if (location.hostname !== 'gunnartynes.com' && tracks[0].size <= BIG_AUDIO) fetchTrack(tracks[0]); }, 1200);
   groupAlbums();
-  try { mview = !$('mview').hidden && localStorage.getItem('otto-mview') === 'albums' ? 'albums' : 'all'; } catch (e) {}
+  // Albums first, unless this visitor chose all songs (key renamed so everyone starts on albums once).
+  let chose = null;
+  try { chose = localStorage.getItem('otto-mview-2'); } catch (e) {}
+  mview = !$('mview').hidden && chose !== 'all' ? 'albums' : 'all';
   showView(mview);
 }
 
@@ -727,11 +729,12 @@ let openKey = null;
 
 function groupAlbums() {
   const tracks = allTracks;
-  // Albums: songs that share a band and year. Songs without a band go under "Önnur lög", last.
+  // Albums: songs that share a band and year. Songs without a band go under "Ottó Tynes", last,
+  // until someone gives them their own band and year.
   const byKey = new Map();
   for (const f of tracks) {
-    const key = albumKey(f);
-    if (!byKey.has(key)) byKey.set(key, { key, band: f.band || OTHER, year: f.band ? f.year || '' : '', other: !f.band, songs: [] });
+    const key = f.band ? albumKey(f) : albumKey({ band: OTHER });   // no information yet: Ottó Tynes
+    if (!byKey.has(key)) byKey.set(key, { key, band: f.band || OTHER, year: f.band ? f.year || '' : '', other: false, songs: [] });
     byKey.get(key).songs.push(f);
   }
   albumList = [...byKey.values()].sort((a, b) => (a.other - b.other) || ((a.year || '9999') < (b.year || '9999') ? -1 : (a.year || '9999') > (b.year || '9999') ? 1 : 0) || a.band.localeCompare(b.band, 'is'));
@@ -745,7 +748,7 @@ function groupAlbums() {
 $('mview').addEventListener('click', e => {
   const v = e.target.closest('button')?.dataset.v;
   if (!v) return;
-  try { localStorage.setItem('otto-mview', v); } catch (err) {}
+  try { localStorage.setItem('otto-mview-2', v); } catch (err) {}
   showView(v);
 });
 $('albumback').onclick = () => { showView('albums'); $('music').scrollIntoView({ block: 'start' }); };
