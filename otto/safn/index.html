@@ -559,7 +559,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-04.0146';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-04.0200';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -1128,7 +1128,13 @@ audio.addEventListener('ended', () => {
   else if (sOn && sMusic) toggle(0);   // the slideshow keeps the music going
   else paint();
 });
-audio.addEventListener('error', () => { if (audio.src && !audio.src.startsWith('data:')) setTime(current, 'Ekki hægt að spila'); });
+audio.addEventListener('error', () => {
+  if (!audio.src || audio.src.startsWith('data:')) return;
+  setTime(current, 'Ekki hægt að spila');
+  // During the slideshow a song that won't play is skipped, so the music keeps going.
+  const at = current;
+  if (sOn && sMusic && trackList.length > 1) setTimeout(() => { if (sOn && sMusic && !sPaused && current === at) toggle((at + 1) % trackList.length); }, 2000);
+});
 
 // ---- photos -------------------------------------------------------------
 let photoList = [];
@@ -1579,7 +1585,13 @@ function stopShow() {
   if (!audio.paused) audio.pause();
   $('showbtn').focus();
 }
-function keepAwake() { navigator.wakeLock?.request('screen').then(l => { sLock = l; }).catch(() => {}); }
+// The screen stays on while the show runs; if the system lets go of that, ask again.
+function keepAwake() {
+  navigator.wakeLock?.request('screen').then(l => {
+    sLock = l;
+    l.addEventListener('release', () => { if (sOn && sLock === l && document.visibilityState === 'visible') setTimeout(keepAwake, 1000); });
+  }).catch(() => {});
+}
 function sStep(d) {
   clearTimeout(sTimer);
   // The show goes round until it is stopped. In random order each new round is shuffled
@@ -1614,6 +1626,7 @@ function sStep(d) {
     };
     (pic.decode ? pic.decode() : Promise.resolve()).then(go, go);
     if (sList.length > 1) { const n = sList[(sAt + 1) % sList.length]; new Image().src = slideSrc(n); }   // the next one, ready
+    clearTimeout(sTimer);
     if (!sPaused) sTimer = setTimeout(() => sStep(1), SHOW_MS);
   };
   // Google's image server now and then turns a request down; ask once more in another form
@@ -1621,8 +1634,15 @@ function sStep(d) {
   im.onerror = () => {
     if (tok !== sTok || !sOn) return;
     if (!im.dataset.retry) { im.dataset.retry = 1; setTimeout(() => { if (tok === sTok) im.src = slideSrc(f, '-rj'); }, 400); return; }
-    if (++sFails < sList.length) sStep(d < 0 ? -1 : 1);
+    // Skip to the next photo. If every photo fails in a row (the connection is gone), keep
+    // trying more slowly, so the show comes back by itself when the connection does.
+    ++sFails;
+    const wait = sFails < sList.length ? 0 : Math.min(60000, 5000 * (sFails - sList.length + 1));
+    clearTimeout(sTimer);
+    sTimer = setTimeout(() => { if (sOn && tok === sTok) sStep(d < 0 ? -1 : 1); }, wait);
   };
+  // A request that never answers must not stop the show either: move on after a while.
+  sTimer = setTimeout(() => { if (sOn && tok === sTok && !sPaused) sStep(d < 0 ? -1 : 1); }, SHOW_MS + 20000);
   im.src = slideSrc(f);
 }
 // Fit the whole photo inside the screen with a margin around it, and never blow a small
