@@ -343,8 +343,6 @@
   .acbtn:disabled { cursor: progress; }
   .acnote { font: 14px/1.4 var(--sans); color: var(--muted); margin: 2px 0 0; min-height: 0; }
   .acnote:empty { display: none; }
-  /* Off until the otto script with op 'cover' is deployed (Code.gs in gunnitynes/otto has it). */
-  .acbtn, .acnote { display: none !important; }
   .acnote.bad { color: var(--bad, #c98b7c); }
   .albumhead { text-align: center; margin: -6px 0 26px; }
   .albumhead .back { font: 15px/1.4 var(--sans); color: var(--muted); background: none; border: 0; cursor: pointer; padding: 6px 10px; margin-bottom: 14px; }
@@ -561,13 +559,17 @@
 </div>
 
 <script>
-const BUILD = '2026-12-04.0135';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-04.0146';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
 // image server (a resized JPEG, also for HEIC and camera raw). Music comes through the otto
 // script, because Drive refuses direct audio requests from other websites.
-const thumb = (id, w) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
+// Google tells browsers to keep each picture for a day under the same address, so a photo that
+// is replaced on Drive (same file, new content) would keep showing the old copy. The file's size
+// goes into the address: a changed file gets a new address and every browser fetches it fresh.
+const VER = new Map();
+const thumb = (id, w, form = '') => `https://lh3.googleusercontent.com/d/${id}=w${w}${form}` + (VER.has(id) ? `?v=${VER.get(id)}` : '');
 const original = id => `https://drive.usercontent.google.com/download?id=${id}&export=download`;
 // Grid pictures are asked for at the size they are shown (sharp on retina, never more), as WebP.
 let GRID_W = 900;
@@ -578,7 +580,7 @@ function gridWidth() {
   const w = Math.ceil(((W - (n - 1) * 14) / n) * z * Math.min(2, devicePixelRatio || 1) / 100) * 100;
   return w >= 300 ? Math.min(1200, w) : 900;   // no width to go by (a hidden window): the old size
 }
-const gridSrc = id => thumb(id, GRID_W) + '-rw';
+const gridSrc = id => thumb(id, GRID_W, '-rw');
 
 const IMG = /\.(jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?|dng|cr2|cr3|nef|arw|raf|orf|rw2)$/i;
 const AUD = /\.(mp3|m4a|wav|aiff?|flac|ogg|oga|opus|aac)$/i;
@@ -597,7 +599,7 @@ load();
 // the fresh list is fetched meanwhile and only applied if something changed.
 const CACHE_KEY = 'otto-list-1';   // change only if the saved list's shape changes
 let shownSig = '';
-const sigOf = j => JSON.stringify([j.files.map(f => [f.id, f.name, f.path, f.band || '', f.year || '']), j.albums || {}]);
+const sigOf = j => JSON.stringify([j.files.map(f => [f.id, f.name, f.path, f.band || '', f.year || '', f.size || 0]), j.albums || {}]);
 
 async function load() {
   await 0;   // let the rest of the page's script finish setting up first
@@ -643,6 +645,7 @@ function apply(j) {
   }
   const keepAlbum = openKey;
   albumInfo = j.albums || {};
+  for (const f of j.files) if (f.size) VER.set(f.id, f.size);
   seen = shownIds;
   const fresh = seen ? j.files.filter(f => !seen.has(f.id)) : [];
   render(j.files);
@@ -1295,7 +1298,7 @@ function makeTile(f, video) {
   img.onerror = () => {
     if (img.dataset.retry) { b.classList.add('noimg'); img.remove(); return; }
     img.dataset.retry = 1;
-    setTimeout(() => { img.src = thumb(f.id, GRID_W) + '-rj'; }, 4000);
+    setTimeout(() => { img.src = thumb(f.id, GRID_W, '-rj'); }, 4000);
   };
   b.prepend(img);
   return b;
@@ -1455,7 +1458,7 @@ addEventListener('resize', () => { if (Z.s > 1) { clampZ(); applyZ(); } });
 let SHOW_MS = 8000;
 let sOn = false, sAt = -1, sTimer = 0, sPaused = false, sMusic = false, sLayer = 0, sLock = null, sIdle = 0, sTok = 0, sFull = false, sFails = 0;
 const SH = $('show');
-const slideSrc = f => thumb(f.id, Math.min(2400, Math.ceil(Math.max(screen.width, screen.height) * Math.min(2, devicePixelRatio || 1) / 100) * 100));
+const slideSrc = (f, form = '') => thumb(f.id, Math.min(2400, Math.ceil(Math.max(screen.width, screen.height) * Math.min(2, devicePixelRatio || 1) / 100) * 100), form);
 
 // ---- slideshow order ----------------------------------------------------------
 // photos.json holds, for each photo, the year it was taken (from the camera, or judged from the
@@ -1617,7 +1620,7 @@ function sStep(d) {
   // before skipping the photo.
   im.onerror = () => {
     if (tok !== sTok || !sOn) return;
-    if (!im.dataset.retry) { im.dataset.retry = 1; setTimeout(() => { if (tok === sTok) im.src = slideSrc(f) + '-rj'; }, 400); return; }
+    if (!im.dataset.retry) { im.dataset.retry = 1; setTimeout(() => { if (tok === sTok) im.src = slideSrc(f, '-rj'); }, 400); return; }
     if (++sFails < sList.length) sStep(d < 0 ? -1 : 1);
   };
   im.src = slideSrc(f);
@@ -1776,8 +1779,8 @@ route();
 function coverImg(id) {
   const img = new Image(); img.alt = ''; img.decoding = 'async';
   img.onload = () => img.classList.add('ready');
-  img.onerror = () => { if (!img.dataset.retry) { img.dataset.retry = 1; setTimeout(() => { img.src = thumb(id, 500) + '-rj'; }, 3000); } };
-  img.src = thumb(id, 500) + '-rw';
+  img.onerror = () => { if (!img.dataset.retry) { img.dataset.retry = 1; setTimeout(() => { img.src = thumb(id, 500, '-rj'); }, 3000); } };
+  img.src = thumb(id, 500, '-rw');
   return img;
 }
 let coverKey = '';
