@@ -559,7 +559,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-04.0200';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-04.0238';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 // Files are shared "anyone with the link can view". Pictures come straight from Google's
@@ -1537,6 +1537,8 @@ function startShow() {
   SHOW_MS = sec * 1000;
   try { sOrder = localStorage.getItem('otto-show-order') || 'time'; } catch (e) {}
   loadPhotoInfo();
+  // Music for the show: the songs on screen, or else every song in the collection.
+  if (!trackList.length && (allTracks || []).length) { trackList = allTracks.slice(); current = -1; }
   $('askmq').hidden = $('askmusic').hidden = !trackList.length;
   paintAsk();
   $('askgo').focus();
