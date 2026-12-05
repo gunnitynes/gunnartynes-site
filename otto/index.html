@@ -162,16 +162,50 @@
   .mi-save:hover { border-color: var(--ink); background: var(--hover); }
   .mi-note { font: 14px/1.45 var(--sans); color: var(--muted); margin: 10px 0 0; min-height: 1.45em; }
   .mi-note.bad { color: var(--bad); }
-  /* Email first: a code is sent, and once it is typed in, uploading opens. */
-  #gate { padding: 26px 24px 22px; background: var(--box); border: 1px solid var(--line); border-radius: 3px; }
-  #gate .g-head { font: 500 19px/1.35 var(--sans); margin: 0 0 6px; }
-  #gate .g-sub { font: 15px/1.5 var(--sans); color: var(--muted); margin: 0 0 18px; }
-  #gate .g-sent { font: 15px/1.5 var(--sans); margin: 0 0 14px; }
-  #gate .g-sent b { font-weight: 500; overflow-wrap: anywhere; }
-  #gate .g-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
-  #gate .mi-row input { font-size: 18px; }
-  #gate #gcode { letter-spacing: .3em; font-variant-numeric: tabular-nums; }
-  .g-link { font: 14px/1.4 var(--sans); color: var(--muted); background: none; border: 0; padding: 14px 0 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); }
+  /* Email first: a quiet welcome, then the code. Same box as the upload area it stands in for. */
+  #gate {
+    background: var(--box); border: 1px solid var(--line); border-radius: 2px;
+    padding: 44px clamp(22px, 6vw, 48px) 34px; text-align: center;
+    animation: fade .8s ease both;
+  }
+  #gate .g-icon { width: 30px; height: 30px; color: var(--muted); margin: 0 auto 18px; display: block; }
+  #gate .g-title { font: 400 clamp(26px, 6vw, 31px)/1.2 var(--serif); margin: 0 0 12px; letter-spacing: .005em; }
+  #gate .g-text { font: 16px/1.6 var(--sans); color: var(--muted); margin: 0 auto 26px; max-width: 26em; text-wrap: pretty; }
+  #gate .g-text b { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+  .g-steps { display: flex; justify-content: center; gap: 0; list-style: none; padding: 0; margin: 0 0 30px; }
+  .g-steps li {
+    display: flex; align-items: center; gap: 8px; border: 0; padding: 0;
+    font: 13px/1 var(--sans); letter-spacing: .06em; color: var(--faint);
+  }
+  .g-steps li + li::before { content: ""; width: 28px; height: 1px; background: var(--line); margin: 0 12px; }
+  .g-steps li i {
+    font-style: normal; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  .g-steps li.on { color: var(--ink); }
+  .g-steps li.on i { border-color: var(--mark); background: var(--mark); color: var(--bg); }
+  .g-steps li.done { color: var(--muted); }
+  .g-steps li.done i { border-color: var(--mark); color: var(--mark); }
+  .g-steps li { white-space: nowrap; }
+  @media (max-width: 420px) { .g-steps li + li::before { width: 10px; margin: 0 7px; } .g-steps li { font-size: 12px; letter-spacing: .02em; gap: 6px; } }
+  #gate form { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  #gate input {
+    font: 19px/1.3 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 3px; padding: 14px 16px; width: 100%; max-width: 380px; text-align: center;
+  }
+  #gate input::placeholder { color: var(--faint); }
+  #gate input:focus { outline: none; border-color: var(--mark); }
+  #gate #gcode { max-width: 230px; font-size: 30px; letter-spacing: .38em; padding: 12px 0 12px .38em; font-variant-numeric: tabular-nums; }
+  .g-go {
+    font: 500 16px/1 var(--sans); color: var(--bg); background: var(--ink); border: 1px solid var(--ink);
+    border-radius: 999px; padding: 15px 30px; cursor: pointer; min-width: 200px; transition: opacity .3s;
+  }
+  .g-go:hover { opacity: .86; }
+  .g-go:disabled { opacity: .5; cursor: progress; }
+  #gnote { font: 15px/1.5 var(--sans); color: var(--muted); margin: 16px 0 0; min-height: 1.5em; }
+  #gnote.bad { color: var(--bad); }
+  .g-fine { font: 13.5px/1.55 var(--sans); color: var(--faint); margin: 22px auto 0; max-width: 28em; text-wrap: pretty; }
+  .g-link { font: 14px/1.4 var(--sans); color: var(--muted); background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); }
   .g-link:hover { color: var(--ink); }
   #who { font: 14px/1.4 var(--sans); color: var(--muted); text-align: center; margin: 12px 0 0; }
   #who .g-link { padding: 0; margin-left: 6px; }
@@ -187,20 +221,28 @@
   </header>
 
   <section id="gate" hidden>
+    <svg class="g-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>
+    </svg>
+    <h2 class="g-title" id="gtitle">Áður en þú sendir inn</h2>
+    <ol class="g-steps" aria-label="Skref">
+      <li class="on" id="gs1"><i>1</i>Netfang</li>
+      <li id="gs2"><i>2</i>Kóði</li>
+      <li id="gs3"><i>3</i>Senda inn</li>
+    </ol>
     <form id="gstep1" novalidate>
-      <p class="g-head">Fyrst netfangið þitt</p>
-      <p class="g-sub">Við sendum þér kóða í tölvupósti áður en þú getur sent inn. Netfangið er geymt með því sem þú sendir og er ekki birt.</p>
-      <div class="mi-row"><label class="band">Netfang<input type="email" id="gemail" autocomplete="email" inputmode="email" maxlength="200" required></label></div>
-      <button type="submit" class="mi-save" id="gsend">Senda kóða</button>
+      <p class="g-text">Við biðjum alla sem senda inn myndir, myndbönd eða tónlist að staðfesta netfangið sitt. Þú færð sex stafa kóða í tölvupósti og þetta tekur aðeins augnablik.</p>
+      <input type="email" id="gemail" autocomplete="email" inputmode="email" maxlength="200" placeholder="netfangið þitt" aria-label="Netfang" required>
+      <button type="submit" class="g-go" id="gsend">Senda mér kóða</button>
     </form>
     <form id="gstep2" novalidate hidden>
-      <p class="g-head">Sláðu inn kóðann</p>
-      <p class="g-sent">Kóði var sendur á <b id="gto"></b>. Hann gildir í 15 mínútur. Athugaðu ruslpóstinn ef hann birtist ekki.</p>
-      <div class="mi-row"><label class="year" style="flex-basis:170px">Kóði<input type="text" id="gcode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label></div>
-      <div class="g-actions"><button type="submit" class="mi-save" id="gok">Staðfesta</button></div>
-      <button type="button" class="g-link" id="gagain">Senda nýjan kóða eða nota annað netfang</button>
+      <p class="g-text">Kóðinn var sendur á <b id="gto"></b>. Sláðu hann inn hér. Hann gildir í 15 mínútur.</p>
+      <input type="text" id="gcode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="······" aria-label="Kóði" required>
+      <button type="submit" class="g-go" id="gok">Staðfesta</button>
+      <button type="button" class="g-link" id="gagain">Kom enginn póstur? Athugaðu ruslpóstinn, eða sendu nýjan kóða</button>
     </form>
-    <p class="mi-note" id="gnote" aria-live="polite"></p>
+    <p id="gnote" aria-live="polite"></p>
+    <p class="g-fine">Netfangið er geymt með því sem þú sendir inn en aldrei birt. Staðfestingin gildir í 30 daga í þessum vafra.</p>
   </section>
 
   <div id="drop" tabindex="0" role="button" aria-label="Veldu myndir, myndbönd eða tónlist til að hlaða upp">
@@ -228,7 +270,7 @@
 
 <script>
 // The Apps Script web app URL (ends in /exec).
-const BUILD = '2026-12-05.0036';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-05.0052';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 const SINGLE = 2 * 1024 * 1024;         // small files go in one request through the otto script
@@ -277,7 +319,7 @@ $g('gstep1').addEventListener('submit', async e => {
   if (!j.ok && j.error !== 'wait') { gateNote(GATE_ERR[j.error] || 'Tókst ekki að senda kóðann. Reyndu aftur.', true); return; }
   gateNote(j.ok ? '' : GATE_ERR.wait);
   $g('gto').textContent = email.toLowerCase();
-  $g('gstep1').hidden = true; $g('gstep2').hidden = false;
+  $g('gstep1').hidden = true; $g('gstep2').hidden = false; step(2);
   $g('gcode').value = ''; $g('gcode').focus();
 });
 $g('gcode').addEventListener('input', () => { if ($g('gcode').value.replace(/\D/g, '').length === 6) $g('gstep2').requestSubmit(); });
@@ -290,11 +332,12 @@ $g('gstep2').addEventListener('submit', async e => {
   if (!j.ok) { gateNote(GATE_ERR[j.error] || 'Tókst ekki. Reyndu aftur.', true); $g('gcode').select(); return; }
   PASS = { pass: j.pass, email: j.email, exp: Date.now() + 29 * 864e5 };
   try { localStorage.setItem('otto-pass', JSON.stringify(PASS)); } catch (e) {}
-  gateNote(''); $g('gstep2').hidden = true; $g('gstep1').hidden = false;
+  gateNote(''); $g('gstep2').hidden = true; $g('gstep1').hidden = false; step(1);
   showGate();
   if (held.length) add(held.splice(0));
 });
-$g('gagain').onclick = () => { $g('gstep2').hidden = true; $g('gstep1').hidden = false; gateNote(''); $g('gemail').focus(); };
+$g('gagain').onclick = () => { $g('gstep2').hidden = true; $g('gstep1').hidden = false; step(1); gateNote(''); $g('gemail').focus(); };
+function step(n) { [1, 2, 3].forEach(k => { const li = $g('gs' + k); li.classList.toggle('on', k === n); li.classList.toggle('done', k < n); }); }
 $g('gswitch').onclick = () => { forget(); $g('gemail').value = ''; $g('gemail').focus(); };
 showGate();
 
