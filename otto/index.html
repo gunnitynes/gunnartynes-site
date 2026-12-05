@@ -162,6 +162,20 @@
   .mi-save:hover { border-color: var(--ink); background: var(--hover); }
   .mi-note { font: 14px/1.45 var(--sans); color: var(--muted); margin: 10px 0 0; min-height: 1.45em; }
   .mi-note.bad { color: var(--bad); }
+  /* Email first: a code is sent, and once it is typed in, uploading opens. */
+  #gate { padding: 26px 24px 22px; background: var(--box); border: 1px solid var(--line); border-radius: 3px; }
+  #gate .g-head { font: 500 19px/1.35 var(--sans); margin: 0 0 6px; }
+  #gate .g-sub { font: 15px/1.5 var(--sans); color: var(--muted); margin: 0 0 18px; }
+  #gate .g-sent { font: 15px/1.5 var(--sans); margin: 0 0 14px; }
+  #gate .g-sent b { font-weight: 500; overflow-wrap: anywhere; }
+  #gate .g-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  #gate .mi-row input { font-size: 18px; }
+  #gate #gcode { letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+  .g-link { font: 14px/1.4 var(--sans); color: var(--muted); background: none; border: 0; padding: 14px 0 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); }
+  .g-link:hover { color: var(--ink); }
+  #who { font: 14px/1.4 var(--sans); color: var(--muted); text-align: center; margin: 12px 0 0; }
+  #who .g-link { padding: 0; margin-left: 6px; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -172,6 +186,23 @@
     <hr class="rule">
   </header>
 
+  <section id="gate" hidden>
+    <form id="gstep1" novalidate>
+      <p class="g-head">Fyrst netfangið þitt</p>
+      <p class="g-sub">Við sendum þér kóða í tölvupósti áður en þú getur sent inn. Netfangið er geymt með því sem þú sendir og er ekki birt.</p>
+      <div class="mi-row"><label class="band">Netfang<input type="email" id="gemail" autocomplete="email" inputmode="email" maxlength="200" required></label></div>
+      <button type="submit" class="mi-save" id="gsend">Senda kóða</button>
+    </form>
+    <form id="gstep2" novalidate hidden>
+      <p class="g-head">Sláðu inn kóðann</p>
+      <p class="g-sent">Kóði var sendur á <b id="gto"></b>. Hann gildir í 15 mínútur. Athugaðu ruslpóstinn ef hann birtist ekki.</p>
+      <div class="mi-row"><label class="year" style="flex-basis:170px">Kóði<input type="text" id="gcode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label></div>
+      <div class="g-actions"><button type="submit" class="mi-save" id="gok">Staðfesta</button></div>
+      <button type="button" class="g-link" id="gagain">Senda nýjan kóða eða nota annað netfang</button>
+    </form>
+    <p class="mi-note" id="gnote" aria-live="polite"></p>
+  </section>
+
   <div id="drop" tabindex="0" role="button" aria-label="Veldu myndir, myndbönd eða tónlist til að hlaða upp">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
@@ -179,6 +210,8 @@
     <div class="big">Dragðu hingað til að hlaða upp</div>
     <div class="small">eða smelltu til að velja</div>
   </div>
+
+  <p id="who" hidden>Sent inn sem <span id="whoname"></span><button type="button" class="g-link" id="gswitch">Annað netfang</button></p>
 
   <a class="view" href="safn/">Skoða hvað er komið</a>
 
@@ -195,7 +228,7 @@
 
 <script>
 // The Apps Script web app URL (ends in /exec).
-const BUILD = '2026-12-04.0238';   // bump together with /otto/version.json (otto/bump.sh)
+const BUILD = '2026-12-05.0036';   // bump together with /otto/version.json (otto/bump.sh)
 const API = "https://script.google.com/macros/s/AKfycbyTuR0xoFTD3sFmkqfRcNg34-znVrCOiyJQjUrx29rQlb9eYOLwv_k2klQUX8SOoQp1/exec";
 
 const SINGLE = 2 * 1024 * 1024;         // small files go in one request through the otto script
@@ -203,6 +236,67 @@ const PIECE = 16 * 1024 * 1024;         // bigger ones go straight to Google Dri
 const MAX_BYTES = 5 * 1024 * 1024 * 1024;
 const PARALLEL = 4;
 const IMAGE_EXT = /\.(jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?|dng|cr2|cr3|nef|arw|raf|orf|rw2|mp3|m4a|wav|aiff?|flac|ogg|oga|opus|aac|mp4|mov|m4v|3gp|avi|mkv|webm|mts|m2ts)$/i;
+
+// ---- email first ---------------------------------------------------------
+// The otto script emails a code; once it is typed in, the script gives a pass that this
+// browser keeps for 30 days and sends with every upload.
+let PASS = null;
+try { PASS = JSON.parse(localStorage.getItem('otto-pass') || 'null'); } catch (e) {}
+if (PASS && !(PASS.exp > Date.now() + 60000)) PASS = null;
+const held = [];                 // files chosen before the address was confirmed
+const $g = id => document.getElementById(id);
+function gateNote(text, bad) { const n = $g('gnote'); n.textContent = text || ''; n.classList.toggle('bad', !!bad); }
+function showGate() {
+  const on = !PASS;
+  $g('gate').hidden = !on; $g('drop').hidden = on; $g('who').hidden = on;
+  if (!on) $g('whoname').textContent = PASS.email;
+}
+function forget() { PASS = null; try { localStorage.removeItem('otto-pass'); } catch (e) {} showGate(); }
+const GATE_ERR = {
+  email: 'Þetta lítur ekki út eins og netfang.',
+  wait: 'Kóði var sendur rétt í þessu. Bíddu í mínútu áður en þú biður um annan.',
+  many: 'Of margir kóðar á stuttum tíma. Reyndu aftur eftir klukkutíma.',
+  busy: 'Ekki er hægt að senda fleiri kóða í dag. Reyndu aftur á morgun.',
+  code: 'Kóðinn passar ekki. Athugaðu hann og reyndu aftur.',
+  expired: 'Kóðinn er útrunninn. Biddu um nýjan.'
+};
+async function gatePost(body, btn) {
+  btn.disabled = true;
+  try {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'net' }; }
+  finally { btn.disabled = false; }
+}
+$g('gstep1').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $g('gemail').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { gateNote(GATE_ERR.email, true); $g('gemail').focus(); return; }
+  gateNote('Sendi kóða…');
+  const j = await gatePost({ op: 'code', email }, $g('gsend'));
+  if (!j.ok && j.error !== 'wait') { gateNote(GATE_ERR[j.error] || 'Tókst ekki að senda kóðann. Reyndu aftur.', true); return; }
+  gateNote(j.ok ? '' : GATE_ERR.wait);
+  $g('gto').textContent = email.toLowerCase();
+  $g('gstep1').hidden = true; $g('gstep2').hidden = false;
+  $g('gcode').value = ''; $g('gcode').focus();
+});
+$g('gcode').addEventListener('input', () => { if ($g('gcode').value.replace(/\D/g, '').length === 6) $g('gstep2').requestSubmit(); });
+$g('gstep2').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = $g('gcode').value.replace(/\D/g, '');
+  if (code.length !== 6) { gateNote('Kóðinn er sex tölustafir.', true); return; }
+  gateNote('Athuga…');
+  const j = await gatePost({ op: 'verify', email: $g('gto').textContent, code }, $g('gok'));
+  if (!j.ok) { gateNote(GATE_ERR[j.error] || 'Tókst ekki. Reyndu aftur.', true); $g('gcode').select(); return; }
+  PASS = { pass: j.pass, email: j.email, exp: Date.now() + 29 * 864e5 };
+  try { localStorage.setItem('otto-pass', JSON.stringify(PASS)); } catch (e) {}
+  gateNote(''); $g('gstep2').hidden = true; $g('gstep1').hidden = false;
+  showGate();
+  if (held.length) add(held.splice(0));
+});
+$g('gagain').onclick = () => { $g('gstep2').hidden = true; $g('gstep1').hidden = false; gateNote(''); $g('gemail').focus(); };
+$g('gswitch').onclick = () => { forget(); $g('gemail').value = ''; $g('gemail').focus(); };
+showGate();
 
 const drop = document.getElementById('drop');
 const pickFiles = document.getElementById('pickFiles');
@@ -353,6 +447,12 @@ function isImage(f) { return (f.type && /^(image|audio|video)\//.test(f.type)) |
 
 // ---- queue ------------------------------------------------------------
 function add(items) {
+  if (!PASS) {
+    held.push(...items.filter(it => !it.file.name.startsWith('.') && isImage(it.file)));
+    if (held.length) gateNote(`${held.length} ${held.length === 1 ? 'skrá bíður' : 'skrár bíða'}. Sendingin hefst þegar netfangið er staðfest.`);
+    $g('gemail').focus();
+    return;
+  }
   const songs = [];
   for (const it of items) {
     if (it.file.name.startsWith('.') || !isImage(it.file)) { skipped++; continue; }
@@ -395,12 +495,13 @@ async function send(it) {
     try {
       const r = await fetch(API, {
         method: 'POST',
-        body: JSON.stringify({ name: it.file.name, type: it.file.type, path: it.path, data })
+        body: JSON.stringify({ name: it.file.name, type: it.file.type, path: it.path, data, pass: PASS && PASS.pass })
       });
       const j = await r.json();
       if (j.ok) { it.id = j.id; learn(it); mark(it, 'ok', 'Komin'); return; }
       throw new Error(j.error || 'failed');
     } catch (err) {
+      if (err.message === 'pass') { failed++; mark(it, 'bad', 'Staðfestu netfangið aftur'); forget(); return; }
       if (attempt === 3) { failed++; mark(it, 'bad', 'Mistókst'); return; }
       await new Promise(r => setTimeout(r, 1500 * attempt));
     }
@@ -412,7 +513,7 @@ const post = body => fetch(API, { method: 'POST', body: JSON.stringify(body) }).
 async function retry(fn, tries = 4) {
   for (let attempt = 1; ; attempt++) {
     try { const j = await fn(); if (j.ok) return j; throw new Error(j.error || 'failed'); }
-    catch (err) { if (attempt >= tries || /not a photo|bad size|expired/.test(err.message)) throw err; await new Promise(r => setTimeout(r, 2000 * attempt)); }
+    catch (err) { if (attempt >= tries || /not a photo|bad size|expired|^pass$/.test(err.message)) throw err; await new Promise(r => setTimeout(r, 2000 * attempt)); }
   }
 }
 
@@ -424,7 +525,7 @@ async function sendPieces(it) {
   const pct = n => mark(it, 'busy', `Hleð upp ${Math.floor(n / size * 100)}%`);
   try {
     const head = await base64(f.slice(0, 512));
-    const s = await retry(() => post({ op: 'start', name: f.name, type: f.type, path: it.path, size, head, origin: location.origin }));
+    const s = await retry(() => post({ op: 'start', name: f.name, type: f.type, path: it.path, size, head, origin: location.origin, pass: PASS && PASS.pass }));
     let direct = !!s.url, misses = 0, offset = 0, shared = false;
     while (offset < size) {
       const end = Math.min(size, offset + PIECE);
@@ -458,7 +559,9 @@ async function sendPieces(it) {
     if (!shared) { const j = await retry(() => post({ op: 'status', key: s.key })); if (j.id) it.id = j.id; }
     mark(it, 'ok', 'Komin');
   } catch (err) {
-    failed++; mark(it, 'bad', 'Mistókst');
+    failed++;
+    if (err.message === 'pass') { mark(it, 'bad', 'Staðfestu netfangið aftur'); forget(); }
+    else mark(it, 'bad', 'Mistókst');
   }
 }
 
