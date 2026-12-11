@@ -1,10 +1,10 @@
-# Keeps the page for every release (r/<id>/) and sitemap.xml in step with the catalogue:
-# whenever catalogue.js or extra.js changes (an admin save, for example), the pages are rebuilt and committed.
+# Keeps the page for every release (r/<id>/), the plain lists /record/ and /shows/, llms.txt and sitemap.xml in step with the catalogue:
+# whenever catalogue.js, extra.js or live/shows.js changes (an admin save, for example), the pages are rebuilt and committed.
 name: Release pages
 on:
   push:
     branches: [main]
-    paths: [catalogue.js, extra.js, archive.js, .github/build_release_pages.mjs]
+    paths: [catalogue.js, extra.js, archive.js, live/shows.js, .github/build_release_pages.mjs]
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
       - run: node .github/build_release_pages.mjs
       - name: Commit if anything changed
         run: |
-          git add -A r sitemap.xml
+          git add -A r record shows llms.txt sitemap.xml
           if git diff --cached --quiet; then echo "Pages already up to date"; exit 0; fi
           git config user.name "release-pages"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

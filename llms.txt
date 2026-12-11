@@ -1,0 +1,31 @@
+# Gunnar Tynes
+
+> Gunnar Örn Tynes is an Icelandic musician, producer and composer, a founding member of múm. He lives in Berlin. This site, gunnartynes.com, is a chronological catalogue of his recorded work and his concerts.
+
+All facts below are generated from the site's own data on every change, so the counts and lists match the site.
+
+## The record
+
+- 159 releases from 1997–2026: 138 on the main timeline and 21 appearances on compilations and other records.
+- Gunnar's part, by release (a release can have several): band member, performer or writer on 89; producer on 58; recording engineer on 64; mixing engineer on 60; film, television and stage music on 40.
+- 38 of the releases are credited to múm, alone or with others.
+
+## Concerts
+
+- 525 known concerts from 1997–2026 in 199 cities and 39 countries, mostly with múm. 21 of these dates are unconfirmed.
+
+## Pages
+
+- [The whole record](https://gunnartynes.com/record/): every release as a plain list with date, title, artist, Gunnar's part, label, format and type.
+- [Every concert](https://gunnartynes.com/shows/): every concert as a plain list with date, city, venue, event and other acts.
+- [About](https://gunnartynes.com/about/): a short factual biography.
+- Release pages: one page per release at https://gunnartynes.com/r/<id>/, with cover, Gunnar's part, tracklist and links; all are listed in the [sitemap](https://gunnartynes.com/sitemap.xml).
+- [Timeline](https://gunnartynes.com/?view=timeline) and [Live map](https://gunnartynes.com/live/): the same data as interactive views (JavaScript).
+
+## Elsewhere
+
+- [Wikipedia](https://en.wikipedia.org/wiki/Gunnar_%C3%96rn_Tynes)
+- [Wikidata](https://www.wikidata.org/wiki/Q18164935)
+- [Discogs](https://www.discogs.com/artist/624414)
+- [MusicBrainz](https://musicbrainz.org/artist/2fd6fe9e-926f-470e-a05e-dc50a372b876)
+- [IMDb](https://www.imdb.com/name/nm2622300/)
