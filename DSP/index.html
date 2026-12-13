@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=demo1">
+<link rel="stylesheet" href="css/site.css?v=demo3">
 </head>
 <body>
 <header class="band">
@@ -146,17 +146,14 @@
             <p class="lede">${esc(p.tagline)}</p>
             <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
             ${(p.links || []).length ? `<div class="links">${p.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<span>↗</span></a>`).join('')}</div>` : ''}
-            ${p.demo && p.demo.src ? `<section class="demo" id="demo" aria-label="Drum preview">
-              <div class="demo-head"><span class="label">Drum preview · 100 % wet</span><span class="label demo-time" id="demoTime">0:00</span></div>
+            ${p.demo && p.demo.src ? `<section class="demo" id="demo" aria-label="${p.demo.midi ? 'MIDI preview' : 'Drum preview'}">
+              <div class="demo-head"><span class="label">${p.demo.midi ? 'Playing a MIDI file' : 'Drum loop · 100 % wet'}</span><span class="label demo-time" id="demoTime">0:00</span></div>
               <div class="demo-row">
                 <button class="demo-play" id="demoPlay" aria-label="Play" disabled><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></g></svg></button>
                 <canvas class="demo-wave" id="demoWave" aria-label="Waveform: click to move the playhead"></canvas>
               </div>
-              <div class="demo-ab" role="group" aria-label="Listen to">
-                <button id="demoWet" aria-pressed="true">Processed</button>
-                <button id="demoDry" aria-pressed="false">Original</button>
-              </div>
-              ${p.demo.note ? `<p class="demo-note">${esc(p.demo.note)}</p>` : ''}
+              <div class="demo-ab" role="group" aria-label="Listen to" id="demoAB"></div>
+              <p class="demo-note" id="demoNote"></p>
             </section>` : ''}
           </aside>
           <div class="prose">${window.renderMarkdown(p.body)}</div>
@@ -175,7 +172,13 @@
     }));
     const stage = document.getElementById('stage');
     if (stage) stage.onclick = () => { lb.querySelector('img').src = hero.src; lb.classList.add('open'); };
-    if (p.demo && p.demo.src) mountDemo(p.demo.src, (DATA.site || {}).demoOriginal);
+    if (p.demo && p.demo.src) {
+      const tracks = [{ label: 'Preview', src: p.demo.src, note: p.demo.note }];
+      if (p.demo.extreme) tracks.push({ label: 'Extreme', src: p.demo.extreme.src, note: p.demo.extreme.note });
+      const orig = (DATA.site || {}).demoOriginal;
+      if (!p.demo.midi && orig) tracks.push({ label: 'Original', src: orig, note: 'The drum loop as it went in.', dry: true });
+      mountDemo(tracks);
+    }
   }
 
   // ---------------- drum preview: one transport, A/B between processed and original ----------------
@@ -185,22 +188,25 @@
   function stopDemo() { if (player) { player.stop(); player = null; } }
   window.addEventListener('hashchange', stopDemo);
   function fmt(t) { t = Math.max(0, t); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); }
-  function mountDemo(wetSrc, drySrc) {
+  function mountDemo(tracks) {
     stopDemo();
     const root = document.getElementById('demo'), btn = document.getElementById('demoPlay');
     const cv = document.getElementById('demoWave'), timeEl = document.getElementById('demoTime');
-    const bWet = document.getElementById('demoWet'), bDry = document.getElementById('demoDry');
-    if (!drySrc) bDry.hidden = true;
-    let bufs = null, peaks = null, sources = [], gains = [], playing = false, startAt = 0, offset = 0, wet = true, raf = 0;
+    const ab = document.getElementById('demoAB'), noteEl = document.getElementById('demoNote');
+    ab.innerHTML = tracks.map((t, i) => `<button data-i="${i}" aria-pressed="${i === 0}">${esc(t.label)}</button>`).join('');
+    const tabs = [...ab.querySelectorAll('button')];
+    ab.hidden = tracks.length < 2;
+    let bufs = null, peaks = null, sources = [], gains = [], playing = false, startAt = 0, offset = 0, sel = 0, raf = 0;
     const me = { stop() { halt(); cancelAnimationFrame(raf); window.removeEventListener('resize', draw); } };
     player = me;
     const AC = window.AudioContext || window.webkitAudioContext;
     const getCtx = () => (ctx = ctx || new AC());
-    Promise.all([wetSrc, drySrc].filter(Boolean).map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })))
-      .then(abs => Promise.all(abs.map(ab => new Promise((ok, no) => getCtx().decodeAudioData(ab, ok, no)))))
+    // decode in order, so the first version is ready as soon as it can be
+    Promise.all(tracks.map(t => fetch(t.src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, no) => getCtx().decodeAudioData(ab, ok, no)))))
       .then(b => { if (player !== me) return; bufs = b; peaks = b.map(makePeaks); btn.disabled = false; draw(); })
       .catch(() => { root.classList.add('failed'); timeEl.textContent = 'unavailable'; });
-    const dur = () => bufs ? bufs[0].duration : 0;
+    const dur = () => bufs ? Math.max(...bufs.map(b => b.duration)) : 0;
     function makePeaks(buf) {
       const n = 600, ch = [...Array(buf.numberOfChannels)].map((_, i) => buf.getChannelData(i));
       const step = Math.floor(buf.length / n), out = new Float32Array(n);
@@ -229,8 +235,11 @@
       };
       const css = getComputedStyle(document.documentElement);
       const accent = css.getPropertyValue('--accent').trim() || '#00c4a8';
-      g.save(); g.globalAlpha = wet ? .28 : .7; if (peaks[1]) lane(peaks[1], bufs[1].duration, '#a0a0c0'); g.restore();
-      g.save(); g.globalAlpha = wet ? .9 : .25; lane(peaks[0], bufs[0].duration, accent); g.restore();
+      const col = i => tracks[i].dry ? '#a0a0c0' : accent;
+      // the version you hear is drawn on top; the one before it shows faintly behind
+      const behind = sel === 0 ? (tracks.length > 1 ? tracks.length - 1 : -1) : 0;
+      if (behind >= 0) { g.save(); g.globalAlpha = .22; lane(peaks[behind], bufs[behind].duration, col(behind)); g.restore(); }
+      g.save(); g.globalAlpha = .9; lane(peaks[sel], bufs[sel].duration, col(sel)); g.restore();
       g.fillStyle = 'rgba(7,7,15,.55)'; g.fillRect(at, 0, w - at, h);
       g.fillStyle = '#e8e8f4'; g.fillRect(at, 0, 1, h);
       timeEl.textContent = fmt(pos()) + ' / ' + fmt(span);
@@ -246,8 +255,7 @@
       const t0 = c.currentTime + 0.03;
       bufs.forEach((b, i) => {
         const s = c.createBufferSource(), gn = c.createGain(); s.buffer = b;
-        const on = (i === 0) === wet;
-        gn.gain.setValueAtTime(0, c.currentTime); gn.gain.linearRampToValueAtTime(on ? 1 : 0, t0 + 0.015);
+        gn.gain.setValueAtTime(0, c.currentTime); gn.gain.linearRampToValueAtTime(i === sel ? 1 : 0, t0 + 0.015);
         s.connect(gn).connect(c.destination);
         if (offset < b.duration) s.start(t0, offset);
         sources.push(s); gains.push(gn);
@@ -264,16 +272,17 @@
       root.classList.remove('playing'); btn.setAttribute('aria-label', 'Play'); draw();
     }
     btn.onclick = () => { if (!bufs) return; playing ? pause() : start(); };
-    function setWet(v) {
-      wet = v; bWet.setAttribute('aria-pressed', v); bDry.setAttribute('aria-pressed', !v);
+    function choose(i) {
+      sel = i; tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+      noteEl.textContent = tracks[i].note || ''; noteEl.hidden = !tracks[i].note;
       if (playing && ctx) {
         const now = ctx.currentTime;
-        gains.forEach((gn, i) => { gn.gain.cancelScheduledValues(now); gn.gain.setValueAtTime(gn.gain.value, now); gn.gain.linearRampToValueAtTime(((i === 0) === v) ? 1 : 0, now + 0.03); });
+        gains.forEach((gn, k) => { gn.gain.cancelScheduledValues(now); gn.gain.setValueAtTime(gn.gain.value, now); gn.gain.linearRampToValueAtTime(k === i ? 1 : 0, now + 0.03); });
       }
       draw();
     }
-    bWet.onclick = () => setWet(true);
-    bDry.onclick = () => setWet(false);
+    tabs.forEach((b, i) => b.onclick = () => choose(i));
+    choose(0);
     cv.onclick = e => {
       if (!bufs) return;
       const r = cv.getBoundingClientRect(), t = (e.clientX - r.left) / r.width * dur();

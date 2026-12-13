@@ -231,6 +231,7 @@ footer { border-top: 1px solid var(--rule); padding: 26px var(--gutter); display
 .demo.playing .demo-play .i-play { display: none; }
 .demo-wave { flex: 1; min-width: 0; height: 56px; cursor: pointer; display: block; }
 .demo-ab { display: flex; gap: 6px; margin-top: 12px; }
+.demo-ab button { flex: 1; }
 .demo-ab button {
   flex: 1; height: 30px; border-radius: 15px; cursor: pointer; border: 1px solid var(--rule2); background: transparent;
   font: 500 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--t3);
@@ -239,3 +240,4 @@ footer { border-top: 1px solid var(--rule); padding: 26px var(--gutter); display
 .demo-ab button:hover { color: var(--t1); }
 .demo-note { margin: 12px 0 0; font: 12px/1.6 var(--mono); color: var(--t3); }
 .demo.failed .demo-wave, .demo.failed .demo-ab { opacity: .3; pointer-events: none; }
+.demo-ab[hidden] { display: none; }
