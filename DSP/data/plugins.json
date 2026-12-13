@@ -1971,6 +1971,79 @@
    "body": "BED OF PROCRUSTES stretches and reorders notes in time without ever changing pitch.\n\n### The constraint\nEvery output sample is an input sample played forward or backward at unity speed, so nothing is resampled.\n\n### Controls\n* **BED**: Target note duration.\n* **FIT**: How strictly notes are conformed to it.\n* **SHEAR**: Duration varies with pitch, so a chord separates in time.\n* **Paths**: Five traversal patterns through each note: FORWARD, EBB, CRAB, FOLD and TIDE."
   },
   {
+   "id": "experiment-64",
+   "name": "INVERSE DRUM",
+   "subtitle": "The Inverse Drum",
+   "kind": "Effect",
+   "tags": [
+    "Acoustic",
+    "Texture"
+   ],
+   "tagline": "Load any sound; its physical body is solved for and rebuilt, and the input plays it.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-64-1.webp",
+     "thumb": "images/experiment-64-1-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [],
+   "body": "INVERSE DRUM treats a loaded sound as the recording of an object being struck, and works backwards. It finds every mode of that object (frequency, ring time and strength), rebuilds the object as a physical body on a real surface, and lets the input press, bow or strike it.\n\n### Listening\n* **Analysis**: The loudest moment of the file is examined, up to 96 modes are picked out, and each one's decay is measured.\n* **The body**: 96 resonators, each given a spatial shape by the chosen geometry: a string, a membrane with fixed edges, a free plate or a circular drum.\n* **Strike and listen points**: Where the body is struck and where it is heard weight every mode by its shape at that point, so a node really silences a mode.\n\n### Exciters\n* **FORCE**: The input pushes the body directly, through a hardness filter.\n* **BOW**: The input's envelope becomes bow speed, with a friction model at the contact.\n* **STRIKE**: Transients fire a mallet whose contact time depends on how hard it lands.\n\n### Matter\n* **TENSION**: Pitch rises with the body's energy, as in a tabla or tom.\n* **BLOOM**: Nonlinear coupling between modes, the shimmer of a gong.\n* **RATTLE and GAP**: A one-sided contact against a wire, for snare buzz or the buzzing bridge of a sitar.\n\n### Two bodies\n* **MORPH**: Body A becomes body B, mode by mode.\n* **FOLLOW**: The body retunes to the nearest octave of the pitch being played."
+  },
+  {
+   "id": "experiment-65",
+   "name": "SYNCHRONISATION",
+   "subtitle": "The Synchronisation Engine",
+   "kind": "Effect",
+   "tags": [
+    "Performance",
+    "Sampler",
+    "Live"
+   ],
+   "tagline": "A beat-repeat and glitch instrument whose kit is recruited live from the input, and whose rhythm is nine coupled clocks.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-65-1.webp",
+     "thumb": "images/experiment-65-1-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [],
+   "body": "SYNCHRONISATION is a beat-repeat, glitch and loop instrument built on an observation from 1665: two pendulum clocks hung on the same wooden beam always end up swinging together. The beam does it.\n\nThe rhythm is not a sequencer. It is nine oscillators, one per lane, each firing a sound from the kit at its own subdivision and each with its own idea of how long a bar is.\n\n### The lattice\n* **COUPLING**: How strongly the oscillators pull on each other. At zero, nine loops smear past each other with no downbeat. Past a threshold that can be heard and seen, they snap into one groove.\n* **GRID**: The host's bar as a tenth oscillator. At 100 % everything sits exactly on the session's grid; lower, the lattice pushes and drags against it.\n* **SPREAD**: How differently the lanes tick when nothing holds them.\n\n### The kit\n* **Recruited, not loaded**: Every onset in the input is measured and filed into one of eight archetypes: KICK, TOM, SNARE, CLICK, HAT, RING, WASH and GHOST. A new sound only takes a slot if it beats the current one, so the kit settles without freezing.\n* **LOCK**: Stops the material changing.\n* **Playing it**: Each hit is a gesture (how hard, how bright, how fast) that can steer density, coupling, level, repeats, or push the machine's hits onto the player's beat.\n\nIts first use case: a contact microphone on a creaking wooden chair, turned into a drum kit and then played like one.\n\n### The field\n* **PERFORM**: A pad with up to eight styles pinned anywhere on it, and one point moving between them.\n* **FOCUS**: How sharply the blend favours the nearest style.\n* **SNAP**: Divisions cannot be crossfaded, so structural changes wait for the next beat, bar or four bars while the timbre morphs continuously.\n* **Moving the point**: A hand on the pad, automation, a wandering orbit, or the playing itself: brightness steers X and loudness steers Y."
+  },
+  {
+   "id": "experiment-66",
+   "name": "CASCADE",
+   "subtitle": "The Cascade Engine",
+   "kind": "Effect",
+   "tags": [
+    "Spectral",
+    "Texture"
+   ],
+   "tagline": "One knob sets the dimension of space: energy breaks up into heat, or condenses into one great storm.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-66-1.webp",
+     "thumb": "images/experiment-66-1-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [],
+   "body": "CASCADE applies the physics of turbulence to whatever is played into it.\n\nEnergy given to a fluid at one scale does not stay there. In three dimensions it breaks into smaller and faster whorls until viscosity turns them into heat. In two dimensions the same equations run the other way: small whorls merge, and energy climbs to the largest scale available, which is why Jupiter has one permanent storm.\n\nNothing in the plugin switches between the two. There is one ladder of octaves, one flow of energy, and one number deciding its direction.\n\n### The ladder\n* **DIMENSION**: The dimension of the space. At 3 the sound's energy moves upward into air and hiss; at 2 it reverses and condenses into the sub-bass. Every arrow on the panel turns over together.\n* **Octave rungs**: Split so that they sum back to the input exactly. Each rung hands a fraction of itself to its neighbours, an octave up or down, exactly in tune.\n* **STIR and INJECT**: How hard, and at which scale, energy is put in.\n* **VISCOSITY and HEAT**: Where the cascade ends, and the noise it leaves behind.\n\n### Time\n* **TURNOVER**: How long a whorl lives before it breaks.\n* **SCALING**: How that lifetime changes with size. At 0 every scale takes the same time and the octaves arrive one after another.\n* **BACKSCATTER**: The share of the flow that runs against the current, making the ladder recirculate and ring.\n* **INTERMITTENCY**: Gusts, changing the shape of the flow without changing its loudness.\n\n### Space\n* **CONTAINER**: The size of the box, which caps how large the storm can grow.\n* **SWIRL, TILT and WIDTH**: Colour and stereo spread of the cascade.\n* **THE FLUID ONLY**: Removes the part of the signal that simply passes through, so the effect can be heard on its own."
+  },
+  {
    "id": "experiment-55",
    "name": "CRYPTOGRAPHIC BREAKBEAT",
    "subtitle": "The Cryptographic Breakbeat Engine",
@@ -2062,11 +2135,16 @@
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
-   "hidden": true,
-   "images": [],
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-62-1.webp",
+     "thumb": "images/experiment-62-1-thumb.webp"
+    }
+   ],
    "video": "",
    "links": [],
-   "body": "HARMONIC PERFORMANCE generates a complete, naturally voiced chord from a single key. Its layout draws on the Tonnetz, the lattice of tonal relations used in harmonic theory.\n\n### Principle\n* **The palette**: One octave of keys holds a set of mutually compatible chords; the next holds their tension variants.\n* **Voice leading, rolls and timing**: Handled automatically, so the result sounds performed rather than programmed.\n* **JOURNEY**: An engine that avoids repeating identical voicings.\n* **Scales and layouts**: Ten scales and circle-of-fifths arrangements.\n\n### Formats\nAn instrument with its own sound engine and MIDI output, and a MIDI effect for Logic."
+   "body": "HARMONIC PERFORMANCE generates a complete, naturally voiced chord from a single key. Its layout draws on the lattice of tonal relations used in nineteenth-century harmonic theory.\n\n### Principle\n* **The palette**: One octave of keys holds a set of mutually compatible chords; the next holds their tension variants.\n* **Voice leading, rolls and timing**: Handled automatically, so the result sounds performed rather than programmed.\n* **JOURNEY**: An engine that avoids repeating identical voicings.\n* **Scales and layouts**: Ten scales and circle-of-fifths arrangements.\n\n### Formats\nAn instrument with its own sound engine and MIDI output, and a MIDI effect for Logic."
   },
   {
    "id": "experiment-57",
@@ -2208,6 +2286,32 @@
     "note": "Its own practice sound, following the chords of a piano part (MIDI file, 90 BPM).",
     "midi": true
    }
+  },
+  {
+   "id": "experiment-63",
+   "name": "FOURTH MEMBER",
+   "subtitle": "The Fourth Member",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Live",
+    "Performance",
+    "Sampler"
+   ],
+   "tagline": "An instrument for playing with a live band, made entirely from the last 87 seconds of what the band played.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-63-1.webp",
+     "thumb": "images/experiment-63-1-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [],
+   "body": "FOURTH MEMBER is an instrument for playing alongside a live trio of drums, horn and strings. It does not process the players. It keeps the last 87 seconds of each one in memory and answers with voices made entirely from what they played.\n\n### Ears and mind\n* **EAR**: An instance on each player's track passes the sound through untouched and sends it to the mind.\n* **MIND**: The instance that is played. Without ears, it hears its own input as the drums and its sidechain as the horn.\n\n### The voices\n* **SHADOW**: The drummer's own hits, chopped as they are played. It learns the drummer's phrases and timing, tells a groove from free time, answers in the gaps and steps out of the way when the drummer comes back in. LOCK moves from the drummer's rubato to their grid; INVENT moves from echoing to taking those phrases apart.\n* **TIDE**: Long grains from anywhere in the last minute, tuned in just intervals, into a long halo. FREEZE holds one moment.\n* **SYMPATHY**: A resonant body tuned to the chord the horn and strings are playing now, struck by the drums.\n* **TAPE**: The whole band's memory as a tape with mass, to scrub and rewind.\n\n### Hands\n* **The kit**: Below the split, keys play the drummer's own recent hits, low, mid and high, with rolls on the drummer's grid.\n* **The voices**: Above the split, keys sing the band's memory moved to the pitch played. FOCUS rings each voice through a string tuned to its key, so the memory sings the chord.\n* **GATE**: Each drum hit opens the held chord, low hits the low notes and high hits the top, closing as the drum dies away.\n* **CATCH**: Six slots that keep moments beyond the 87-second memory.\n\n### Morph\nA four-corner pad blends whole settings, steerable by the band's own playing, with a phone controller for the stage."
   }
  ]
 }
