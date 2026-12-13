@@ -101,13 +101,16 @@
         </div>
         <div class="meta">
           <span class="name">${esc(p.name)}</span>
-          <span class="sub">${esc(p.subtitle)}</span>
+          ${subOf(p) ? `<span class="sub">${esc(subOf(p))}</span>` : ''}
           <span class="tag">${esc(p.tagline)}</span>
         </div>
       </a>`;
     }).join('') : '<p class="empty">Nothing matches that search.</p>';
     grid.querySelectorAll('img').forEach(im => { if (im.complete) im.classList.add('in'); });
   }
+
+  // The name is taken from the subtitle; hide the subtitle when it only repeats the name.
+  function subOf(p) { const t = (p.subtitle || '').trim(); return t.toUpperCase() === (p.name || '').trim().toUpperCase() ? '' : t; }
 
   // ---------------- detail ----------------
   function videoEmbed(url) {
@@ -122,7 +125,7 @@
     if (!app.querySelector('.detail')) gridScroll = window.scrollY;
     const i = list.indexOf(p);
     const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
-    document.title = p.name + ' — ' + p.subtitle;
+    document.title = p.name + (subOf(p) ? ' — ' + subOf(p) : '');
     const facts = [['Type', p.kind], ['Status', p.status], ['Version', p.version], ['Formats', p.formats]].filter(f => f[1]);
     const img = p.images[0];
     app.innerHTML = `
@@ -139,7 +142,7 @@
           <aside class="aside">
             <div class="label">${esc(p.kind || '')}</div>
             <h1>${esc(p.name)}</h1>
-            <div class="sub">${esc(p.subtitle)}</div>
+            ${subOf(p) ? `<div class="sub">${esc(subOf(p))}</div>` : ''}
             <p class="lede">${esc(p.tagline)}</p>
             <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
             ${(p.links || []).length ? `<div class="links">${p.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<span>↗</span></a>`).join('')}</div>` : ''}
