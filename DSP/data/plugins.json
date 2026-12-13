@@ -2260,14 +2260,14 @@
   },
   {
    "id": "experiment-60",
-   "name": "FUNDAMENTAL BASS",
-   "subtitle": "The Fundamental Bass",
+   "name": "FUNDAMENTAL",
+   "subtitle": "CHORD IDENTIFIER",
    "kind": "MIDI effect",
    "tags": [
     "Acoustic",
     "Performance"
    ],
-   "tagline": "A real-time harmony tutor for accomplished players without formal theory training.",
+   "tagline": "A real-time harmony analyzer for piano players.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
