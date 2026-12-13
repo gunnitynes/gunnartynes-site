@@ -173,8 +173,9 @@
     const stage = document.getElementById('stage');
     if (stage) stage.onclick = () => { lb.querySelector('img').src = hero.src; lb.classList.add('open'); };
     if (p.demo && p.demo.src) {
-      const tracks = [{ label: 'Preview', src: p.demo.src, note: p.demo.note }];
-      if (p.demo.extreme) tracks.push({ label: 'Extreme', src: p.demo.extreme.src, note: p.demo.extreme.note });
+      const tracks = [{ label: 'VAR 1', src: p.demo.src, note: p.demo.note }];
+      if (p.demo.extreme) tracks.push({ label: 'VAR 2', src: p.demo.extreme.src, note: p.demo.extreme.note });
+      if (p.demo.var3) tracks.push({ label: 'VAR 3', src: p.demo.var3.src, note: p.demo.var3.note });
       const orig = (DATA.site || {}).demoOriginal;
       if (!p.demo.midi && orig) tracks.push({ label: 'Original', src: orig, note: 'The drum loop as it went in.', dry: true });
       mountDemo(tracks);

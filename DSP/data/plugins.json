@@ -33,6 +33,10 @@
     "extreme": {
      "src": "audio/experiment-01-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with RESOLUTION, SHEAR DIVISION and PULSE DIVISION switched. Throughout, NULL, SHIFT, SKEW, TILT, LIFT, WIDTH, APERTURE 20, APERTURE 32, APERTURE 50 and APERTURE 80 are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-01-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with RESOLUTION, SHEAR DIVISION, PULSE DIVISION and RESIDUE MODE switched. Throughout, NULL, SHIFT, SKEW, TILT, LIFT, WIDTH, APERTURE 20, APERTURE 32, APERTURE 50, APERTURE 80, APERTURE 126, APERTURE 200, APERTURE 317, APERTURE 502, APERTURE 796 and APERTURE 1.3K all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -64,6 +68,10 @@
     "extreme": {
      "src": "audio/experiment-02-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with INVERT and SUMMON switched. Throughout, HORIZON, DRIFT, AIR, NEAREST, GRADIENT, SWAY, FAN, LOSS, GROUND and WIND are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-02-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with INVERT and SUMMON switched. Throughout, HORIZON, DRIFT, AIR, NEAREST, GRADIENT, SWAY, FAN, LOSS, GROUND, WIND, VALLEY, DECAY, TRAIL, SENSE and BODIES all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -96,6 +104,10 @@
     "extreme": {
      "src": "audio/experiment-03-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with GRAIN and SNAP switched. Throughout, VIA, RECALL, FOCUS, DEPTH, TILT, HAZE, FLOOR, TRACE, GATHER and SETTLE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-03-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with GRAIN and SNAP switched. Throughout, VIA, RECALL, FOCUS, DEPTH, TILT, HAZE, FLOOR, TRACE, GATHER, SETTLE, SENSE and SIDES all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -128,6 +140,10 @@
     "extreme": {
      "src": "audio/experiment-04-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with SYNC, DIVISION and SOURCE 1 switched. Throughout, RELAXATION, CHARGE, GRADE, SPREAD, AGITATION, WOBBLE, YIELD, CIRCUIT and LAPS are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-04-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with SYNC, DIVISION, SOURCE 1 and DESTINATION 1 switched. Throughout, RELAXATION, CHARGE, GRADE, SPREAD, AGITATION, WOBBLE, YIELD, CIRCUIT, LAPS, CREEP, DUCK, BODY, LEAK, REACH and WIDTH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -161,6 +177,10 @@
     "extreme": {
      "src": "audio/experiment-05-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with SYNC switched. Throughout, EXPOSURE, SCATTER, ORTHO, STOCK, SAG, BIAS, GRAIN, RECIPROCITY, LENGTH and DIVISION are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-05-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with SYNC switched. Throughout, EXPOSURE, SCATTER, ORTHO, STOCK, SAG, BIAS, GRAIN, RECIPROCITY, LENGTH, DIVISION, HALO, HOLD, RENEW, DISSOLVE, SPREAD and REDSHIFT all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -194,6 +214,10 @@
     "extreme": {
      "src": "audio/experiment-06-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with REFOCUS, DIVISION and REFOCUS NOW switched. Throughout, WANDER, SPAN, ACCRUE, SENSE, FLATTEN, MEMORY, RISE, HOLD, FALL and CURVE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-06-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with REFOCUS, DIVISION and REFOCUS NOW switched. Throughout, FLATTEN, RISE, HOLD, FALL, CURVE, TILT, BREATH, WIDTH, EVERY and SHARPNESS all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -226,6 +250,10 @@
     "extreme": {
      "src": "audio/experiment-07-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with THE GLOW ONLY switched. Throughout, TEMPERATURE, STOKES, SHIMMER, ABSORB, EDGE, SHADOW, HOLD, DEPTH, PERSIST and SITES are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-07-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with THE GLOW ONLY switched. Throughout, TEMPERATURE, STOKES, SHIMMER, ABSORB, EDGE, SHADOW, HOLD, DEPTH, PERSIST, SITES, FLUORESCE, SPREAD, ROOT, FOLLOW, LINES and WIDTH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -258,6 +286,10 @@
     "extreme": {
      "src": "audio/experiment-08-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with ALPHABET, MAP and SYNC switched. Throughout, SEEK, GRASP, RULES, DESCRIBE, BIAS, WEAVE, SPAN, DECAY, RECURSE and DIFFUSE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-08-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with ALPHABET, MAP, SYNC and DIV switched. Throughout, GRASP, RULES, DESCRIBE, WEAVE, DECAY, RECURSE, DIFFUSE, DAMP, LOW CUT, SHIMMER, INTERVAL, REGEN and GIRTH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -289,6 +321,10 @@
     "extreme": {
      "src": "audio/experiment-09-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): DIELECTRIC switched each time. Throughout, DRIVE, SOAK, BLOCKING, RELAX, DISPERSION, LEAKAGE, ASYMMETRY, BIAS and TONE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-09-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all with DIELECTRIC switched. Throughout, DRIVE, SOAK, BLOCKING, RELAX, DISPERSION, LEAKAGE, ASYMMETRY, BIAS, TONE, COUPLING, LOW PASS, BRANCH 1, BRANCH 2, BRANCH 3 and BRANCH 4 all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -320,6 +356,10 @@
     "extreme": {
      "src": "audio/experiment-10-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): SPECIMEN, SYNC and CLOCK switched each time. Throughout, DAMAGE, GRAIN, DISTILL, SWING, DENSITY and MOV WEIGHT are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-10-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all with SPECIMEN, SYNC, CLOCK and QUANTISE switched. Throughout, DAMAGE, GRAIN, DISTILL, SWING, DENSITY, MOV WEIGHT, MIX WEIGHT, REV WEIGHT, SPD WEIGHT, GAIN WEIGHT, FLT WEIGHT and XOR WEIGHT all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -352,6 +392,10 @@
     "extreme": {
      "src": "audio/experiment-11-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): H2 FLIP, H3 FLIP and H4 FLIP switched each time. Throughout, H2, H3, H5, H7, SUB LEVEL, H4, H6 and H8 are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-11-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all with H2 FLIP, H3 FLIP, H4 FLIP and H5 FLIP switched. Throughout, H2, SUB LEVEL, EVEN, SAG, RECOVERY and HEADROOM all move at once; some sweep up and down every bar."
     }
    }
   },
@@ -384,6 +428,10 @@
     "extreme": {
      "src": "audio/experiment-12-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): SYNC, DIVISION and PATTERN switched each time. Throughout, FEEDBACK, WOBBLE, AGE, GRIT, TIME, SPIN, RISE, TAIL, TAIL TIME and INERTIA are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-12-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all with SYNC, DIVISION, PATTERN and BUILD switched. Throughout, FEEDBACK, WOBBLE, AGE, GRIT, TIME, SPIN, RISE, TAIL, TAIL TIME, INERTIA, SQUASH, BOIL, HISS, HAZE, LOW CUT and HIGH CUT all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -416,6 +464,10 @@
     "extreme": {
      "src": "audio/experiment-13-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): MEDIUM and DISSOLVE switched each time. Throughout, CRASH, GRAIN, DAMP and DRIVE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-13-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all with MEDIUM and DISSOLVE switched. Throughout, CRASH, GRAIN, DAMP, DRIVE, SUSTAIN, STRIKE, FELT, POSITION, HARDEN and HEAT all move at once; some sweep up and down every bar."
     }
    }
   },
@@ -448,6 +500,10 @@
     "extreme": {
      "src": "audio/experiment-14-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): RATIO, ROOT and SPEED switched each time. Throughout, DRIVE, SQUASH, SMASH, TAPE, VOICE, BIAS, IRON, THUMP and BITE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-14-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all with RATIO, ROOT, SPEED and CHOKE switched. Throughout, DRIVE, SQUASH, SMASH, TAPE, VOICE, BIAS, IRON, THUMP, BITE, LOW CUT, ATTACK, RELEASE, PUNCH, TAIL and CLICK all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -479,6 +535,10 @@
     "extreme": {
      "src": "audio/experiment-15-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): AHEAD, ROOT and MONO LOW switched each time. Throughout, THUMP, HEAT, HARMONIC 3, HARMONIC 5, GLIDE, SNAP, GATE, SPLIT, TAIL and HARMONIC 1 are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-15-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all with AHEAD, ROOT and MONO LOW switched. Throughout, THUMP, HEAT, HARMONIC 3, HARMONIC 5, GLIDE, SNAP, GATE, SPLIT, TAIL, HARMONIC 1, HARMONIC 2, HARMONIC 4, HARMONIC 6, HARMONIC 7, HARMONIC 8 and RESIDUE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -511,6 +571,10 @@
     "extreme": {
      "src": "audio/experiment-16-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): LINE MODE, KEY and SCALE switched each time. Throughout, PERSIST, BLUR, GUN C DEPTH, ROWS, BLEED, LEAK, HALO, CHARGE, SAG and FOCUS are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-16-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all with LINE MODE, KEY, SCALE and TUNING switched. Throughout, PERSIST, BLUR, GUN C DEPTH, BLEED, LEAK, HALO, CHARGE, SAG, FOCUS, DRIFT, GUN A DEPTH, GUN A PITCH, GUN A TIME, GUN A LEVEL and GUN A PAN all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -543,6 +607,10 @@
     "extreme": {
      "src": "audio/experiment-17-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with SERIES switched. Throughout, DRIVE, CURVE, FOCUS, TUNE A4, SCATTER, TOUCH, EVEN, ODD, BRIGHT and REACH are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-17-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with SERIES switched. Throughout, DRIVE, CURVE, FOCUS, TUNE A4, SCATTER, TOUCH, EVEN, ODD, BRIGHT, REACH, HARMONICS, INTERMOD, HAMMER and TONE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -579,6 +647,10 @@
     "extreme": {
      "src": "audio/experiment-18-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with DISSOLVE, FLOOD and WARP switched. Throughout, CATALYST X, CATALYST Y, AGE, DRIFT, WILDNESS, SETTLE, GLIDE, EVOLVE, FLOOD RISE and WARP SPEED are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-18-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with DISSOLVE, FLOOD, WARP and LFO 1 SHAPE switched. Throughout, CATALYST X, CATALYST Y, AGE, DRIFT, WILDNESS, SETTLE, GLIDE, EVOLVE, FLOOD RISE, WARP SPEED, WARP BEND, WARP TAPE/GRAIN, EAR SENSE, EAR SPEED, NUDGE STEP and CHARACTER TIME all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -610,6 +682,10 @@
     "extreme": {
      "src": "audio/experiment-19-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with SYNC, SNAP and HEAD 1 switched. Throughout, SPEED, REGEN, WEAR, PULL, REACH, BLOOM, HEAT, SHADE, DUCK and MASS are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-19-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with SYNC, SNAP, HEAD 1 and HEAD 1 REVERSE switched. Throughout, SPEED, REGEN, WEAR, PULL, REACH, BLOOM, HEAT, SHADE, DUCK, MASS, SLIP, WOBBLE, GAP, REVERSE and STRETCH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -641,6 +717,10 @@
     "extreme": {
      "src": "audio/experiment-20-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with SYNC and AUTO POISE switched. Throughout, DUREE, BEND, REGEN, SPREAD, TAPER, BLOOM, DWELL, HAZE and REACH are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-20-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with SYNC and AUTO POISE switched. Throughout, DUREE, BEND, REGEN, SPREAD, TAPER, BLOOM, DWELL, HAZE, REACH, SPILL, POISE, SLACK, ARROW, SPAN and GLIDE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -673,6 +753,10 @@
     "extreme": {
      "src": "audio/experiment-21-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with EXCITE, SYNC and MOTION switched. Throughout, POINT, SWEEP, DEPTH, COMPASS, WIDTH, HARDNESS, SPREAD, FLAM and DRAG are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-21-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with EXCITE, SYNC, MOTION and AUTO GAIN switched. Throughout, POINT, SWEEP, DEPTH, COMPASS, WIDTH, HARDNESS, SPREAD, FLAM, DRAG, TAPER, KNOCK, RATE, GRIP, REACH and VOICES all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -705,6 +789,10 @@
     "extreme": {
      "src": "audio/experiment-22-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with MODE, KEY and RECALL switched. Throughout, PITCH, SENSE, GAP, LEAST NOTES, LONGEST, CAPACITY, FORGET, SAME PHRASE, SILENCE and CUE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-22-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with MODE, KEY and RECALL switched. Throughout, PITCH, SENSE, GAP, LEAST NOTES, LONGEST, CAPACITY, FORGET, SAME PHRASE, SILENCE, CUE, SHARPNESS, THRESHOLD, VOICES, HARMONY, FOLLOW and HABIT all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -737,6 +825,10 @@
     "extreme": {
      "src": "audio/experiment-23-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with TRANSFORMATION, PLAN and AXIS switched. Throughout, SENSE, REST, LEAST NOTES, LONGEST, HOLD OFF, TRUST, PURITY, INTERVAL, ENTRY and NUDGE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-23-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with TRANSFORMATION, PLAN, AXIS and CLOCK switched. Throughout, SENSE, REST, LEAST NOTES, LONGEST, HOLD OFF, TRUST, PURITY, INTERVAL, ENTRY, NUDGE, VOICES, PACE, AXIS NOTE, FREE BPM, CRITIC and CONCORD all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -770,6 +862,10 @@
     "extreme": {
      "src": "audio/experiment-24-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with ACTION, AUTO SYNC and WINDOW SYNC switched. Throughout, BLOOM, SENSE, WINDOW, LAYERS, ATTACK, CURVE, DECAY, DUCK, RECOVER and AUTO are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-24-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with ACTION, AUTO SYNC, WINDOW SYNC and CATCH switched. Throughout, BLOOM, SENSE, WINDOW, LAYERS, ATTACK, CURVE, DECAY, DUCK, RECOVER, AUTO, HOLD OFF, VARY, DISSOLVE TIME, DENSITY, GRAIN and SPRAY all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -803,6 +899,10 @@
     "extreme": {
      "src": "audio/experiment-25-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with PEDAL switched. Throughout, SUSTAIN, LAW, PIVOT, DAMP, AFTERSOUND, BLOOM, SENSE, BLUR, DRIFT and WIDTH are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-25-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with PEDAL switched. Throughout, SUSTAIN, LAW, PIVOT, DAMP, AFTERSOUND, BLOOM, SENSE, BLUR, DRIFT, WIDTH and TILT all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -835,6 +935,10 @@
     "extreme": {
      "src": "audio/experiment-26-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with LATTICE, TRACK and AUTO GAIN switched. Throughout, STIFFNESS, MORPH, CURVE, GRIP, PARTIALS, SPREAD, TILT, BLOOM, GLIDE and VOICES are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-26-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with LATTICE, TRACK and AUTO GAIN switched. Throughout, STIFFNESS, MORPH, CURVE, GRIP, PARTIALS, SPREAD, BLOOM, GLIDE, VOICES and SENSE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -868,6 +972,10 @@
     "extreme": {
      "src": "audio/experiment-27-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with VALVE A, VALVE B and AUTO GAIN switched. Throughout, DRIVE, MORPH, GRIT, BIAS, SAG, FAT, SOFTEN, CORE, TILT and SMUDGE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-27-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with VALVE A, VALVE B, AUTO GAIN and KEY switched. Throughout, MORPH, GRIT, BIAS, SOFTEN, TILT, SMUDGE, GLIDE, FLUX, DAMP, CATCH and MASK all move at once; some jump to a new value every sixteenth note."
     }
    }
   },
@@ -900,6 +1008,10 @@
     "extreme": {
      "src": "audio/experiment-28-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with VOCABULARY, LOCK ROOT and MATERIAL switched. Throughout, SCATTER, SENSITIVITY, HOLD, NOISE FLOOR, TRACK LOW, TRACK HIGH, CLARITY, MEMORY, OCTAVE BIAS and TUNING are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-28-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with VOCABULARY, LOCK ROOT, MATERIAL and CHOP switched. Throughout, SCATTER, SENSITIVITY, HOLD, NOISE FLOOR, TRACK LOW, TRACK HIGH, CLARITY, MEMORY, OCTAVE BIAS, TUNING, STRICT, STICK, LOCK CHORD, REST BRIGHT, REST BODY and REGISTER TO BRIGHT all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -933,6 +1045,10 @@
     "extreme": {
      "src": "audio/experiment-29-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with VOCABULARY, LOCK ROOT and MATERIAL switched. Throughout, NOISE FLOOR, CLARITY, OCTAVE BIAS and TUNING are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-29-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with VOCABULARY, LOCK ROOT, MATERIAL and CHOP switched. Throughout, NOISE FLOOR, OCTAVE BIAS, STRICT and LOCK CHORD all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -965,6 +1081,10 @@
     "extreme": {
      "src": "audio/experiment-30-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with CAST, ROOTSTOCK and RESOLUTION switched. Throughout, BODY, GRAFT, STRIP, GRAIN, BITE, HOLD, SMOOTH, TILT, SPLAY and TRACK are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-30-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with CAST, ROOTSTOCK, RESOLUTION and HARVEST switched. Throughout, BODY, GRAFT, STRIP, GRAIN, BITE, HOLD, SMOOTH, TILT, SPLAY, TRACK, FLOOR, BAND LO, BAND HI, SENSE, SLICES and CHOP SENSE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -997,6 +1117,10 @@
     "extreme": {
      "src": "audio/experiment-31-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): GOVERNOR, GUARD and THERMAL GUARD switched each time. Throughout, DRIVE, SUSTAIN, TILT, MARGIN, BLOOM, SETTLE, REACT, LIFT CEILING, CUT FLOOR and RUNAWAY are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-31-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all with GOVERNOR, GUARD, THERMAL GUARD and CORRECTION switched. Throughout, SUSTAIN, TILT, MARGIN, BLOOM, SETTLE, REACT, LIFT CEILING, CUT FLOOR, RUNAWAY, GATE, SENSITIVITY, NOTCH DEPTH, NOTCH Q and ROTATE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1029,6 +1153,10 @@
     "extreme": {
      "src": "audio/experiment-32-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): DE-ESSER ACTIVE, COMP TYPE and WAIL MODE switched each time. Throughout, DRIVE, CHARACTER, PRESENCE GAIN, THRESHOLD, DE-ESSER THRESH, DE-ESSER FREQ, PRESENCE FREQ, AIR GAIN and WEIGHT are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-32-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all with DE-ESSER ACTIVE, COMP TYPE and WAIL MODE switched. Throughout, DRIVE, CHARACTER, PRESENCE GAIN, THRESHOLD, DE-ESSER THRESH, DE-ESSER FREQ, PRESENCE FREQ, AIR GAIN, WEIGHT, AIR, SAT MIX, RATIO, ATTACK, RELEASE and KNEE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1060,6 +1188,10 @@
     "extreme": {
      "src": "audio/experiment-33-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with FOG MODE, INTERVAL and GHOST MODE switched. Throughout, DAMAGE, FOG, BLOOM, LOOM, GHOSTS, SMOOTH and WOW RATE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-33-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with FOG MODE, INTERVAL, GHOST MODE and FREEZE SPOOL switched. Throughout, DAMAGE, FOG, BLOOM, LOOM, GHOSTS, SMOOTH, WOW RATE, FLUTTER, SCRAPE, REEL SAT, HEAD BUMP, BANDWIDTH and AZIMUTH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1091,6 +1223,10 @@
     "extreme": {
      "src": "audio/experiment-34-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with SYNC and DIVISION switched. Throughout, SPREAD, RETURN, RATE, MOVE, ANCHOR, CENTRE, FORMANT, TRANSIENTS, FOCUS and REGEN are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-34-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with SYNC and DIVISION switched. Throughout, SPREAD, RETURN, RATE, MOVE, ANCHOR, CENTRE, FORMANT, TRANSIENTS, FOCUS, REGEN and WIDTH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1122,6 +1258,10 @@
     "extreme": {
      "src": "audio/experiment-35-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21). Throughout, DRIFT DEPTH, DRIFT RATE, FLUTTER DEPTH, PITCH BEND, FLUTTER RATE, BEND RANGE, BEND TIME and STEREO are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-35-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all. Throughout, DRIFT DEPTH, DRIFT RATE, FLUTTER DEPTH, PITCH BEND, FLUTTER RATE, BEND RANGE, BEND TIME and STEREO all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1154,6 +1294,10 @@
     "extreme": {
      "src": "audio/experiment-36-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with READ and LATTICE switched. Throughout, SIZE, DECAY, SEEK, STRIDE, PLUMB, VOIDS, DRIFT, GLIDE, PROPORTION and ABSORB are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-36-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with READ and LATTICE switched. Throughout, SIZE, DECAY, SEEK, STRIDE, PLUMB, VOIDS, DRIFT, GLIDE, PROPORTION, ABSORB, LOW CUT, DIFFUSE, PRE-DELAY, SNAP, ROOT and DETUNE all move at once."
     }
    }
   },
@@ -1185,6 +1329,10 @@
     "extreme": {
      "src": "audio/experiment-37-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with SPECIMEN, SYNC TO DAW and NOTE switched. Throughout, RATE, SCAN, DISTILL, MUTATE, KEY and INFECT are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-37-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with SPECIMEN, SYNC TO DAW, NOTE and MOTION switched. Throughout, RATE, SCAN, DISTILL, MUTATE, KEY, INFECT, ENTROPY, ORDER, NOVELTY, PERIOD, ROUGH and RISE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1216,6 +1364,10 @@
     "extreme": {
      "src": "audio/experiment-38-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with MODE switched. Throughout, SLEW, RATIO, KNEE, SKEW, RANGE, STAGES, DRIVE, MASS, DAMPING and SLIP are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-38-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with MODE switched. Throughout, RATIO, KNEE, SKEW, RANGE, DRIVE, MASS, DAMPING, SLIP, RECOVER, GRAIN, ATTACK, RELEASE, SMOOTH and ADAPT all move at once; some jump to a new value every sixteenth note."
     }
    }
   },
@@ -1248,6 +1400,10 @@
     "extreme": {
      "src": "audio/experiment-39-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with READ, SYNC and SPAN NOTE switched. Throughout, SEEK, TUNE, SPAN, STRIDE, BIT PLANE, WINDOW, SHATTER, SPRAY, MANGLE and ETCH are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-39-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with READ, SYNC, SPAN NOTE and GRID switched. Throughout, SEEK, TUNE, SPAN, STRIDE, BIT PLANE, WINDOW, SHATTER, SPRAY, MANGLE, ETCH, CARVE, SMEAR, SIEVE, DECAY, TILT and CRUSH all move at once; some jump to a new value every sixteenth note."
     }
    }
   },
@@ -1279,6 +1435,10 @@
     "extreme": {
      "src": "audio/experiment-40-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting. Throughout, GROWL, GLIDE, TRACK LOW, TRACK HIGH, CERTAINTY, ATTACK, RELEASE, TEMPER, DIVIDER 1 and LEVEL 1 are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-40-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting. Throughout, GROWL, GLIDE, TRACK LOW, TRACK HIGH, CERTAINTY, ATTACK, RELEASE, TEMPER, DIVIDER 1, LEVEL 1, DIVIDER 2, LEVEL 2, DIVIDER 3, LEVEL 3, DIVIDER 4 and LEVEL 4 all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1311,6 +1471,10 @@
     "extreme": {
      "src": "audio/experiment-41-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with LOW OBJECT, LOW MID OBJECT and MID OBJECT switched. Throughout, CHAOS, TUNE, LOW PRESSURE, LOW PLACEMENT, LOW MID PRESSURE, LOW MID PLACEMENT, MID PRESSURE, MID PLACEMENT, HIGH MID PRESSURE and HIGH MID PLACEMENT are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-41-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with LOW OBJECT, LOW MID OBJECT, MID OBJECT and HIGH MID OBJECT switched. Throughout, CHAOS, TUNE, LOW PRESSURE, LOW PLACEMENT, LOW MID PRESSURE, LOW MID PLACEMENT, MID PRESSURE, MID PLACEMENT, HIGH MID PRESSURE, HIGH MID PLACEMENT, HIGH PRESSURE, HIGH PLACEMENT, SPLIT 1, SPLIT 2, SPLIT 3 and SPLIT 4 all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1342,6 +1506,10 @@
     "extreme": {
      "src": "audio/experiment-42-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with SYNC and DIV switched. Throughout, ROLL, LENGTH, RETENTION, RECORD, WOW, MAGNETISE, HISS, GRAIN, WAVE and SPREAD are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-42-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with SYNC and DIV switched. Throughout, ROLL, LENGTH, RETENTION, RECORD, WOW, MAGNETISE, HISS, GRAIN, WAVE, SPREAD, AZIMUTH, ANCHOR, TENSION, SPLICE, REVERSE and SCRAPE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1374,6 +1542,10 @@
     "extreme": {
      "src": "audio/experiment-43-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting. Throughout, ROTATE, SPREAD, HELIX, FOCUS, DIFFUSE, GLIDE, GRAVITY, GRAV ANGLE, ORBIT and SHEAR are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-43-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting. Throughout, ROTATE, SPREAD, HELIX, FOCUS, DIFFUSE, GLIDE, GRAVITY, GRAV ANGLE, ORBIT, SHEAR, SCATTER, WALK, DOPPLER, TRAVEL, SPLIT and SLING all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1406,6 +1578,10 @@
     "extreme": {
      "src": "audio/experiment-44-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with LAUNCH MODE switched. Throughout, SWIRL, SUN MASS, PLANET 1, PLANET 2, DRAG, BOUNCE, TIDE, TIDE RATE, DENSITY and SIZE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-44-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with LAUNCH MODE switched. Throughout, SWIRL, SUN MASS, PLANET 1, PLANET 2, DRAG, BOUNCE, TIDE, TIDE RATE, DENSITY, SIZE, SIZE RAND, PITCH, PITCH RAND, REVERSE, SPRAY and SHAPE all move at once."
     }
    }
   },
@@ -1438,6 +1614,10 @@
     "extreme": {
      "src": "audio/experiment-45-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting. Throughout, FOCUS, APERTURE, DEPTH, SUBJECT, ACUITY, TILT, BLUR, SMEAR, WASH and VIGNETTE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-45-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting. Throughout, FOCUS, APERTURE, DEPTH, SUBJECT, ACUITY, TILT, BLUR, WASH, VIGNETTE, GRAIN, BACKDROP and ASTIGMATISM all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1470,6 +1650,10 @@
     "extreme": {
      "src": "audio/experiment-46-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with KEY and CHORD switched. Throughout, DRIVE, GHOST, TILT, PLUCK, TONE IN, RANGE and RESONANCE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-46-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with KEY and CHORD switched. Throughout, DRIVE, GHOST, TILT, PLUCK, TONE IN, RESONANCE, DAMP, SHIMMER, SUB, DRIFT, RATE and SWIRL all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1502,6 +1686,10 @@
     "extreme": {
      "src": "audio/experiment-47-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with SYNC and DIV switched. Throughout, TWIST, FEEDBACK, INVERT, PIVOT, DIFFUSE, TIME, OFFSET, SPIN, WARP RT and WARP are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-47-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with SYNC and DIV switched. Throughout, TWIST, FEEDBACK, PIVOT, DIFFUSE, TIME, OFFSET, SPIN, WARP RT, WARP, FREEZE, DAMP, BODY, SATURATE and WIDTH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1534,6 +1722,10 @@
     "extreme": {
      "src": "audio/experiment-48-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting. Throughout, GROWTH, GERMINATE, FEED, VITALITY, DENSITY, SPREAD, CONNECT, ATTUNE and BLOOM are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-48-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting. Throughout, GROWTH, GERMINATE, FEED, VITALITY, DENSITY, SPREAD, CONNECT, ATTUNE, BLOOM, MOISTURE, WITHER, SHIMMER, WIDTH and LIM DRIVE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1566,6 +1758,10 @@
     "extreme": {
      "src": "audio/experiment-49-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting. Throughout, VISCOSITY, RHEOLOGY, IMPACT, RELAX, CLAMP, DEADEN, GRAB, RIPPLE, SPLASH and SPREAD are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-49-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting. Throughout, VISCOSITY, RHEOLOGY, IMPACT, RELAX, CLAMP, DEADEN, GRAB, RIPPLE, SPLASH, SPREAD, BLOOM, FLOW, TENSION, HAZE, STIR and WIDTH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1598,6 +1794,10 @@
     "extreme": {
      "src": "audio/experiment-50-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with SYNC and DIV switched. Throughout, PRUNE, TIME, FEEDBACK, OFFSET, SPIN, FREEZE, REHEARSE, FOCUS, FOG and SEPIA are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-50-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with SYNC and DIV switched. Throughout, PRUNE, TIME, FEEDBACK, OFFSET, SPIN, FREEZE, REHEARSE, FOCUS, FOG, SEPIA, CONFAB, MOOD, DRIFT, WANDER, TRAUMA and WIDTH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1630,6 +1830,10 @@
     "extreme": {
      "src": "audio/experiment-51-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with BOND and SPIN switched. Throughout, BOND, EXCLUDE, RESONATE, TELEPORT, UNCERT, COLLAPSE, POLARITY, DUCK, OBSERVE and HOLD are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-51-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with BOND and SPIN switched. Throughout, EXCLUDE, RESONATE, TELEPORT, UNCERT, COLLAPSE, POLARITY, DUCK, OBSERVE, HOLD, SHIMMER, SMOOTH, FLOOR, TILT, WIDTH and LIM DRIVE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1662,6 +1866,10 @@
     "extreme": {
      "src": "audio/experiment-52-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting. Throughout, DRIVE, TILT, RES FREQ, RES Q, BODY FREQ and PRES FREQ are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-52-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting. Throughout, DRIVE, TILT, RES FREQ, RES Q, PRES FREQ, AIR, THRESHOLD, RATIO, ATTACK and RELEASE all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1694,6 +1902,10 @@
     "extreme": {
      "src": "audio/experiment-53-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with MATERIAL, SYNC and DIV switched. Throughout, SEEP, SATURATE, CHOKE, HOLD, FIBRE, THIRST, WEEP and SWELL are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-53-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with MATERIAL, SYNC and DIV switched. Throughout, SEEP, SATURATE, CHOKE, HOLD, FIBRE, THIRST, WEEP, SWELL, PRESS, FEEDBACK, SPREAD, DRIFT and SEAL all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1727,6 +1939,10 @@
     "extreme": {
      "src": "audio/experiment-54-extreme.m4a",
      "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): a different factory setting with CARRIER, GRID and GEOMETRY switched. Throughout, BODY IN, AIR IN, ALIGN, BODY TILT, SENSE, RECALL, BIAS, FLOOR, CONTRAST and TILT are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-54-var3.m4a",
+     "note": "Pushed further: a new setting every bar, eleven in all, each a different factory setting with CARRIER, GRID and GEOMETRY switched. Throughout, BODY IN, AIR IN, ALIGN, BODY TILT, SENSE, RECALL, BIAS, FLOOR, CONTRAST, TILT, FOCUS LO, FOCUS HI, SETTLE, SMEAR, SNAP and STRETCH all move at once; some sweep up and down every bar."
     }
    }
   },
@@ -1789,6 +2005,10 @@
     "extreme": {
      "src": "audio/experiment-55-midi-extreme.m4a",
      "note": "The same piano part, with a new setting every three or four bars (0:00, 0:11, 0:19, 0:29, 0:37, 0:48, 0:56, 1:07): a different factory setting with GRID, SPAN and CORPUS switched. Throughout, DENSITY, CHAOS, PULSE, ACCENT, SWING, HUMANIZE, EVOLVE, ROLL, BLOCK and STRIDE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-55-midi-var3.m4a",
+     "note": "The same piano part, pushed further: a new setting every two bars, fifteen in all, each a different factory setting with GRID, SPAN, CORPUS and HASH switched. Throughout, DENSITY, CHAOS, PULSE, ACCENT, SWING, HUMANIZE, EVOLVE, ROLL, BLOCK, STRIDE, STIR, SPREAD, LANE 0 AMT, LANE 1 AMT, LANE 2 AMT and LANE 3 AMT all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1822,6 +2042,10 @@
     "extreme": {
      "src": "audio/experiment-56-midi-extreme.m4a",
      "note": "The same piano part, with a new setting every three or four bars (0:00, 0:11, 0:19, 0:29, 0:37, 0:48, 0:56, 1:07): a different factory setting with MODE, B WAVE and SYNC switched. Throughout, WT POS, TUNE, PRISM, PRISM KEY, HARMONICS, PHASE CHAOS, NOISE, RATIO and B FINE are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-56-midi-var3.m4a",
+     "note": "The same piano part, pushed further: a new setting every two bars, fifteen in all, each a different factory setting with MODE, B WAVE and SYNC switched. Throughout, WT POS, TUNE, PRISM, PRISM KEY, HARMONICS, PHASE CHAOS, RATIO, B FINE, FM (TZ), RING, B MIX, B POS, TILT and STRETCH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1874,6 +2098,10 @@
     "extreme": {
      "src": "audio/experiment-57-midi-extreme.m4a",
      "note": "The same piano part, with a new setting every three or four bars (0:00, 0:11, 0:19, 0:29, 0:37, 0:48, 0:56, 1:07): a different factory setting with OPERATION, READ and SNAP switched. Throughout, BIT MASK, SALT, ROUNDS, CRUSH, SCAN, WINDOW, DISTILL, KEY POS and RATIO are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-57-midi-var3.m4a",
+     "note": "The same piano part, pushed further: a new setting every two bars, fifteen in all, each a different factory setting with OPERATION, READ, SNAP and TRAVERSE switched. Throughout, BIT MASK, SALT, ROUNDS, CRUSH, SCAN, WINDOW, DISTILL, KEY POS, RATIO, SLIP, DRIFT, PARALLAX, SMEAR, TOPOGRAPHY and SMOOTH all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1908,6 +2136,10 @@
     "extreme": {
      "src": "audio/experiment-58-midi-extreme.m4a",
      "note": "The same piano part, with a new setting every three or four bars (0:00, 0:11, 0:19, 0:29, 0:37, 0:48, 0:56, 1:07): a different factory setting with STEP, LATTICE and BYTES switched. Throughout, PRIMACY, HORIZON, DENSITY, SPILL, SYZYGY, ECCENTRIC, PRECESS, SWING, HUMANIZE and ACCENT are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-58-midi-var3.m4a",
+     "note": "The same piano part, pushed further: a new setting every two bars, fifteen in all, each a different factory setting with STEP, LATTICE, BYTES and GEAR 1 switched. Throughout, PRIMACY, HORIZON, DENSITY, SPILL, SYZYGY, ECCENTRIC, PRECESS, SWING, HUMANIZE, ACCENT, STRIDE, MUTATE, PAD 1, ROTATE 1, LEVEL 1 and TUNE 1 all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
@@ -1941,6 +2173,10 @@
     "extreme": {
      "src": "audio/experiment-59-midi-extreme.m4a",
      "note": "The same piano part, with a new setting every three or four bars (0:00, 0:11, 0:19, 0:29, 0:37, 0:48, 0:56, 1:07): a different factory setting with TIME MODE switched. Throughout, BODY LOCK, BODY SIZE, DEPTH, PARTIALS, BRIGHT, ODD / EVEN, STRETCH, DRIFT, SPEED and KEY DECAY are driven from one end of their range to the other, some in time with the beat."
+    },
+    "var3": {
+     "src": "audio/experiment-59-midi-var3.m4a",
+     "note": "The same piano part, pushed further: a new setting every two bars, fifteen in all, each a different factory setting with TIME MODE switched. Throughout, BODY LOCK, BODY SIZE, DEPTH, PARTIALS, BRIGHT, ODD / EVEN, STRETCH, DRIFT, SPEED, KEY DECAY, LOOP POS, LOOP LEN, MOTION, START, AIR and AIR TRACK all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
