@@ -88,7 +88,7 @@
   {
    "id": "experiment-03",
    "name": "APOPHASIS",
-   "subtitle": "The Via Negativa Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Spectral",
@@ -129,7 +129,7 @@
   {
    "id": "experiment-04",
    "name": "DEBORAH",
-   "subtitle": "The Deborah Number",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Delay",
