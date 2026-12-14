@@ -1319,7 +1319,7 @@
   {
    "id": "experiment-33",
    "name": "PALIMPSEST",
-   "subtitle": "The Generation Loss Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Texture"
@@ -1359,7 +1359,7 @@
   {
    "id": "experiment-34",
    "name": "RISSET",
-   "subtitle": "The Endless Glide Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Pitch"
