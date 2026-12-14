@@ -743,7 +743,7 @@
   {
    "id": "experiment-19",
    "name": "REMANENCE",
-   "subtitle": "What the Tape Keeps",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Delay"
@@ -783,7 +783,7 @@
   {
    "id": "experiment-20",
    "name": "BERGSON",
-   "subtitle": "The Durée Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Delay"
