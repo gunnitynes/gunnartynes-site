@@ -905,7 +905,7 @@
   {
    "id": "experiment-23",
    "name": "CANCRIZANS",
-   "subtitle": "The Canon Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Performance",
@@ -946,7 +946,7 @@
   {
    "id": "experiment-24",
    "name": "SOSTENUTO",
-   "subtitle": "The Held Note Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Sustain",
