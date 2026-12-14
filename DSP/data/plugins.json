@@ -1804,7 +1804,7 @@
   {
    "id": "experiment-45",
    "name": "PETZVAL",
-   "subtitle": "Acoustic Depth of Field",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Spectral",
@@ -1845,7 +1845,7 @@
   {
    "id": "experiment-46",
    "name": "TARTINI",
-   "subtitle": "The Resonant Difference Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Pitch",
