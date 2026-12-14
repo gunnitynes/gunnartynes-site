@@ -661,7 +661,7 @@
   {
    "id": "experiment-17",
    "name": "HELMHOLTZ",
-   "subtitle": "Harmonic Distortion",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Distortion",
