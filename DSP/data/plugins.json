@@ -1968,7 +1968,7 @@
   {
    "id": "experiment-49",
    "name": "OOBLECK",
-   "subtitle": "The Non-Newtonian Spatializer",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Spatial",
@@ -2009,7 +2009,7 @@
   {
    "id": "experiment-50",
    "name": "ENGRAM",
-   "subtitle": "The Synaptic Memory Looper",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Delay",
