@@ -254,7 +254,7 @@
   {
    "id": "experiment-07",
    "name": "NOCTILUCA",
-   "subtitle": "The Afterglow Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Sustain",
@@ -295,7 +295,7 @@
   {
    "id": "experiment-08",
    "name": "KOLMOGOROV",
-   "subtitle": "Experimental Reverb",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Reverb",
