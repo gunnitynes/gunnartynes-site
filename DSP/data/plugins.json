@@ -628,13 +628,13 @@
    ],
    "tagline": "Audio stored as charge on a cathode-ray tube, slowly changing into pitch.",
    "status": "In development",
-   "version": "",
+   "version": "1.2",
    "formats": "AU · VST3",
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-16-phone.webp",
-     "thumb": "images/experiment-16-phone-thumb.webp"
+     "src": "images/experiment-16-v12.webp",
+     "thumb": "images/experiment-16-v12-thumb.webp"
     }
    ],
    "video": "",
@@ -644,17 +644,17 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/KILBURN-macOS-VST3.zip"
     }
    ],
-   "body": "KILBURN is a time and texture processor modelled on the Williams–Kilburn tube, an early computer memory that stored data as electrostatic charge on the face of a cathode-ray tube. Here, the stored data is audio.\n\nMemory is organised as raster lines, like a television image, and the stored charge spreads over time. That spreading defines the character of the effect.\n\n### Charge behaviour\n* **BLUR**: Charge spreads along each line, progressively darkening older material.\n* **BLEED**: Charge spreads between adjacent lines. Content that does not repeat at the line rate cancels, so older echoes converge on a pitched tone at the line frequency. The older the material, the more it has crystallised into that pitch.\n* **LEAK and CHARGE**: The decay rate of stored material, and how a saturated memory softens new writes.\n\n### Three read guns\nPlayback uses three independent guns, each with two controls:\n\n* **PITCH**: Scan rate, which transposes the output.\n* **TIME**: Movement through the stored history. At 1 the gun follows the input like a delay; at 0 it holds a single position; below 0 it plays in reverse.\n\n### Further controls\n* **LINE and ROWS**: Line frequency (free, note-quantised or tempo-synced) and number of lines; together they set the memory length, 0.25 to 6 seconds.\n* **PERSIST and FREEZE**: Recirculation, or indefinite hold.\n* **HALO, FOCUS, SAG, DRIFT**: Tube behaviours: notches at the line pitch, a softer read spot, a pitch dip under high input, and wow and flutter.\n* **HARMONY (v1.1)**: Gun pitches follow a chosen scale and key. The detected note is stored alongside the audio, so each gun harmonises the note it is reading.\n* **DRIVE (v1.1)**: A subtle per-gun valve stage, hotter on older material, with WARMTH and TONE.",
+   "body": "KILBURN is a time and texture processor modelled on the Williams–Kilburn tube, an early computer memory that stored data as electrostatic charge on the face of a cathode-ray tube. Here, the stored data is audio.\n\nMemory is organised as raster lines, like a television image, and the stored charge spreads over time. That spreading defines the character of the effect.\n\n### The raster\n* **LINE and ROWS**: Line frequency (free, note-quantised or tempo-synced) and number of lines; together they set the memory length, 0.25 to 6 seconds.\n* **PERSIST and FREEZE**: Recirculation, or indefinite hold.\n* **SCATTER (v1.2)**: The read beams are thrown to other lines now and then. Every jump is a whole number of lines, so crystallised memory joins without a seam; in SYNC mode the jumps fall on the beat grid.\n* **WEAVE (v1.2)**: Every other line is read from its far end, so it plays backwards: line by line, or beat by beat in SYNC.\n* **INTERLACE (v1.2)**: The write beam paints half the lines each frame; the other field keeps what it held a frame earlier.\n* **ROLL (v1.2)**: The vertical hold lets go and the whole picture scrolls, carrying every beam through the stored history.\n\n### Charge behaviour\n* **BLUR**: Charge spreads along each line, progressively darkening older material.\n* **BLEED**: Charge spreads between adjacent lines. Content that does not repeat at the line rate cancels, so older echoes converge on a pitched tone at the line frequency. The older the material, the more it has crystallised into that pitch.\n* **LEAK and CHARGE**: The decay rate of stored material, and how a saturated memory softens new writes.\n* **HALO, FOCUS, SAG, DRIFT**: Tube behaviours: notches at the line pitch, a softer read spot, a pitch dip under high input, and wow and flutter.\n\n### Three read beams\nPlayback uses three independent beams, each with depth, level and pan, and two controls of motion:\n\n* **PITCH**: Scan rate, which transposes the output.\n* **TIME**: Movement through the stored history. At 1 the beam follows the input like a delay; at 0 it holds a single position; below 0 it plays in reverse.\n\n### Colour and output\n* **HARMONY**: Beam pitches follow a chosen scale and key. The detected note is stored alongside the audio, so each beam harmonises the note it is reading.\n* **DRIVE**: A subtle valve stage per beam, hotter on older material, with WARMTH and TONE.\n* **DRY/WET, DUCK, WIDTH (v1.2)**: At WET only the screen is heard, with no dry signal at all. DUCK lets the screen step back while the input plays and bloom in the gaps; WIDTH sets the stereo spread of the screen from mono to 200%.\n\n### Phone control (v1.2)\nThe QR code beside the name opens a controller on a phone or tablet. Its first page is played with the device itself: lean it left and right for AGE, back and forth for WASH, and turn it flat on the desk like a dial for REACH. Two XY pads and an orbit each move two macros at once: CRYSTAL, HEAT, TEAR, REWIND, SPREAD and ROLL. A macro moves several parameters that belong together, each over its own range. Players can build their own macros on the phone, by choosing parameters or by catching two sounds and morphing between them.",
    "demo": {
     "src": "audio/experiment-16-drums.m4a",
-    "note": "LINE MODE set to NOTE → FREE → NOTE → SYNC in turn (0:00, 0:06, 0:11 and 0:17), with PERSIST, BLUR and GUN C DEPTH swept to their extremes and back.",
+    "note": "LINE MODE set to NOTE → FREE → NOTE → SYNC in turn (0:00, 0:06, 0:11 and 0:17), with PERSIST, BLUR and BEAM C DEPTH swept to their extremes and back.",
     "extreme": {
      "src": "audio/experiment-16-extreme.m4a",
-     "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): LINE MODE, KEY and SCALE switched each time. Throughout, PERSIST, BLUR, GUN C DEPTH, ROWS, BLEED, LEAK, HALO, CHARGE, SAG and FOCUS are driven from one end of their range to the other, some in time with the beat."
+     "note": "A new setting every two bars (0:00, 0:04, 0:08, 0:13, 0:17, 0:21): LINE MODE, KEY and SCALE switched each time. Throughout, PERSIST, BLUR, BEAM C DEPTH, ROWS, BLEED, LEAK, HALO, CHARGE, SAG and FOCUS are driven from one end of their range to the other, some in time with the beat."
     },
     "var3": {
      "src": "audio/experiment-16-var3.m4a",
-     "note": "Pushed further: a new setting every bar, eleven in all with LINE MODE, KEY, SCALE and TUNING switched. Throughout, PERSIST, BLUR, GUN C DEPTH, BLEED, LEAK, HALO, CHARGE, SAG, FOCUS, DRIFT, GUN A DEPTH, GUN A PITCH, GUN A TIME, GUN A LEVEL and GUN A PAN all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
+     "note": "Pushed further: a new setting every bar, eleven in all with LINE MODE, KEY, SCALE and TUNING switched. Throughout, PERSIST, BLUR, BEAM C DEPTH, BLEED, LEAK, HALO, CHARGE, SAG, FOCUS, DRIFT, BEAM A DEPTH, BEAM A PITCH, BEAM A TIME, BEAM A LEVEL and BEAM A PAN all move at once; some jump to a new value every sixteenth note, some sweep up and down every bar."
     }
    }
   },
