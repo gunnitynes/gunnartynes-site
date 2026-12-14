@@ -1071,7 +1071,7 @@
   {
    "id": "experiment-27",
    "name": "ALIQUOT",
-   "subtitle": "Soft Valve and Sympathetic Sustain",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Distortion",
@@ -1113,7 +1113,7 @@
   {
    "id": "experiment-28",
    "name": "KOTEKAN",
-   "subtitle": "Percussion That Knows What You Played",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Sampler",
