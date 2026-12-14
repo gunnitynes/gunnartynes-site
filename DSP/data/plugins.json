@@ -498,7 +498,7 @@
   {
    "id": "experiment-13",
    "name": "CASTIGLIANO",
-   "subtitle": "Italian Spring Reverb",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Reverb",
@@ -539,7 +539,7 @@
   {
    "id": "experiment-14",
    "name": "BODE",
-   "subtitle": "Feedback preventive compression",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Dynamics",
