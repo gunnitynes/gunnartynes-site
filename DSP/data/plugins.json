@@ -580,7 +580,7 @@
   {
    "id": "experiment-15",
    "name": "SCHOUTEN",
-   "subtitle": "The Sub harmonic Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Pitch"
@@ -620,7 +620,7 @@
   {
    "id": "experiment-16",
    "name": "KILBURN",
-   "subtitle": "The Charge-Storage Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Delay",
