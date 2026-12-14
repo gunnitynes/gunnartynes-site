@@ -823,7 +823,7 @@
   {
    "id": "experiment-21",
    "name": "ICTUS",
-   "subtitle": "The Strike-Point Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Spectral",
@@ -864,7 +864,7 @@
   {
    "id": "experiment-22",
    "name": "HOPFIELD",
-   "subtitle": "The Associative Memory Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Performance",
