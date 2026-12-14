@@ -416,7 +416,7 @@
   {
    "id": "experiment-11",
    "name": "CHEBYSHEV",
-   "subtitle": "The Harmonic Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Distortion",
@@ -457,7 +457,7 @@
   {
    "id": "experiment-12",
    "name": "NYQUIST",
-   "subtitle": "Feedback detecting delay",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Delay",
