@@ -988,7 +988,7 @@
   {
    "id": "experiment-25",
    "name": "WEINREICH",
-   "subtitle": "The Decay-Law Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Sustain",
@@ -1030,7 +1030,7 @@
   {
    "id": "experiment-26",
    "name": "RAILSBACK",
-   "subtitle": "The Stretch Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Spectral",
