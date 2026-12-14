@@ -48,7 +48,7 @@
   {
    "id": "experiment-02",
    "name": "APHELION",
-   "subtitle": "The Distance Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Delay"
