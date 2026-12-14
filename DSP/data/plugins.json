@@ -1560,7 +1560,7 @@
   {
    "id": "experiment-39",
    "name": "CODEX",
-   "subtitle": "The Data Convolution Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Reverb",
@@ -1601,7 +1601,7 @@
   {
    "id": "experiment-40",
    "name": "MIXTUR",
-   "subtitle": "The Undertone Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Pitch"
