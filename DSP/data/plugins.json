@@ -1886,7 +1886,7 @@
   {
    "id": "experiment-47",
    "name": "KLEIN",
-   "subtitle": "The Non-Euclidean Feedback Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Delay",
@@ -1927,7 +1927,7 @@
   {
    "id": "experiment-48",
    "name": "MYCELIUM",
-   "subtitle": "The Mycelial Network Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Sustain",
