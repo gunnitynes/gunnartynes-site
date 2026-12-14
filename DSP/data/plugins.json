@@ -336,7 +336,7 @@
   {
    "id": "experiment-09",
    "name": "SCHWEIDLER",
-   "subtitle": "The Dielectric Memory Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Distortion"
@@ -376,7 +376,7 @@
   {
    "id": "experiment-10",
    "name": "VONNEUMANN",
-   "subtitle": "Binary manipulation",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Data"
