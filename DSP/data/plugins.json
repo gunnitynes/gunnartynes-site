@@ -170,7 +170,7 @@
   {
    "id": "experiment-05",
    "name": "HALATION",
-   "subtitle": "The Re-Exposure Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Reverb",
@@ -212,7 +212,7 @@
   {
    "id": "experiment-06",
    "name": "LARMOR",
-   "subtitle": "The Dephasing Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Sustain",
