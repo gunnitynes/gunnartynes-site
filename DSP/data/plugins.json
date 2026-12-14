@@ -1722,7 +1722,7 @@
   {
    "id": "experiment-43",
    "name": "MONODROMY",
-   "subtitle": "The Spectral Circle Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Spatial",
@@ -1763,7 +1763,7 @@
   {
    "id": "experiment-44",
    "name": "LAGRANGE",
-   "subtitle": "The Celestial Granular Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Spatial",
