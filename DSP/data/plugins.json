@@ -1154,7 +1154,7 @@
   {
    "id": "experiment-29",
    "name": "PARSIMONY",
-   "subtitle": "The Harmonic Obedience Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Sampler",
@@ -1196,7 +1196,7 @@
   {
    "id": "experiment-30",
    "name": "SCION",
-   "subtitle": "The Grafting Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Spectral",
