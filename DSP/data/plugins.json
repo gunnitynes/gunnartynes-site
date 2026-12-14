@@ -1641,7 +1641,7 @@
   {
    "id": "experiment-41",
    "name": "CAGEWORK",
-   "subtitle": "The Mechanical Obstruction Engine",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Texture",
@@ -1682,7 +1682,7 @@
   {
    "id": "experiment-42",
    "name": "POULSEN",
-   "subtitle": "The Steel Thread",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Delay"
