@@ -1399,7 +1399,7 @@
   {
    "id": "experiment-35",
    "name": "ORNSTEIN",
-   "subtitle": "Micro-Pitch Drift",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Pitch"
@@ -1439,7 +1439,7 @@
   {
    "id": "experiment-36",
    "name": "PIRANESI",
-   "subtitle": "The Architectural Resonator",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Reverb",
