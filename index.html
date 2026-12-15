@@ -1653,7 +1653,11 @@ function clampCam(){
     const z=cam.tz,lo=(H/2-barH()-10)/z,hi=Math.max(lo,world.h-(H/2-116)/z)+(sel&&W<=700?H*.45/z:0);
     cam.tx=world.w/2+(sel&&W>700?200/z:0);cam.ty=clamp(cam.ty,lo,hi);return;
   }
-  cam.tx=clamp(cam.tx,-260,world.w+260);cam.ty=clamp(cam.ty,-world.h-260,260);
+  /* across: panning stops once the first or the last release is on screen (a small margin from the edge);
+     when the whole career fits, it stays centred. An open release may still be aimed past this. */
+  if(orient==='h'&&mode==='browse'&&!sel){const z=cam.tz,hw=W/2/z,m=24/z,lo=hw-m,hi=world.w-GAP-hw+m;cam.tx=lo<=hi?clamp(cam.tx,lo,hi):world.w/2}
+  else cam.tx=clamp(cam.tx,-260,world.w+260);
+  cam.ty=clamp(cam.ty,-world.h-260,260);
 }
 const flick={x:0,y:0};
 let last=performance.now();
@@ -2004,7 +2008,7 @@ cv.addEventListener('pointerup',ev=>{hvDrag=false;pts.delete(ev.pointerId);pinch
   if(performance.now()-dragT>90){flick.x=flick.y=0}
   drag=null});
 cv.addEventListener('pointerleave',ev=>{if(hover){hover=null;dirty=true}lens.on=false;dirty=true;$('#tip').style.display='none'});
-function zoomAt(mx,my,f){if(orient==='x'){hvTouch();hv.tzoom=clamp(hv.tzoom*f,.45,3.2);dirty=true;return}if(orient==='v')return;const zmin=fitMain().z*.8,zmax=H/T*1.1;const nz=clamp(cam.tz*f,zmin,zmax);const wxx=(mx-W/2)/cam.tz+cam.tx,wyy=(my-H/2)/cam.tz+cam.ty;cam.tz=nz;cam.tx=wxx-(mx-W/2)/nz;cam.ty=wyy-(my-H/2)/nz;cam.tau=.08;dirty=true}
+function zoomAt(mx,my,f){if(orient==='x'){hvTouch();hv.tzoom=clamp(hv.tzoom*f,.45,3.2);dirty=true;return}if(orient==='v')return;const zmin=fitMain().z*.8,zmax=H/T*1.1;const nz=clamp(cam.tz*f,zmin,zmax);const wxx=(mx-W/2)/cam.tz+cam.tx,wyy=(my-H/2)/cam.tz+cam.ty;cam.tz=nz;cam.tx=wxx-(mx-W/2)/nz;cam.ty=wyy-(my-H/2)/nz;clampCam();cam.tau=.08;dirty=true}
 ['pointerdown','wheel'].forEach(t=>cv.addEventListener(t,abortCine,{capture:true,passive:true}));
 cv.addEventListener('wheel',hurryHelix,{capture:true,passive:true});
 addEventListener('keydown',ev=>{if(hx&&ev.key!=='Tab')hurryHelix()},true);
@@ -2014,7 +2018,7 @@ cv.addEventListener('wheel',ev=>{
   if(view.name==='disc'){discWheel(ev);return}
   if(orient==='x'){hvTouch();if(ev.ctrlKey||ev.metaKey){hv.tzoom=clamp(hv.tzoom*Math.exp(-ev.deltaY*.004),.45,3.2)}else{const G=hvGeom();hv.tc=hvClampC(hv.tc+ev.deltaY/G.RISE*.5);hv.rot-=ev.deltaX*.004;hv.trot=null}dirty=true;return}
   if(orient==='v'){cam.ty+=ev.deltaY/cam.tz;clampCam();cam.tau=.08;dirty=true;return}
-  if(!ev.ctrlKey&&Math.abs(ev.deltaX)>Math.abs(ev.deltaY)*1.2){cam.tx+=ev.deltaX/cam.tz;cam.tau=.08;dirty=true;return}
+  if(!ev.ctrlKey&&Math.abs(ev.deltaX)>Math.abs(ev.deltaY)*1.2){cam.tx+=ev.deltaX/cam.tz;clampCam();cam.tau=.08;dirty=true;return}
   zoomAt(ev.clientX,ev.clientY,Math.exp(-ev.deltaY*(ev.ctrlKey?.012:.0022)));
 },{passive:false});
 
