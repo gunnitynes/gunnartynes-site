@@ -43,6 +43,9 @@ addEventListener('pointerdown',function f(e){if(e.pointerType!=='touch'||/iP(hon
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:var(--ground);color:var(--paper);font:14px/1.45 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
 canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+/* the halo behind the horizontal timeline (bgfx.js, ?nobg turns it off); the canvas leaves its ground clear while it shows */
+#bgfx{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+#bgfx.on{opacity:.16}
 canvas#world.drag{cursor:grabbing} canvas#world.over{cursor:pointer}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;padding:0}
@@ -418,6 +421,7 @@ body.wall #welcome .eyebrow,body.wall #welcome .book{text-shadow:0 0 12px #0b0d1
   <p>Plain lists, readable without JavaScript: <a href="/record/">the whole record</a> (every release with date, artist, label, format and Gunnar's part), <a href="/shows/">every concert</a> (date, city, venue, event), <a href="/about/">about</a> and a <a href="/llms.txt">plain-text summary</a>.</p>
   <div id="readableList"></div>
 </section>
+<canvas id="bgfx" aria-hidden="true"></canvas>
 <canvas id="world" aria-label="All releases arranged by year"></canvas>
 
 <header id="bar">
@@ -1205,7 +1209,7 @@ function draw(){
   if(wall.phase)drawWall(performance.now());
 }
 function drawScene(){
-  g.fillStyle=COL.ground;g.fillRect(0,0,W,H);
+  if(bgf.clear)g.clearRect(0,0,W,H);else{g.fillStyle=COL.ground;g.fillRect(0,0,W,H)}
   drawAura();
   if(mode==='talk'){
     drawAxis(talk.cur?talk.cur.year:null);
@@ -1299,8 +1303,28 @@ function drawHelix(){
   const fade=1-sstep(.75,1,prog);
   if(waiting.length>1&&fade>0){g.save();g.globalAlpha=.28*fade;g.strokeStyle='#e6b450';g.lineWidth=1;g.beginPath();let pen=false;
     const first=Math.ceil(lead);
+/* ---------- the halo behind the horizontal timeline (see bgfx.js; ?nobg turns it off) ----------
+   bgfx.js is fetched only the first time the horizontal timeline shows. While the picture shows, the canvas clears
+   instead of painting its ground; once it has faded out the ground comes back and the picture stops drawing. */
+const bgf={off:/[?&]nobg\b/.test(location.search),on:false,clear:false,api:null,loading:false,el:$('#bgfx')};
+function bgfSync(){
+  const want=!bgf.off&&orient==='h'&&view.name==='line'&&mode!=='talk'&&!(wall.phase==='show'&&wall.fade>=1);
+  if(want===bgf.on)return;bgf.on=want;
+  if(want){
+    if(!bgf.api&&!bgf.loading){bgf.loading=true;const sc=document.createElement('script');sc.src='bgfx.js?v=1';
+      sc.onload=()=>{try{bgf.api=window.BGFX(bgf.el)}catch(e){bgf.api=null}if(!bgf.api){bgf.off=true;bgf.on=false;return}if(bgf.on)bgf.api.run(true);dirty=true};document.head.appendChild(sc)}
+    else if(bgf.api)bgf.api.run(true);
+    if(!bgf.clear){bgf.clear=true;dirty=true}bgf.el.classList.add('on');
+  }else bgf.el.classList.remove('on');
+}
+bgf.el.addEventListener('transitionend',()=>{if(bgf.on)return;if(bgf.api)bgf.api.run(false);if(bgf.clear){bgf.clear=false;dirty=true}});
     for(let f=first*4;f<=N*4;f++){const p=hxPos(f/4,lead);if(!p||p.y<-200||p.y>H+200){pen=false;continue}if(pen)g.lineTo(p.x,p.y);else{g.moveTo(p.x,p.y);pen=true}}
     g.stroke();g.restore()}
+  bgfSync();
+  if(bgf.on&&bgf.api){
+    const wk=items.length+':'+world.w;if(bgf.wk!==wk){bgf.wk=wk;bgf.api.wall(Object.values(yearX).filter(c=>c.n).map(c=>[c.x,c.w-GAP,Math.min(c.n,STACK)*COLW]))}
+    bgf.api.view(cam.x,cam.y,cam.z,mesh.vx==null?W/2:mesh.vx,mesh.vy==null?H*.35:mesh.vy);
+  }
   const ia=sstep(0,hx.appear*.9,c);
   waiting.sort((a,b)=>b.p.z-a.p.z).forEach(({e,p})=>{
     const fog=clamp(1.15-(p.z+hx.R)/(hx.R*2.1),.25,1);
@@ -1408,12 +1432,15 @@ function wallBuild(){
   /* pick the grid that fills the screen with the fewest covers cut off and the fewest empty places;
      the empty places go where the screen crops, so none is seen */
   const A=REDUCED?0:.22;let best=null;
-  for(let cols=3;cols<=60;cols++){
-    const rows=Math.ceil(N/cols),c=Math.max(W/cols,H/(rows-2*A)),ox=(cols*c-W)/2,oy=(rows*c-H)/2;
+  /* An empty place may only sit where it is never seen, even when its column sways (ever = the share of the cell
+     that comes on screen at the sway's extremes); a grid may take up to three extra rows to find room for them. */
+  for(let cols=3;cols<=60;cols++)for(let extra=0;extra<=3;extra++){
+    const rows=Math.ceil(N/cols)+extra,c=Math.max(W/cols,H/(rows-2*A)),ox=(cols*c-W)/2,oy=(rows*c-H)/2;
     const cells=[];for(let j=0;j<cols;j++)for(let i=0;i<rows;i++){
-      const x0=j*c-ox,y0=i*c-oy,vis=Math.max(0,Math.min(W,x0+c)-Math.max(0,x0))*Math.max(0,Math.min(H,y0+c)-Math.max(0,y0))/(c*c);cells.push({j,i,vis})}
-    const E=cols*rows-N,hide=[...cells].sort((p,q)=>p.vis-q.vis).slice(0,E),lost=hide.reduce((t,q)=>t+q.vis,0)+cells.filter(q=>!hide.includes(q)&&q.vis<.5).length;
-    const score=lost*3+Math.abs(Math.log(c/Math.sqrt(W*H/N)));
+      const x0=j*c-ox,y0=i*c-oy,wx=Math.max(0,Math.min(W,x0+c)-Math.max(0,x0)),vis=wx*Math.max(0,Math.min(H,y0+c)-Math.max(0,y0))/(c*c),
+        ever=wx*Math.max(0,Math.min(H,y0+c+A*c)-Math.max(0,y0-A*c))/(c*c);cells.push({j,i,vis,ever})}
+    const E=cols*rows-N,hide=[...cells].sort((p,q)=>p.ever-q.ever||p.vis-q.vis).slice(0,E),lost=hide.reduce((t,q)=>t+q.vis,0)+cells.filter(q=>!hide.includes(q)&&q.vis<.5).length;
+    const seen=hide.filter(q=>q.ever>0).length,score=seen*1000+lost*3+Math.abs(Math.log(c/Math.sqrt(W*H/N)));
     if(!best||score<best.score)best={score,cols,rows,c,ox,oy,hide:new Set(hide.map(q=>q.j*rows+q.i))};
   }
   const{cols,rows,c}=best;wall.cell=c;wall.cols=cols;wall.R=rows;wall.x0=-best.ox;wall.y0=-best.oy;wall.A=A*c;wall.cells=[];
@@ -2779,6 +2806,7 @@ let seenWelcome=false;try{seenWelcome=sessionStorage.getItem('gt.welcomed')==='1
   $('#wYears').textContent=`${Y0} – ${Y1}`;
   const covers=ALL.filter(e=>e.tier==='core'&&e.cover).sort((a,b)=>a.year-b.year),pick=[];
   for(let i=0;i<12;i++){const e=covers[Math.round(i*(covers.length-1)/11)];if(e&&!pick.includes(e))pick.push(e)}
+  bgfSync();
   /* the Timeline door: the shape of the career in miniature, a column of small squares for each year;
      a dot walks slowly along the years, the way the Live door's dot follows the tours, and lights each year it passes */
   {const sv=$('#wLine'),cnt={};items.forEach(e=>{cnt[e.year]=(cnt[e.year]||0)+1});
