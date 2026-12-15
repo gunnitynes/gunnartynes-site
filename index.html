@@ -1202,8 +1202,28 @@ if(MESH){
   }));
   addEventListener('pageshow',()=>{if(mesh.exit){mesh.exit=null;dirty=true}});
 }
+/* ---------- the halo behind the horizontal timeline (see bgfx.js; ?nobg turns it off) ----------
+   bgfx.js is fetched only the first time the horizontal timeline shows. While the picture shows, the canvas clears
+   instead of painting its ground; once it has faded out the ground comes back and the picture stops drawing. */
+const bgf={off:/[?&]nobg\b/.test(location.search),on:false,clear:false,api:null,loading:false,el:$('#bgfx')};
+function bgfSync(){
+  const want=!bgf.off&&orient==='h'&&view.name==='line'&&mode!=='talk'&&!(wall.phase==='show'&&wall.fade>=1);
+  if(want===bgf.on)return;bgf.on=want;
+  if(want){
+    if(!bgf.api&&!bgf.loading){bgf.loading=true;const sc=document.createElement('script');sc.src='bgfx.js?v=1';
+      sc.onload=()=>{try{bgf.api=window.BGFX(bgf.el)}catch(e){bgf.api=null}if(!bgf.api){bgf.off=true;bgf.on=false;return}if(bgf.on)bgf.api.run(true);dirty=true};document.head.appendChild(sc)}
+    else if(bgf.api)bgf.api.run(true);
+    if(!bgf.clear){bgf.clear=true;dirty=true}bgf.el.classList.add('on');
+  }else bgf.el.classList.remove('on');
+}
+bgf.el.addEventListener('transitionend',()=>{if(bgf.on)return;if(bgf.api)bgf.api.run(false);if(bgf.clear){bgf.clear=false;dirty=true}});
 function draw(){
   drawFrame++;upBudget=3;upWait=false;
+  bgfSync();
+  if(bgf.on&&bgf.api){
+    const wk=items.length+':'+world.w;if(bgf.wk!==wk){bgf.wk=wk;bgf.api.wall(Object.values(yearX).filter(c=>c.n).map(c=>[c.x,c.w-GAP,Math.min(c.n,STACK)*COLW]))}
+    bgf.api.view(cam.x,cam.y,cam.z,mesh.vx==null?W/2:mesh.vx,mesh.vy==null?H*.35:mesh.vy);
+  }
   g.setTransform(DPR,0,0,DPR,0,0);
   if(wall.phase!=='show'||wall.fade<1)drawScene();
   if(wall.phase)drawWall(performance.now());
@@ -1303,28 +1323,8 @@ function drawHelix(){
   const fade=1-sstep(.75,1,prog);
   if(waiting.length>1&&fade>0){g.save();g.globalAlpha=.28*fade;g.strokeStyle='#e6b450';g.lineWidth=1;g.beginPath();let pen=false;
     const first=Math.ceil(lead);
-/* ---------- the halo behind the horizontal timeline (see bgfx.js; ?nobg turns it off) ----------
-   bgfx.js is fetched only the first time the horizontal timeline shows. While the picture shows, the canvas clears
-   instead of painting its ground; once it has faded out the ground comes back and the picture stops drawing. */
-const bgf={off:/[?&]nobg\b/.test(location.search),on:false,clear:false,api:null,loading:false,el:$('#bgfx')};
-function bgfSync(){
-  const want=!bgf.off&&orient==='h'&&view.name==='line'&&mode!=='talk'&&!(wall.phase==='show'&&wall.fade>=1);
-  if(want===bgf.on)return;bgf.on=want;
-  if(want){
-    if(!bgf.api&&!bgf.loading){bgf.loading=true;const sc=document.createElement('script');sc.src='bgfx.js?v=1';
-      sc.onload=()=>{try{bgf.api=window.BGFX(bgf.el)}catch(e){bgf.api=null}if(!bgf.api){bgf.off=true;bgf.on=false;return}if(bgf.on)bgf.api.run(true);dirty=true};document.head.appendChild(sc)}
-    else if(bgf.api)bgf.api.run(true);
-    if(!bgf.clear){bgf.clear=true;dirty=true}bgf.el.classList.add('on');
-  }else bgf.el.classList.remove('on');
-}
-bgf.el.addEventListener('transitionend',()=>{if(bgf.on)return;if(bgf.api)bgf.api.run(false);if(bgf.clear){bgf.clear=false;dirty=true}});
     for(let f=first*4;f<=N*4;f++){const p=hxPos(f/4,lead);if(!p||p.y<-200||p.y>H+200){pen=false;continue}if(pen)g.lineTo(p.x,p.y);else{g.moveTo(p.x,p.y);pen=true}}
     g.stroke();g.restore()}
-  bgfSync();
-  if(bgf.on&&bgf.api){
-    const wk=items.length+':'+world.w;if(bgf.wk!==wk){bgf.wk=wk;bgf.api.wall(Object.values(yearX).filter(c=>c.n).map(c=>[c.x,c.w-GAP,Math.min(c.n,STACK)*COLW]))}
-    bgf.api.view(cam.x,cam.y,cam.z,mesh.vx==null?W/2:mesh.vx,mesh.vy==null?H*.35:mesh.vy);
-  }
   const ia=sstep(0,hx.appear*.9,c);
   waiting.sort((a,b)=>b.p.z-a.p.z).forEach(({e,p})=>{
     const fog=clamp(1.15-(p.z+hx.R)/(hx.R*2.1),.25,1);
@@ -2704,6 +2704,7 @@ function syncLayout(){
   o.setAttribute('aria-pressed',orient==='v');
   const ax=$('#axis');ax.hidden=view.name!=='line';ax.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===orient));
   if(vert){n.style.left=n.style.top=n.style.width=''}
+  bgfSync();
 }
 function setOrient(o){
   if(o===orient)return;
@@ -2806,7 +2807,6 @@ let seenWelcome=false;try{seenWelcome=sessionStorage.getItem('gt.welcomed')==='1
   $('#wYears').textContent=`${Y0} – ${Y1}`;
   const covers=ALL.filter(e=>e.tier==='core'&&e.cover).sort((a,b)=>a.year-b.year),pick=[];
   for(let i=0;i<12;i++){const e=covers[Math.round(i*(covers.length-1)/11)];if(e&&!pick.includes(e))pick.push(e)}
-  bgfSync();
   /* the Timeline door: the shape of the career in miniature, a column of small squares for each year;
      a dot walks slowly along the years, the way the Live door's dot follows the tours, and lights each year it passes */
   {const sv=$('#wLine'),cnt={};items.forEach(e=>{cnt[e.year]=(cnt[e.year]||0)+1});
