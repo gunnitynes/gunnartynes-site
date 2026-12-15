@@ -43,6 +43,9 @@ addEventListener('pointerdown',function f(e){if(e.pointerType!=='touch'||/iP(hon
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:var(--ground);color:var(--paper);font:14px/1.45 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
 canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+/* a faint film behind the horizontal timeline only; the canvas leaves its ground clear while it shows */
+#bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;filter:saturate(.55);transition:opacity 1.4s ease}
+#bgv.on{opacity:.13}
 canvas#world.drag{cursor:grabbing} canvas#world.over{cursor:pointer}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;padding:0}
@@ -418,6 +421,7 @@ body.wall #welcome .eyebrow,body.wall #welcome .book{text-shadow:0 0 12px #0b0d1
   <p>Plain lists, readable without JavaScript: <a href="/record/">the whole record</a> (every release with date, artist, label, format and Gunnar's part), <a href="/shows/">every concert</a> (date, city, venue, event), <a href="/about/">about</a> and a <a href="/llms.txt">plain-text summary</a>.</p>
   <div id="readableList"></div>
 </section>
+<video id="bgv" muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
 <canvas id="world" aria-label="All releases arranged by year"></canvas>
 
 <header id="bar">
@@ -1198,14 +1202,28 @@ if(MESH){
   }));
   addEventListener('pageshow',()=>{if(mesh.exit){mesh.exit=null;dirty=true}});
 }
+/* ---------- the film behind the horizontal timeline (?nobg turns it off) ----------
+   Loaded only the first time the horizontal timeline shows; reduced motion keeps its still frame; paused when the tab
+   is hidden or the layout leaves the horizontal timeline. While it shows, the canvas clears instead of painting its ground. */
+const bgv={el:$('#bgv'),on:false,clear:false,off:/[?&]nobg\b/.test(location.search)};
+function bgvPlay(){const v=bgv.el;if(!bgv.on||REDUCED||document.hidden||!v.src)return;const p=v.play();if(p)p.catch(()=>{})}
+function bgvSync(){
+  const want=!bgv.off&&orient==='h'&&view.name==='line'&&mode!=='talk'&&!(wall.phase==='show'&&wall.fade>=1);
+  if(want===bgv.on)return;bgv.on=want;const v=bgv.el;
+  if(want){if(!v.poster){v.poster='media/timeline-bg.jpg';if(!REDUCED)v.src='media/timeline-bg.mp4'}if(!bgv.clear){bgv.clear=true;dirty=true}v.classList.add('on');bgvPlay()}
+  else v.classList.remove('on');
+}
+bgv.el.addEventListener('transitionend',()=>{if(bgv.on)return;bgv.el.pause();if(bgv.clear){bgv.clear=false;dirty=true}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgv.el.pause();else bgvPlay()});
 function draw(){
   drawFrame++;upBudget=3;upWait=false;
+  bgvSync();
   g.setTransform(DPR,0,0,DPR,0,0);
   if(wall.phase!=='show'||wall.fade<1)drawScene();
   if(wall.phase)drawWall(performance.now());
 }
 function drawScene(){
-  g.fillStyle=COL.ground;g.fillRect(0,0,W,H);
+  if(bgv.clear)g.clearRect(0,0,W,H);else{g.fillStyle=COL.ground;g.fillRect(0,0,W,H)}
   drawAura();
   if(mode==='talk'){
     drawAxis(talk.cur?talk.cur.year:null);
@@ -2677,6 +2695,7 @@ function syncLayout(){
   o.setAttribute('aria-pressed',orient==='v');
   const ax=$('#axis');ax.hidden=view.name!=='line';ax.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===orient));
   if(vert){n.style.left=n.style.top=n.style.width=''}
+  bgvSync();
 }
 function setOrient(o){
   if(o===orient)return;
