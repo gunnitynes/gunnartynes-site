@@ -343,7 +343,7 @@ img.wallHero{position:fixed;z-index:30;transform-origin:0 0;object-fit:cover;poi
 /* with the wall behind it, the front door is see-through; the doors sit on frosted glass */
 body.wall #welcome{background:none}
 body.wall>*{transition:opacity .8s}
-body.wall:has(#welcome:not(.out):not([hidden]))>:not(#welcome):not(#world):not(script){opacity:0;pointer-events:none}
+body.wall:has(#welcome:not(.out):not([hidden]))>:not(#welcome):not(#world):not(#bgfx):not(script){opacity:0;pointer-events:none}
 body.wall #welcome .wk{pointer-events:none}body.wall #welcome .wk>*{pointer-events:auto}
 body.wall #welcome h2{text-shadow:0 2px 40px #0b0d12,0 0 80px #0b0d12}
 body.wall #welcome .doors{background:#0b0d12b8;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -1203,19 +1203,29 @@ if(MESH){
   addEventListener('pageshow',()=>{if(mesh.exit){mesh.exit=null;dirty=true}});
 }
 /* ---------- the halo behind the horizontal timeline (see bgfx.js; ?nobg turns it off) ----------
-   bgfx.js is fetched only the first time the horizontal timeline shows. While the picture shows, the canvas clears
-   instead of painting its ground; once it has faded out the ground comes back and the picture stops drawing. */
-const bgf={off:/[?&]nobg\b/.test(location.search),on:false,clear:false,api:null,loading:false,el:$('#bgfx')};
-function bgfSync(){
-  const want=!bgf.off&&orient==='h'&&view.name==='line'&&mode!=='talk'&&!(wall.phase==='show'&&wall.fade>=1);
-  if(want===bgf.on)return;bgf.on=want;
-  if(want){
-    if(!bgf.api&&!bgf.loading){bgf.loading=true;const sc=document.createElement('script');sc.src='bgfx.js?v=1';
-      sc.onload=()=>{try{bgf.api=window.BGFX(bgf.el)}catch(e){bgf.api=null}if(!bgf.api){bgf.off=true;bgf.on=false;return}if(bgf.on)bgf.api.run(true);dirty=true};document.head.appendChild(sc)}
-    else if(bgf.api)bgf.api.run(true);
-    if(!bgf.clear){bgf.clear=true;dirty=true}bgf.el.classList.add('on');
-  }else bgf.el.classList.remove('on');
+   It is made ready early, while the welcome is still up, and on the horizontal timeline it is already drawn behind
+   the welcome wall, so it is simply there when the wall opens. Until its picture has arrived nothing changes.
+   While it shows, the canvas clears instead of painting its ground; once it has faded out the ground comes back and
+   the picture stops drawing. */
+const bgf={off:/[?&]nobg\b/.test(location.search),on:false,clear:false,api:null,ready:false,loading:false,el:$('#bgfx')};
+function bgfLoad(){
+  if(bgf.off||bgf.loading)return;bgf.loading=true;
+  const sc=document.createElement('script');sc.src='bgfx.js?v=2';
+  sc.onload=()=>{try{bgf.api=window.BGFX(bgf.el,()=>{bgf.ready=true;if(bgf.on)bgfShow()})}catch(e){bgf.api=null}if(!bgf.api)bgf.off=true};
+  document.head.appendChild(sc);
 }
+function bgfShow(){
+  const el=bgf.el,hid=wall.phase==='show';bgf.api.run(true);bgf.clear=true;dirty=true;
+  if(hid)el.style.transition='none';   /* behind the welcome wall nobody sees it arrive: no fade, so a quick click finds it whole */
+  el.classList.add('on');if(hid){void el.offsetWidth;el.style.transition=''}
+}
+function bgfSync(){
+  const want=!bgf.off&&orient==='h'&&view.name==='line'&&mode!=='talk';
+  if(want===bgf.on)return;bgf.on=want;
+  if(!want)bgf.el.classList.remove('on');else if(bgf.ready)bgfShow();else bgfLoad();
+}
+/* on the vertical timeline it is only fetched, once the page has settled, so turning the years across finds it ready */
+addEventListener('load',()=>setTimeout(bgfLoad,1500));
 bgf.el.addEventListener('transitionend',()=>{if(bgf.on)return;if(bgf.api)bgf.api.run(false);if(bgf.clear){bgf.clear=false;dirty=true}});
 function draw(){
   drawFrame++;upBudget=3;upWait=false;
@@ -1653,9 +1663,9 @@ function clampCam(){
     const z=cam.tz,lo=(H/2-barH()-10)/z,hi=Math.max(lo,world.h-(H/2-116)/z)+(sel&&W<=700?H*.45/z:0);
     cam.tx=world.w/2+(sel&&W>700?200/z:0);cam.ty=clamp(cam.ty,lo,hi);return;
   }
-  /* across: panning stops once the first or the last release is on screen (a small margin from the edge);
-     when the whole career fits, it stays centred. An open release may still be aimed past this. */
-  if(orient==='h'&&mode==='browse'&&!sel){const z=cam.tz,hw=W/2/z,m=24/z,lo=hw-m,hi=world.w-GAP-hw+m;cam.tx=lo<=hi?clamp(cam.tx,lo,hi):world.w/2}
+  /* across: the wall can be pushed aside until only its last column is left, standing at the left edge of the
+     screen, and the other way until only the first is left, at the right edge. An open release may be aimed past this. */
+  if(orient==='h'&&mode==='browse'&&!sel){const hw=W/2/cam.tz;cam.tx=clamp(cam.tx,T-hw,world.w-GAP-T+hw)}
   else cam.tx=clamp(cam.tx,-260,world.w+260);
   cam.ty=clamp(cam.ty,-world.h-260,260);
 }

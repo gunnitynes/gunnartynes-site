@@ -38,7 +38,7 @@ void main(){
   vec2 pm=(p-u_m)/u_css.y;g+=.35*exp(-dot(pm,pm)*14.);
   gl_FragColor=vec4(texture2D(u_tex,uv,.4).rgb*g*1.6,1.);
 }`;
-window.BGFX=function(cv){
+window.BGFX=function(cv,onready){
   const gl=cv.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
   if(!gl)return null;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
@@ -50,7 +50,7 @@ window.BGFX=function(cv){
   const img=new Image();img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.generateMipmap(gl.TEXTURE_2D);
-    ready=true;key.s='';wake()};
+    ready=true;key.s='';wake();if(onready)onready()};
   img.src='media/bg-still.jpg';
   const K=.4,REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
   let W=0,H=0,run=false,raf=0,last=0;
