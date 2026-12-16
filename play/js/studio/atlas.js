@@ -2,10 +2,13 @@
 // busy upwards, in its musician's colour, as big as it is loud. Touch a dot and you hear that bar (in time with
 // the band, looping while you hold); sweep across the map and you play a path through the song's sounds. With
 // "Draw onto the tape" on, the path is written on the musicians' lanes in the Arrangement, a bar at a time.
-// The bars the band is playing right now glow where they sit on the map.
+// The bars the band is playing right now glow where they sit on the map. How a dot sounds is yours to shape: an
+// envelope, how much of the bar, how many dots at once, pitch, tone, sends (atlas-voice.js makes the sound).
 import { h } from '../lib/util.js';
+import { knob, choice, toggle } from './ui.js';
+import { AtlasVoices, envTimes, ms } from './atlas-voice.js';
 
-export function openAtlas(S, { say = () => {} } = {}) {
+export function openAtlas(S, { say = () => {}, room = null } = {}) {
   if (!S.feat) { say('The Atlas needs this song measured first'); return; }
   if (S.atlasEl) { S.atlasEl.hidden = false; S.atlasEl.open(); return; }
   const f = S.feat, song = S.song, cb = song.barsPerCell, p = S.player, q = S.seq;
@@ -19,14 +22,16 @@ export function openAtlas(S, { say = () => {} } = {}) {
 
   const cv = h('canvas'), g = cv.getContext('2d'), stat = h('canvas'), sg = stat.getContext('2d');
   const now = h('span', { class: 'atlas-now' }, 'Touch a dot to hear it · sweep to play a path');
-  const drawB = h('button', { type: 'button', class: 'atlas-draw', title: 'Write the path you play onto the musicians’ lanes in the Arrangement, a bar at a time' }, h('i'), 'Draw onto the tape');
+  const drawB = h('button', { type: 'button', class: 'atlas-draw', title: 'Write the path you play onto the musicians’ lanes in the Arrangement, a bar at a time' }, h('i'), S.phone ? 'Draw onto the tape' : 'Draw onto the arrangement');
   const close = h('button', { type: 'button', class: 'atlas-x', 'aria-label': 'Close the Atlas' }, '×');
+  const out = new Set();   // families taken off the map
+  const V = (S.atlasV ??= new AtlasVoices(S)), P = S.params;
   const fams = [...new Map(song.stems.filter((s) => !s.voice).map((s) => [s.group, s.color])).entries()];
-  const el = h('div', { id: 'atlas' },
-    h('div', { class: 'atlas-top' }, h('b', { class: 'atlas-t' }, 'Atlas'), h('span', { class: 'atlas-leg' }, ...fams.map(([gname, col]) => h('span', {}, h('i', { style: { background: col } }), gname))), h('span', { class: 'sp' }), drawB, close),
+  const el = h('div', { id: 'atlas', class: room ? 'in-room' : '' },
+    h('div', { class: 'atlas-top' }, room ? '' : h('b', { class: 'atlas-t' }, 'Atlas'), h('span', { class: 'atlas-leg' }, ...fams.map(([gname, col]) => h('button', { type: 'button', 'aria-pressed': 'true', title: `${gname}: on the map or not`, onclick: (e) => { out.has(gname) ? out.delete(gname) : out.add(gname); e.currentTarget.setAttribute('aria-pressed', !out.has(gname)); paintStatic(); } }, h('i', { style: { background: col } }), gname))), h('span', { class: 'sp' }), drawB, room ? '' : close),
     h('div', { class: 'atlas-map' }, cv, h('span', { class: 'ax ax-x' }, 'darker  ←  →  brighter'), h('span', { class: 'ax ax-y' }, 'still  ↓  ↑  busy')),
-    now);
-  document.body.append(el); S.atlasEl = el;
+    now, controls());
+  (room || document.body).append(el); S.atlasEl = el;
   let W = 0, H = 0, raf = 0;
   const box = el.querySelector('.atlas-map');
   const size = () => { const r = box.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; for (const c of [cv, stat]) { c.width = W * d; c.height = H * d; } cv.style.width = W + 'px'; cv.style.height = H + 'px'; g.setTransform(d, 0, 0, d, 0, 0); sg.setTransform(d, 0, 0, d, 0, 0); paintStatic(); };
@@ -35,53 +40,68 @@ export function openAtlas(S, { say = () => {} } = {}) {
   function paintStatic() {
     sg.clearRect(0, 0, W, H);
     sg.strokeStyle = '#ffffff0c'; for (let i = 1; i < 4; i++) { sg.beginPath(); sg.moveTo((W * i) / 4, 0); sg.lineTo((W * i) / 4, H); sg.moveTo(0, (H * i) / 4); sg.lineTo(W, (H * i) / 4); sg.stroke(); }
-    for (const pt of pts) { sg.globalAlpha = 0.55; sg.fillStyle = pt.st.color || '#ece8dc'; sg.beginPath(); sg.arc(X(pt), Y(pt), pt.r, 0, 7); sg.fill(); }
+    for (const pt of pts) { sg.globalAlpha = out.has(pt.st.group) ? 0.07 : 0.55; sg.fillStyle = pt.st.color || '#ece8dc'; sg.beginPath(); sg.arc(X(pt), Y(pt), pt.r, 0, 7); sg.fill(); }
     sg.globalAlpha = 1;
   }
 
-  // ---- playing a dot: the bar from the beat the band is on, looping while held, through the stem's channel
-  let voice = null, held = null, gesture = [];
-  const stopVoice = (t = S.ctx.currentTime) => { if (!voice) return; const v = voice; voice = null; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + 0.08); v.src.stop(t + 0.1); };
-  async function play(pt) {
-    const cell = pt.st.cells[Math.floor(pt.b / cb)]; if (!cell) return;
-    const buf = await S.loader.ensure(cell.url); if (!buf || held !== pt) return;
-    await S.ctx.resume();
-    const c = S.ctx, bd = song.barDur, a0 = (pt.b % cb) * bd, rate = p.r;
-    let t = c.currentTime + 0.02, off = 0;
-    if (p.playing) { const sd = p.stepDur, k = Math.ceil((t - p.bar0) / sd); t = p.bar0 + k * sd; off = ((k % 16) + 16) % 16 * (bd / 16); }
-    stopVoice(t);
-    const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate; src.loop = true; src.loopStart = a0; src.loopEnd = Math.min(buf.duration, a0 + bd);
-    const gn = c.createGain(); gn.gain.value = 0; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(1, t + 0.012);
-    src.connect(gn).connect(S.engine.channel(pt.st.id).input); src.start(t, a0 + off);
-    voice = { src, g: gn, pt };
-    now.textContent = `${pt.st.name} · bar ${pt.b + 1} of the song`;
-  }
-  const nearest = (mx, my) => { let best = null, bd = 900; for (const pt of pts) { const d = (X(pt) - mx) ** 2 + (Y(pt) - my) ** 2; if (d < bd) { bd = d; best = pt; } } return best; };
-  const at = (e) => { const r = cv.getBoundingClientRect(); const pt = nearest(e.clientX - r.left, e.clientY - r.top); if (pt && pt !== held) { held = pt; play(pt); } };
-  let down = false;
-  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch { /* fine */ } down = true; gesture = []; at(e); });
-  cv.addEventListener('pointermove', (e) => { if (down) at(e); });
-  const lift = () => {
-    down = false; held = null; stopVoice();
-    // drawn bars were written silent while you heard them here; now they sound from the tape
-    if (gesture.length) { for (const cl of gesture) delete cl.fx; q.changed(); say(`${gesture.length} bar${gesture.length > 1 ? 's' : ''} drawn onto the tape · Undo takes ${gesture.length > 1 ? 'them' : 'it'} back`); gesture = []; }
+  // ---- fingers: each one holds the dots nearest to it (as many as Dots says); with Hold on they go on after it lifts
+  const fingers = new Map(); let kept = [], gesture = [];
+  const nearest = (mx, my) => { const n = P.get('atlas.voices') || 1, lim = (30 + (n - 1) * 12) ** 2; return pts.filter((pt) => !out.has(pt.st.group)).map((pt) => [(X(pt) - mx) ** 2 + (Y(pt) - my) ** 2, pt]).filter(([d]) => d < lim).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, pt]) => pt); };
+  const want = () => [...new Set([...kept, ...[...fingers.values()].flat()])];
+  const tell = () => { const w = want(); if (w.length) now.textContent = w.length === 1 ? `${w[0].st.name} · bar ${w[0].b + 1} of the song` : `${w.length} dots · ${[...new Set(w.map((x) => x.st.name))].join(', ')}`; };
+  const at = (e) => { const r = cv.getBoundingClientRect(), n = nearest(e.clientX - r.left, e.clientY - r.top), was = fingers.get(e.pointerId); if (!n.length && was?.length) return; fingers.set(e.pointerId, n); V.hold(want()); tell(); };
+  cv.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch { /* fine */ } if (!fingers.size) gesture = [];
+    if (kept.length && !fingers.size) { const r = cv.getBoundingClientRect(), n = nearest(e.clientX - r.left, e.clientY - r.top), same = !n.length || kept.includes(n[0]); kept = []; if (same) { V.hold([]); return; } }   // touching what is held, or nothing, lets it go
+    at(e);
+  });
+  cv.addEventListener('pointermove', (e) => { if (fingers.has(e.pointerId)) at(e); });
+  const lift = (e) => {
+    if (e && !fingers.has(e.pointerId)) return; const w = want(); if (e) fingers.delete(e.pointerId); else { fingers.clear(); kept = []; }
+    if (e && !fingers.size && P.get('atlas.hold')) kept = w; V.hold(want()); if (fingers.size) return;
+    // drawn bars were written silent while you heard them here; now they sound from the arrangement, backwards or in slices if you played them so
+    if (gesture.length) { for (const cl of gesture) { const f = V.clipFx(); if (f) cl.fx = f; else delete cl.fx; } q.changed(); say(`${gesture.length} bar${gesture.length > 1 ? 's' : ''} drawn ${S.phone ? 'onto the tape' : 'onto the arrangement'} · Undo takes ${gesture.length > 1 ? 'them' : 'it'} back`); gesture = []; }
   };
   cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+  P.on(({ path, value }) => { if (path === 'atlas.hold' && !value && kept.length) { kept = []; V.hold(want()); } });
+
+  // ---- what a dot does when you hold it
+  function controls() {
+    const ec = h('canvas'), eg = ec.getContext('2d'), eb = h('div', { class: 'atlas-env', title: 'The envelope: drag the points · double-click resets it', role: 'img', 'aria-label': 'Envelope' }, ec); let ew = 0, eh = 0, grab = -1;
+    const G = (k) => P.get('atlas.' + k), pos = () => { const u = (ew - 20) / 4, x0 = 10, a = x0 + 4 + G('a') * (u - 4), d = a + 6 + G('d') * (u - 6), s = d + u * 0.8, top = 10, bot = eh - 8, sy = bot - G('s') * (bot - top); return { x0, top, bot, a: [a, top], d: [d, sy], s: [s, sy], r: [s + 6 + G('r') * (u * 1.2 - 8), bot] }; };
+    const paint = () => { if (!ew) return; const o = pos(); eg.clearRect(0, 0, ew, eh); eg.beginPath(); eg.moveTo(o.x0, o.bot); for (const k of ['a', 'd', 's', 'r']) eg.lineTo(...o[k]); eg.strokeStyle = '#e6b450'; eg.lineWidth = 1.5; eg.lineJoin = 'round'; eg.stroke(); eg.lineTo(o.x0, o.bot); eg.fillStyle = '#e6b4501c'; eg.fill(); ['a', 'd', 'r'].forEach((k, i) => { eg.beginPath(); eg.arc(o[k][0], o[k][1], grab === i ? 6 : 4.5, 0, 7); eg.fillStyle = grab === i ? '#e6b450' : '#0d0f12'; eg.fill(); eg.strokeStyle = '#ece8dc'; eg.stroke(); }); };
+    new ResizeObserver(() => { const r = eb.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); ew = r.width; eh = r.height; ec.width = ew * d; ec.height = eh * d; ec.style.width = ew + 'px'; ec.style.height = eh + 'px'; eg.setTransform(d, 0, 0, d, 0, 0); paint(); }).observe(eb);
+    const xy = (e) => { const r = eb.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, cl = (v) => +Math.max(0, Math.min(1, v)).toFixed(3);
+    const drag = (e) => { const [x, y] = xy(e), o = pos(), u = (ew - 20) / 4; if (grab === 0) P.set('atlas.a', cl((x - o.x0 - 4) / (u - 4))); else if (grab === 1) { P.set('atlas.d', cl((x - o.a[0] - 6) / (u - 6))); P.set('atlas.s', cl((o.bot - y) / (o.bot - o.top))); } else P.set('atlas.r', cl((x - o.s[0] - 6) / (u * 1.2 - 8))); };
+    eb.addEventListener('pointerdown', (e) => { e.preventDefault(); const [x, y] = xy(e), o = pos(), D = ['a', 'd', 'r'].map((k) => (o[k][0] - x) ** 2 + ((o[k][1] - y) * 0.6) ** 2); grab = D.indexOf(Math.min(...D)); try { eb.setPointerCapture(e.pointerId); } catch { /* fine */ } drag(e); paint(); });
+    eb.addEventListener('pointermove', (e) => { if (grab >= 0) drag(e); }); for (const t of ['pointerup', 'pointercancel']) eb.addEventListener(t, () => { grab = -1; paint(); }); eb.addEventListener('dblclick', () => { for (const k of 'adsr') P.reset('atlas.' + k); });
+    P.on(({ path }) => /^atlas\.[adsr]$/.test(path) && paint());
+    const K = (k, l, o) => knob(P, 'atlas.' + k, l, o), T = (k) => (v) => ms(envTimes[k](v));
+    const env = h('section', { class: 'grp atlas-g env' }, h('span', { class: 'gl' }, 'Envelope'), h('div', { class: 'env-in' }, eb, h('div', { class: 'gk' }, K('a', 'Attack', { fmt: T('a') }), K('d', 'Decay', { fmt: T('d') }), K('s', 'Sustain'), K('r', 'Release', { fmt: T('r') }))));
+    const bar = h('section', { class: 'grp atlas-g bar' }, h('span', { class: 'gl' }, 'How much of the bar'), choice(P, 'atlas.len', '', [[1, 'All'], [0.5, '1/2'], [0.25, '1/4'], [0.125, '1/8'], [0.0625, '1/16']]), h('div', { class: 'atlas-tg' },
+      tip(toggle(P, 'atlas.sync', 'In time'), 'On: it starts on the next sixteenth, at the beat the song is on. Off: at once, from the start of the bar'), tip(toggle(P, 'atlas.retrig', 'Each round'), 'The envelope begins again every time the sound comes round'), tip(toggle(P, 'atlas.reverse', 'Reverse'), 'Backwards'), tip(toggle(P, 'atlas.hold', 'Hold'), 'It goes on after you let go · touch it again to stop')));
+    const snd = h('section', { class: 'grp atlas-g snd' }, h('span', { class: 'gl' }, 'Sound'), h('div', { class: 'gk' }, K('voices', 'Dots', { min: 1, max: 6, step: 1, fmt: (v) => v }), K('pitch', 'Pitch', { min: -24, max: 24, step: 1, bipolar: true, fmt: (v) => (v > 0 ? `+${v}` : v) }), K('tone', 'Tone', { min: -1, max: 1, bipolar: true, fmt: (v) => (Math.abs(v) < 0.02 ? '0' : v < 0 ? `dark ${Math.round(-v * 100)}` : `thin ${Math.round(v * 100)}`) }), K('space', 'Space'), K('echo', 'Echo'), K('level', 'Level')));
+    const box = h('div', { class: 'atlas-ctl' }, env, bar, snd);
+    if (!S.phone) return box;
+    const tabs = [['Envelope', env], ['Bar', bar], ['Sound', snd]], bs = tabs.map(([l], i) => h('button', { type: 'button', onclick: () => pick(i) }, l)), pick = (i) => tabs.forEach(([, e], k) => { e.hidden = k !== i; bs[k].setAttribute('aria-pressed', k === i); }); pick(0);
+    return h('div', { class: 'atlas-ph' }, h('div', { class: 'seg' }, ...bs), box);
+  }
+  function tip(b, t) { b.title = t; return b; }
 
   // ---- drawing onto the tape: each bar you hold a dot through is written on that musician's lane
   let drawing = false;
   drawB.onclick = () => { drawing = !drawing; drawB.classList.toggle('on', drawing); if (drawing) { if (q.mode !== 'song') q.setMode('song'); if (!p.playing) p.play(); } };
   const offBar = p.on('bar', ({ bar }) => {
-    if (!drawing || !held || q.mode !== 'song') return;
+    const w = want(); if (!drawing || !w.length || q.mode !== 'song') return;
     const bpb = song.beatsPerBar, T = Math.floor(q.tl((bar + 1) * bpb) / bpb);
     if (!gesture.length) q.snapshot();
-    const cl = q.place({ lane: 'stem:' + held.st.id, start: T, len: 1, src: held.b, fx: { g: 0 }, name: 'atlas' });
-    if (T + 1 > q.arr.bars) q.arr.bars = T + 1; gesture.push(cl); q.changed();
+    for (const pt of w) { if (w.findIndex((x) => x.st === pt.st) !== w.indexOf(pt)) continue; gesture.push(q.place({ lane: 'stem:' + pt.st.id, start: T, len: 1, src: pt.b, fx: { g: 0 }, name: 'atlas' })); }   // (one bar per musician at a time)
+    if (T + 1 > q.arr.bars) q.arr.bars = T + 1; q.changed();
   });
 
   // ---- every frame: what the band plays now glows where it sits
   function frame() {
-    if (el.hidden) return; raf = requestAnimationFrame(frame);
+    if (el.hidden) return; if (!room) raf = requestAnimationFrame(frame); else if (!W) return;
     g.clearRect(0, 0, W, H); g.drawImage(stat, 0, 0, W, H);
     if (p.playing) {
       const B = p.barNow();
@@ -93,11 +113,13 @@ export function openAtlas(S, { say = () => {} } = {}) {
         g.globalAlpha = 1; g.beginPath(); g.arc(X(pt), Y(pt), pt.r + 1, 0, 7); g.fill();
       }
     }
-    if (voice) { const pt = voice.pt; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(X(pt), Y(pt), pt.r + 9, 0, 7); g.stroke(); }
+    for (const [pt, e] of V.view()) { g.globalAlpha = 0.15 + e * 0.85; g.strokeStyle = '#fff'; g.lineWidth = 1 + e; g.beginPath(); g.arc(X(pt), Y(pt), pt.r + 4 + e * 7, 0, 7); g.stroke(); g.globalAlpha = 1; }   // the ring is the envelope
   }
+  el.draw = frame;
   el.open = () => { cancelAnimationFrame(raf); requestAnimationFrame(() => { size(); frame(); }); };
+  el.leave = () => lift();
   close.onclick = () => { lift(); el.hidden = true; cancelAnimationFrame(raf); };
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.hidden) close.onclick(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.hidden && !room) close.onclick(); });
   void offBar;
   el.open();
 }

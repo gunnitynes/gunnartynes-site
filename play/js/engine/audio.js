@@ -77,7 +77,7 @@ function makeIR(ctx, seconds) {
 }
 
 export class AudioEngine {
-  constructor({ latency = 'interactive' } = {}) {
+  constructor({ latency = 0.02 } = {}) {
     this.ctx = new AudioContext({ sampleRate: SR, latencyHint: latency });
     this.channels = new Map();
     this.ready = this.init();
@@ -125,17 +125,21 @@ export class AudioEngine {
     this.master = g(0.9);
     this.analyser = c.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = 0.8;
     this.post.connect(this.lp).connect(this.hp).connect(this.crusher).connect(this.glue).connect(this.limit).connect(this.master);
-    this.master.connect(this.analyser);
-    this.master.connect(c.destination);
+    // nothing leaves louder than it can be: the very top is rounded off softly instead of clipped
+    const soft = c.createWaveShaper(), cv = new Float32Array(4097), half = g(0.25);
+    for (let i = 0; i < 4097; i++) { const x = (i / 2048 - 1) * 4, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.8 ? a : 0.8 + 0.19 * Math.tanh((a - 0.8) / 0.19)); }
+    soft.curve = cv; this.out = soft; this.master.connect(half).connect(soft);
+    soft.connect(this.analyser);
+    soft.connect(c.destination);
 
     this.tap = new AudioWorkletNode(c, 'tap', { numberOfInputs: 1, numberOfOutputs: 0 });
-    this.master.connect(this.tap);
+    soft.connect(this.tap);
     this.setTempo(120);
   }
 
   setTempo(bpm) {
     const beat = 60 / bpm;
-    this.dL.delayTime.value = beat * 0.75; this.dR.delayTime.value = beat * 0.75; // dotted eighths, ping → pong
+    const t = this.ctx.currentTime; for (const d of [this.dL, this.dR]) d.delayTime.setTargetAtTime(beat * 0.75, t, 0.08); // dotted eighths, ping → pong (glided to: a jump would click)
   }
 
   channel(id) {

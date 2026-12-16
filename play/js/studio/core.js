@@ -8,7 +8,7 @@ import { onTick } from '../lib/ticker.js';
 // showing it, and — while the sequencer records — the current variation.
 export class Params extends EventTarget {
   constructor() { super(); this.v = {}; this.def = {}; this.apply = {}; this.recorder = null; }
-  define(path, def, apply) { this.def[path] = def; if (!(path in this.v)) this.v[path] = def; if (apply) this.apply[path] = apply; apply?.(this.v[path]); }
+  define(path, def, apply) { this.def[path] = def; if (!(path in this.v)) { const x = this.extra?.[path]; this.v[path] = x ?? def; if (x !== undefined) delete this.extra[path]; } if (apply) this.apply[path] = apply; apply?.(this.v[path]); }
   get(path) { return this.v[path]; }
   set(path, value, { by = 'user', at } = {}) {
     if (this.v[path] === value) return;
@@ -20,7 +20,7 @@ export class Params extends EventTarget {
   reset(path) { this.set(path, this.def[path]); }
   on(fn) { const h = (e) => fn(e.detail); this.addEventListener('change', h); return h; }
   dump() { return { ...this.extra, ...this.v }; }
-  load(v) { for (const [k, x] of Object.entries(v || {})) if (k in this.def) this.set(k, x, { by: 'load' }); }
+  load(v) { for (const [k, x] of Object.entries(v || {})) if (k in this.def) this.set(k, x, { by: 'load' }); else (this.extra ??= {})[k] = x; }   // (what belongs to a room not opened yet waits for it)
 }
 
 // --------------------------------------------------------------------------------------------- sources
@@ -81,14 +81,18 @@ export class SamplerVoice {
     this.p = { attack: 0.005, release: 0.4, loop: true, cutoff: 0.8, res: 0.2, env: 0.3, level: 0.8, glide: 0, reverse: false }; }
   setSlice(sl) {
     const make = (rev) => { const b = this.ctx.createBuffer(2, sl.L.length, sl.sr); const L = b.getChannelData(0), R = b.getChannelData(1);
-      if (rev) for (let i = 0, n = sl.L.length; i < n; i++) { L[i] = sl.L[n - 1 - i]; R[i] = sl.R[n - 1 - i]; } else { L.set(sl.L); R.set(sl.R); } return b; };
+      if (rev) for (let i = 0, n = sl.L.length; i < n; i++) { L[i] = sl.L[n - 1 - i]; R[i] = sl.R[n - 1 - i]; } else { L.set(sl.L); R.set(sl.R); }
+      // the loop closes on itself: its end is blended into what comes before its beginning. And a slice that is not looped ends, instead of being cut
+      const n = L.length, a = Math.round(n * 0.25), z = Math.round(n * 0.92), X = Math.min(a, Math.floor((z - a) / 2), Math.round(sl.sr * 0.04)), E = Math.min(n - z, Math.round(sl.sr * 0.006));
+      for (const d of [L, R]) { for (let i = 0; i < X; i++) { const u = (i + 1) / X, o = z - X + i; d[o] = d[o] * Math.cos(u * Math.PI / 2) + d[a - X + i] * Math.sin(u * Math.PI / 2); } for (let i = 0; i < E; i++) d[n - 1 - i] *= i / E; }
+      b.loop = [a / sl.sr, z / sl.sr]; return b; };
     this.buf = make(false); this.rbuf = make(true);
   }
   set(p) { Object.assign(this.p, p); }
   noteOn(id, note, vel, at) {
     if (!this.buf) return; const c = this.ctx, t = Math.max(at ?? 0, c.currentTime), p = this.p;
     const src = c.createBufferSource(); src.buffer = p.reverse ? this.rbuf : this.buf; src.playbackRate.value = 2 ** ((note - this.root) / 12);
-    if (p.loop) { src.loop = true; src.loopStart = src.buffer.duration * 0.25; src.loopEnd = src.buffer.duration * 0.92; }
+    if (p.loop) { src.loop = true; const b = p.reverse ? this.rbuf : this.buf; [src.loopStart, src.loopEnd] = b.loop; }
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.5 + p.res * 14;
     const base = 60 * 330 ** p.cutoff; f.frequency.setValueAtTime(base, t); f.frequency.setTargetAtTime(Math.min(20000, base * (1 + p.env * 8)), t, 0.01); f.frequency.setTargetAtTime(base, t + 0.05, 0.25);
     const g = c.createGain(); g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * p.level, t + p.attack);
@@ -98,8 +102,8 @@ export class SamplerVoice {
   }
   noteOff(id, at) {
     const v = this.notes.get(id); if (!v) return; this.notes.delete(id);
-    const t = Math.max(at ?? 0, this.ctx.currentTime), r = this.p.release;
-    v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.setTargetAtTime(0, t, r / 4); v.src.stop(t + r * 1.6 + 0.05);
+    const t = Math.max(at ?? 0, this.ctx.currentTime + 0.01), r = Math.max(0.03, this.p.release);
+    v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.setTargetAtTime(0, t, r / 4); v.src.stop(t + r * 2.2 + 0.05);
   }
   panic() { for (const id of [...this.notes.keys()]) this.noteOff(id); }
 }
@@ -126,13 +130,13 @@ export function buildTextures(studio) {
   // filter + LFO
   const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 20000;
   const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 18;
-  const lfoG = g(0); lfoG.connect(lp.detune); let lfo = null;
+  const lfoG = g(0), lfoS = c.createBiquadFilter(); lfoS.type = 'lowpass'; lfoS.frequency.value = 45; lfoS.Q.value = 0.5; lfoS.connect(lfoG).connect(lp.detune); let lfo = null;   // (smoothed: it starts again on the beat, and a square one has edges)
   // tape: wow and flutter on a short delay, saturation, age (darker, with hiss)
   const tapeDly = c.createDelay(0.1); tapeDly.delayTime.value = 0.012;
   const wow = c.createOscillator(), wowG = g(0), flut = c.createOscillator(), flutG = g(0); wow.frequency.value = 0.55; flut.frequency.value = 6.3;
   wow.connect(wowG).connect(tapeDly.delayTime); flut.connect(flutG).connect(tapeDly.delayTime); wow.start(); flut.start();
-  const sat = c.createWaveShaper(); const curve = (k) => { const n = 2048, cv = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(x * (1 + k * 6)) / Math.tanh(1 + k * 6); } return cv; };
-  sat.curve = curve(0); sat.oversample = '2x';
+  const sat = c.createWaveShaper(); const satIn = g(1 / 7.5), satOut = g(1 / Math.tanh(1)), cvT = new Float32Array(4096); for (let i = 0; i < 4096; i++) cvT[i] = Math.tanh((i / 4095 * 2 - 1) * 7.5);   // one fixed curve, driven harder or softer: a new curve under a moving knob ticks
+  sat.curve = cvT; sat.oversample = '2x';
   const age = c.createBiquadFilter(); age.type = 'lowpass'; age.frequency.value = 18000;
   const tapeDry = g(1), tapeWet = g(0), tapeSum = g();
   const noise = c.createBuffer(2, c.sampleRate * 2, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = noise.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
@@ -145,7 +149,7 @@ export function buildTextures(studio) {
   const shIn = g(0), shOut = g(0), shFb = g(0), shift = new AudioWorkletNode(c, 'shifter', { outputChannelCount: [2] });
   const shLong = c.createConvolver(); shLong.buffer = halls[7];
   const shTone = c.createBiquadFilter(); shTone.type = 'lowpass'; shTone.frequency.value = 9000;
-  const mid = g();
+  const mid = g(), shGate = g(); let shT = 0;
   // echo: ping-pong, filtered feedback, spin = how far apart the two sides sit
   const eIn = g(0), eL = c.createDelay(4), eR = c.createDelay(4), eFb = g(0.45), eLo = c.createBiquadFilter(), eHi = c.createBiquadFilter(), eOut = g(0.9);
   eLo.type = 'lowpass'; eHi.type = 'highpass'; eHi.frequency.value = 160;
@@ -161,9 +165,9 @@ export function buildTextures(studio) {
   const split = c.createChannelSplitter(2), merge = c.createChannelMerger(2), wLL = g(1), wRL = g(0), wLR = g(0), wRR = g(1);
 
   input.connect(gate).connect(hp).connect(lp);
-  lp.connect(tapeDry).connect(tapeSum); lp.connect(tapeDly).connect(sat).connect(age).connect(tapeWet).connect(tapeSum);
+  lp.connect(tapeDry).connect(tapeSum); lp.connect(tapeDly).connect(satIn).connect(sat).connect(satOut).connect(age).connect(tapeWet).connect(tapeSum);
   tapeSum.connect(res);
-  res.connect(mid); res.connect(shIn).connect(shLong); shLong.connect(shTone).connect(shOut).connect(mid); shLong.connect(shift).connect(shFb).connect(shLong);
+  res.connect(mid); res.connect(shIn).connect(shLong); shLong.connect(shTone).connect(shGate).connect(shOut).connect(mid); shLong.connect(shift).connect(shFb).connect(shLong);
   mid.connect(post); mid.connect(eIn).connect(eL); eL.connect(eR); eR.connect(eLo).connect(eHi).connect(eFb).connect(eL);
   eL.connect(panL).connect(eOut); eR.connect(panR).connect(eOut); eOut.connect(post);
   post.connect(ensIn); ensOut.connect(rep).connect(crush).connect(split);
@@ -174,7 +178,7 @@ export function buildTextures(studio) {
   // anything locked to the bar grid follows the transport
   const restartLfo = () => {
     try { lfo?.stop(); } catch { /* not started */ } lfo = c.createOscillator(); lfo.type = P.get('fx.filter.shape') || 'sine';
-    lfo.frequency.value = 1 / ((P.get('fx.filter.rate') || 4) * player.beatDur); lfo.connect(lfoG);
+    lfo.frequency.value = 1 / ((P.get('fx.filter.rate') || 4) * player.beatDur); lfo.connect(lfoS);
     const B = Math.ceil(player.beatNow() - 1e-6); lfo.start(player.playing ? Math.max(t(), player.timeOfBeat(B)) : t());
   };
   const sync = () => { gate.port.postMessage({ bar0: player.bar0, beatDur: player.beatDur, playing: player.playing }); restartLfo(); };
@@ -201,7 +205,7 @@ export function buildTextures(studio) {
   P.define('fx.tape.mix', 0, (v) => { tapeWet.gain.setTargetAtTime(v, t(), 0.05); tapeDry.gain.setTargetAtTime(1 - v, t(), 0.05); hissLevel(); });
   P.define('fx.tape.wow', 0.4, (v) => wowG.gain.setTargetAtTime(v * 0.004, t(), 0.05));
   P.define('fx.tape.flutter', 0.25, (v) => flutG.gain.setTargetAtTime(v * 0.0006, t(), 0.05));
-  P.define('fx.tape.drive', 0.35, (v) => { sat.curve = curve(v); });
+  P.define('fx.tape.drive', 0.35, (v) => { const d = 1 + v * 6; satIn.gain.setTargetAtTime(d / 7.5, t(), 0.04); satOut.gain.setTargetAtTime(1 / Math.tanh(d), t(), 0.04); });
   P.define('fx.tape.age', 0, (v) => { age.frequency.setTargetAtTime(18000 * (1 - v) ** 2.2 + 1800, t(), 0.05); hissLevel(); });
   P.define('fx.res.mix', 0, (v) => res.port.postMessage({ p: { mix: v } }));
   P.define('fx.res.decay', 0.6, (v) => res.port.postMessage({ p: { decay: 0.9 + v * 0.0995 } }));
@@ -211,7 +215,7 @@ export function buildTextures(studio) {
   P.define('fx.shim.rise', 0.35, (v) => { if (!P.get('fx.shim.freeze')) shFb.gain.setTargetAtTime(v * 0.55, t(), 0.05); });
   P.define('fx.shim.interval', 12, (v) => shift.port.postMessage({ ratio: 2 ** (v / 12) }));
   P.define('fx.shim.tone', 0.7, (v) => shTone.frequency.setTargetAtTime(400 * 45 ** v, t(), 0.05));
-  P.define('fx.shim.size', 7, (v) => { shLong.buffer = halls[v] || halls[7]; });
+  P.define('fx.shim.size', 7, (v) => { const b = halls[v] || halls[7]; if (shLong.buffer === b) return; shGate.gain.setTargetAtTime(0, t(), 0.012); clearTimeout(shT); shT = setTimeout(() => { shLong.buffer = b; shGate.gain.setTargetAtTime(1, t() + 0.02, 0.05); }, 90); });   // the hall is changed while nothing of it is heard
   P.define('fx.shim.freeze', false, (v) => { shIn.gain.setTargetAtTime(v ? 0 : (P.get('fx.shim.mix') ?? 0) * 0.8, t(), 0.08); shFb.gain.setTargetAtTime(v ? 0.97 : (P.get('fx.shim.rise') ?? 0.35) * 0.55, t(), 0.08); });
   P.define('fx.echo.mix', 0, (v) => eIn.gain.setTargetAtTime(v, t(), 0.05));
   P.define('fx.echo.time', 0.75, (v) => { const d = Math.min(3.9, v * player.beatDur); eL.delayTime.setTargetAtTime(d, t(), 0.08); eR.delayTime.setTargetAtTime(d, t(), 0.08); });
@@ -389,8 +393,15 @@ export class Sequencer extends EventTarget {
   changed() { this.applyBand(); this.emit(); }
   snapshot() { this.undos.push(JSON.stringify({ vars: this.vars, lens: this.lens, arr: this.arr })); if (this.undos.length > 80) this.undos.shift(); this.redos = []; }
   restoreSnap(j) { const d = JSON.parse(j); this.vars = d.vars; this.lens = d.lens; this.arr = d.arr; this.changed(); }
-  undo() { const j = this.undos.pop(); if (!j) return false; this.redos.push(JSON.stringify({ vars: this.vars, lens: this.lens, arr: this.arr })); this.restoreSnap(j); return true; }
-  redo() { const j = this.redos.pop(); if (!j) return false; this.undos.push(JSON.stringify({ vars: this.vars, lens: this.lens, arr: this.arr })); this.restoreSnap(j); return true; }
+  /** What was done on the Stems table stands in the same line of undos: an entry there is { table: how it lay } instead of text. */
+  snapshotTable(table) { this.undos.push({ table }); if (this.undos.length > 80) this.undos.shift(); this.redos = []; this.emit(); }
+  stepBack(from, to) {
+    const j = from.pop(); if (!j) return false;
+    if (j.table) { to.push({ table: this.s.tableState() }); this.s.tableApply(j.table); this.emit(); return true; }
+    to.push(JSON.stringify({ vars: this.vars, lens: this.lens, arr: this.arr })); this.restoreSnap(j); return true;
+  }
+  undo() { return this.stepBack(this.undos, this.redos); }
+  redo() { return this.stepBack(this.redos, this.undos); }
   fillFromSong() {
     const song = this.s.song, cb = song.barsPerCell;
     this.arr.bars = song.numBars; this.arr.clips = this.arr.clips.filter((c) => c.lane !== 'band');

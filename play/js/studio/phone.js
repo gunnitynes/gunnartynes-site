@@ -25,7 +25,9 @@ import { Look } from './phone-look.js';
 import { EdgeFx } from './phone-fx.js';
 import { COLORS, NAMES, morphPad, tileField } from './phone-kit.js';
 import { ARMS as PROC, defineField, fresh, standing } from './process-field.js';
-import { Versions, ago } from './versions.js';
+import { Versions, ago, putAside } from './versions.js';
+import { openBar } from '../lib/start.js';
+import { readVisit, visitBar, songList, sendForm, plainUrl } from './share.js';
 import { Work, loadParams, carry, saveFile, fileField, lastSaved } from './project.js';
 
 const query = new URLSearchParams(location.search);
@@ -56,7 +58,10 @@ async function boot() {
   player.prefetch = 3; player.ahead = 0.45;
   for (const s of song.stems) player.addSource(s.id, { id: s.id, kind: 'stem', name: s.name, cells: s.cells, gain: s.gain });
   Object.assign(S, { song, engine, ctx: engine.ctx, loader, session, player, params: new Params() });
-  const P = S.params, work = (S.work = new Work(S, KEY())), kept = await work.read();
+  const P = S.params, work = (S.work = new Work(S, KEY())), own = await work.read();
+  // a version someone sent opens in place of what is kept here, and touches none of it
+  let visit = null; try { visit = await readVisit(song); } catch (e) { console.error(e); setTimeout(() => toast(`This link is not complete, so here is the song as it was`), 1200); }
+  S.visit = visit; const kept = visit ? visit.data : own;
 
   // the same signal flow as the studio: strips → the Process rack and the dry bus → glue and limiter
   const tex = buildTextures(S); S.tex = tex; S.resFreqs = tex.resFreqs;
@@ -101,15 +106,21 @@ async function boot() {
   const q = S.seq;
   if (!q.arr.bars) q.fillFromSong();
   q.mode = 'jam'; q.setMode('song');
+  // the first time, the song opens where the band is in; a version, just before what was done to it begins
+  const done = q.arr.clips.filter((c) => c.lane !== 'band').map((c) => c.start);
+  if (!done.length && q.arr.bars === song.numBars) player.pausedBar = openBar(song); else if (visit && done.length) player.pausedBar = Math.max(0, Math.floor(Math.min(...done) / 4) * 4 - 4);
+  if (visit) { $('#top').after(visitBar(S, visit, { own, mine: async () => { if (own) await putAside(song.id, 'pocket:', own, 'yours, before you took over a version').catch(() => {}); history.replaceState(null, '', plainUrl()); S.versions.save = async () => {}; work.replace(S.projectData(), '').catch((e) => toast(e.message)); } })); document.body.classList.add('visiting'); }
+  S.openAtlasIn = (el) => featP.then(() => { if (S.feat) openAtlas(S, { say: toast, room: el }); else el.replaceChildren(h('p', { class: 'cap' }, 'The Atlas is not ready for this song yet.')); });
+  const st0 = S.rooms.stems, dr = st0.draw?.bind(st0); st0.draw = () => (S.atlasOn ? S.atlasEl?.draw() : dr?.());
   S.cloudInit(); S.sounds.forEach((s) => s.init());
   showPage(query.get('page') || 'stems'); tips();
 
-  const first = ids.map((id) => player.resolve(session.state.tracks[id], 0)).filter(Boolean).map((w) => w.url);
+  const first = ids.map((id) => player.resolve(session.state.tracks[id], player.pausedBar)).filter(Boolean).map((w) => w.url);
   let n = 0; await Promise.all(first.map((u) => loader.load(u).catch(() => {}).finally(() => { $('#gate-bar').style.width = `${(++n / first.length) * 100}%`; })));
   // straight into the studio once the stems are in: the first touch unlocks the sound (and full screen, and on an
   // iPhone the question about motion), nothing plays until you press play
   $('#gate').classList.add('gone');
-  if (query.get('open') === 'atlas') featP.then(() => { const u = new URL(location.href); u.searchParams.delete('open'); history.replaceState(null, '', u); openAtlas(S, { say: toast }); });
+  if (query.get('open') === 'atlas') featP.then(() => { const u = new URL(location.href); u.searchParams.delete('open'); history.replaceState(null, '', u); showPage('stems'); S.showAtlas(true); });
   // (an iPhone only counts a FINISHED touch as a touch, for sound and for the motion question)
   const touch1 = () => { for (const t of ['touchend', 'click']) removeEventListener(t, touch1, true); goFull(); wakeSpeaker(engine.ctx); };
   for (const t of ['touchend', 'click']) addEventListener(t, touch1, true);
@@ -120,7 +131,7 @@ async function boot() {
   let lock = null; const awake = async () => { try { if (player.playing && !lock && !document.hidden) { lock = await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } else if (!player.playing && lock) { lock.release(); lock = null; } } catch { /* not here */ } };
   player.on('transport', awake); document.addEventListener('visibilitychange', awake);
   requestAnimationFrame(frame);
-  S.versions = new Versions(S, { pre: 'pocket:' }); S.openField = fileField(S, work, toast); work.start();
+  S.versions = new Versions(S, { pre: visit ? 'visit:pocket:' : 'pocket:' }); S.openField = fileField(S, work, toast); if (!visit) work.start();
 }
 /** As much screen as the phone allows. Where a page may go full screen (Android, iPad) the first touch does it. An iPhone
  *  does not let a web page do that; opened from its home screen it has no browser around it at all (menu: Full screen). */
@@ -280,13 +291,14 @@ function buildTop() {
   };
   seq.addEventListener('change', sync); sync();
   S.seek = (bar) => session.dispatch({ t: 'seek', bar });
-  $('#menu').onclick = () => openMenu();
+  $('#menu').onclick = () => openMenu(); $('.where').onclick = () => openMenu();
   $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeMenu(); });
 }
 
 // ------------------------------------------------------------------------------------------------ menu and help
 // The pages carry as little text as they can; how each one works is here, one tap away.
 const HELP = {
+  atlas: ['Every dot is one bar of one instrument. Left to right is dark to bright, low to high is still to busy, and the size is how loud it is.', 'Touch a dot to hear it, in time with the song. Sweep across to play a path, or use several fingers. A name under the map takes that family off it.', 'Envelope: how the sound comes and goes; drag the points. Bar: how much of the bar goes round, backwards or not, and Hold keeps it going after you let go. Sound: how many dots at once, pitch, tone, space, echo.', 'With “Draw onto the tape” on, the path is written on the timeline, a bar at a time.'],
   stems: ['Every disc is an instrument. In the middle the song is as it is. Each edge is an effect: the nearer a disc lies to it, the more it takes on, and between two edges it takes on both. The line on top says what the disc in your hand is getting.', 'Tap an edge to choose its effect. Slide the handle along it to change the effect’s character.', 'Pinch a disc: bigger is louder. Tap it: off and on. Hold it: alone. Two fingers on the bare table gather, spread or turn everyone.', 'Drop one into a pool and it is held, reversed, halved, stuttered or sent wandering for as long as it lies there.', 'Orbit: a disc keeps making the movement you made with it, in time. Roll: tilt the phone and they roll. Shake: they scatter. Line up puts everything back.'],
   cloud: ['One finger on the wave plays it: across is where in the sound, up and down is what the ↕ button says.', 'The strip under it is the whole sound. Drag its two handles, or what lies between them, to choose the buffer; pinching the wave does the same. “8 bars” makes the sound longer or shorter.', 'Eight characters, far apart: tap one and the cloud glides there. Controls has all sixteen settings: put a finger on one and slide. Two taps put it back. The name on top chooses another stem.', 'Harmony sends grains a fifth or an octave away; Rhythm locks them to the beat.', 'A to D keep a cloud and glide back to it. With motion on, tilt moves through the sound, a shake picks another character.'],
   play: ['Cloud, 1 and 2 are your instruments; + makes another. The pads at the bottom always play the one you are on, in all three windows.', 'Source: tap the name to choose which stem it is made from. The line of bars is that stem through the song: slide along it for another place. The wave is the slice itself: drag it, drag its ends, or pinch.', 'Field: four sounds in its corners, your finger between them. Hold a corner to keep the sound as it is there; Corners (or a shake) makes four others. Auto moves the point by itself, round the last movement you made; the button next to it is how long once round takes.', 'Controls: put a finger anywhere on one and slide, across or up and down. Two taps put it back.', 'Breath: hold a pad and blow into the microphone. Knock: knock on the phone and the last note plays. While a pad is held, tilt bends its tone and adds echo. On its side, the pads fill the screen.'],
@@ -296,30 +308,33 @@ const HELP = {
 };
 function openMenu() {
   const sh = $('#sheet'), inn = sh.firstElementChild, page = S.page;
-  const titles = { stems: 'Stems', cloud: 'Cloud', play: 'Instruments', process: 'Process', tape: 'Tape', move: 'Move' };
+  const titles = { stems: S.atlasOn ? 'the Atlas' : 'Stems', cloud: 'Cloud', play: 'Instruments', process: 'Process', tape: 'the Tape', move: 'Move' };
   const item = (label, fn, cls = '') => h('button', { type: 'button', class: 'mitem ' + cls, onclick: () => { closeMenu(); fn(); } }, label);
+  const group = (name, ...kids) => h('section', { class: 'mgroup' }, h('h4', {}, name), ...kids);
+  // things that are on or off: four large switches, each saying what it does
+  const sw = (on, name, what, fn) => h('button', { type: 'button', class: 'msw', 'aria-pressed': !!on, onclick: () => { closeMenu(); fn(); } }, h('b', {}, name), h('small', {}, what));
   const bounceB = h('button', { type: 'button', class: 'mitem', onclick: () => bounce(bounceB) }, 'Save the tape as a sound');
+  const songs = h('div', { class: 'msongs' }); songList(S, 'phone.html').then((l) => { if (l.querySelectorAll('.sl').length > 1) songs.replaceChildren(l); });
   inn.replaceChildren(
-    h('div', { class: 'mhead' }, h('span', { class: 'eyebrow' }, 'Playground'), h('button', { type: 'button', class: 'mclose', 'aria-label': 'Close', onclick: closeMenu }, '×')),
-    h('h3', {}, titles[page] || ''),
-    h('ul', { class: 'help' }, ...(HELP[page] || []).map((t) => h('li', {}, t))),
-    h('div', { class: 'mlist' },
+    h('div', { class: 'mhead' }, h('h3', {}, S.song.title), h('button', { type: 'button', class: 'mclose', 'aria-label': 'Close', onclick: closeMenu }, '×')),
+    h('p', { class: 'mmeta' }, `${S.song.artist} · ${S.song.stems.length - 1} stems · ${S.song.bpm} bpm`),
+    h('details', { class: 'mhow' }, h('summary', {}, `How ${titles[page]} works`), h('ul', { class: 'help' }, ...(HELP[page === 'stems' && S.atlasOn ? 'atlas' : page] || []).map((t) => h('li', {}, t)))),
+    songs,
+    group('Send your version', h('p', { class: 'mkept' }, 'A link that opens the song as you have it now, for anyone to hear and go on from.'), sendForm(S, toast)),
+    group('Playing', h('div', { class: 'msws' },
       ...(S.feat ? [
-        item(S.answer.on ? 'The band answers you: on' : 'The band answers you', () => { S.answer.set(!S.answer.on); if (S.answer.on && !S.player.playing) S.player.play(); toast(S.answer.on ? 'Play a phrase on Instruments, then leave a bar of quiet' : 'Answers off'); }, S.answer.on ? 'on' : ''),
-        item(S.endless.on ? 'Endless version: on' : 'Endless version', () => { S.endless.set(!S.endless.on); toast(S.endless.on ? 'The song keeps going and never repeats' : 'Back to your arrangement'); }, S.endless.on ? 'on' : ''),
-        ...(S.mutate.live.length ? [item('Keep what is changing now', () => { const n = S.mutate.keep(); toast(n ? `Kept ${n} on the tape` : 'Nothing to keep'); })] : []),
-        item('Open the Atlas', () => openAtlas(S, { say: toast })),
+        sw(S.answer.on, 'Band answers', 'play, then leave a bar', () => { S.answer.set(!S.answer.on); if (S.answer.on && !S.player.playing) S.player.play(); toast(S.answer.on ? 'Play a phrase on Instruments, then leave a bar of quiet' : 'Answers off'); }),
+        sw(S.endless.on, 'Endless version', 'the song never repeats', () => { S.endless.set(!S.endless.on); toast(S.endless.on ? 'The song keeps going and never repeats' : 'Back to your arrangement'); }),
       ] : []),
-      item(Motion.on ? 'Motion off' : 'Motion on (tilt and shake)', () => $('#motion').click()),
-      bounceB,
+      sw(Motion.on, 'Motion', 'tilt and shake', () => $('#motion').click()),
+      ...(standalone() ? [] : [sw(FULL && isFull(), 'Full screen', 'without the browser', fullMenu)])),
+      ...(S.feat && S.mutate.live.length ? [item('Keep what is changing now', () => { const n = S.mutate.keep(); toast(n ? `Kept ${n} on the tape` : 'Nothing to keep'); })] : [])),
+    group('Your work', h('p', { class: 'mkept' }, 'It is kept in this browser. ', lastSaved(S) ? `Last saved as a file ${ago(lastSaved(S))}.` : 'A file keeps it safe, and opens on a computer too.'),
       ...(S.seq.canCapture() ? [item('Keep the last notes and moves', () => { const r = S.seq.capture(); toast(r ? `Kept at bar ${r.bar + 1} of the tape` : 'Nothing to keep'); })] : []),
-      ...(standalone() ? [] : [item(FULL && isFull() ? 'Leave full screen' : 'Full screen', fullMenu)]),
-      item('Open the full studio', () => { location.href = `play.html?song=${S.song.id}&desktop=1`; }),
-      h('p', { class: 'mkept' }, 'Your work is kept in this browser. ', lastSaved(S) ? `Last saved as a file ${ago(lastSaved(S))}.` : 'A file keeps it safe, and opens in the full studio on a computer too.'),
-      item('Save the project as a file', saveProject), item('Open a project file', () => S.openField.click()), ...(S.versions.list.length ? [item('Earlier versions', versionSheet)] : []),
-      item('Start again', () => { if (confirm('Start from the song again? What is here now stays under Earlier versions.')) S.work.replace(null, 'before starting again').catch((e) => toast('It could not be cleared: ' + e.message)); }, 'faint'),
-      item('gunnar tynes', () => { location.href = '/'; }, 'faint')));
-  sh.hidden = false; requestAnimationFrame(() => sh.classList.add('on'));
+      bounceB, item('Save the project as a file', saveProject), item('Open a project file', () => S.openField.click()), ...(S.versions.list.length ? [item('Earlier versions', versionSheet)] : []),
+      item('Start again', () => { if (confirm('Start from the song again? What is here now stays under Earlier versions.')) S.work.replace(null, 'before starting again').catch((e) => toast('It could not be cleared: ' + e.message)); }, 'faint')),
+    h('div', { class: 'mfoot' }, h('a', { href: `play.html?song=${S.song.id}&desktop=1` }, 'The full studio'), h('a', { href: '/' }, 'gunnar tynes')));
+  sh.hidden = false; inn.scrollTop = 0; requestAnimationFrame(() => sh.classList.add('on'));
 }
 async function saveProject() { try { await saveFile(S, 'phone'); } catch (e) { toast('The project could not be saved: ' + e.message); } }
 function versionSheet() {
@@ -355,7 +370,7 @@ function tips() {
 }
 function showPage(id) {
   if (!S.rooms[id]) id = 'stems';
-  if (S.page !== id) S.rooms[S.page]?.hide?.();
+  if (S.page !== id) { S.rooms[S.page]?.hide?.(); S.atlasEl?.leave(); }
   S.page = id;
   document.querySelectorAll('.page').forEach((p) => { p.hidden = p.id !== `p-${id}`; });
   document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === id));
@@ -421,7 +436,7 @@ function buildProcess() {
     h('div', { class: 'head row' }, h('h2', {}, 'Process'), h('span', { class: 'sp' }), dryB), tabs, V.field, V.controls,
     h('div', { class: 'fxgrid' },
       hold('Throw', 'Everything into the echo while held', throwOn, throwOff),
-      hold('Repeat ⅛', 'Repeat the last eighth note while held', () => P.set('fx.rep.hold', 0.5), () => P.set('fx.rep.hold', 0)),
+      hold('Repeat 1/8', 'Repeat the last eighth note while held', () => P.set('fx.rep.hold', 0.5), () => P.set('fx.rep.hold', 0)),
       hold('Repeat 1/16', 'Repeat the last sixteenth while held', () => P.set('fx.rep.hold', 0.25), () => P.set('fx.rep.hold', 0)),
       hold('Freeze', 'What sounds now is held, for as long as a finger is on it', freezeOn, freezeOff), tog('Gate', 'fx.gate.depth', 0.9, 0), tog('Crush', 'fx.crush.mix', 0.7, 0)));
   showView(); showAuto();
@@ -470,15 +485,15 @@ function buildMove() {
   T.addEventListener('change', showTurn); showTurn();
   room.append(
     h('div', { class: 'head' }, h('h2', {}, 'Move')),
-    h('section', { class: 'movecard' }, walkB, h('div', { class: 'readout' }, h('span', {}, spm, h('small', {}, 'steps / min')), h('span', {}, bpm, h('small', {}, 'bpm'))), tap, wst),
-    h('section', { class: 'movecard' }, turnB, ring, tst));
+    h('section', { class: 'movecard' }, walkB, h('div', { class: 'readout' }, h('span', {}, spm, h('small', {}, 'steps a minute')), h('span', {}, bpm, h('small', {}, 'bpm'))), tap, wst),
+    h('section', { class: 'movecard turn' }, turnB, ring, tst));
   S.rooms.move = {
     draw: () => {
-      if (!R) return; const c = R / 2, rr = R / 2 - 58; g.clearRect(0, 0, R, R);
+      if (!R) return; const c = R / 2, rr = R / 2 - Math.min(82, R * 0.25); g.clearRect(0, 0, R, R);
       g.strokeStyle = '#ffffff22'; g.lineWidth = 1; g.beginPath(); g.arc(c, c, rr, 0, 7); g.stroke();
       const hd = T.heading;
       // where you face: a soft wedge, pointing up the screen
-      g.fillStyle = '#e6b4501c'; g.beginPath(); g.moveTo(c, c); g.arc(c, c, rr + 26, -Math.PI / 2 - 0.3, -Math.PI / 2 + 0.3); g.closePath(); g.fill();
+      g.fillStyle = '#e6b4501c'; g.beginPath(); g.moveTo(c, c); g.arc(c, c, R / 2, -Math.PI / 2 - 0.2, -Math.PI / 2 + 0.2); g.closePath(); g.fill();
       if (T.on && T.face && !T.alone) { const p = T.progress; g.strokeStyle = '#e6b450'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, 12, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.stroke(); }
       g.fillStyle = '#ece8dc'; g.beginPath(); g.arc(c, c, 5, 0, 7); g.fill();
       g.font = '10px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -486,9 +501,10 @@ function buildMove() {
       for (const [id, a] of ring2) {
         const x = c + Math.sin(a - hd) * rr, y = c - Math.cos(a - hd) * rr, ch = S.engine.channels.get(id), lv = ch ? Math.min(1, ch.readLevel() * 3) : 0;
         const on = id === T.face, alone = id === T.alone;
-        g.fillStyle = alone ? '#e6b450' : on ? '#ece8dc' : '#a3a6ad'; g.globalAlpha = T.on ? (T.alone && !alone ? 0.3 : 1) : 0.4;
+        g.fillStyle = alone ? '#e6b450' : on ? '#ece8dc' : '#a3a6ad'; g.globalAlpha = T.on ? (T.alone && !alone ? 0.3 : 1) : 0.75;
         g.beginPath(); g.arc(x, y, 4 + lv * 7, 0, 7); g.fill();
-        g.fillText(name(id).slice(0, 9), c + Math.sin(a - hd) * (rr + 20), c - Math.cos(a - hd) * (rr + 20));
+        // the names stand outwards like spokes, so however many there are they never lie on each other
+        const th = a - hd - Math.PI / 2, left = Math.cos(th) < -0.001; g.save(); g.translate(c + Math.cos(th) * (rr + 14), c + Math.sin(th) * (rr + 14)); g.rotate(left ? th + Math.PI : th); g.textAlign = left ? 'right' : 'left'; g.font = `${on ? 600 : 400} 11px "IBM Plex Mono", monospace`; g.fillText(name(id), 0, 0, R / 2 - rr - 16); g.restore();
       }
       g.globalAlpha = 1;
     },

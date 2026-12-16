@@ -1,0 +1,76 @@
+/* The look: hairlines and scales on a dark ground, nothing rounded but the transport, short faders, every stem in sight in the mixer. Loaded after studio.css / phone.css. */
+html[data-look] :is(button,select,input,textarea,kbd,.seg,.pill,.sw,.rec,.chip,.grp,.panel,.surface,.table,.songmap,.xy,.pad,.tile,.fxb,.act,.tape,.piece,.slice,.morph,.overview,.past,.editor,.tline,.stemline,.atlas-map,.movecard,.mhow,.msw,.bigsw,.steppad,.readout span,.faders,#rooms,.tempo,.bandsw,.mini,.recaudio,.pc,.pickb,.srcpick,#songpop,#more,.sl,.sheet-in,.pick-in,#toast,.keep-float,.snap,.send-n,.more-cam,.vf-cap,.st,.k,.wtags .chip,.mem,.tool,.dest,.tlb,.keepb,.atlas-x,.atlas-draw,.arr-song,.tl-jam,#recnote,.modesw){border-radius:0!important}
+html[data-look] .k.b::before{border-radius:0}
+html[data-look] #gate-go{border-radius:0}
+html[data-look] .sign{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+html[data-look] .edgegrid button{border-radius:0!important;min-height:74px!important;gap:9px!important}
+html[data-look] .edgepick-in{position:relative}
+/* the mixer: channels above with their fader beside the knobs, every stem below, the whole width */
+@media (min-width:901px){
+html[data-look] .mixer{flex-direction:column;gap:12px;overflow:auto}
+html[data-look] .chwrap{flex:0 0 auto;overflow-x:auto;gap:var(--g,6px);height:auto}
+html[data-look] .chs{flex:1 1 auto;height:auto;gap:var(--g,6px)}
+html[data-look] .ch{width:auto;flex:1 1 150px;min-width:146px;display:grid;grid-template-columns:minmax(0,1fr) 46px;grid-template-rows:auto auto 1fr auto;padding:10px 10px 10px;gap:6px 8px;height:372px}
+html[data-look] .ch header{grid-column:1/-1;justify-self:start}
+html[data-look] .ch .ch-k{grid-column:1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;gap:4px}
+html[data-look] .ch .ch-pan{grid-column:1;grid-row:3;justify-self:center;align-self:start}
+html[data-look] .ch .vf{grid-column:2;grid-row:2/4;min-height:0;height:100%;align-self:stretch;max-height:250px}
+html[data-look] .ch .ch-ms{grid-column:1/-1;grid-row:4;justify-self:end}
+html[data-look] .ch.ret{width:auto;flex:0 0 112px;min-width:112px;grid-template-columns:minmax(0,1fr) 46px}
+html[data-look] .ch.ret .ch-k.one{grid-template-columns:1fr}
+html[data-look] .band-mix{flex:1 1 auto;min-height:250px;min-width:0;overflow:hidden}
+html[data-look] .musicians{gap:0}
+html[data-look] .mu{flex:1 1 60px;min-width:56px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:30px auto 1fr auto;justify-items:center;gap:4px 0;padding:0 4px 2px}
+html[data-look] .mu-n{writing-mode:horizontal-tb;transform:none;height:30px;grid-column:1/-1;justify-self:start;font:11.5px/1.2 var(--sans);color:var(--paper);white-space:normal;max-width:100%;padding:0 2px}
+html[data-look] .mu .knob{width:100%}html[data-look] .mu .knob svg{width:30px;height:30px}html[data-look] .mu .knob .kv{display:none}
+html[data-look] .mu .vf{grid-column:1/-1;min-height:60px;height:100%;align-self:stretch}
+html[data-look] .mu .ch-ms{grid-column:1/-1}
+}
+html[data-look] .vf-cap{height:6px;margin-bottom:-3px}
+
+html[data-look] .vf{grid-template-columns:minmax(0,1fr)}
+html[data-look] :is(#deck,#dockbar,#dock,#tabs,#top){background:var(--ground)!important}
+/* the drawing */
+html[data-look]{--ground:#0d0f12;--plate:#12151a;--plate2:#1c2026;--rule:#ece8dc26;--rule2:#ece8dc40;--faint:#82868c;--dim:#aeb0b1}
+html[data-look] body{background:#0d0f12}
+html[data-look] :is(.songmap,.table,.surface,.grp,.ch,.band-mix,.panel){background:none!important}
+html[data-look] #rooms{background:none;border:0;padding:0;gap:0}
+html[data-look] #bar #rooms button{border-bottom:1px solid transparent;border-top:1px solid transparent;background:none;color:var(--dim)}
+html[data-look] #bar #rooms button[aria-pressed=true]{color:var(--paper);border-bottom-color:var(--p);background:none}
+html[data-look] .lk-tick{stroke:#ece8dc66;stroke-width:.8;fill:none}html[data-look] .lk-ring{fill:none;stroke:#ece8dc80;stroke-width:1}html[data-look] .lk-hand{stroke:var(--p);stroke-width:1.8;fill:none}
+html[data-look] .knob .kv{position:static;order:3;margin-top:1px;color:var(--paper)}html[data-look] .knob .kl{order:2}
+html[data-look] .knob:hover .lk-ring{stroke:var(--paper)}
+html[data-look] .vf-track::before{width:1px;margin-left:0;background:#ece8dc55}html[data-look] .vf-track{background:repeating-linear-gradient(to bottom,#ece8dc40 0 1px,transparent 1px 10%) 0 0/6px 100% no-repeat}
+html[data-look] .vf-fill{width:1px;margin-left:0}html[data-look] .vf-cap{background:var(--ground);border:1px solid var(--paper);height:9px;margin-bottom:-4px;box-shadow:none}
+html[data-look] .ch{--g:0}html[data-look] .chwrap,html[data-look] .chs{--g:0px}html[data-look] .ch{margin-right:-1px}
+html[data-look] .edgepick{background:#0d0f12ee!important}html[data-look] .edgegrid{gap:0!important}html[data-look] .edgegrid button{background:none!important;border:1px solid var(--rule2)!important;margin:0 -1px -1px 0;color:var(--paper)!important}html[data-look] .edgegrid .on{color:var(--p)!important;border-color:var(--p)!important;position:relative;z-index:1}
+html[data-look] :is(.seg,.pill,.chip,.sw,.rec,.more-btn){background:none}
+html[data-look] .seg button[aria-pressed=true],html[data-look] .two[aria-pressed=true]{background:none;color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}html[data-look] .two[aria-pressed=true]{box-shadow:none;color:var(--paper)}
+
+html[data-look] .ch .knob svg{width:34px;height:34px}html[data-look] .ch .ch-k{gap:1px 4px!important}
+html[data-look] .knob .kl{margin-top:0}
+html[data-look] #bar .transport>button,html[data-look] #top #play,html[data-look] #top #rec,html[data-look] body #play,html[data-look] body #rec{border-radius:50%!important}
+/* ---- the header: the rooms above, everything that plays below */
+#bar{display:block!important;padding:0!important;min-height:0!important}
+.bar-a,.bar-b{display:flex;align-items:center;gap:14px;padding:0 18px;min-width:0}.bar-a{min-height:46px}.bar-b{min-height:56px;border-top:1px solid var(--rule)}
+.bar-b .transport{margin:0!important;gap:7px!important}.bar-b #t-play{width:42px;height:42px}
+html[data-look] #bar .more-btn{height:32px;background:var(--p);color:var(--ground);border:0;font-weight:600;padding:0 14px}html[data-look] #bar .more-btn:hover,html[data-look] #bar .more-btn[aria-expanded=true]{background:var(--paper)}
+.bar-b #t-cap{height:32px;padding:0 12px}.bar-b .modesw button{height:30px;padding:0 11px!important}.bar-b .where{min-width:66px;margin:0 2px}
+.bar-b .tempo{height:32px;flex:none}.bar-b .tempo button{width:24px;height:24px;font:14px var(--mono)}.bar-b .tempo .num{width:44px;background:none;border:0;text-align:center;font-size:14px;appearance:textfield;-moz-appearance:textfield}.bar-b .tempo .num::-webkit-inner-spin-button{display:none}.bar-b .tempo .warp{width:auto;padding:0 7px;height:20px;border:1px solid var(--rule2);font:10px var(--mono)}
+.bar-b .bandsw{height:32px;flex:none}html[data-look] .bandsw i{border-radius:7px}
+.bar-b .lvls{display:flex;gap:6px}html[data-look] .bar-b .knob{display:grid;grid-template-columns:34px auto;grid-template-rows:1fr 1fr;width:auto;column-gap:7px;justify-items:start;padding:0}html[data-look] .bar-b .knob svg{width:34px;height:34px;grid-row:1/3}html[data-look] .bar-b .knob .kl{grid-column:2;grid-row:1;align-self:end;justify-self:start;font-size:9px;margin:0;letter-spacing:.06em}html[data-look] .bar-b .knob .kv{grid-column:2;grid-row:2;align-self:start;margin:2px 0 0;font-size:11px;text-align:left}
+#dock:has(#deck[hidden]){display:none}.bar-b #deck-open{flex:none;white-space:nowrap}.bar-b #deck-open svg{transform:rotate(180deg)}.bar-b #deck-open[aria-expanded=true] svg{transform:none}
+.bar-b .playing{display:none}body{grid-template-rows:auto minmax(0,1fr) auto}
+#songpop{top:46px}#more{top:104px;max-height:calc(100vh - 124px)}
+@media (max-width:1330px){.bar-b{gap:9px;padding:0 14px}.bar-a{padding:0 14px}.bar-b .modesw button{padding:0 8px!important}.bar-b .where{min-width:56px}.bar-b .bandsw{padding:0 8px}}
+@media (max-width:1170px){.bar-b{overflow-x:auto;scrollbar-width:none}.bar-a{gap:10px}#bar #rooms{overflow-x:auto;flex:0 1 auto!important;scrollbar-width:none}}
+/* ---- the Atlas: what a dot does */
+.atlas-leg{gap:2px 4px!important}.atlas-leg button{display:inline-flex;align-items:center;gap:6px;font:10px var(--mono);letter-spacing:.08em;color:var(--paper);padding:5px 8px}.atlas-leg button i{width:8px;height:8px;border-radius:50%}.atlas-leg button[aria-pressed=false]{color:var(--faint)}.atlas-leg button[aria-pressed=false] i{opacity:.25}
+.atlas-ctl{display:grid;grid-template-columns:minmax(430px,1.25fr) auto minmax(380px,1fr);gap:0;flex:none}.atlas-g{margin-right:-1px;min-width:0;align-content:space-between}
+.env-in{display:grid;grid-template-columns:minmax(150px,1fr) auto;gap:12px;align-items:center}.atlas-env{position:relative;height:72px;border:1px solid var(--rule);cursor:grab;touch-action:none;overflow:hidden}.atlas-env canvas{position:absolute;inset:0}.atlas-g .gk{flex-wrap:nowrap}.atlas-g.snd .gk{justify-content:space-between}
+html[data-look] .atlas-g .knob{width:54px}html[data-look] .atlas-g .knob svg{width:40px;height:40px}.atlas-tg{display:flex;gap:6px;margin-top:8px}.atlas-g .tog{font:11px var(--mono);padding:5px 9px;border:1px solid var(--rule2);color:var(--dim)}.atlas-g .tog[aria-pressed=true]{color:var(--p);border-color:var(--p)}.atlas-g .seg{display:flex}.atlas-g .seg button{flex:1}
+@media (max-width:1300px){.atlas-ctl{grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr)}.env-in{grid-template-columns:minmax(90px,1fr) auto;gap:6px}html[data-look] .atlas-g .knob{width:46px}html[data-look] .atlas-g .knob svg{width:34px;height:34px}.atlas-g{padding:8px!important}.atlas-g .gk{gap:2px}}
+@media (max-width:1100px){.atlas-ctl{grid-template-columns:1fr 1fr}.atlas-g.snd{grid-column:1/-1}}
+html[data-look] #bar .more-btn{display:inline-flex;align-items:center;gap:7px}#bar .more-btn i{font-style:normal;font-size:13px}
+html[data-look] .bar-b .where .part{display:block!important}
+html[data-look] #more{background:#111316}html[data-look] .tip{font-size:clamp(15px,4.4vw,19px)}

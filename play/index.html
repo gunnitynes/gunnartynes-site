@@ -9,12 +9,12 @@
   <title>Playground · Gunnar Tynes</title>
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#11141b">
+  <meta name="theme-color" content="#0d0f12">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>addEventListener('pointerdown',function f(e){if(e.pointerType!=='touch'||/iP(hone|od|ad)/.test(navigator.userAgent)||document.fullscreenElement||!document.documentElement.requestFullscreen)return;removeEventListener('pointerdown',f,true);document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(function(){})},true)</script>
   <style>
-    :root{--ground:#11141b;--rule:#ffffff1c;--paper:#ece8dc;--dim:#a3a6ad;--p:#e6b450;--serif:"Newsreader",Georgia,serif;--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+    :root{--ground:#0d0f12;--rule:#ffffff1c;--paper:#ece8dc;--dim:#a3a6ad;--p:#e6b450;--serif:"Newsreader",Georgia,serif;--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
     *{box-sizing:border-box}html{background:var(--ground)}
     body{margin:0;min-height:100svh;background:var(--ground);color:var(--paper);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
     header{padding:calc(14px + env(safe-area-inset-top,0px)) 20px}header a{font:400 20px var(--serif);color:var(--paper);text-decoration:none}
@@ -23,7 +23,7 @@
     ol{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--rule)}
     li a{display:flex;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit}
     li em{flex:1;font:italic 400 30px/1.1 var(--serif)}li a:hover em{color:var(--p)}li small{display:block;font:12px var(--mono);color:var(--dim)}
-    li b{font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:12px 18px;border-radius:24px;background:var(--p);color:#11141b;white-space:nowrap}
+    li b{font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:12px 18px;background:var(--p);color:#11141b;white-space:nowrap}
   </style>
 </head>
 <body>
@@ -35,7 +35,9 @@
     import { api, h } from './js/lib/util.js';
     const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600, page = phone ? 'phone.html' : 'play.html';
     const songs = await api.get('/api/songs');
-    if (songs.length === 1) location.replace(`${page}?song=${songs[0].id}`);
+    const want = new URLSearchParams(location.search), one = want.get('song') || (songs.length === 1 && songs[0].id);
+    // a link to a version keeps what comes with it
+    if (one) { want.set('song', one); location.replace(`${page}?${want}${location.hash}`); }
     else {
       document.querySelector('#songs').append(...songs.map((s) => h('li', {}, h('a', { href: `${page}?song=${s.id}` }, h('em', {}, s.title, h('small', {}, `${s.artist} · ${s.stems} stems`)), h('b', {}, 'Experiment with song →')))));
       document.querySelector('main').hidden = false;

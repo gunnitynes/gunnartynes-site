@@ -1,5 +1,6 @@
 // Small, quiet controls in the site's language: mono labels, thin rules, one amber accent.
 import { h } from '../lib/util.js';
+import { knobFace } from './look.js';
 
 /** A horizontal fader bound to a param path. Drag, arrow keys, double-click to reset. */
 export function fader(P, path, label, { fmt = (v) => Math.round(v * 100), min = 0, max = 1, step = 0 } = {}) {
@@ -108,20 +109,12 @@ export class Keys {
 /** A ring knob bound to a param path: drag up/down (Shift for fine), wheel, arrows; double-click resets. */
 export function knob(P, path, label, { min = 0, max = 1, step = 0, fmt = (v) => Math.round(((v - min) / (max - min)) * 100), bipolar = false } = {}) {
   (P.range ??= {})[path] = [min, max, label];
-  const NS = 'http://www.w3.org/2000/svg', R = 15, C = 20;
-  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 40 40');
-  const arc = (a0, a1) => { const p = (a) => [C + R * Math.cos(a), C + R * Math.sin(a)], [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0}A${R} ${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`; };
-  const A0 = Math.PI * 0.75, SPAN = Math.PI * 1.5;
-  const mk = (cls) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('class', cls); svg.append(e); return e; };
-  const track = mk('kt'); track.setAttribute('d', arc(A0, A0 + SPAN)); const fill = mk('kf');
-  const cap = document.createElementNS(NS, 'circle'); cap.setAttribute('r', 2.6); cap.setAttribute('class', 'kc'); svg.append(cap);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 40 40'); const face = knobFace(svg);
   const val = h('span', { class: 'kv' });
   const el = h('div', { class: 'knob', tabindex: 0, role: 'slider', 'aria-label': label, title: `${label} · drag, or double-click to reset` }, svg, val, h('span', { class: 'kl' }, label));
   const k = () => (P.get(path) - min) / (max - min);
   const show = () => {
-    const t = Math.max(0, Math.min(1, k())), a = A0 + t * SPAN, from = bipolar ? A0 + SPAN / 2 : A0;
-    fill.setAttribute('d', Math.abs(a - from) < 0.01 ? '' : a > from ? arc(from, a) : arc(a, from));
-    cap.setAttribute('cx', C + R * Math.cos(a)); cap.setAttribute('cy', C + R * Math.sin(a));
+    face(Math.max(0, Math.min(1, k())));
     val.textContent = fmt(P.get(path)); el.setAttribute('aria-valuenow', P.get(path));
   };
   const setK = (t) => { let v = min + Math.max(0, Math.min(1, t)) * (max - min); if (step) v = Math.round(v / step) * step; P.set(path, +v.toFixed(5)); };

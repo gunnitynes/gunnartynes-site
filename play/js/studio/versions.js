@@ -36,4 +36,6 @@ export class Versions extends EventTarget {
   keep() { this.now = null; this.listening = null; this.save('kept from an earlier version'); this.emit(); }
   emit() { this.dispatchEvent(new Event('change')); }
 }
+/** Put a project aside as a version without opening it (what someone had, before another takes its place). */
+export const putAside = (songId, pre, data, label) => { const ts = Date.now(), n = data.seq?.arr?.clips?.length || 0; return tx('readwrite', (s) => s.put({ ts, label, data, summary: `${data.seq?.arr?.bars || 0} bars · ${n} pieces` }, `${pre}${songId}:${String(ts).padStart(15, '0')}`)); };
 export const ago = (ts) => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(ts).toLocaleDateString(); };

@@ -6,7 +6,7 @@
 
 import { onTick } from '../lib/ticker.js';
 
-const LOOKAHEAD = 0.2;   // seconds scheduled ahead
+const LOOKAHEAD = 0.35;   // seconds scheduled ahead
 const FADE = 0.008;      // seconds — splice fade between discontinuous cells
 const XFADE = 0.03;      // seconds — the crossfade where the tempo changes (on a bar line)
 const PREFETCH_BARS = 8;
@@ -193,7 +193,8 @@ export class Player extends EventTarget {
       if (v) {
         const ended = v.end <= T + 1e-3;
         if (!ended && want && !want.fx && !v.fx && v.url === want.url && B - v.base === want.bar) continue; // just the next bar — let it ring
-        contiguous = ended && want && !want.fx && !v.fx && want.bar === 0 && want.cell === v.cell + 1 && Math.abs(v.end - T) < 2e-3;
+        contiguous = ended && !v.warped && this.alphaFor(id) === 1 && want && !want.fx && !v.fx && want.bar === 0   // (a warped copy does not end where the next one begins: those meet in a short fade)
+           && want.cell === v.cell + 1 && Math.abs(v.end - T) < 2e-3;
         if (!ended) this.kill(v, T);
         else if (!contiguous && !v.fx) this.close(v);   // its file ends here but the next one is not its continuation: no hard edge
         this.voices.delete(id);
@@ -221,7 +222,7 @@ export class Player extends EventTarget {
     src.connect(g).connect(this.engine.channel(id).input);
     src.start(T, offset * rm);
     src.onended = () => { src.disconnect(); g.disconnect(); };
-    const v = { src, g, url: want.url, cell: want.cell, base: B - want.bar, end: T + (buf.duration - offset * rm) / rm };
+    const v = { src, g, url: want.url, cell: want.cell, base: B - want.bar, warped: this.stretcher.alphaOf(buf) !== undefined, end: T + (buf.duration - offset * rm) / rm };
     this.voices.set(id, v);
     return v;
   }
@@ -254,8 +255,10 @@ export class Player extends EventTarget {
   }
 
   kill(v, t, fade = FADE) {
+    if (v.end && v.end < t + fade + 0.001) { fade = Math.min(fade, 0.008); t = Math.min(t, v.end - fade - 0.001); }   // its file runs out during the fade: be down before that
+    t = Math.max(t, this.ctx.currentTime + 0.012);   // the sound already handed over cannot be changed: a fade that began in it would be a step
     try {
-      v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(t > this.ctx.currentTime + 0.005 ? (v.fx?.g ?? 1) : v.g.gain.value, t);
+      v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(t > this.ctx.currentTime + 0.02 ? (v.fx?.g ?? 1) : v.g.gain.value, t);
       v.g.gain.linearRampToValueAtTime(0, t + fade); v.src.stop(t + fade + 0.002);
     } catch { /* already stopped */ }
   }

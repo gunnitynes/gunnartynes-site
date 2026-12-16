@@ -52,13 +52,13 @@ export function buildStrips(S, COLORS, NAMES) {
   S.stripOrder = () => ['cloud', ...Object.keys(S.strips).filter((k) => /^f\d$/.test(k)).sort(), 'band'];
   S.mixGates = () => { const P = S.params, all = Object.values(S.strips), any = all.some((s) => P.get(`mix.${s.key}.solo`)); for (const s of all) { const on = !P.get(`mix.${s.key}.mute`) && (!any || P.get(`mix.${s.key}.solo`)); s.gate.gain.setTargetAtTime(on ? 1 : 0, S.ctx.currentTime, 0.01); } };
   // pump: one envelope per beat, started on the beat, feeding every strip's depth
-  const c = S.ctx, p = S.player; let src = null;
+  const c = S.ctx, p = S.player; let src = null; const duck = c.createBiquadFilter(); duck.type = 'lowpass'; duck.frequency.value = 160; duck.Q.value = 0.5;   // (rounds the edge where one clock stops and the next begins)
   const restart = () => {
     try { src?.stop(); } catch { /* fine */ } src = null; if (!p.playing) return;
     const n = Math.round(c.sampleRate * p.beatDur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) { const t = i / c.sampleRate; d[i] = -Math.min(1, t / 0.004) * Math.exp(-t / (p.beatDur * 0.32)); }
     src = c.createBufferSource(); src.buffer = b; src.loop = true;
-    for (const s of Object.values(S.strips)) src.connect(s.pumpDepth);
+    src.connect(duck); for (const s of Object.values(S.strips)) duck.connect(s.pumpDepth);
     src.start(Math.max(c.currentTime + 0.01, p.timeOfBeat(Math.ceil(p.beatNow() + 0.02))));
   };
   p.on('transport', restart); p.on('seek', restart); p.on('tempo', () => { restart(); S.params.apply['mix.echo.time']?.(S.params.get('mix.echo.time')); });

@@ -12,11 +12,11 @@ let lastSong = null;
 // ---------------------------------------------------------------- takes in the link
 const b64u = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = (s) => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); const out = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; };
-async function squeeze(obj) {
+export async function squeeze(obj) {
   const stream = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
   return 'z' + b64u(new Uint8Array(await new Response(stream).arrayBuffer()));
 }
-async function unsqueeze(id) {
+export async function unsqueeze(id) {
   if (!id.startsWith('z')) throw new Error('That take link is not complete.');
   const stream = new Blob([unb64u(id.slice(1))]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return JSON.parse(await new Response(stream).text());

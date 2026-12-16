@@ -4,6 +4,7 @@
 // pattern editor: a piano roll for notes (drawn, played in step by step, or recorded live) and a pencil for moves.
 import { $, h } from '../lib/util.js';
 import { PATS, isTake, takeName, srcBar, shiftSrc } from './core.js';
+import { FX } from './phone-fx.js';
 
 const NOTE = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 const nn = (m) => `${NOTE[m % 12]}${Math.floor(m / 12) - 1}`;
@@ -12,16 +13,23 @@ function sizer(box, cv, g, on) { new ResizeObserver(() => { const r = box.getBou
 
 export function buildSong(S, { COLORS, NAMES }) {
   const room = $('#room-song'), seq = S.seq, song = S.song, P = S.params, bpb = song.beatsPerBar, cb = song.barsPerCell;
-  const LANE = 34, STEM = 24, ADD = 26;
+  const LANE = 34, STEM = 24, ADD = 26, MOVE = 30;
+  // what was done to a stem (pushed to an edge, louder, off) is drawn under the arrangement, a lane for each stem touched
+  const MV = /^band\.([\w-]+)\.(fx\.\w+|gain|mute|solo|pan|key)$/;
+  const movedStems = () => { const on = new Map(); for (const c of seq.arr.clips) if (c.lane === 'm') for (const e of seq.vars[c.pat] || []) { const m = e.k === 'm' && MV.exec(e.path); if (m) (on.get(m[1]) || on.set(m[1], new Set()).get(m[1])).add(m[2]); } return on; };
+  const fxOf = (k) => FX[k.slice(3)], mvName = (k) => (k.startsWith('fx.') ? fxOf(k)?.[0] || k.slice(3) : { gain: 'Level', mute: 'Off', solo: 'Alone', pan: 'Pan', key: 'Key' }[k]), mvColor = (k) => (k.startsWith('fx.') ? fxOf(k)?.[1] || '#ece8dc' : '#ece8dc');
+  const laneKey = () => JSON.stringify([[...movedStems()].map(([k, v]) => [k, ...v]), expanded ? 0 : song.stems.filter((st) => seq.arr.clips.some((c) => c.lane === 'stem:' + st.id && !c.mut)).map((st) => st.id)]);
   let expanded = false, sel = null, pxb = 0, x0 = 0, fit = true, W = 0;
   const level = (cell) => (cell ? clamp((cell.rms + 50) / 40, 0.08, 1) : 0);
   const bandAt = (bar) => { const c = Math.floor((((bar % song.numBars) + song.numBars) % song.numBars) / cb); let m = 0; for (const st of song.stems) m = Math.max(m, level(st.cells[c])); return m; };
   const lanes = () => {
     const L = [{ id: 'band', name: 'Stems', color: '#ece8dc', h: LANE }];
     if (expanded) for (const st of song.stems) L.push({ id: 'stem:' + st.id, name: st.name, color: '#a3a6ad', h: STEM, stem: st });
+    else for (const st of song.stems) if (seq.arr.clips.some((c) => c.lane === 'stem:' + st.id && !c.mut)) L.push({ id: 'stem:' + st.id, name: st.name, color: '#a3a6ad', h: STEM, stem: st });   // closed, only those with pieces of their own
     if (seq.arr.clips.some((c) => c.lane === 'cap')) L.push({ id: 'cap', name: 'Pieces', color: '#e6b450', h: LANE });   // kept on a phone
     for (let i = 0; i < S.slots.length; i++) L.push({ id: i, name: NAMES[i], color: COLORS[i], h: LANE });
     L.push({ id: 'm', name: 'Moves', color: '#a3a6ad', h: LANE });
+    const mv = movedStems(); for (const st of song.stems) if (mv.has(st.id)) L.push({ id: 'mv:' + st.id, name: st.name, color: st.color || '#ece8dc', h: MOVE, mv: st, what: [...mv.get(st.id)] });
     let y = 0; for (const l of L) { if (l.id === 'm') y += ADD; l.y = y; y += l.h; } L.total = y; return L;
   };
   let L = lanes();
@@ -84,7 +92,7 @@ export function buildSong(S, { COLORS, NAMES }) {
     pats.replaceChildren(...shown.map((k) => {
       const ev = seq.vars[k], dots = [...S.slots.keys()].filter((s) => ev.some((e) => e.k === 'n' && e.slot === s)).map((s) => h('i', { style: { background: COLORS[s] } }));
       if (ev.some((e) => e.k === 'm')) dots.push(h('i', { style: { background: '#a3a6ad' } }));
-      const c = h('button', { type: 'button', class: 'pchip pat', draggable: 'true', 'aria-pressed': k === seq.cur, title: `Pattern ${k} · ${seq.lens[k]} bars · click to edit, drag onto an instrument lane` , onclick: () => { seq.cur = k; seq.emit(); } }, k, h('span', { class: 'dots' }, ...dots), h('small', {}, `${seq.lens[k]}`));
+      const c = h('button', { type: 'button', class: 'pchip pat', draggable: 'true', 'aria-pressed': k === seq.cur, title: `Pattern ${k} · ${seq.lens[k]} bars · click to edit, drag onto an instrument lane` , onclick: () => { seq.cur = k; seq.emit(); edOpen = true; showEd(); } }, k, h('span', { class: 'dots' }, ...dots), h('small', {}, `${seq.lens[k]}`));
       c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', JSON.stringify({ pat: k })); e.dataTransfer.effectAllowed = 'copy'; drag = { kind: 'pat', len: seq.lens[k] }; });
       c.addEventListener('dragend', () => { drag = null; });
       return c;
@@ -117,6 +125,11 @@ export function buildSong(S, { COLORS, NAMES }) {
     heads.replaceChildren(...L.flatMap((l) => {
       const row = h('div', { class: 'lh' + (l.stem ? ' stem' : ''), style: { height: l.h + 'px', '--c': l.color } });
       if (l.id === 'band') row.append(h('button', { type: 'button', class: 'exp', title: expanded ? 'Close the stems' : 'Open the stems up: a lane for every stem', onclick: () => { expanded = !expanded; buildHeads(); } }, expanded ? '▾' : '▸'), h('i'), h('span', { class: 'ln' }, 'Stems'), sw2('band.on', 'On', 'All the stems on or off (B)'));
+      else if (l.mv) {
+        row.classList.add('mv');
+        row.append(h('i'), h('button', { type: 'button', class: 'ln', title: `What was done to ${l.name}: ${l.what.map(mvName).join(', ')}. Click to edit it`, onclick: () => openMoves(l, 0) }, l.name, h('small', {}, ...l.what.slice(0, 3).map((k) => h('em', { style: { color: mvColor(k) } }, mvName(k))))),
+          h('button', { type: 'button', class: 'mini', title: `Take away what was done to ${l.name} (you can undo)`, onclick: () => { seq.snapshot(); for (const c of seq.arr.clips) if (c.lane === 'm' && seq.vars[c.pat]) seq.vars[c.pat] = seq.vars[c.pat].filter((e) => !(e.k === 'm' && MV.exec(e.path)?.[1] === l.mv.id)); seq.arr.clips = seq.arr.clips.filter((c) => c.lane !== 'm' || (seq.vars[c.pat] || []).some((e) => e.k === 'm')); for (const k of l.what) P.reset(`band.${l.mv.id}.${k}`); sel = null; seq.changed(); showEd(); } }, '×'));
+      }
       else if (l.stem) {
         const mine = isOwn(l.stem.id);
         row.classList.toggle('own', mine);
@@ -136,6 +149,11 @@ export function buildSong(S, { COLORS, NAMES }) {
   const ms2 = (path, label) => { const b = h('button', { type: 'button', class: 'ms mute', title: 'Mute', onclick: () => P.set(path, !P.get(path)) }, label); const s = () => b.setAttribute('aria-pressed', !!P.get(path)); P.on(({ path: p }) => p === path && s()); s(); return b; };
   buildHeads();
 
+  /** A stem's moves, in the editor: the take under this bar, or the first one that has any. */
+  const openMoves = (lane, bar) => {
+    const of = (c) => (seq.vars[c.pat] || []).find((e) => MV.exec(e.path || '')?.[1] === lane.mv.id)?.path, all = seq.arr.clips.filter((c) => c.lane === 'm' && of(c)), c = all.find((k) => bar >= k.start && bar < k.start + k.len) || all[0]; if (!c) return;
+    sel = c; seq.cur = c.pat; ed.part = 'm'; ed.path = of(c); edOpen = true; seq.emit(); showEd();
+  };
   const laneAtY = (y) => L.find((l) => y >= l.y && y < l.y + l.h);
   const clipsOn = (id) => seq.arr.clips.filter((c) => c.lane === id);
   const clipAt = (id, bar) => clipsOn(id).reverse().find((c) => bar >= c.start && bar < c.start + c.len);
@@ -152,7 +170,9 @@ export function buildSong(S, { COLORS, NAMES }) {
   box.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, lane = laneAtY(y); if (!lane) return;
-    const bar = barOf(x), gh = ghostAt(lane, bar);
+    const bar = barOf(x);
+    if (lane.mv) { openMoves(lane, bar); return; }
+    const gh = ghostAt(lane, bar);
     if (gh) {   // a piece the stem plays from the Stems lane: select it; dragging it gives the stem its own lane
       sel = { ghost: true, stemId: lane.stem.id, band: gh, lane: lane.id, at: bar, name: lane.name }; showEd();
       const xl = xOf(gh.start), xr = xOf(gh.start + gh.len);
@@ -234,8 +254,9 @@ export function buildSong(S, { COLORS, NAMES }) {
 
   // ---------------------------------------------------------------- the editor / inspector
   const ed = { part: 0, sel: null, path: null, cursor: 0, step: false };
+  let edOpen = false;   // the editor lies folded until there is something to edit
   const edTabs = h('div', { class: 'seg' });
-  const buildTabs = () => edTabs.replaceChildren(...[...S.slots.keys(), 'm'].map((p) => { const b = h('button', { type: 'button', onclick: () => { ed.part = p; if (p !== 'm') S.selectSlot(p); showEd(); } }, p === 'm' ? 'Moves' : p === 0 ? 'Cloud' : `Inst ${p}`); b.dataset.p = p; return b; }));
+  const buildTabs = () => edTabs.replaceChildren(...[...S.slots.keys(), 'm'].map((p) => { const b = h('button', { type: 'button', onclick: () => { ed.part = p; edOpen = true; if (p !== 'm') S.selectSlot(p); showEd(); } }, p === 'm' ? 'Moves' : p === 0 ? 'Cloud' : `Inst ${p}`); b.dataset.p = p; return b; }));
   buildTabs();
   const sc0 = S.slotsChanged; S.slotsChanged = () => { sc0?.(); buildTabs(); buildHeads(); if (typeof ed.part === 'number' && ed.part >= S.slots.length) ed.part = 0; showEd(); };
   const patSel = h('select', { title: 'Which pattern (or recorded take) the editor shows', 'aria-label': 'Pattern', onchange: (e) => { seq.cur = e.target.value; seq.emit(); } });
@@ -247,12 +268,13 @@ export function buildSong(S, { COLORS, NAMES }) {
   const pathSel = h('select', { class: 'path', title: 'Which knob to draw', 'aria-label': 'Which knob', onchange: (e) => { ed.path = e.target.value; } });
   const clearB = btn('Clear part', 'Empty this part of the pattern', () => { seq.clearLane(ed.part); });
   const clipBar = h('div', { class: 'clipbar' });
-  const edHead = h('div', { class: 'bar2 ed-bar' }, edTabs, patSel, lenSel, snapSel, stepB, restB, pathSel, clearB, h('span', { class: 'sp' }), clipBar);
+  const foldB = h('button', { type: 'button', class: 'edfold', title: 'Notes and moves: the piano roll and the pencil', onclick: () => { edOpen = !edOpen; if (!edOpen) sel = null; showEd(); } });
+  const edHead = h('div', { class: 'bar2 ed-bar' }, foldB, edTabs, patSel, lenSel, snapSel, stepB, restB, pathSel, clearB, h('span', { class: 'sp' }), clipBar);
   const eruler = h('div', { class: 'ed-ruler' }), ercv = h('canvas'), erg = ercv.getContext('2d'); eruler.append(ercv);
   const escroll = h('div', { class: 'ed-scroll' }), einner = h('div', { class: 'ed-inner' }), ecv = h('canvas'), eg = ecv.getContext('2d'); einner.append(ecv); escroll.append(einner);
   const insp = h('div', { class: 'insp' });
   const edBody = h('div', { class: 'ed-body' }, eruler, escroll);
-  room.append(h('section', { class: 'ed' }, edHead, edBody, insp));
+  const edBox = h('section', { class: 'ed' }, edHead, edBody, insp); room.append(edBox);
   let EW = 0, EH = 0, ERW = 0;
   sizer(einner, ecv, eg, (w, hh) => { EW = w; EH = hh; });
   sizer(eruler, ercv, erg, (w) => { ERW = w; });
@@ -269,6 +291,7 @@ export function buildSong(S, { COLORS, NAMES }) {
     const label = (p) => {
       const r = P.range?.[p], lab = r?.[2] || p.split('.').pop(), f = /^f(\d)\./.exec(p);
       if (p.startsWith('mix.')) { const k = p.split('.')[1], nm = S.strips[k]?.name || ({ space: 'Space', echo: 'Echo', master: 'Master' })[k] || k; return `Mix · ${String(lab).startsWith(nm) ? lab : `${nm} ${String(lab).toLowerCase()}`}`; }
+      const bm = MV.exec(p), bs = bm && song.stems.find((s) => s.id === bm[1]); if (bs) return `${bs.name} · ${mvName(bm[2])}`;
       if (p.startsWith('band.')) return `Mix · ${p === 'band.level' ? 'all stems' : lab}`;
       return `${p.startsWith('cloud') ? 'Cloud' : f ? `Inst ${f[1]}` : p.startsWith('fx') ? 'Process' : p === 'inst.level' ? 'Mix' : 'Other'} · ${lab}`;
     };
@@ -279,7 +302,9 @@ export function buildSong(S, { COLORS, NAMES }) {
   };
   function showEd() {
     const band = sel && (sel.ghost || (sel.src !== undefined && seq.arr.clips.includes(sel)));
-    edBody.hidden = !!band; insp.hidden = !band; edHead.querySelectorAll(':scope > :not(.clipbar)').forEach((n) => { n.hidden = !!band; });
+    if (sel) edOpen = true; edBox.classList.toggle('closed', !edOpen); foldB.setAttribute('aria-expanded', edOpen); foldB.textContent = edOpen ? 'Close' : 'Edit notes and moves';
+    edBody.hidden = !!band || !edOpen; insp.hidden = !band; edHead.querySelectorAll(':scope > :not(.clipbar):not(.edfold)').forEach((n) => { n.hidden = !!band || !edOpen; });
+    if (!edOpen) { clipBar.replaceChildren(); return; }
     edTabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(ed.part) === b.dataset.p));
     const moves = ed.part === 'm';
     pathSel.hidden = band || !moves; stepB.hidden = restB.hidden = band || moves;
@@ -383,7 +408,7 @@ export function buildSong(S, { COLORS, NAMES }) {
     else { stepHeld.delete(note); if (!stepHeld.size) ed.cursor = (stepAt + stepLen()) % seq.beats; }
   };
   const sel0 = S.selectSlot; S.selectSlot = (i) => { sel0(i); if (ed.part !== 'm' && ed.part !== i) { ed.part = i; showEd(); } };
-  S.openEditor = (part) => { ed.part = part; sel = null; showEd(); };
+  S.openEditor = (part) => { edOpen = true; ed.part = part; sel = null; showEd(); };
 
   // keys: delete, duplicate, undo
   addEventListener('keydown', (e) => {
@@ -425,6 +450,7 @@ export function buildSong(S, { COLORS, NAMES }) {
     jamNote.hidden = seq.mode === 'song';
     if (sel?.ghost) { if (!seq.arr.clips.includes(sel.band) || isOwn(sel.stemId)) sel = null; }
     else if (sel && !seq.arr.clips.includes(sel)) { sel = seq.arr.clips.find((c) => c.id === sel.id) || null; }
+    const lk = laneKey(); if (lk !== sync.lk) { sync.lk = lk; buildHeads(); }
     showPats();
   };
   seq.addEventListener('change', sync); sync(); showEd();
@@ -448,7 +474,7 @@ export function buildSong(S, { COLORS, NAMES }) {
     g.fillStyle = '#0b0d12aa'; g.fillRect(xOf(seq.arr.bars), 0, W, H);
     const c = seq.arr.cycle; if (c) { g.fillStyle = '#e6b45008'; g.fillRect(xOf(c[0]), 0, (c[1] - c[0]) * pxb, H); }
     // ghosts: on a stem's lane, the pieces it plays from the Stems lane, and how loud it is in each bar
-    if (expanded) for (const l of L) {
+    for (const l of L) {
       if (!l.stem || isOwn(l.stem.id)) continue;
       for (const gc of ghostsOf(l.stem.id)) {
         const x = xOf(gc.start), w = gc.len * pxb, y = l.y + 2, hh = l.h - 4; if (x > W || x + w < 0) continue;
@@ -459,6 +485,7 @@ export function buildSong(S, { COLORS, NAMES }) {
         if (on) { g.strokeStyle = '#ece8dc'; g.setLineDash([3, 3]); g.strokeRect(x + 1.5, y + 0.5, w - 3, hh - 1); g.setLineDash([]); }
       }
     }
+    for (const l of L) if (l.mv) drawMoves(l);
     for (const cl of seq.arr.clips) {
       const l = L.find((x) => x.id === cl.lane); if (!l) continue;
       const x = xOf(cl.start), w = cl.len * pxb, y = l.y + 2, hh = l.h - 4; if (x > W || x + w < 0) continue;
@@ -480,7 +507,7 @@ export function buildSong(S, { COLORS, NAMES }) {
         else { g.fillStyle = '#ece8dc'; g.font = '10px "IBM Plex Mono", monospace'; g.textBaseline = 'top'; g.fillText('not in this browser', x + 6, y + 3); }
       } else {
         const pb = seq.pb(cl.pat), ev = seq.vars[cl.pat], base = (cl.start - (cl.off || 0)) * bpb, endB = (cl.start + cl.len) * bpb, part = cl.part ?? cl.lane;
-        const notes = ev.filter((e) => (cl.lane === 'm' ? e.k === 'm' : e.k === 'n' && e.slot === part));
+        const notes = ev.filter((e) => (cl.lane === 'm' ? e.k === 'm' && !MV.test(e.path) : e.k === 'n' && e.slot === part));
         let lo = 127, hi = 0; for (const e of notes) if (e.k === 'n') { lo = Math.min(lo, e.note); hi = Math.max(hi, e.note); }
         for (let k = 0; base + k * pb < endB; k++) {
           if (k) { g.fillStyle = col + '44'; g.fillRect(xOf((base + k * pb) / bpb), y + 3, 1, hh - 6); }
@@ -510,6 +537,29 @@ export function buildSong(S, { COLORS, NAMES }) {
     if (seq.take) { const t = seq.take, l1 = seq.take.len || Math.max(1, (seq.tl(seq.nowBeat()) / bpb) - t.start); g.fillStyle = '#df8a7422'; g.fillRect(xOf(t.start), 0, l1 * pxb, H); }
     drawEditor();
   };
+  /** One stem's moves: a line for each effect it was pushed into (as high as there is of it), its level, and where it was off. */
+  function drawMoves(l) {
+    const y = l.y + 3, hh = l.h - 6, off = seq.mute.has('m');
+    for (const cl of seq.arr.clips) {
+      if (cl.lane !== 'm') continue; const x = xOf(cl.start), w = cl.len * pxb; if (x > W || x + w < 0) continue;
+      const by = {}; for (const e of seq.vars[cl.pat] || []) { const m = e.k === 'm' && MV.exec(e.path); if (m && m[1] === l.mv.id) (by[m[2]] ??= []).push(e); }
+      const ks = Object.keys(by); if (!ks.length) continue;
+      g.save(); g.beginPath(); g.rect(x + 1, l.y, w - 2, l.h); g.clip(); g.globalAlpha = off ? 0.3 : 1;
+      g.fillStyle = l.color + (cl === sel ? '26' : '12'); g.fillRect(x + 1, y, w - 2, hh);
+      const pb = seq.pb(cl.pat), base = (cl.start - (cl.off || 0)) * bpb, endB = (cl.start + cl.len) * bpb; let lx = x + 6;
+      for (const k of ks) {
+        const pts = by[k].sort((a, b) => a.b - b.b), [mn, mx] = k.startsWith('fx.') || k === 'gain' ? [0, 1] : P.range?.[pts[0].path] || (k === 'pan' ? [-1, 1] : k === 'key' ? [-12, 12] : [0, 1]), col = mvColor(k), Y = (v) => y + hh - 1 - (hh - 3) * clamp((+v - mn) / (mx - mn || 1), 0, 1);
+        for (let n = 0; base + n * pb < endB; n++) {
+          const X = (b) => xOf((base + n * pb + b) / bpb), x1 = X(Math.min(pb, endB - base - n * pb));
+          g.beginPath(); pts.forEach((e, i) => { const px = X(e.b), py = Y(e.v); if (!i) g.moveTo(px, py); else { if (e.b - pts[i - 1].b > 0.5) g.lineTo(px, Y(pts[i - 1].v)); g.lineTo(px, py); } }); g.lineTo(x1, Y(pts.at(-1).v));
+          g.strokeStyle = col; g.lineWidth = 1.5; g.stroke();
+          if (k.startsWith('fx.')) { g.lineTo(x1, y + hh); g.lineTo(X(pts[0].b), y + hh); g.closePath(); g.fillStyle = col + '2e'; g.fill(); }
+        }
+        if (w > 130) { g.font = '9.5px "IBM Plex Mono", monospace'; g.textBaseline = 'top'; const t = mvName(k), tw = g.measureText(t).width; if (lx + tw < x + w - 4) { g.fillStyle = '#0b0d12b0'; g.fillRect(lx - 2, y + 1, tw + 4, 11); g.fillStyle = col; g.fillText(t, lx, y + 2); lx += tw + 10; } }
+      }
+      g.restore();
+    }
+  }
   function drawEditor() {
     if (!EW || edBody.hidden) return;
     const p = ppb(), B = seq.beats, col = ed.part === 'm' ? '#a3a6ad' : COLORS[ed.part], step = stepLen();

@@ -1,7 +1,7 @@
 // "More": the add-ons, in one panel under the header, so nothing already in the studio moves. The band answers
 // you, the Atlas, the endless version, key, conducting with your hands, versions, and taking it all to Ableton.
 import { h } from '../lib/util.js';
-import { openAtlas } from './atlas.js';
+import { sendForm } from './share.js';
 import { ago } from './versions.js';
 import { exportForDaw } from './export.js';
 
@@ -68,8 +68,8 @@ export function buildMore(S, { button, names }) {
   showEx();
 
   const panel = h('div', { id: 'more', hidden: true },
+    sec('Send your version', 'A link that opens the song as you have it now, for anyone to hear and go on from.', sendForm(S, say)),
     sec('The band answers you', 'Play a phrase on the keys (or sing it), then leave a bar of quiet. A musician answers with the bar of theirs closest to what you played, in time.', h('div', { class: 'more-row' }, ansB, micB), ansInfo),
-    sec('Atlas', 'Every bar of every stem as a dot on one map, by how it sounds. Sweep across it to play a path through the song; draw it onto the tape.', h('div', { class: 'more-row' }, h('button', { type: 'button', class: 'pill strong', onclick: () => { close(); openAtlas(S, { say }); } }, 'Open the Atlas'))),
     sec('Endless version', 'The song keeps going and never repeats: phrases that follow well from each other, a few changes, colours that drift. Q keeps what you hear.', h('div', { class: 'more-row' }, endB)),
     sec('Key', 'Move the whole song, or one stem, up or down. The change comes in on the next bar line.', h('div', { class: 'more-row' }, keySel, h('div', { class: 'seg' }, h('button', { type: 'button', onclick: () => step(-1) }, '−'), h('button', { type: 'button', onclick: () => { P.set(keyPath(), 0); } }, '0'), h('button', { type: 'button', onclick: () => step(1) }, '+')), keyOut)),
     sec('Conduct with your hands', 'Height is how loud, left to right is darker to brighter, the more you move the more the Cloud sprays. The camera picture stays on this computer.', h('div', { class: 'more-row' }, conB, tempoB), cam, conInfo),

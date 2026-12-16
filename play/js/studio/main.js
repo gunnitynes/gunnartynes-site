@@ -18,13 +18,15 @@ import { loadFeatures } from './features.js';
 import { Answer } from './answer.js';
 import { Endless } from './endless.js';
 import { Conduct } from './conduct.js';
-import { Versions } from './versions.js';
+import { Versions, putAside } from './versions.js';
 import { buildMore } from './more.js';
 import { EdgeFx } from './phone-fx.js';
 import { buildStems } from './phone-stems.js';
 import { pieceStore, pieceSound } from './pieces.js';
 import { Work, loadParams, carry, saveFile, fileField } from './project.js';
 import { openAtlas } from './atlas.js';
+import { openBar } from '../lib/start.js';
+import { readVisit, visitBar, songList, plainUrl } from './share.js';
 
 const params = new URLSearchParams(location.search);
 const S = { slots: [], rooms: {} };
@@ -43,7 +45,7 @@ async function boot() {
   const song = await api.get(`/api/songs/${songId}`);
   addVoiceStem(song);   // "You": a stem that is empty until you record into it
   document.title = `${song.title} · Playground · Gunnar Tynes`;
-  $('#song').textContent = song.title; $('#gate-title').textContent = song.title;
+  $('#song span').textContent = song.title; $('#gate-title').textContent = song.title;
   $('#gate-meta').textContent = `${song.artist} · ${song.stems.length - 1} stems · ${song.bpm} bpm`;
 
   const engine = new AudioEngine(); await engine.ready;
@@ -80,12 +82,16 @@ async function boot() {
   let retuneT = 0;
   S.noteSeen = (note, on) => { if (!on) return; S.heard = [note, ...S.heard.filter((n) => n !== note)].slice(0, 6); if (S.params.get('fx.res.follow') && !retuneT) retuneT = setTimeout(() => { retuneT = 0; S.tex.retune(); }, 60); };
 
-  const work = (S.work = new Work(S, KEY())), kept = await work.read(), savedN = Math.max(3, Math.min(MAX_FORGE, kept?.forges?.length || 3));
+  // a version someone sent (or one the song comes with) opens in place of what is kept here, and touches none of it
+  let visit = null; try { visit = await readVisit(song); } catch (e) { console.error(e); setTimeout(() => flash(`This link is not complete, so here is the song as it was`), 1200); }
+  S.visit = visit;
+  const work = (S.work = new Work(S, KEY())), own = await work.read(), kept = visit ? visit.data : own, savedN = Math.max(3, Math.min(MAX_FORGE, kept?.forges?.length || 3));
   S.pieces = []; pieceSound(S, () => S.pieces); pieceStore(song.id).all().then((x) => { S.pieces = x; });   // pieces kept on a phone play here too
   buildDeck(); buildHeader(); buildArrange(); buildCloud(); buildForge(savedN);
   // Stems: the phone's table, every stem a disc (phone-stems.js)
   S.seek ??= (bar) => session.dispatch({ t: 'seek', bar }); S.edge = new EdgeFx(S);
   buildStems(S, { toast: flash, bpb: () => song.beatsPerBar, srcAt: (bar) => { const cl = S.seq.arr.clips.find((c) => c.lane === 'band' && bar >= c.start && bar < c.start + c.len); return cl ? srcBar(cl, bar - cl.start, song.numBars).bar : bar % song.numBars; } }, { room: $('#room-stems') });
+  S.rooms.atlas = { show: () => featP.then(() => { if (!S.feat) { $('#room-atlas').replaceChildren(h('p', { class: 'cap' }, 'The Atlas is not ready for this song yet.')); return; } openAtlas(S, { say: flash, room: $('#room-atlas') }); }), draw: () => S.atlasEl?.draw() };
   buildTexturesRoom(S, { seg, sw, recBtn }); buildMixRoom(S, { recBtn }); buildSong(S, { COLORS, NAMES });
   // key: the whole song, and each stem on top (the player shifts the warped copies)
   S.params.define('song.key', 0, (v) => player.setKey(v));
@@ -93,28 +99,33 @@ async function boot() {
   let had = false; try { had = restore(kept); } catch (e) { console.error(e); work.aside(kept); }
   S.slotsChanged?.();
   S.voice.ensureTrack(); S.mutate.drift(true); S.voice.restore();
-  S.versions = new Versions(S);
+  S.versions = new Versions(S, visit ? { pre: 'visit:' } : {});
   featP.then(() => {
     buildMore(S, { button: $('#t-more'), names: NAMES });
     const open = params.get('open'); if (!open) return;   // the start page's tiles can open an add-on directly (once: not again on a reload)
     const u = new URL(location.href); u.searchParams.delete('open'); history.replaceState(null, '', u);
-    if (open === 'atlas') openAtlas(S, { say: flash }); else if (open === 'more') $('#t-more').click();
+    if (open === 'atlas') showRoom('atlas'); else if (open === 'more') $('#t-more').click();
   });
   if (!S.seq.arr.bars) S.seq.fillFromSong();
   if (!had) S.seq.setMode('song');
   S.seq.emit();
   S.rooms.cloud.init(); S.forges.forEach((f) => f.init());
   S.selectSlot(0);
-  showRoom(params.get('room') || 'song');
+  // the first time, the table, with the band already in; afterwards the room you were in last
+  let last = ''; try { last = localStorage.getItem('playground.room') || ''; } catch { /* private browsing */ }
+  showRoom(params.get('room') || (had && !visit && last) || 'stems');
+  if (S.seq.mode === 'song' && !S.seq.arr.clips.some((c) => c.lane !== 'band') && S.seq.arr.bars === song.numBars) player.pausedBar = openBar(song);
+  else if (visit && S.seq.arr.clips.some((c) => c.lane !== 'band')) player.pausedBar = Math.max(0, Math.floor(Math.min(...S.seq.arr.clips.filter((c) => c.lane !== 'band').map((c) => c.start)) / 4) * 4 - 4);   // a version opens just before what was done to it begins
+  if (visit) $('#bar').after(visitBar(S, visit, { own, mine: async () => { if (own) await putAside(song.id, '', own, 'yours, before you took over a version').catch(() => {}); history.replaceState(null, '', plainUrl()); S.versions.save = async () => {}; work.replace(S.projectData(), '').catch((e) => alert(e.message)); } }));
 
-  const first = ids.map((id) => player.resolve(session.state.tracks[id], 0)).filter(Boolean).map((w) => w.url);
+  const first = ids.map((id) => player.resolve(session.state.tracks[id], player.pausedBar)).filter(Boolean).map((w) => w.url);
   let n = 0; await Promise.all(first.map((u) => loader.load(u).catch(() => {}).finally(() => { $('#gate-bar').style.width = `${(++n / first.length) * 100}%`; })));
   // straight into the studio once the stems are in; sound is unlocked by the first touch or key (nothing plays until you press play)
   $('#gate').classList.add('gone');
   const unlock = () => { wakeSpeaker(engine.ctx); for (const t of ['pointerdown', 'touchend', 'click', 'keydown']) removeEventListener(t, t === 'pointerdown' ? early : unlock, true); }, early = (e) => { if (e.pointerType === 'mouse') unlock(); };   // a finger only counts once it lifts
   addEventListener('pointerdown', early, true); for (const t of ['touchend', 'click', 'keydown']) addEventListener(t, unlock, true);
   requestAnimationFrame(frame);
-  work.start(); S.openField = fileField(S, work, (m) => alert(m)); S.saveProject = () => saveFile(S, 'computer').catch((e) => alert('The project could not be saved: ' + e.message));
+  if (!visit) work.start(); S.openField = fileField(S, work, (m) => alert(m)); S.saveProject = () => saveFile(S, 'computer').catch((e) => alert('The project could not be saved: ' + e.message));
 }
 
 // ------------------------------------------------------------------------------------------------ header
@@ -136,7 +147,8 @@ function buildHeader() {
   const setBpm = (v) => { P.set('song.bpm', Math.max(40, Math.min(240, Math.round(v) || orig)), { by: 'ui' }); };
   const warpB = h('button', { type: 'button', class: 'warp', title: 'Warp: the stems are stretched to the tempo and keep their pitch · Tape: they play faster or slower, and the pitch goes with them', onclick: () => P.set('song.warp', !P.get('song.warp'), { by: 'ui' }) });
   const tempo = h('div', { class: 'tempo' }, h('button', { type: 'button', title: 'Slower', onclick: () => setBpm(P.get('song.bpm') - 1) }, '−'), bpmIn, h('span', { class: 'u' }, 'bpm'), h('button', { type: 'button', title: 'Faster', onclick: () => setBpm(P.get('song.bpm') + 1) }, '+'), warpB);
-  $('.transport').append(tempo);
+  $('#tempo-box').append(tempo);
+  songPicker(); deckFold();
   const showTempo = () => { const b = P.get('song.bpm'); bpmIn.value = b; tempo.classList.toggle('moved', b !== orig); warpB.textContent = P.get('song.warp') ? 'warp' : 'tape'; warpB.setAttribute('aria-pressed', !P.get('song.warp')); };
   P.on(({ path }) => (path === 'song.bpm' || path === 'song.warp') && showTempo()); showTempo();
   const cap = $('#t-cap');
@@ -172,6 +184,18 @@ function buildHeader() {
 function toggleRec() { const q = S.seq; if (q.rec) { q.arm(false); return; } q.setMode('song'); q.arm(true); if (!S.player.playing) S.player.play(); }
 function flash(msg) { let t = $('#toast'); if (!t) { t = h('div', { id: 'toast' }); document.body.append(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(flash.t); flash.t = setTimeout(() => t.classList.remove('on'), 3200); }
 
+/** The song's name opens what there is to open: versions of this song, and the other songs. */
+function songPicker() {
+  const b = $('#song'); let pop = null; const close = () => { pop?.remove(); pop = null; b.setAttribute('aria-expanded', 'false'); };
+  b.onclick = async () => { if (pop) { close(); return; } pop = h('div', { id: 'songpop' }, await songList(S, 'play.html')); document.body.append(pop); pop.style.left = `${b.getBoundingClientRect().left}px`; b.setAttribute('aria-expanded', 'true'); };
+  addEventListener('pointerdown', (e) => { if (pop && !pop.contains(e.target) && !b.contains(e.target)) close(); }, true); addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+}
+/** The keyboard and the patterns lie folded under the studio, open where they are what you play (Cloud, Instruments), or wherever you open them. */
+function deckFold() {
+  const b = $('#deck-open'), deck = $('#deck'), at = { cloud: true, forge: true }; try { Object.assign(at, JSON.parse(localStorage.getItem('playground.deck'))); } catch { /* none yet */ }
+  S.showDeck = () => { const on = !!at[S.room]; deck.hidden = !on; b.setAttribute('aria-expanded', on); };
+  b.onclick = () => { at[S.room] = deck.hidden; try { localStorage.setItem('playground.deck', JSON.stringify(at)); } catch { /* fine */ } S.showDeck(); };
+}
 // ------------------------------------------------------------------------------------------------ small controls
 function sourcePicker(onPick) {
   const { song } = S;
@@ -246,7 +270,8 @@ function buildArrange() {
   });
   const toArrB = h('button', { type: 'button', class: 'pill', title: 'Write the snapshot you brought back last onto the stems’ lanes in the Arrangement, four bars from its playhead' }, 'On the Arrangement');
   toArrB.onclick = () => {
-    const sn = S.snaps[lastSnap]; if (!sn) return; const q = S.seq, at = Math.floor(Math.max(0, player.beatNow()) / bpb) % song.numBars, len = 4;   // live, the stems are at this bar of the song q.snapshot(); let n = 0;
+    const sn = S.snaps[lastSnap]; if (!sn) return; const q = S.seq, at = Math.floor(Math.max(0, player.beatNow()) / bpb) % song.numBars, len = 4;   // live, the stems are at this bar of the song
+    q.snapshot(); let n = 0;
     for (const x of song.stems) {
       const t = sn.tracks[x.id], mute = sn.mutes.includes(x.id) || (sn.solos.length && !sn.solos.includes(x.id));
       if (mute) { q.place({ lane: 'stem:' + x.id, start: at, len, src: at % song.numBars, fx: { g: 0 }, name: 'rest' }); n++; }
@@ -518,7 +543,7 @@ function buildDeck() {
     chips = NAMES.slice(0, n()).map((nm, i) => h('button', { type: 'button', class: 'chip', style: { '--c': COLORS[i] }, title: `Play ${nm} from the keys (${i + 1})`, onclick: () => S.selectSlot(i) }, h('i'), n() > 4 ? short(nm) : nm));
     chipBox.replaceChildren(...chips); chipBox.classList.toggle('many', n() > 4); chips.forEach((c, k) => c.setAttribute('aria-pressed', k === slot));
   };
-  S.selectSlot = (i) => { slot = i; chips.forEach((c, k) => c.setAttribute('aria-pressed', k === i)); document.body.style.setProperty('--play', COLORS[i]); S.forges?.forEach((f, k) => f.slot.card?.classList.toggle('playing', k + 1 === i)); };
+  S.selectSlot = (i) => { slot = i; $('#dock-playing').replaceChildren(h('i'), NAMES[i]); chips.forEach((c, k) => c.setAttribute('aria-pressed', k === i)); document.body.style.setProperty('--play', COLORS[i]); S.forges?.forEach((f, k) => f.slot.card?.classList.toggle('playing', k + 1 === i)); };
   const keysEl = h('div', { class: 'keybed' });
   const keys = new Keys(keysEl, (note, vel, on) => { const s = S.slots[slot]; if (!s) return; const id = `k${slot}:${note}`; if (on) s.voice.noteOn(id, note, vel); else s.voice.noteOff(id); S.stepNote?.(note, vel, on); seq.noteIn(slot, note, vel, on); });
   S.slotNow = () => slot;
@@ -587,8 +612,8 @@ function buildDeck() {
 
 // ------------------------------------------------------------------------------------------------ rooms, frame
 function showRoom(id) {
-  if (!S.rooms[id] || id === 'deck') id = 'song';
-  S.room = id;
+  if (!S.rooms[id] || id === 'deck') id = 'stems';
+  if (id !== 'atlas') S.atlasEl?.leave(); S.room = id; document.body.dataset.room = id; S.showDeck?.(); try { localStorage.setItem('playground.room', id); } catch { /* private browsing */ }
   document.querySelectorAll('.room').forEach((r) => { r.hidden = r.id !== `room-${id}`; });
   document.querySelectorAll('#rooms button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.room === id));
   const u = new URL(location.href); u.searchParams.set('room', id); history.replaceState(null, '', u);
