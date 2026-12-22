@@ -715,8 +715,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-18-phone.webp",
-     "thumb": "images/experiment-18-phone-thumb.webp"
+     "src": "images/experiment-18-lab.webp",
+     "thumb": "images/experiment-18-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2581,8 +2581,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-60-phone.webp",
-     "thumb": "images/experiment-60-phone-thumb.webp"
+     "src": "images/experiment-60-lab.webp",
+     "thumb": "images/experiment-60-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2617,8 +2617,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-63-phone.webp",
-     "thumb": "images/experiment-63-phone-thumb.webp"
+     "src": "images/experiment-63-lab.webp",
+     "thumb": "images/experiment-63-lab-thumb.webp"
     }
    ],
    "video": "",
