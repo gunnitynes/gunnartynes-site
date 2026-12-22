@@ -27,17 +27,22 @@ input,select,textarea{width:100%;min-width:0;background:var(--ground);border:1px
 #saveBar{display:flex;gap:10px;align-items:center;margin-top:20px;max-width:760px;flex-wrap:wrap}.back{display:none;margin-bottom:12px}
 #status{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--plate2);padding:9px 14px;border-radius:3px;font-size:14px;display:none;z-index:9;max-width:90vw}#status.show{display:block}#status.ok{color:var(--ok)}#status.bad{color:var(--bad)}
 @media(max-width:760px){#app{grid-template-columns:1fr;height:auto}body.open #side{display:none}body:not(.open) #main{display:none}#side{height:100dvh}.back{display:inline-block}}
-</style></head><body>
+#hist ol{list-style:none;padding:0;margin:14px 0 0;max-width:760px}#hist li{padding:9px 0;border-bottom:1px solid var(--rule);display:flex;gap:10px;align-items:center;justify-content:space-between}#hist small{color:var(--dim);display:block}
+</style>
+<link rel="stylesheet" href="shell.css"></head><body>
 <div id="gate" hidden><h1>Archive admin</h1><p>Sign in on the <a href="./" style="color:var(--paper)">main admin page</a> first. This page uses the same key.</p><div id="gateMsg" role="alert" style="color:var(--bad)"></div></div>
 <div id="app" hidden>
   <aside id="side"><div id="sideTop">
-    <div class="bar"><h1>Archive</h1><span class="spacer"></span><a class="quiet" href="./">Releases</a><a class="quiet" href="concerts.html">Concerts</a><a class="quiet" href="../archive/" target="_blank" rel="noopener">See the page</a></div>
+    <div class="bar"><h1>Archive</h1><span class="spacer"></span><button class="quiet" id="histBtn">History</button></div>
+    <input id="q" type="search" placeholder="Search" aria-label="Search the archive">
     <button id="addBtn">Add something</button><div id="counts"></div></div><ul id="list"></ul></aside>
-  <main id="main"><p id="empty" style="color:var(--dim);max-width:60ch">Add a setlist, poster, ticket, notebook page, studio photo or anything else, with the year it belongs to. Saving publishes it to the Archive page within two minutes. Link it to a release and it also shows in that release's details.</p><form id="form" hidden autocomplete="off"></form></main>
+  <main id="main"><p id="empty" style="color:var(--dim);max-width:60ch">Add a setlist, poster, ticket, notebook page, studio photo or anything else, with the year it belongs to. Saving publishes it to the Archive page within two minutes. Link it to a release and it also shows in that release's details.</p><form id="form" hidden autocomplete="off"></form><div id="hist" hidden></div></main>
 </div>
 <div id="status" role="status"></div>
+<script src="shell.js"></script>
 <script>
 'use strict';
+Shell.nav('archive','../archive/');
 const REPO='gunnitynes/gunnartynes-site',BRANCH='main',FILE='archive.js';
 const KINDS=['Setlist','Poster','Ticket','Notebook','Lyrics','Studio','Photo','Cassette','Letter','Press','Other'];
 const apiParam=new URLSearchParams(location.search).get('api');
@@ -57,7 +62,7 @@ async function commit(change,message,files=[],attempt=0){
   const ref=await gh(repo(`/git/ref/heads/${BRANCH}`)),base=ref.object.sha,baseCommit=await gh(repo(`/git/commits/${base}`));
   const text=await gh(repo(`/contents/${FILE}?ref=${base}`),{raw:true});
   const out=serialize(change(parse(text)));const tree=[];
-  for(const f of files){if(f.b64==null){tree.push({path:f.path,mode:'100644',type:'blob',sha:null});continue}const fb=await gh(repo('/git/blobs'),{method:'POST',body:{content:f.b64,encoding:'base64'}});tree.push({path:f.path,mode:'100644',type:'blob',sha:fb.sha})}
+  for(const f of files){if(f.sha){tree.push({path:f.path,mode:'100644',type:'blob',sha:f.sha});continue}if(f.b64==null){tree.push({path:f.path,mode:'100644',type:'blob',sha:null});continue}const fb=await gh(repo('/git/blobs'),{method:'POST',body:{content:f.b64,encoding:'base64'}});tree.push({path:f.path,mode:'100644',type:'blob',sha:fb.sha})}
   const b=await gh(repo('/git/blobs'),{method:'POST',body:{content:out,encoding:'utf-8'}});tree.push({path:FILE,mode:'100644',type:'blob',sha:b.sha});
   const t=await gh(repo('/git/trees'),{method:'POST',body:{base_tree:baseCommit.tree.sha,tree}});
   const c=await gh(repo('/git/commits'),{method:'POST',body:{message,tree:t.sha,parents:[base]}});
@@ -81,13 +86,15 @@ async function watchLive(text){
 }
 function renderList(){
   $('#counts').textContent=`${data.items.length} ${data.items.length===1?'thing':'things'} in the archive`;
-  $('#list').innerHTML=data.items.slice().reverse().map(it=>`<li><button type="button" data-id="${esc(it.id)}" class="${it.id===openId?'on':''}"><img src="../${esc(it.th||it.img)}" alt=""><span><time>${esc(it.d||it.y)}</time><strong>${esc(it.t||it.kind)}</strong><span>${esc(it.kind||'')}${it.rel?' · '+esc(it.rel.t):''}</span></span></button></li>`).join('')||'<li style="padding:16px;color:var(--dim)">Nothing yet.</li>';
+  const q=Shell.fold($('#q').value).split(/\s+/).filter(Boolean);
+  $('#list').innerHTML=data.items.filter(it=>{const hay=Shell.fold([it.y,it.d,it.kind,it.t,it.cap,it.by,it.rel&&it.rel.t].join(' '));return q.every(w=>hay.includes(w))}).reverse().map(it=>`<li><button type="button" data-id="${esc(it.id)}" class="${it.id===openId?'on':''}"><img src="../${esc(it.th||it.img)}" alt=""><span><time>${esc(it.d||it.y)}</time><strong>${esc(it.t||it.kind)}</strong><span>${esc(it.kind||'')}${it.rel?' · '+esc(it.rel.t):''}</span></span></button></li>`).join('')||`<li style="padding:16px;color:var(--dim)">${data.items.length?'Nothing matches.':'Nothing yet.'}</li>`;
 }
-$('#list').addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(b)openEditor(b.dataset.id)});
-$('#addBtn').onclick=()=>openEditor(null);
+$('#list').addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(b&&!saving)Shell.leave(()=>openEditor(b.dataset.id))});
+$('#addBtn').onclick=()=>{if(!saving)Shell.leave(()=>openEditor(null))};
+$('#q').oninput=renderList;
 function fld(label,n,v,o={}){return `<label${o.full?' class="full"':''}>${label}${o.area?`<textarea name="${n}" rows="${o.area}">${esc(v)}</textarea>`:o.select?`<select name="${n}">${o.select.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input name="${n}" value="${esc(v==null?'':v)}"${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.req?' required':''}${o.type?` type="${o.type}"`:''}>`}</label>`}
 function openEditor(id){
-  isNew=id==null;openId=id;pic=null;
+  isNew=id==null;openId=id;pic=null;Shell.clean();$('#hist').hidden=true;
   const it=isNew?{y:'',kind:'Setlist'}:data.items.find(x=>x.id===id);if(!it)return;
   $('#empty').hidden=true;const f=$('#form');f.hidden=false;document.body.classList.add('open');
   f.innerHTML=`<button type="button" class="back" id="back">← The archive</button><h2>${isNew?'Something new':esc(it.t||it.kind)}</h2>
@@ -102,7 +109,7 @@ function openEditor(id){
     ${fld('Belongs to a release','rel',it.rel?it.rel.id:'',{full:1,select:[['','No release'],...REL.map(e=>[e.id,`${e.year} · ${e.title} · ${e.artist}`])]})}
   </div>
   <div id="saveBar"><button type="submit" class="solid" id="saveBtn">Save and publish</button><span class="spacer"></span>${isNew?'':'<button type="button" class="danger" id="delBtn">Remove from the archive</button>'}</div>`;
-  $('#back').onclick=()=>{openId=null;f.hidden=true;$('#empty').hidden=false;document.body.classList.remove('open');renderList()};
+  $('#back').onclick=()=>Shell.leave(closeEditor);
   const pi=$('#picIn'),dr=$('#drop');pi.onchange=()=>takePic(pi.files[0]);
   ['dragenter','dragover'].forEach(n=>dr.addEventListener(n,e=>{e.preventDefault();dr.classList.add('over')}));['dragleave','drop'].forEach(n=>dr.addEventListener(n,e=>{e.preventDefault();dr.classList.remove('over')}));dr.addEventListener('drop',e=>takePic(e.dataTransfer.files[0]));
   const del=$('#delBtn');if(del)del.onclick=()=>remove(it);
@@ -110,7 +117,7 @@ function openEditor(id){
 }
 async function scaled(bmp,max,type,q){const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,c.width,c.height);
   let u=c.toDataURL(type,q);if(type==='image/webp'&&!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',.8);return{b64:u.split(',')[1],url:u,w:c.width,h:c.height}}
-async function takePic(file){if(!file||!file.type.startsWith('image/'))return;try{const bmp=await createImageBitmap(file);pic={big:await scaled(bmp,1800,'image/jpeg',.86),small:await scaled(bmp,560,'image/webp',.8)};const p=$('#pic');p.src=pic.big.url;p.hidden=false}catch(e){status('That picture could not be read.','bad')}}
+async function takePic(file){if(!file||!file.type.startsWith('image/'))return;try{const bmp=await createImageBitmap(file);pic={big:await scaled(bmp,1800,'image/jpeg',.86),small:await scaled(bmp,560,'image/webp',.8)};const p=$('#pic');p.src=pic.big.url;p.hidden=false;Shell.touch()}catch(e){status('That picture could not be read.','bad')}}
 const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ð/g,'d').replace(/þ/g,'th').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
 $('#form').addEventListener('submit',async ev=>{
   ev.preventDefault();if(saving)return;const f=ev.target,v=n=>f.elements[n].value.trim();
@@ -130,10 +137,29 @@ $('#form').addEventListener('submit',async ev=>{
   }catch(e){status(friendly(e),'bad')}finally{saving=false;const b=$('#saveBtn');if(b)b.disabled=false}
 });
 async function remove(it){
-  if(!confirm(`Remove “${it.t||it.kind}” from the archive? You can bring it back from the repository history.`))return;
+  if(!await Shell.ask(`Remove “${it.t||it.kind}” from the archive? You can bring it back from History.`,'Remove','Keep it'))return;
   try{status('Removing…','',true);const res=await commit(d=>{d.items=d.items.filter(x=>x.id!==it.id);return d},`Archive: remove ${it.t||it.kind} (${it.y})`,[{path:it.img,b64:null},...(it.th?[{path:it.th,b64:null}]:[])]);
-    data=res.data;openId=null;$('#form').hidden=true;$('#empty').hidden=false;document.body.classList.remove('open');renderList();watchLive(res.text)}catch(e){status(friendly(e),'bad')}
+    data=res.data;closeEditor();watchLive(res.text)}catch(e){status(friendly(e),'bad')}
 }
+function closeEditor(){Shell.clean();openId=null;isNew=false;$('#form').hidden=true;$('#hist').hidden=true;$('#empty').hidden=false;document.body.classList.remove('open');renderList()}
+$('#histBtn').onclick=()=>Shell.leave(async()=>{
+  closeEditor();const h=$('#hist');$('#empty').hidden=true;h.hidden=false;document.body.classList.add('open');h.innerHTML='<h2>History</h2><p style="color:var(--dim)">Loading…</p>';
+  try{
+    const list=await gh(repo(`/commits?path=${encodeURIComponent(FILE)}&per_page=30&sha=${BRANCH}`));
+    h.innerHTML=`<button type="button" class="back" id="back2">← The archive</button><h2>History</h2><p style="color:var(--dim);max-width:60ch;margin:0">Going back restores the archive as it was, pictures included, as a new save, so nothing is lost.</p><ol>${list.map((c,i)=>`<li><div>${esc(c.commit.message.split('\n')[0])}<small>${esc(new Date(c.commit.author.date).toLocaleString())}</small></div>${i?`<button type="button" data-sha="${esc(c.sha)}">Go back to this</button>`:'<small>Current</small>'}</li>`).join('')}</ol>`;
+    $('#back2').onclick=closeEditor;
+  }catch(e){h.innerHTML=`<p>${esc(friendly(e))}</p>`}
+});
+$('#hist').addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-sha]');if(!b||!await Shell.ask('Put the archive back to how it was after this save?','Go back','Cancel',false))return;
+  try{
+    status('Restoring…','',true);const at=b.dataset.sha,old=parse(await gh(repo(`/contents/${FILE}?ref=${at}`),{raw:true}));
+    /* a removed item's pictures were removed with it: point at the copies GitHub still has from that time */
+    const here=new Set(data.items.flatMap(i=>[i.img,i.th])),files=[];
+    for(const p of old.items.flatMap(i=>[i.img,i.th]))if(p&&!here.has(p))files.push({path:p,sha:(await gh(repo(`/contents/${p}?ref=${at}`))).sha});
+    const res=await commit(()=>old,`Archive: go back to version ${at.slice(0,7)}`,files);data=res.data;closeEditor();watchLive(res.text);
+  }catch(e){status(friendly(e),'bad')}
+});
 (async()=>{
   try{token=localStorage.getItem('gt.key')||''}catch(e){}
   if(!token){$('#gate').hidden=false;return}

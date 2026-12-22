@@ -92,7 +92,7 @@ input[type=date]{color-scheme:dark}
 @media (max-width:760px){
   .ex ul{grid-template-columns:1fr}.ex .cv{width:56px;height:56px}
   main{grid-template-columns:1fr;gap:10px}
-  .intro{position:static}.intro ol{display:none}
+  .intro{position:static;margin-bottom:34px}.intro ol{display:none}
   .types{grid-template-columns:1fr 1fr}.type{padding:11px 12px}.type b{font-size:15.5px}.type small{display:none}
   .grid{grid-template-columns:1fr}
 }
@@ -116,7 +116,7 @@ input[type=date]{color-scheme:dark}
   <section class="intro">
     <div class="eyebrow rise" style="--d:.05s">Booking</div>
     <h2 class="rise" style="--d:.12s">Work together</h2>
-    <p class="rise" style="--d:.25s">Film and television scores, production, recording, mixing, performance, theatre and collaborations. Tell me a little about the project and I will get back to you.</p>
+    <p class="rise" id="intro" style="--d:.25s">Film and television scores, production, recording, mixing, performance, theatre and collaborations. Tell me a little about the project and I will get back to you.</p>
     <ol class="rise" style="--d:.35s" aria-hidden="true"><li data-s="1">The work</li><li data-s="2">The project</li><li data-s="3">When and where</li><li data-s="4">You</li></ol>
   </section>
 
@@ -203,15 +203,19 @@ input[type=date]{color-scheme:dark}
   </section>
 </main>
 
-<script src="config.js"></script>
-<script src="examples.js"></script>
+<script>for(const f of ["config.js","examples.js"])document.write('<script src="'+f+'?t='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
 <script>
 'use strict';
-const $=s=>document.querySelector(s),form=$('#book'),END=(window.BOOKING&&BOOKING.endpoint)||'';
+const $=s=>document.querySelector(s),form=$('#book');
+/* inside /admin/booking.html this page is a preview: it shows what is being edited there, sends nothing and keeps no draft */
+const PRE=/[?&]preview\b/.test(location.search)&&window.parent!==window;
+const END=!PRE&&(window.BOOKING&&BOOKING.endpoint)||'';
 const DRAFT='gt.booking.draft',opened=Date.now();
 const val=n=>{const el=form.elements[n];if(!el)return'';if(el.type==='checkbox')return el.checked?'yes':'';return(el.value||'').trim()};
 const type=()=>{const c=form.querySelector('input[name=type]:checked');return c?c.value:''};
-if(!END){$('#closed').hidden=false;$('#go').disabled=true}
+const INTRO=$('#intro').textContent,CLOSED=$('#closed').textContent;
+function words(b){$('#intro').textContent=b.intro||INTRO;$('#closed').textContent=b.closed||CLOSED;$('#closed').hidden=!!b.endpoint;$('#go').disabled=!END}
+words(window.BOOKING||{});
 
 /* The page grows with the answers: each part wakes once the one before it is under way. */
 function sync(){
@@ -223,27 +227,27 @@ function sync(){
   document.querySelectorAll('.intro li').forEach((li,i)=>{li.classList.toggle('done',filled[i]);li.classList.toggle('on',!filled[i]&&(i===0||filled[i-1]))});
 }
 /* A draft survives a reload, in this browser only. */
-function save(){try{const d={};for(const el of form.elements){if(!el.name||el.name==='website')continue;if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else if(el.type==='checkbox')d[el.name]=el.checked;else d[el.name]=el.value}localStorage.setItem(DRAFT,JSON.stringify(d))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!d)return;for(const el of form.elements){if(!(el.name in d))continue;if(el.type==='radio')el.checked=el.value===d[el.name];else if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]}}catch(e){}}
+function save(){if(PRE)return;try{const d={};for(const el of form.elements){if(!el.name||el.name==='website')continue;if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else if(el.type==='checkbox')d[el.name]=el.checked;else d[el.name]=el.value}localStorage.setItem(DRAFT,JSON.stringify(d))}catch(e){}}
+function load(){if(PRE)return;try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!d)return;for(const el of form.elements){if(!(el.name in d))continue;if(el.type==='radio')el.checked=el.value===d[el.name];else if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]}}catch(e){}}
 load();sync();
 form.addEventListener('input',()=>{sync();save();clearErr()});form.addEventListener('change',()=>{sync();save()});
 
 /* A few works of the chosen kind, to hear or open. The catalogue is only fetched once a kind is chosen. */
-const EX=window.BOOKING_EXAMPLES||{},exA=new Audio();let exFor='',exLi=null,catP=null;
+let preLast='';let EX=window.BOOKING_EXAMPLES||{};const exA=new Audio();let exFor='',exLi=null,catP=null;
 const catalogue=()=>catP||(catP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='../catalogue.js?t='+Math.floor(Date.now()/60000);s.onload=()=>ok(window.CATALOGUE||[]);s.onerror=()=>{catP=null;no()};document.head.append(s)}));
 const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function exPart(e){
   const f=e.film&&e.film.role;if(f)return f[0].toUpperCase()+f.slice(1);
   const w=[['P','produced'],['R','recorded'],['M','mixed']].filter(([k])=>e.roles.includes(k)).map(x=>x[1]).join(', ');return w?w[0].toUpperCase()+w.slice(1):e.roleText||'';
 }
-function exSound(e){if(e.bite&&e.bite.src)return new URL(e.bite.src,new URL('../',location.href)).href;const t=e.tracks||[];return((t[e.dt]&&t[e.dt].p)?t[e.dt]:t.find(x=>x.p)||{}).p||''}
+function exSound(e,song){const own=(e.tracks||[])[song];if(own&&own.p)return own.p;if(e.bite&&e.bite.src)return new URL(e.bite.src,new URL('../',location.href)).href;const t=e.tracks||[];return((t[e.dt]&&t[e.dt].p)?t[e.dt]:t.find(x=>x.p)||{}).p||''}
 function exPaint(){document.querySelectorAll('.ex li').forEach(li=>{const on=li===exLi&&!exA.paused;li.classList.toggle('play',on);const b=li.querySelector('button');if(b)b.setAttribute('aria-label',(on?'Pause ':'Play ')+b.dataset.t);if(li!==exLi){const i=li.querySelector('.cv i');if(i)i.style.width=0}})}
 async function examples(){
   const t=type();if(t===exFor)return;exFor=t;exA.pause();exLi=null;
   const box=$('#ex'),pick=EX[t];if(!pick){box.classList.remove('on');box.firstElementChild.innerHTML='';return}
   let all;try{all=await catalogue()}catch(e){if(exFor===t){exFor='';box.classList.remove('on')}return}
   if(exFor!==t)return;   /* another kind was chosen while this one loaded */
-  const li=pick.map(p=>{const[id,part]=[].concat(p),e=all.find(x=>x.id===id&&!x.hide);return e&&{e,part:part||exPart(e),snd:exSound(e)}}).filter(Boolean);
+  const li=pick.map(p=>{const[id,part,song]=[].concat(p),e=all.find(x=>x.id===id&&!x.hide);return e&&{e,part:part||exPart(e),snd:exSound(e,song)}}).filter(Boolean);
   box.classList.toggle('on',!!li.length);
   box.firstElementChild.innerHTML=`<h3>Some of this work</h3><ul>${li.map(({e,part,snd},i)=>{
     const img=`<img src="../covers/s/${h(e.id)}.webp" alt="" width="64" height="64">`;
@@ -259,6 +263,14 @@ $('#ex').addEventListener('click',ev=>{
 ['play','pause','ended'].forEach(k=>exA.addEventListener(k,exPaint));
 exA.addEventListener('timeupdate',()=>{const i=exLi&&exLi.querySelector('.cv i');if(i&&exA.duration)i.style.width=100*exA.currentTime/exA.duration+'%'});
 examples();form.addEventListener('change',examples);
+if(PRE)addEventListener('message',ev=>{
+  if(ev.origin!==location.origin||ev.source!==window.parent||!ev.data||ev.data.type!=='gt-booking')return;
+  const d=ev.data,y=scrollY;EX=d.examples;words(d.booking);
+  const r=[...form.querySelectorAll('input[name=type]')].find(x=>x.value===d.kind);if(r)r.checked=true;
+  const k=JSON.stringify(EX[d.kind]||null);if(exFor!==d.kind||k!==preLast){preLast=k;exFor='';examples()}
+  sync();scrollTo(0,y);
+});
+if(PRE)window.parent.postMessage({type:'gt-booking-ready'},location.origin);
 
 function clearErr(){['typeErr','whenErr','youErr'].forEach(i=>$('#'+i).hidden=true);form.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'))}
 function check(){

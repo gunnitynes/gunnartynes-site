@@ -96,7 +96,10 @@ section>h3{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;c
   .back{display:inline-block}
   #form,#hist{padding:14px 16px 110px}
 }
+#counts button{border:0;padding:0;font:inherit;color:var(--dim);text-decoration:underline;text-decoration-color:#ffffff30;text-underline-offset:3px}#counts button:hover{color:var(--paper)}
+#cropBox{display:flex;gap:16px;align-items:center;margin-top:14px;flex-wrap:wrap}#cropBox canvas{width:110px;height:110px;background:var(--plate2)}#cropBox label{flex:1;min-width:190px}#cropBox input{padding:0}
 </style>
+<link rel="stylesheet" href="shell.css">
 </head>
 <body>
 
@@ -117,7 +120,7 @@ section>h3{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;c
 <div id="app" hidden>
   <aside id="side">
     <div id="sideTop">
-      <div class="bar"><h1>Admin</h1><a class="quiet" href="concerts.html" style="color:var(--dim);font-size:14px;text-decoration:none">Concerts</a><a class="quiet" href="archive.html" style="color:var(--dim);font-size:14px;text-decoration:none">Archive</a><a class="quiet" href="../DSP/admin/" style="color:var(--dim);font-size:14px;text-decoration:none">Plugins</a><button class="quiet" id="histBtn">History</button><a class="quiet" href="../" target="_blank" rel="noopener" style="color:var(--dim);font-size:14px;text-decoration:none">View site</a><button class="quiet" id="signOut">Sign out</button></div>
+      <div class="bar"><h1>Releases</h1><button class="quiet" id="histBtn">History</button><button class="quiet" id="signOut">Sign out</button></div>
       <input id="q" type="search" placeholder="Search" aria-label="Search releases">
       <div class="tools">
         <select id="show" aria-label="Show">
@@ -126,6 +129,10 @@ section>h3{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;c
           <option value="nosound">No sound at all</option>
           <option value="nocover">No cover</option>
           <option value="norole">No role marked</option>
+          <option value="nospotify">No Spotify link</option>
+          <option value="nonote">No note</option>
+          <option value="nodate">No exact date</option>
+          <option value="booking">On the booking page</option>
           <option value="film">Film &amp; screen work</option>
           <option value="hidden">Other appearances</option>
           <option value="off">Hidden from the site</option>
@@ -144,8 +151,10 @@ section>h3{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;c
 </div>
 <div id="status" role="status"></div>
 
+<script src="shell.js"></script>
 <script>
 'use strict';
+Shell.nav('releases','../');
 const REPO='gunnitynes/gunnartynes-site',BRANCH='main',FILE='catalogue.js';
 /* A test server can stand in for GitHub, but only on this computer. */
 const apiParam=new URLSearchParams(location.search).get('api');
@@ -157,7 +166,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-let token='',cat=[],openId=null,isNew=false,clip=null,coverFile=null,coverSmall=null,dropBite=false,saving=false;
+let token='',cat=[],openId=null,isNew=false,clip=null,coverFile=null,coverSmall=null,dropBite=false,saving=false,crop=null,bookEx={};
 
 /* ---------- GitHub ---------- */
 const store={get(){try{return localStorage.getItem('gt.key')||''}catch(e){return ''}},set(v){try{v?localStorage.setItem('gt.key',v):localStorage.removeItem('gt.key')}catch(e){}}};
@@ -226,6 +235,9 @@ async function signIn(key){
     cat=parseCat(await gh(repo(`/contents/${FILE}?ref=${BRANCH}`),{raw:true}));
     store.set(key);
     $('#gate').hidden=true;$('#app').hidden=false;renderList();
+    const want=decodeURIComponent(location.hash.slice(1));if(want&&cat.some(e=>e.id===want))openEditor(want);
+    /* which releases the booking page shows; the editor works without it */
+    Shell.read('booking/examples.js').then(t=>{bookEx=JSON.parse(t.match(/BOOKING_EXAMPLES\s*=\s*([\s\S]*?);\s*$/)[1]);renderList();paintBooking()}).catch(()=>{});
   }catch(e){
     token='';store.set('');$('#gate').hidden=false;$('#app').hidden=true;
     $('#gateMsg').textContent=e.status===401?'GitHub didn\'t accept that key. Check that you copied all of it.':friendly(e);
@@ -233,49 +245,50 @@ async function signIn(key){
 }
 $('#signIn').onclick=()=>{const v=$('#tokenIn').value.trim();if(v){$('#tokenIn').value='';signIn(v)}};
 $('#tokenIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#signIn').click()});
-$('#signOut').onclick=()=>{store.set('');token='';cat=[];closeEditor();$('#app').hidden=true;$('#gate').hidden=false};
+$('#signOut').onclick=()=>Shell.leave(()=>{store.set('');token='';cat=[];closeEditor();$('#app').hidden=true;$('#gate').hidden=false});
 
 /* ---------- list ---------- */
 const coverUrl=e=>e.cover?'../'+e.cover:'';
 const hasSound=e=>e.bite||(e.tracks||[]).some(t=>t.p);
 function visible(){
-  const q=$('#q').value.trim().toLowerCase(),show=$('#show').value;
+  const q=Shell.fold($('#q').value).split(/\s+/).filter(Boolean),show=$('#show').value;
   return cat.filter(e=>{
-    if(q&&!((e.artist+' '+e.title+' '+e.year).toLowerCase().includes(q)))return false;
+    const hay=Shell.fold(e.artist+' '+e.title+' '+e.year);if(!q.every(w=>hay.includes(w)))return false;
     if(show==='off')return !!e.hide;
     if(show==='hidden')return e.tier!=='core';
-    if(e.tier!=='core')return show==='all'&&!!q;
+    if(e.tier!=='core')return show==='all'&&!!q.length;
     if(show==='nobite')return !e.bite;
     if(show==='nosound')return !hasSound(e);
     if(show==='nocover')return !e.cover;
     if(show==='norole')return !(e.roles||[]).length;
+    if(show==='nospotify')return !(e.links||{}).spotify;
+    if(show==='nonote')return !e.note;
+    if(show==='nodate')return !e.date;
+    if(show==='booking')return bookKinds(e.id).length>0;
     if(show==='film')return (e.roles||[]).includes('F');
-    if(show==='filmtodo')return (e.roles||[]).includes('F')&&filmGroup(e)==='more';
     return true;
   });
 }
 function renderList(){
   const core=cat.filter(e=>e.tier==='core'&&!e.hide),off=cat.filter(e=>e.hide).length;
-  $('#counts').textContent=`${core.length} releases · ${core.filter(e=>e.bite).length} with your soundbite · ${core.filter(e=>!e.cover).length} without cover${off?` · ${off} hidden`:''}`;
+  const n=(k,t,c)=>c?` · <button type="button" data-f="${k}">${c} ${t}</button>`:'';
+  $('#counts').innerHTML=`${core.length} releases`+n('nosound','without sound',core.filter(e=>!hasSound(e)).length)+n('nocover','without cover',core.filter(e=>!e.cover).length)+n('off','hidden',off);
   $('#list').innerHTML=visible().map(e=>`<li${e.hide?' class="off"':''}><button type="button" data-id="${esc(e.id)}" class="${e.id===openId?'on':''}">${e.cover?`<img loading="lazy" src="${esc(coverUrl(e))}" alt="">`:'<span class="noart"></span>'}<span><span class="t">${esc(e.title)}</span><span class="a">${esc(e.artist)}</span>${e.hide?'<span class="mark off">hidden from the site</span>':''}${e.bite?'<span class="mark">soundbite</span>':''}</span><span class="y">${esc(e.year)}</span></button></li>`).join('')||'<li style="padding:18px 16px;color:var(--dim)">Nothing matches.</li>';
 }
 $('#q').addEventListener('input',renderList);$('#show').addEventListener('change',renderList);
-$('#list').addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(b)openEditor(b.dataset.id)});
-$('#addBtn').onclick=()=>openEditor(null);
-
-/* ---------- Film & TV ---------- */
-/* The same grouping the Film & TV page uses; a group chosen here wins over the automatic one. */
-const FILM_GROUPS=[['','Automatic, from the credit'],['composer','Composer'],['score','Score production, programming, editing and mixing'],['assist','Assistant to the composer'],['songs','Songs in films'],['more','On screen and more']];
-const FILM_KINDS=['film','documentary','series','miniseries','short','video game','podcast','live score','theatre','radio play','concert'];
-function filmGroup(e){
-  const f=e.film||{};if(f.group)return f.group;const r=f.role||'';
-  if(/perform|wrote|writer/i.test(r))return'songs';
-  if(/assistant/i.test(r))return'assist';
-  if(/^composer|composer of|theme music|original score|composer,/i.test(r))return'composer';
-  if(/editor|mix|producer|production|additional|programmer|recordist|engineer|editing/i.test(r))return'score';
-  return'more';
+$('#counts').addEventListener('click',ev=>{const b=ev.target.closest('[data-f]');if(b){$('#show').value=b.dataset.f;$('#q').value='';renderList()}});
+$('#list').addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(b&&!saving)Shell.leave(()=>openEditor(b.dataset.id))});
+$('#addBtn').onclick=()=>{if(!saving)Shell.leave(()=>openEditor(null))};
+const bookKinds=id=>Object.keys(bookEx).filter(k=>bookEx[k].some(p=>[].concat(p)[0]===id));
+function paintBooking(){
+  const box=$('#bookBox');if(!box||isNew||!openId)return;const e=cat.find(x=>x.id===openId),k=bookKinds(openId),has=r=>(e.roles||[]).includes(r);
+  const guess=has('F')?'Film & TV':has('M')?'Mixing':has('R')?'Recording':has('P')?'Production':'Collaboration';
+  const link=(kind,add)=>Shell.keep('booking.html'+(add?'?add='+encodeURIComponent(openId):'')+'#'+encodeURIComponent(kind));
+  box.innerHTML=k.length?`Shown on the booking page under ${k.map(x=>`<a href="${link(x)}">${esc(x)}</a>`).join(', ')}.`:`Not on the booking page. <a href="${link(guess,1)}">Add it there</a>`;
 }
 
+/* ---------- Film & TV ---------- */
+const FILM_KINDS=['film','documentary','series','miniseries','short','video game','podcast','live score','theatre','radio play','concert'];
 /* ---------- editor ---------- */
 const lines=a=>(a||[]).join('\n');
 const fromLines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -287,7 +300,8 @@ function field(label,name,val,o={}){
   return `<label${cls} for="${id}">${label}<input id="${id}" name="${name}" type="${o.type||'text'}" value="${esc(val)}"${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.req?' required':''}${o.type==='number'?' min="1950" max="2100"':''}></label>`;
 }
 function openEditor(id){
-  isNew=id==null;openId=id;clip=null;coverFile=null;coverSmall=null;dropBite=false;
+  isNew=id==null;openId=id;clip=null;coverFile=null;coverSmall=null;dropBite=false;crop=null;Shell.clean();
+  history.replaceState(null,'',location.pathname+location.search+(isNew?'':'#'+encodeURIComponent(id)));
   const e=isNew?{artist:'',title:'',year:new Date().getFullYear(),roles:[],labels:[],formats:[],styles:[],places:[],others:[],links:{},tier:'core',tracks:[]}:cat.find(x=>x.id===id);
   if(!e)return;
   const f=e.film||{};
@@ -295,7 +309,7 @@ function openEditor(id){
   const form=$('#form');form.hidden=false;document.body.classList.add('open');
   form.innerHTML=`
   <button type="button" class="back" id="back">← All releases</button>
-  <h2>${isNew?'New release':esc(e.title)}</h2>${e.hide?'<p class="offNote">Hidden from the site. Only you see it here.</p>':''}
+  <h2>${isNew?'New release':esc(e.title)}</h2>${e.hide?'<p class="offNote">Hidden from the site. Only you see it here.</p>':isNew?'':`<p class="help" style="margin:4px 0 0"><a href="../r/${esc(e.id)}/" target="_blank" rel="noopener">See its page</a></p>`}
   <section style="border:0;margin-top:6px;padding-top:6px"><div class="grid">
     ${field('Title','title',e.title,{req:1,full:1})}
     ${field('Artist','artist',e.artist)}
@@ -312,6 +326,7 @@ function openEditor(id){
   <section><h3>Soundbite</h3><div id="biteBox"></div></section>
   <section><h3>Cover</h3>
     <div class="coverRow"><img id="coverImg" alt="" src="${esc(coverUrl(e))}"${e.cover?'':' style="visibility:hidden"'}><label class="drop" style="flex:1;min-width:190px" id="coverDrop">Drop an image here, or tap to choose<input type="file" id="coverIn" accept="image/*" hidden></label></div>
+    <div id="cropBox" hidden><canvas id="cropView" width="220" height="220"></canvas><label>Which part shows in the square on the timeline<input type="range" id="cropIn" min="0" max="100" step="1"></label></div>
   </section>
   <section><h3>Details</h3><div class="grid">
     ${field('Labels, separated by commas','labels',(e.labels||[]).join(', '))}
@@ -336,21 +351,22 @@ function openEditor(id){
     ${field('Credited as','f_as',f.creditedAs||'',{ph:'only if not Gunnar Tynes'})}
     ${field('Nomination or award','f_nom',f.nomination||'')}
   </div></section>
+  ${isNew?'':'<section><h3>Booking page</h3><p id="bookBox" style="margin:0"></p></section>'}
   <section><h3>Links</h3><div class="grid">${Object.keys(LINKS).map(k=>field(LINKS[k],'link_'+k,(e.links||{})[k]||'',{type:'url'})).join('')}</div></section>
   <div id="saveBar">
     <button type="submit" class="solid" id="saveBtn">Save and publish</button>
     <span class="spacer"></span>
     ${isNew?'':`<button type="button" id="hideBtn">${e.hide?'Show on the site again':'Hide from the site'}</button><button type="button" class="danger" id="delBtn">Delete release</button>`}
   </div>`;
-  renderBiteBox(e);
-  $('#back').onclick=closeEditor;
+  renderBiteBox(e);paintBooking();setupCrop(e);
+  $('#back').onclick=()=>Shell.leave(closeEditor);
   const del=$('#delBtn');if(del)del.onclick=()=>confirmDelete(e);
-  const hb=$('#hideBtn');if(hb)hb.onclick=()=>toggleHide(e);
+  const hb=$('#hideBtn');if(hb)hb.onclick=()=>Shell.leave(()=>toggleHide(e));
   const ci=$('#coverIn');ci.onchange=()=>takeCover(ci.files[0]);
   dropArea($('#coverDrop'),f=>f.type.startsWith('image')&&takeCover(f));
   $('#main').scrollTop=0;renderList();
 }
-function closeEditor(){openId=null;isNew=false;clip=null;stopPreview();$('#form').hidden=true;$('#hist').hidden=true;$('#empty').hidden=false;document.body.classList.remove('open');renderList()}
+function closeEditor(){Shell.clean();history.replaceState(null,'',location.pathname+location.search);openId=null;isNew=false;clip=null;stopPreview();$('#form').hidden=true;$('#hist').hidden=true;$('#empty').hidden=false;document.body.classList.remove('open');renderList()}
 function dropArea(el,fn){
   ['dragenter','dragover'].forEach(n=>el.addEventListener(n,e=>{e.preventDefault();el.classList.add('over')}));
   ['dragleave','drop'].forEach(n=>el.addEventListener(n,e=>{e.preventDefault();el.classList.remove('over')}));
@@ -364,14 +380,10 @@ async function toggleHide(e){
     cat=r.list;openEditor(e.id);watchLive(r.text)}
   catch(err){status(friendly(err),'bad')}
 }
-function confirmDelete(e){
-  const bar=$('#saveBar');
-  bar.innerHTML=`<span class="spacer">Delete <i>${esc(e.title)}</i> from the site? You can restore it from History.</span><button type="button" id="keep">Keep it</button><button type="button" class="danger" id="sure">Yes, delete</button>`;
-  $('#keep').onclick=()=>openEditor(e.id);
-  $('#sure').onclick=async()=>{
-    try{status('Deleting…','',true);const r=await commit(l=>l.filter(x=>x.id!==e.id),[],`Delete: ${e.title}`);cat=r.list;closeEditor();watchLive(r.text)}
-    catch(err){status(friendly(err),'bad')}
-  };
+async function confirmDelete(e){
+  if(!await Shell.ask(`Delete “${e.title}” from the site? You can restore it from History.`,'Delete','Keep it'))return;
+  try{status('Deleting…','',true);const r=await commit(l=>l.filter(x=>x.id!==e.id),[],`Delete: ${e.title}`);cat=r.list;closeEditor();watchLive(r.text)}
+  catch(err){status(friendly(err),'bad')}
 }
 
 /* ---------- cover: scaled in the browser so uploads stay small ---------- */
@@ -384,13 +396,31 @@ async function takeCover(file){
     const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
     coverFile=await blob.arrayBuffer();
     /* the small square copy the first screen of the site loads first (a poster is cut square through its middle, as the site does for a new cover) */
-    const S=240,sc=document.createElement('canvas');sc.width=sc.height=S;const sx=sc.getContext('2d');sx.imageSmoothingQuality='high';
-    const sd=Math.min(bmp.width,bmp.height);sx.drawImage(bmp,(bmp.width-sd)/2,(bmp.height-sd)/2,sd,sd,0,0,S,S);
-    /* a browser that can't write WebP (older Safari) writes a JPEG; browsers read an image by its contents, so the name doesn't matter */
-    let small=await new Promise(r=>sc.toBlob(r,'image/webp',.74));if(!small||small.type!=='image/webp')small=await new Promise(r=>sc.toBlob(r,'image/jpeg',.8));
-    coverSmall=small?await small.arrayBuffer():null;
-    const img=$('#coverImg');img.src=URL.createObjectURL(blob);img.style.visibility='';
+    coverSmall=await squareOf(bmp,.5);
+    const img=$('#coverImg');img.src=URL.createObjectURL(blob);img.style.visibility='';crop=null;Shell.touch();
   }catch(e){status('That image couldn\'t be read. Try a JPEG or PNG.','bad')}
+}
+
+/* A cover that isn't square is cut to one on the timeline; crop is 0 (top or left) to 1 (bottom or right). */
+function cutSquare(im,f,S){
+  const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,sd=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=S;
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,(w-sd)*(w>h?f:.5),(h-sd)*(h>w?f:.5),sd,sd,0,0,S,S);return c;
+}
+async function squareOf(im,f){
+  const sc=cutSquare(im,f,240);
+  /* a browser that can't write WebP (older Safari) writes a JPEG; browsers read an image by its contents, so the name doesn't matter */
+  let small=await new Promise(r=>sc.toBlob(r,'image/webp',.74));if(!small||small.type!=='image/webp')small=await new Promise(r=>sc.toBlob(r,'image/jpeg',.8));
+  return small?small.arrayBuffer():null;
+}
+function setupCrop(e){
+  const im=$('#coverImg'),box=$('#cropBox'),r=$('#cropIn');
+  const show=()=>{
+    const w=im.naturalWidth,h=im.naturalHeight,odd=w&&h&&Math.abs(w-h)/Math.max(w,h)>.03;box.hidden=!odd;if(!odd)return;
+    r.value=Math.round((crop??(coverFile?.5:e.crop??.5))*100);paint();
+  };
+  const paint=()=>{const v=$('#cropView').getContext('2d');v.drawImage(cutSquare(im,r.value/100,220),0,0)};
+  r.oninput=()=>{crop=r.value/100;paint()};
+  im.onload=show;if(im.complete)show();
 }
 
 /* ---------- soundbite: the track stays on this device, only the chosen clip is uploaded ---------- */
@@ -426,7 +456,7 @@ function renderBiteBox(e){
      <div class="grid" style="margin-top:12px">${field('Name shown to visitors','bite_title',(e.bite&&e.bite.title)||'',{ph:'Track title'})}</div>
    </div>
    ${!has&&(e.tracks||[]).some(t=>t.p)?'<p class="help">Until you add one, this release plays its 30-second streaming preview.</p>':''}`;
-  const rm=$('#rmBite');if(rm)rm.onclick=()=>{dropBite=true;clip=null;renderBiteBox(e)};
+  const rm=$('#rmBite');if(rm)rm.onclick=()=>{dropBite=true;clip=null;renderBiteBox(e);Shell.touch()};
   const bi=$('#biteIn');bi.onchange=()=>takeAudio(bi.files[0]);
   dropArea($('#biteDrop'),f=>takeAudio(f));
 }
@@ -443,7 +473,7 @@ async function takeAudio(file){
     let top=.001;
     for(let i=0;i<n;i++){let m=0;for(let j=0;j<st;j+=hop)m=Math.max(m,Math.abs(ch[i*st+j]||0));pk[i]=m;top=Math.max(top,m)}
     clipState.peaks=pk.map(v=>v/top);
-    clip=clipState;
+    clip=clipState;Shell.touch();
     $('#clipper').hidden=false;
     const li=$('#lenIn');li.max=Math.min(60,Math.floor(buf.duration));li.value=Math.round(clipState.len);
     li.oninput=()=>{clipState.len=+li.value;clipState.start=clamp(clipState.start,0,buf.duration-clipState.len);stopPreview();paintWave()};
@@ -542,6 +572,12 @@ $('#form').addEventListener('submit',async ev=>{
       bitePath=`audio/${id}-${stamp()}.${made.ext}`;files.push({path:bitePath,data:made.data});
     }
     if(coverFile){const s=stamp();files.push({path:`covers/${id}.jpg`,data:coverFile});if(coverSmall)files.push({path:`covers/s/${id}.webp`,data:coverSmall});coverPath=`covers/${id}.jpg?v=${s}`}
+    /* a new cut only replaces the small square; the version in the address makes browsers fetch it again */
+    const cut=crop,im=$('#coverImg');let cropV=null;
+    if(cut!=null&&im.naturalWidth){
+      const small=await squareOf(im,cut),had=(cat.find(x=>x.id===id)||{}).cover||'',name=coverPath?id:(had.match(/^covers\/([^?]+)\.\w+/)||[])[1];
+      if(small&&name){const path=`covers/s/${name}.webp`,i=files.findIndex(f=>f.path===path);if(i>=0)files.splice(i,1);files.push({path,data:small});cropV=stamp()}
+    }
     status('Saving…','',true);
     const biteTitle=v('bite_title');
     const r=await commit(list=>{
@@ -556,15 +592,15 @@ $('#form').addEventListener('submit',async ev=>{
       e.labels=fromComma(v('labels'));e.formats=fromComma(v('formats'));e.styles=fromComma(v('styles'));
       e.places=fromLines(v('places'));e.others=fromLines(v('others'));
       const links={...(e.links||{})};Object.keys(LINKS).forEach(k=>{if(v('link_'+k))links[k]=v('link_'+k);else delete links[k]});e.links=links;
-      const fk=v('f_kind'),fr=v('f_role'),fdir=fromComma(v('f_director')),fc=v('f_composer'),fa=v('f_as'),fn=v('f_nom'),fg=v('f_group'),
+      const fk=v('f_kind'),fr=v('f_role'),fdir=fromComma(v('f_director')),fc=v('f_composer'),fa=v('f_as'),fn=v('f_nom'),
         fgen=fromComma(v('f_genres')),fmin=parseInt(v('f_minutes'),10),fco=v('f_country'),flang=fromComma(v('f_languages')),fprod=fromComma(v('f_production'));
-      if(fk||fr||fdir.length||fc||fa||fn||fg||fgen.length||fmin||fco||flang.length||fprod.length||e.roles.includes('F')){
+      if(fk||fr||fdir.length||fc||fa||fn||fgen.length||fmin||fco||flang.length||fprod.length||e.roles.includes('F')){
         e.film={...(e.film||{}),kind:fk,role:fr,director:fdir,composer:fc||null,creditedAs:fa||null,nomination:fn||null,genres:fgen,minutes:fmin>0?fmin:null,languages:flang,production:fprod};
         if(fco)e.film.country=fco;else delete e.film.country;
-        if(fg)e.film.group=fg;else delete e.film.group;
       }else delete e.film;
       if(d.get('screen'))e.screen=true;else delete e.screen;
       if(coverPath){e.cover=coverPath;delete e.crop}   /* a new picture is cut through its middle until a crop is chosen for it */
+      if(cropV){e.crop=cut;e.cover=e.cover.replace(/\?.*$/,'')+'?v='+cropV}
       const song=v('song');
       if(song&&song!=='bite'){
         const tr=e.tracks||[],auto=e.dt!=null&&tr[e.dt]&&tr[e.dt].p?e.dt:tr.findIndex(t=>t.p);
@@ -586,7 +622,8 @@ $('#form').addEventListener('submit',async ev=>{
 });
 
 /* ---------- history ---------- */
-$('#histBtn').onclick=async()=>{
+$('#histBtn').onclick=()=>Shell.leave(showHistory);
+async function showHistory(){
   openId=null;clip=null;stopPreview();
   $('#empty').hidden=true;$('#form').hidden=true;const h=$('#hist');h.hidden=false;document.body.classList.add('open');renderList();
   h.innerHTML='<button type="button" class="back" id="back2">← All releases</button><h2>History</h2><p style="color:var(--dim)">Loading…</p>';
@@ -598,7 +635,7 @@ $('#histBtn').onclick=async()=>{
     $('#back2').onclick=closeEditor;
     h.querySelector('ol').addEventListener('click',async ev=>{
       const b=ev.target.closest('[data-sha]');if(!b)return;
-      if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Confirm: go back';return}
+      if(!await Shell.ask('Put the whole catalogue back to how it was after this save? It becomes a new save, so nothing is lost.','Go back','Cancel',false))return;
       try{
         status('Restoring…','',true);
         const old=parseCat(await gh(repo(`/contents/${FILE}?ref=${b.dataset.sha}`),{raw:true}));
@@ -607,7 +644,7 @@ $('#histBtn').onclick=async()=>{
       }catch(e){status(friendly(e),'bad')}
     });
   }catch(e){status(friendly(e),'bad')}
-};
+}
 
 /* ---------- start ---------- */
 const saved=store.get();
