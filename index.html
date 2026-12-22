@@ -660,8 +660,36 @@ function vZoom(){return W>700?Math.max(vFitZ(vCols,W,H),Math.min(vOldZ(W),(W-24)
 function fitBox(top,bottom,mid){if(orient==='v'&&mode!=='talk'){const z=vZoom();return{z,x:world.w/2,y:(H/2-barH()-10)/z}}const z=Math.min((W*.975)/world.w,(H-top-bottom-30)/world.h),free=mid?Math.max(0,H-top-bottom-30-world.h*z)*.42:0;return{z,x:world.w/2,y:(bottom+30+free-H/2)/z}}
 const fitMain=()=>fitBox($('#bar').offsetHeight+10,matchMedia('(hover: none)').matches?40:14,true);
 function fitAll(snap){if(orient==='v'&&!snap&&mode!=='talk'){cam.tz=vZoom();clampCam();cam.tau=.3;dirty=true;return}const f=fitMain();cam.tx=f.x;cam.ty=f.y;cam.tz=f.z;cam.tau=.45;if(snap){cam.x=f.x;cam.y=f.y;cam.z=f.z}dirty=true}
+/* Zooming across: the camera holds on to the release under the cursor. While the cover is small its middle sits at the cursor;
+   as it grows it settles in the middle of the screen, but only as far as the cursor stays on it. Over empty ground the point itself is held.
+   The lock lets go when the mouse moves on, or when anything else aims the camera. */
+let zl=null;
+const zlLive=()=>!!zl&&orient==='h'&&zl.tx===cam.tx&&zl.ty===cam.ty&&zl.tz===cam.tz;
+function zlAim(z){
+  if(!zl.e)return[zl.mx,zl.my];
+  const s=T*z,t=clamp((s/H-.15)/.45,0,1),m=.46*t*t*(3-2*t)*s;
+  return[clamp(zl.cx,zl.mx-m,zl.mx+m),clamp(zl.cy,zl.my-m,zl.my+m)];
+}
+function zlStep(dt,k){
+  const fx=(zl.ax-cam.tx)*cam.tz+W/2,fy=(zl.ay-cam.ty)*cam.tz+H/2,end=zlAim(cam.tz);
+  let x=sx(zl.ax),y=sy(zl.ay);
+  const s0=T*cam.z,rx=Math.abs(x-zl.mx)/s0,ry=Math.abs(y-zl.my)/s0;
+  cam.z=Math.exp(lerp(Math.log(cam.z),Math.log(cam.tz),k));
+  const now=zlAim(cam.z),q=REDUCED?1:1-Math.exp(-dt/.13);
+  x+=(now[0]+fx-end[0]-x)*q;y+=(now[1]+fy-end[1]-y)*q;
+  /* a cover shrinks faster than it travels: it may not slip out from under the cursor on the way out */
+  if(zl.e&&Math.abs(fx-end[0])+Math.abs(fy-end[1])<1){const s=T*cam.z,lx=Math.max(.46,rx)*s,ly=Math.max(.46,ry)*s;x=clamp(x,zl.mx-lx,zl.mx+lx);y=clamp(y,zl.my-ly,zl.my+ly)}
+  cam.x=zl.ax-(x-W/2)/cam.z;cam.y=zl.ay-(y-H/2)/cam.z;
+}
+/* the release under the cursor, or the nearest one when the cursor is in the gap beside it */
+function zoomRel(mx,my){
+  const h=hit(mx,my);if(h)return h;
+  let best=null,bd=T*.75*cam.z;for(const e of items){const d=Math.max(Math.abs(mx-sx(e.cx)),Math.abs(my-sy(e.cy)));if(d<bd){bd=d;best=e}}
+  return best;
+}
 function step(dt){
   const tau=REDUCED?0.001:cam.tau,k=1-Math.exp(-dt/tau);
+  if(zlLive()){zlStep(dt,k);return Math.abs(cam.tx-cam.x)*cam.z>.2||Math.abs(cam.ty-cam.y)*cam.z>.2||Math.abs(cam.tz/cam.z-1)>.0008}
   cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;
   cam.z=Math.exp(lerp(Math.log(cam.z),Math.log(cam.tz),k));
   return Math.abs(cam.tx-cam.x)*cam.z>.2||Math.abs(cam.ty-cam.y)*cam.z>.2||Math.abs(cam.tz/cam.z-1)>.0008;
@@ -1958,12 +1986,12 @@ function hit(mx,my){
 }
 const pts=new Map();let drag=null,moved=0,pinch=0;
 let dragT=0;
-cv.addEventListener('pointerdown',ev=>{if(orient==='x'){hvTouch();hv.vr=0}flick.x=flick.y=0;dragT=performance.now();cv.setPointerCapture(ev.pointerId);if(view.name==='disc'&&mode==='browse'){discDown(ev);return}pts.set(ev.pointerId,[ev.clientX,ev.clientY]);drag={x:ev.clientX,y:ev.clientY};moved=0;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}cv.classList.add('drag')});
+cv.addEventListener('pointerdown',ev=>{if(orient==='x'){hvTouch();hv.vr=0}flick.x=flick.y=0;dragT=performance.now();cv.setPointerCapture(ev.pointerId);if(view.name==='disc'&&mode==='browse'){discDown(ev);return}pts.set(ev.pointerId,[ev.clientX,ev.clientY]);drag={x:ev.clientX,y:ev.clientY};moved=0;zl=null;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}cv.classList.add('drag')});
 cv.addEventListener('pointermove',ev=>{
   if(mode==='talk')return;
   if(view.name==='disc'){discMove(ev);return}
   if(pts.has(ev.pointerId))pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
-  if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pinch);pinch=d;moved=99;return}
+  if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pinch,true);pinch=d;moved=99;return}
   if(drag&&pts.size===1&&orient==='x'&&view.name==='line'){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);drag={x:ev.clientX,y:ev.clientY};
     const tn=performance.now(),ms=Math.max(8,tn-dragT);dragT=tn;hvTouch();hvDrag=true;hv.trot=null;
     hv.rot+=dx*.006;hv.vr=lerp(hv.vr,dx*.006/(ms/1000),.4);const G=hvGeom();hv.tc=hvClampC(hv.tc-dy/G.RISE*.8);hv.c=lerp(hv.c,hv.tc,.5);
@@ -2031,7 +2059,17 @@ cv.addEventListener('pointerup',ev=>{hvDrag=false;pts.delete(ev.pointerId);pinch
   if(performance.now()-dragT>90){flick.x=flick.y=0}
   drag=null});
 cv.addEventListener('pointerleave',ev=>{if(hover){hover=null;dirty=true}lens.on=false;dirty=true;$('#tip').style.display='none'});
-function zoomAt(mx,my,f){if(orient==='x'){hvTouch();hv.tzoom=clamp(hv.tzoom*f,.45,3.2);dirty=true;return}if(orient==='v')return;const zmin=fitMain().z*.8,zmax=H/T*1.1;const nz=clamp(cam.tz*f,zmin,zmax);const wxx=(mx-W/2)/cam.tz+cam.tx,wyy=(my-H/2)/cam.tz+cam.ty;cam.tz=nz;cam.tx=wxx-(mx-W/2)/nz;cam.ty=wyy-(my-H/2)/nz;clampCam();cam.tau=.08;dirty=true}
+function zoomAt(mx,my,f,keep){if(orient==='x'){hvTouch();hv.tzoom=clamp(hv.tzoom*f,.45,3.2);dirty=true;return}if(orient==='v')return;const zmin=fitMain().z*.8,zmax=H/T*1.1;const nz=clamp(cam.tz*f,zmin,zmax);
+  if(!zlLive()||(!keep&&Math.hypot(mx-zl.x0,my-zl.y0)>6)){const e=zoomRel(mx,my);zl={e,ax:e?e.cx:wx(mx),ay:e?e.cy:wy(my),x0:mx,y0:my}}
+  zl.mx=mx;zl.my=my;zl.cx=(W-(sel?panelWidth():0))/2;zl.cy=(barH()+H)/2;
+  const p=zlAim(nz);cam.tz=nz;cam.tx=zl.ax-(p[0]-W/2)/nz;cam.ty=zl.ay-(p[1]-H/2)/nz;clampCam();
+  zl.tx=cam.tx;zl.ty=cam.ty;zl.tz=cam.tz;cam.tau=.08;dirty=true}
+/* Safari reports a trackpad pinch as a gesture instead of a wheel */
+let gs=1;['gesturestart','gesturechange','gestureend'].forEach(t=>cv.addEventListener(t,ev=>{
+  ev.preventDefault();if(pts.size||mode==='talk'||view.name!=='line')return;
+  if(t==='gesturestart'){abortCine();hurryHelix();gs=1;return}
+  if(t==='gesturechange'&&ev.scale>0){zoomAt(ev.clientX,ev.clientY,ev.scale/gs);gs=ev.scale}
+}));
 ['pointerdown','wheel'].forEach(t=>cv.addEventListener(t,abortCine,{capture:true,passive:true}));
 cv.addEventListener('wheel',hurryHelix,{capture:true,passive:true});
 addEventListener('keydown',ev=>{if(hx&&ev.key!=='Tab')hurryHelix()},true);
