@@ -17,7 +17,7 @@
     :root{--ground:#0d0f12;--rule:#ffffff1c;--paper:#ece8dc;--dim:#a3a6ad;--p:#e6b450;--serif:"Newsreader",Georgia,serif;--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
     *{box-sizing:border-box}html{background:var(--ground)}
     body{margin:0;min-height:100svh;background:var(--ground);color:var(--paper);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
-    header{padding:calc(14px + env(safe-area-inset-top,0px)) 20px}header a{font:400 20px var(--serif);color:var(--paper);text-decoration:none}
+    header{padding:calc(14px + env(safe-area-inset-top,0px)) 20px}header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}header a{font:400 20px/1 var(--serif);color:var(--paper);text-decoration:none}header nav{display:flex;gap:14px}header nav a{font:13px/1.5 var(--sans);color:var(--dim);padding:3px 2px}header nav a:hover,header nav [aria-current]{color:var(--paper)}
     main{width:min(860px,100%);margin:0 auto;padding:clamp(30px,9vh,100px) 20px 80px}
     h1{margin:0;font:italic 400 clamp(42px,6vw,72px)/1 var(--serif);color:#fff}
     ol{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--rule)}
@@ -27,7 +27,7 @@
   </style>
 </head>
 <body>
-  <header><a href="/">gunnar tynes</a></header>
+  <header><a href="/">gunnar tynes</a><nav aria-label="Pages"><a href="/?view=timeline">Timeline</a><a href="/?view=record">Record</a><a href="/live/">Live</a><a href="/play/" aria-current="page">Play</a><a href="/about/">About</a></nav></header>
   <main hidden><h1>Musical playground</h1><ol id="songs"></ol></main>
   <noscript><p style="padding:20px">The playground needs JavaScript.</p></noscript>
   <script type="module">

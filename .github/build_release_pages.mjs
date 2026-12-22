@@ -73,7 +73,7 @@ function page(e, i) {
 <body>
 <header id="bar">
   <h1><a href="/?start" title="Back to the start">gunnar tynes</a></h1>
-  <nav aria-label="Pages"><a class="quiet" href="/?view=timeline">Timeline</a><a class="quiet" href="/?view=record">Record</a><a class="quiet" href="/live/">Live</a>${ARCH.length ? '<a class="quiet" href="/archive/">Archive</a>' : ''}<a class="quiet" href="/about/">About</a></nav>
+  <nav aria-label="Pages"><a class="quiet" href="/?view=timeline">Timeline</a><a class="quiet" href="/?view=record">Record</a><a class="quiet" href="/live/">Live</a><a class="quiet" href="/play/">Play</a>${ARCH.length ? '<a class="quiet" href="/archive/">Archive</a>' : ''}<a class="quiet" href="/about/">About</a></nav>
 </header>
 <main>
   <figure class="cov">${e.cover ? `<img src="${H(abs(e.cover))}" alt="${H(e.title)} cover" width="600" height="600">` : '<div class="none"></div>'}</figure>
@@ -171,7 +171,7 @@ const listHead = (path, title, desc) => `<!doctype html>
 <body>
 <header id="bar">
   <h1><a href="/?start" title="Back to the start">gunnar tynes</a></h1>
-  <nav aria-label="Pages"><a class="quiet" href="/?view=timeline">Timeline</a><a class="quiet" href="/?view=record">Record</a><a class="quiet" href="/live/">Live</a>${ARCH.length ? '<a class="quiet" href="/archive/">Archive</a>' : ''}<a class="quiet" href="/about/">About</a></nav>
+  <nav aria-label="Pages"><a class="quiet" href="/?view=timeline">Timeline</a><a class="quiet" href="/?view=record">Record</a><a class="quiet" href="/live/">Live</a><a class="quiet" href="/play/">Play</a>${ARCH.length ? '<a class="quiet" href="/archive/">Archive</a>' : ''}<a class="quiet" href="/about/">About</a></nav>
 </header>
 `;
 

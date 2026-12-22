@@ -134,6 +134,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <a class="quiet" href="../?view=timeline">Timeline</a>
     <a class="quiet" href="../?view=record">Record</a>
     <span class="quiet on" aria-current="page">Live</span>
+    <a class="quiet" href="../play/">Play</a>
     <button class="quiet" id="photoBtn" hidden aria-haspopup="menu" aria-expanded="false" title="Show tour photos during play">Tour photos</button>
     <button class="quiet" id="relBtn" aria-pressed="false" title="Show each record as the journey reaches it">Releases</button>
   </nav>
@@ -1112,6 +1113,7 @@ requestAnimationFrame(frame);
   go(document.querySelector('#bar a[href="../?view=timeline"]'),'line');
   go(document.querySelector('#bar a[href="../?view=record"]'),'disc');
   go(document.querySelector('#bar h1 a'),'start');
+  document.querySelector('#bar a[href="../play/"]').target='_top';   /* Play replaces the whole page, not just this layer */
   send('hello');
 })();
 </script>

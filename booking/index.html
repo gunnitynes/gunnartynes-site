@@ -75,13 +75,28 @@ input[type=date]{color-scheme:dark}
 .done p{color:var(--dim);max-width:32em}.done .ref{font:500 13px var(--mono);color:var(--p);letter-spacing:.06em}
 .closed{padding:18px;border:1px dashed #ffffff30;color:var(--dim);margin-bottom:28px}
 .rise{opacity:0;transform:translateY(12px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}@keyframes rise{to{opacity:1;transform:none}}
+/* works of the chosen kind, under the choice */
+.ex{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.7,.2,1)}.ex.on{grid-template-rows:1fr}.ex>div{overflow:hidden;min-width:0}
+.ex h3{margin:26px 0 4px;font:500 10.5px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.ex ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+.ex li{display:flex;gap:13px;align-items:center;min-width:0;padding:11px 0;border-bottom:1px solid var(--rule);animation:exIn .5s both;animation-delay:calc(var(--i)*60ms)}@keyframes exIn{from{opacity:0;transform:translateY(8px)}}
+.ex .cv{position:relative;flex:none;width:64px;height:64px;background:var(--plate2);overflow:hidden;border-radius:2px}
+.ex .cv img{display:block;width:100%;height:100%;object-fit:cover}
+.ex button.cv::after{content:"";position:absolute;inset:0;background:#0b0d1266;transition:background .2s}.ex button.cv:hover::after{background:#0b0d1226}
+.ex .cv svg{position:absolute;z-index:1;left:50%;top:50%;width:30px;height:30px;margin:-15px;padding:7px;border-radius:50%;background:var(--paper);fill:var(--ground)}
+.ex .cv .pa,.ex .play .cv .pl{display:none}.ex .play .cv .pa{display:block}
+.ex .cv i{position:absolute;z-index:1;left:0;bottom:0;height:3px;width:0;background:var(--p)}
+.ex .tx{min-width:0;flex:1}.ex .tx a{display:block;font:italic 400 18px/1.2 var(--serif);color:#fff;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ex .tx a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.ex .tx span{display:block;font-size:13px;line-height:1.4;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ex .tx .me{color:var(--p);white-space:normal}
+.ex .all{margin:12px 0 0;font-size:13px}.ex .all a{color:var(--dim)}.ex .all a:hover{color:var(--paper)}
 @media (max-width:760px){
+  .ex ul{grid-template-columns:1fr}.ex .cv{width:56px;height:56px}
   main{grid-template-columns:1fr;gap:10px}
   .intro{position:static}.intro ol{display:none}
   .types{grid-template-columns:1fr 1fr}.type{padding:11px 12px}.type b{font-size:15.5px}.type small{display:none}
   .grid{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){.rise{animation:none;opacity:1;transform:none}.step,.more{transition:none}}
+@media (prefers-reduced-motion:reduce){.rise{animation:none;opacity:1;transform:none}.step,.more,.ex{transition:none}.ex li{animation:none}}
 </style>
 </head>
 <body>
@@ -91,6 +106,7 @@ input[type=date]{color-scheme:dark}
     <a class="quiet" href="../?view=timeline">Timeline</a>
     <a class="quiet" href="../?view=record">Record</a>
     <a class="quiet" href="../live/">Live</a>
+    <a class="quiet" href="../play/">Play</a>
     <a class="quiet" href="../about/">About</a>
     <span class="quiet on" aria-current="page">Booking</span>
   </nav>
@@ -120,6 +136,7 @@ input[type=date]{color-scheme:dark}
           <label class="type"><input type="radio" name="type" value="Something else"><b>Something else</b><small>Anything that does not fit</small></label>
         </div>
         <div class="err" id="typeErr" hidden>Choose the kind of work.</div>
+        <div class="ex" id="ex" aria-live="polite"><div></div></div>
       </fieldset>
 
       <fieldset class="step wait" data-s="2">
@@ -187,6 +204,7 @@ input[type=date]{color-scheme:dark}
 </main>
 
 <script src="config.js"></script>
+<script src="examples.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),form=$('#book'),END=(window.BOOKING&&BOOKING.endpoint)||'';
@@ -209,6 +227,38 @@ function save(){try{const d={};for(const el of form.elements){if(!el.name||el.na
 function load(){try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(!d)return;for(const el of form.elements){if(!(el.name in d))continue;if(el.type==='radio')el.checked=el.value===d[el.name];else if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]}}catch(e){}}
 load();sync();
 form.addEventListener('input',()=>{sync();save();clearErr()});form.addEventListener('change',()=>{sync();save()});
+
+/* A few works of the chosen kind, to hear or open. The catalogue is only fetched once a kind is chosen. */
+const EX=window.BOOKING_EXAMPLES||{},exA=new Audio();let exFor='',exLi=null,catP=null;
+const catalogue=()=>catP||(catP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='../catalogue.js?t='+Math.floor(Date.now()/60000);s.onload=()=>ok(window.CATALOGUE||[]);s.onerror=()=>{catP=null;no()};document.head.append(s)}));
+const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function exPart(e){
+  const f=e.film&&e.film.role;if(f)return f[0].toUpperCase()+f.slice(1);
+  const w=[['P','produced'],['R','recorded'],['M','mixed']].filter(([k])=>e.roles.includes(k)).map(x=>x[1]).join(', ');return w?w[0].toUpperCase()+w.slice(1):e.roleText||'';
+}
+function exSound(e){if(e.bite&&e.bite.src)return new URL(e.bite.src,new URL('../',location.href)).href;const t=e.tracks||[];return((t[e.dt]&&t[e.dt].p)?t[e.dt]:t.find(x=>x.p)||{}).p||''}
+function exPaint(){document.querySelectorAll('.ex li').forEach(li=>{const on=li===exLi&&!exA.paused;li.classList.toggle('play',on);const b=li.querySelector('button');if(b)b.setAttribute('aria-label',(on?'Pause ':'Play ')+b.dataset.t);if(li!==exLi){const i=li.querySelector('.cv i');if(i)i.style.width=0}})}
+async function examples(){
+  const t=type();if(t===exFor)return;exFor=t;exA.pause();exLi=null;
+  const box=$('#ex'),pick=EX[t];if(!pick){box.classList.remove('on');box.firstElementChild.innerHTML='';return}
+  let all;try{all=await catalogue()}catch(e){if(exFor===t){exFor='';box.classList.remove('on')}return}
+  if(exFor!==t)return;   /* another kind was chosen while this one loaded */
+  const li=pick.map(p=>{const[id,part]=[].concat(p),e=all.find(x=>x.id===id&&!x.hide);return e&&{e,part:part||exPart(e),snd:exSound(e)}}).filter(Boolean);
+  box.classList.toggle('on',!!li.length);
+  box.firstElementChild.innerHTML=`<h3>Some of this work</h3><ul>${li.map(({e,part,snd},i)=>{
+    const img=`<img src="../covers/s/${h(e.id)}.webp" alt="" width="64" height="64">`;
+    return `<li style="--i:${i}">${snd?`<button type="button" class="cv" data-src="${h(snd)}" data-t="${h(e.title)}" aria-label="Play ${h(e.title)}">${img}<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg><i></i></button>`:`<span class="cv">${img}</span>`}<div class="tx"><a href="../r/${h(e.id)}/" target="_blank" rel="noopener" title="${h(e.title)}">${h(e.title)}</a><span>${e.film&&(e.film.director||[]).includes(e.artist)?'Directed by ':''}${h(e.artist)} · ${e.year}</span><span class="me" title="${h(part)}">${h(part)}</span></div></li>`}).join('')}</ul>${t==='Performance'?'<p class="all"><a href="../live/" target="_blank" rel="noopener">Every concert, on a map</a></p>':''}`;
+}
+$('#ex').addEventListener('click',ev=>{
+  const b=ev.target.closest('button.cv');if(!b)return;const li=b.closest('li');
+  if(exLi===li&&!exA.paused){exA.pause();return}
+  if(exLi!==li){exLi=li;exA.src=b.dataset.src;
+    if(navigator.mediaSession&&window.MediaMetadata)try{navigator.mediaSession.metadata=new MediaMetadata({title:b.dataset.t,artist:li.querySelector('.tx span').textContent,artwork:[{src:li.querySelector('img').src}]})}catch(e){}}
+  exA.play().catch(()=>{exPaint()});
+});
+['play','pause','ended'].forEach(k=>exA.addEventListener(k,exPaint));
+exA.addEventListener('timeupdate',()=>{const i=exLi&&exLi.querySelector('.cv i');if(i&&exA.duration)i.style.width=100*exA.currentTime/exA.duration+'%'});
+examples();form.addEventListener('change',examples);
 
 function clearErr(){['typeErr','whenErr','youErr'].forEach(i=>$('#'+i).hidden=true);form.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'))}
 function check(){
@@ -235,7 +285,7 @@ form.addEventListener('submit',async ev=>{
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.error||'failed');
     try{localStorage.removeItem(DRAFT)}catch(e){}
-    form.hidden=true;$('#done').hidden=false;$('#doneT').textContent=`Thank you, ${d.name.split(' ')[0]}`;$('#doneE').textContent=d.email;$('#doneR').textContent=j.ref?`Reference ${j.ref}`:'';
+    exA.pause();form.hidden=true;$('#done').hidden=false;$('#doneT').textContent=`Thank you, ${d.name.split(' ')[0]}`;$('#doneE').textContent=d.email;$('#doneR').textContent=j.ref?`Reference ${j.ref}`:'';
     document.querySelectorAll('.intro li').forEach(li=>{li.classList.add('done');li.classList.remove('on')});
     $('#done').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){
@@ -244,7 +294,7 @@ form.addEventListener('submit',async ev=>{
     $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary(d));$('#copy').textContent='Copied'}catch(x){}};
   }finally{go.disabled=!END;go.textContent='Send request'}
 });
-$('#again').onclick=()=>{form.reset();form.hidden=false;$('#done').hidden=true;sync();scrollTo({top:0,behavior:'smooth'})};
+$('#again').onclick=()=>{form.reset();form.hidden=false;$('#done').hidden=true;sync();examples();scrollTo({top:0,behavior:'smooth'})};
 window.__book={payload,check,summary,END};
 </script>
 </body>

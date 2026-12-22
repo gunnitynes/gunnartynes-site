@@ -1769,7 +1769,20 @@ async function playBite(e,fadeIn=.05,fadePrev=.15){
   if(fadeIn>.01)fade(a,1,fadeIn);
   checkRoute(a,e);
   a.onended=()=>{if(audio.el===a){audio.el=null;audio.id=null;syncPlay();if(liveOv.on){liveShuffle();return}if(view.name==='disc'&&mode==='browse'&&discLive())discSkip()}};
-  syncPlay();return true;
+  syncPlay();mediaInfo(e,a);return true;
+}
+/* the phone's lock screen, headphones and media keys: what is playing, and a pause that works from there */
+function mediaInfo(e,a){
+  const ms=navigator.mediaSession;if(!ms||!window.MediaMetadata)return;
+  try{
+    const b=biteOf(e)||{},src=e.cover?new URL(e.cover,location.href).href:'';
+    ms.metadata=new MediaMetadata({title:b.title||(b.idx!=null&&e.tracks[b.idx]?e.tracks[b.idx].t:'')||e.title,artist:e.artist,album:`${e.title} (${e.year})`,artwork:src?[{src}]:[]});
+    const cur=()=>audio.el===a;
+    a.onplay=()=>{if(cur())ms.playbackState='playing'};a.onpause=()=>{if(cur())ms.playbackState='paused'};ms.playbackState='playing';
+    const set=(k,f)=>{try{ms.setActionHandler(k,f)}catch(x){}};
+    set('play',()=>{if(audio.el&&audio.el.paused)audio.el.play().then(syncPlay).catch(()=>{})});
+    set('pause',()=>{if(audio.el&&!audio.el.paused){audio.el.pause();syncPlay()}});
+  }catch(x){}
 }
 function stopAudio(secs=.15,keep){if(!keep){audio.token++;audio.wantId=null}if(audio.el){fadeOut(audio.el,secs);audio.el=null;audio.id=null}syncPlay()}
 function audioPlaying(id){const a=audio.el;return !!a&&audio.id===id&&!a.paused&&!audio.fading.has(a)}
