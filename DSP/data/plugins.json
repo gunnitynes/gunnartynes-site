@@ -20,8 +20,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-01-phone.webp",
-     "thumb": "images/experiment-01-phone-thumb.webp"
+     "src": "images/experiment-01-lab.webp",
+     "thumb": "images/experiment-01-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -60,8 +60,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-02-phone.webp",
-     "thumb": "images/experiment-02-phone-thumb.webp"
+     "src": "images/experiment-02-lab.webp",
+     "thumb": "images/experiment-02-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -71,7 +71,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/APHELION-macOS-VST3.zip"
     }
    ],
-   "body": "APHELION treats playing dynamics as physical distance. Each attack is detected, measured and launched as a sound source travelling to a distance set by its intensity. Everything you hear afterwards is derived from that distance using the physics of sound in air.\n\n### Propagation model\n* **Arrival time**: The delay equals the travel time at 343 m/s.\n* **Attenuation and air absorption**: Level falls with distance and high frequencies are absorbed.\n* **Source width and diffusion**: Distant sources narrow to a point and feed more of the diffuse field.\n* **Doppler shift**: Applied only while a source is moving. A receding source goes flat, an approaching one sharp.\n\nBecause delay time is derived from dynamics, the performance re-orders itself. A crescendo returns as a deceleration, and a soft note played after a loud one can arrive first. These events are counted as OVERTAKES and drawn in THE ORDER, a display linking each strike to its arrival.\n\n### Controls\n* **THE FIELD**: HORIZON sets the maximum distance (3 m to 3 km); GRADIENT sets how strongly intensity maps to distance.\n* **THE AIR**: Absorption, ground reflection, wind, and DRIFT, the only parameter that affects tuning.\n* **THE VALLEY**: The diffuse reverberant field, fed more strongly by distant sources.\n* **SUMMON**: A momentary control that recalls every source still in flight, returning it up to an octave higher.",
+   "body": "APHELION treats playing dynamics as physical distance. Each attack is detected, measured and launched as a sound source travelling to a distance set by its intensity. Everything you hear afterwards is derived from that distance using the physics of sound in air.\n\n### Propagation model\n* **Arrival time**: The delay equals the travel time at 343 m/s.\n* **Attenuation and air absorption**: Level falls with distance and high frequencies are absorbed.\n* **Source width and diffusion**: Distant sources narrow to a point and feed more of the diffuse field.\n* **Doppler shift**: Applied only while a source is moving. A receding source goes flat, an approaching one sharp.\n\nBecause delay time is derived from dynamics, the performance re-orders itself. A crescendo returns as a deceleration, and a soft note played after a loud one can arrive first. These events are counted as OVERTAKES and drawn in THE ARRIVAL, a picture with a ribbon from each strike to its arrival.\n\n### Controls\n* **THE FIELD**: HORIZON sets the maximum distance (3 m to 3 km); GRADIENT sets how strongly intensity maps to distance.\n* **THE AIR**: Absorption, ground reflection, wind, and DRIFT, the only parameter that affects tuning.\n* **THE VALLEY**: The diffuse reverberant field, fed more strongly by distant sources.\n* **SUMMON**: A momentary control that recalls every source still in flight, returning it up to an octave higher.",
    "demo": {
     "src": "audio/experiment-02-drums.m4a",
     "note": "Four of its factory settings in turn, changing at 0:00, 0:06, 0:11 and 0:17, with HORIZON, DRIFT and AIR swept to their extremes and back.",
@@ -101,8 +101,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-03-phone.webp",
-     "thumb": "images/experiment-03-phone-thumb.webp"
+     "src": "images/experiment-03-lab.webp",
+     "thumb": "images/experiment-03-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -142,8 +142,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-04-phone.webp",
-     "thumb": "images/experiment-04-phone-thumb.webp"
+     "src": "images/experiment-04-lab.webp",
+     "thumb": "images/experiment-04-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -184,8 +184,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-05-phone.webp",
-     "thumb": "images/experiment-05-phone-thumb.webp"
+     "src": "images/experiment-05-lab.webp",
+     "thumb": "images/experiment-05-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -226,8 +226,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-06-phone.webp",
-     "thumb": "images/experiment-06-phone-thumb.webp"
+     "src": "images/experiment-06-lab.webp",
+     "thumb": "images/experiment-06-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -267,8 +267,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-07-phone.webp",
-     "thumb": "images/experiment-07-phone-thumb.webp"
+     "src": "images/experiment-07-lab.webp",
+     "thumb": "images/experiment-07-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -308,8 +308,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-08-phone.webp",
-     "thumb": "images/experiment-08-phone-thumb.webp"
+     "src": "images/experiment-08-lab.webp",
+     "thumb": "images/experiment-08-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -348,8 +348,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-09-phone.webp",
-     "thumb": "images/experiment-09-phone-thumb.webp"
+     "src": "images/experiment-09-lab.webp",
+     "thumb": "images/experiment-09-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -388,8 +388,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-10-phone.webp",
-     "thumb": "images/experiment-10-phone-thumb.webp"
+     "src": "images/experiment-10-lab.webp",
+     "thumb": "images/experiment-10-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -429,8 +429,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-11-phone.webp",
-     "thumb": "images/experiment-11-phone-thumb.webp"
+     "src": "images/experiment-11-lab.webp",
+     "thumb": "images/experiment-11-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -470,8 +470,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-12-phone.webp",
-     "thumb": "images/experiment-12-phone-thumb.webp"
+     "src": "images/experiment-12-lab.webp",
+     "thumb": "images/experiment-12-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -511,8 +511,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-13-phone.webp",
-     "thumb": "images/experiment-13-phone-thumb.webp"
+     "src": "images/experiment-13-lab.webp",
+     "thumb": "images/experiment-13-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -552,8 +552,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-14-phone.webp",
-     "thumb": "images/experiment-14-phone-thumb.webp"
+     "src": "images/experiment-14-lab.webp",
+     "thumb": "images/experiment-14-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -592,8 +592,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-15-phone.webp",
-     "thumb": "images/experiment-15-phone-thumb.webp"
+     "src": "images/experiment-15-lab.webp",
+     "thumb": "images/experiment-15-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -633,8 +633,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-16-v12.webp",
-     "thumb": "images/experiment-16-v12-thumb.webp"
+     "src": "images/experiment-16-lab.webp",
+     "thumb": "images/experiment-16-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -674,8 +674,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-17-phone.webp",
-     "thumb": "images/experiment-17-phone-thumb.webp"
+     "src": "images/experiment-17-lab.webp",
+     "thumb": "images/experiment-17-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -755,8 +755,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-19-phone.webp",
-     "thumb": "images/experiment-19-phone-thumb.webp"
+     "src": "images/experiment-19-lab.webp",
+     "thumb": "images/experiment-19-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -795,8 +795,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-20-phone.webp",
-     "thumb": "images/experiment-20-phone-thumb.webp"
+     "src": "images/experiment-20-lab.webp",
+     "thumb": "images/experiment-20-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -836,8 +836,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-21-phone.webp",
-     "thumb": "images/experiment-21-phone-thumb.webp"
+     "src": "images/experiment-21-lab.webp",
+     "thumb": "images/experiment-21-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -877,8 +877,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-22-phone.webp",
-     "thumb": "images/experiment-22-phone-thumb.webp"
+     "src": "images/experiment-22-lab.webp",
+     "thumb": "images/experiment-22-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -918,8 +918,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-23-phone.webp",
-     "thumb": "images/experiment-23-phone-thumb.webp"
+     "src": "images/experiment-23-lab.webp",
+     "thumb": "images/experiment-23-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -960,8 +960,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-24-v119.webp",
-     "thumb": "images/experiment-24-v119-thumb.webp"
+     "src": "images/experiment-24-lab.webp",
+     "thumb": "images/experiment-24-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1002,8 +1002,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-25-phone.webp",
-     "thumb": "images/experiment-25-phone-thumb.webp"
+     "src": "images/experiment-25-lab.webp",
+     "thumb": "images/experiment-25-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1043,8 +1043,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-26-phone.webp",
-     "thumb": "images/experiment-26-phone-thumb.webp"
+     "src": "images/experiment-26-lab.webp",
+     "thumb": "images/experiment-26-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1085,8 +1085,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-27-phone.webp",
-     "thumb": "images/experiment-27-phone-thumb.webp"
+     "src": "images/experiment-27-lab.webp",
+     "thumb": "images/experiment-27-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1126,8 +1126,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-28-phone.webp",
-     "thumb": "images/experiment-28-phone-thumb.webp"
+     "src": "images/experiment-28-lab.webp",
+     "thumb": "images/experiment-28-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1137,7 +1137,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/KOTEKAN-macOS-VST3.zip"
     }
    ],
-   "body": "KOTEKAN is a percussion trigger that analyses the performance and selects each drum sound according to the musical content of what was played. Its approach echoes kotekan, the Balinese technique in which two parts interlock into a single line.\n\n### Principle\n* **The kit is measured.** Source material (a drum break by default) is sliced, and each slice is analysed and placed in a two-dimensional space: dark to bright on one axis, short to resonant on the other. The corners are BOOM, EDGE, WASH and TONE, with BODY at the centre.\n* **The performance aims.** Each note moves a target within that space, and the nearest slice is triggered.\n\n### Features driving the target\nSix features of the performance move the target, each with a depth per axis:\n\n* **REGISTER**: Pitch height.\n* **WEIGHT**: Intensity.\n* **FUNCTION**: The note's harmonic role, from root through fifth, third and seventh to non-chord tone. A root produces a kick; a dissonant note produces a rimshot.\n* **LEAP**: Interval from the previous note.\n* **DENSITY**: Activity level.\n* **CHANGE**: Harmonic movement, affecting only the next hit, like a cymbal on a chord change.\n\n### Controls\n* **RANK**: Redistributes the kit evenly across the space, since slices from one break tend to cluster.\n* **LEVEL MATCH**: Raises quiet slices toward the kit's average loudness.\n* **AVOID and LOOSE**: Prevents immediate repetition and adds controlled randomness.\n* **HANDS**: One to four simultaneous hits, kept apart in the space.\n* **TUNE, TONAL ONLY, TRANSIENT LOCK**: Tonal slices follow the harmony while drums remain unpitched, with attacks left unshifted.\n* **Decision window**: Hits are delayed by about 18 ms so the played note can be identified; this is reported as latency.\n\n### THE CONSTELLATION\nThe main display shows the slices as points and the target as a crosshair, with a coloured vector for each feature that moved it. Slices can be repositioned by hand.",
+   "body": "KOTEKAN is a percussion trigger that analyses the performance and selects each drum sound according to the musical content of what was played. Its approach echoes kotekan, the Balinese technique in which two parts interlock into a single line.\n\n### Principle\n* **The kit is measured.** Source material (a drum break by default) is sliced, and each slice is analysed and placed in a two-dimensional space: dark to bright on one axis, short to resonant on the other. The corners are BOOM, EDGE, WASH and TONE, with BODY at the centre.\n* **The performance aims.** Each note moves a target within that space, and the nearest slice is triggered.\n\n### Features driving the target\nSix features of the performance move the target, each with a depth per axis:\n\n* **REGISTER**: Pitch height.\n* **WEIGHT**: Intensity.\n* **FUNCTION**: The note's harmonic role, from root through fifth, third and seventh to non-chord tone. A root produces a kick; a dissonant note produces a rimshot.\n* **LEAP**: Interval from the previous note.\n* **DENSITY**: Activity level.\n* **CHANGE**: Harmonic movement, affecting only the next hit, like a cymbal on a chord change.\n\n### Controls\n* **RANK**: Redistributes the kit evenly across the space, since slices from one break tend to cluster.\n* **LEVEL MATCH**: Raises quiet slices toward the kit's average loudness.\n* **AVOID and LOOSE**: Prevents immediate repetition and adds controlled randomness.\n* **HANDS**: One to four simultaneous hits, kept apart in the space.\n* **TUNE, TONAL ONLY, TRANSIENT LOCK**: Tonal slices follow the harmony while drums remain unpitched, with attacks left unshifted.\n* **Decision window**: Hits are delayed by about 18 ms so the played note can be identified; this is reported as latency.\n\n### THE CONSTELLATION\nThe main picture shows the slices as instruments in that space and your aim among them. A second one shows the six features of your playing and how hard each pulls the aim. Slices can be repositioned by hand.",
    "demo": {
     "src": "audio/experiment-28-drums.m4a",
     "note": "Four of its factory settings in turn, changing at 0:00, 0:06, 0:11 and 0:17, with SCATTER swept to its extremes and back.",
@@ -1168,8 +1168,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-29-phone.webp",
-     "thumb": "images/experiment-29-phone-thumb.webp"
+     "src": "images/experiment-29-lab.webp",
+     "thumb": "images/experiment-29-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1209,8 +1209,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-30-phone.webp",
-     "thumb": "images/experiment-30-phone-thumb.webp"
+     "src": "images/experiment-30-lab.webp",
+     "thumb": "images/experiment-30-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1250,8 +1250,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-31-phone.webp",
-     "thumb": "images/experiment-31-phone-thumb.webp"
+     "src": "images/experiment-31-lab.webp",
+     "thumb": "images/experiment-31-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1291,8 +1291,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-32-phone.webp",
-     "thumb": "images/experiment-32-phone-thumb.webp"
+     "src": "images/experiment-32-lab.webp",
+     "thumb": "images/experiment-32-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1331,8 +1331,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-33-phone.webp",
-     "thumb": "images/experiment-33-phone-thumb.webp"
+     "src": "images/experiment-33-lab.webp",
+     "thumb": "images/experiment-33-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1371,8 +1371,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-34-phone.webp",
-     "thumb": "images/experiment-34-phone-thumb.webp"
+     "src": "images/experiment-34-lab.webp",
+     "thumb": "images/experiment-34-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1411,8 +1411,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-35-phone.webp",
-     "thumb": "images/experiment-35-phone-thumb.webp"
+     "src": "images/experiment-35-lab.webp",
+     "thumb": "images/experiment-35-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1452,8 +1452,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-36-phone.webp",
-     "thumb": "images/experiment-36-phone-thumb.webp"
+     "src": "images/experiment-36-lab.webp",
+     "thumb": "images/experiment-36-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1492,8 +1492,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-37-phone.webp",
-     "thumb": "images/experiment-37-phone-thumb.webp"
+     "src": "images/experiment-37-lab.webp",
+     "thumb": "images/experiment-37-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1532,8 +1532,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-38-phone.webp",
-     "thumb": "images/experiment-38-phone-thumb.webp"
+     "src": "images/experiment-38-lab.webp",
+     "thumb": "images/experiment-38-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1573,8 +1573,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-39-phone.webp",
-     "thumb": "images/experiment-39-phone-thumb.webp"
+     "src": "images/experiment-39-lab.webp",
+     "thumb": "images/experiment-39-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1613,8 +1613,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-40-phone.webp",
-     "thumb": "images/experiment-40-phone-thumb.webp"
+     "src": "images/experiment-40-lab.webp",
+     "thumb": "images/experiment-40-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1654,8 +1654,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-41-phone.webp",
-     "thumb": "images/experiment-41-phone-thumb.webp"
+     "src": "images/experiment-41-lab.webp",
+     "thumb": "images/experiment-41-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1694,8 +1694,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-42-phone.webp",
-     "thumb": "images/experiment-42-phone-thumb.webp"
+     "src": "images/experiment-42-lab.webp",
+     "thumb": "images/experiment-42-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1735,8 +1735,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-43-phone.webp",
-     "thumb": "images/experiment-43-phone-thumb.webp"
+     "src": "images/experiment-43-lab.webp",
+     "thumb": "images/experiment-43-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1776,8 +1776,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-44-phone.webp",
-     "thumb": "images/experiment-44-phone-thumb.webp"
+     "src": "images/experiment-44-lab.webp",
+     "thumb": "images/experiment-44-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1817,8 +1817,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-45-phone.webp",
-     "thumb": "images/experiment-45-phone-thumb.webp"
+     "src": "images/experiment-45-lab.webp",
+     "thumb": "images/experiment-45-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1858,8 +1858,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-46-phone.webp",
-     "thumb": "images/experiment-46-phone-thumb.webp"
+     "src": "images/experiment-46-lab.webp",
+     "thumb": "images/experiment-46-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1899,8 +1899,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-47-phone.webp",
-     "thumb": "images/experiment-47-phone-thumb.webp"
+     "src": "images/experiment-47-lab.webp",
+     "thumb": "images/experiment-47-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1940,8 +1940,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-48-phone.webp",
-     "thumb": "images/experiment-48-phone-thumb.webp"
+     "src": "images/experiment-48-lab.webp",
+     "thumb": "images/experiment-48-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -1951,7 +1951,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/MYCELIUM-macOS-VST3.zip"
     }
    ],
-   "body": "MYCELIUM treats the input as nutrient for a colony of up to 48 tuned resonators.\n\n### Life cycle\n* **Germination**: Resonators sprout on the strongest spectral peaks of the input, distributed so the colony spreads across the whole spectrum.\n* **Growth**: Nodes grow while fed and bloom into sustained drones when well nourished.\n* **Starvation**: Unfed nodes sag, waver and die.\n\n### Display\nThe colony is shown in a petri dish, which can be clicked to feed it directly.",
+   "body": "MYCELIUM treats the input as nutrient for a colony of up to 48 tuned resonators.\n\n### Life cycle\n* **Germination**: Resonators sprout on the strongest spectral peaks of the input, distributed so the colony spreads across the whole spectrum.\n* **Growth**: Nodes grow while fed and bloom into sustained drones when well nourished.\n* **Starvation**: Unfed nodes sag, waver and die.\n\n### Display\nThe colony is drawn as a grove of mushrooms, one for each living thread. Click or drag in the picture to feed it directly.",
    "demo": {
     "src": "audio/experiment-48-drums.m4a",
     "note": "Four of its factory settings in turn, changing at 0:00, 0:06, 0:11 and 0:17, with GROWTH swept to its extremes and back.",
@@ -1981,8 +1981,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-49-phone.webp",
-     "thumb": "images/experiment-49-phone-thumb.webp"
+     "src": "images/experiment-49-lab.webp",
+     "thumb": "images/experiment-49-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2022,8 +2022,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-50-phone.webp",
-     "thumb": "images/experiment-50-phone-thumb.webp"
+     "src": "images/experiment-50-lab.webp",
+     "thumb": "images/experiment-50-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2063,8 +2063,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-51-phone.webp",
-     "thumb": "images/experiment-51-phone-thumb.webp"
+     "src": "images/experiment-51-lab.webp",
+     "thumb": "images/experiment-51-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2104,8 +2104,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-52-phone.webp",
-     "thumb": "images/experiment-52-phone-thumb.webp"
+     "src": "images/experiment-52-lab.webp",
+     "thumb": "images/experiment-52-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2145,8 +2145,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-53-phone.webp",
-     "thumb": "images/experiment-53-phone-thumb.webp"
+     "src": "images/experiment-53-lab.webp",
+     "thumb": "images/experiment-53-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2187,8 +2187,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-54-phone.webp",
-     "thumb": "images/experiment-54-phone-thumb.webp"
+     "src": "images/experiment-54-lab.webp",
+     "thumb": "images/experiment-54-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2252,8 +2252,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-64-phone.webp",
-     "thumb": "images/experiment-64-phone-thumb.webp"
+     "src": "images/experiment-64-lab.webp",
+     "thumb": "images/experiment-64-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2282,8 +2282,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-65-phone.webp",
-     "thumb": "images/experiment-65-phone-thumb.webp"
+     "src": "images/experiment-65-lab.webp",
+     "thumb": "images/experiment-65-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2311,8 +2311,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-66-phone.webp",
-     "thumb": "images/experiment-66-phone-thumb.webp"
+     "src": "images/experiment-66-lab.webp",
+     "thumb": "images/experiment-66-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2322,7 +2322,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/RICHARDSON-macOS-VST3.zip"
     }
    ],
-   "body": "RICHARDSON applies the physics of turbulence to whatever is played into it.\n\nEnergy given to a fluid at one scale does not stay there. In three dimensions it breaks into smaller and faster whorls until viscosity turns them into heat. In two dimensions the same equations run the other way: small whorls merge, and energy climbs to the largest scale available, which is why Jupiter has one permanent storm.\n\nNothing in the plugin switches between the two. There is one ladder of octaves, one flow of energy, and one number deciding its direction.\n\n### The ladder\n* **DIMENSION**: The dimension of the space. At 3 the sound's energy moves upward into air and hiss; at 2 it reverses and condenses into the sub-bass. Every arrow on the panel turns over together.\n* **Octave rungs**: Split so that they sum back to the input exactly. Each rung hands a fraction of itself to its neighbours, an octave up or down, exactly in tune.\n* **STIR and INJECT**: How hard, and at which scale, energy is put in.\n* **VISCOSITY and HEAT**: Where the cascade ends, and the noise it leaves behind.\n\n### Time\n* **TURNOVER**: How long a whorl lives before it breaks.\n* **SCALING**: How that lifetime changes with size. At 0 every scale takes the same time and the octaves arrive one after another.\n* **BACKSCATTER**: The share of the flow that runs against the current, making the ladder recirculate and ring.\n* **INTERMITTENCY**: Gusts, changing the shape of the flow without changing its loudness.\n\n### Space\n* **CONTAINER**: The size of the box, which caps how large the storm can grow.\n* **SWIRL, TILT and WIDTH**: Colour and stereo spread of the cascade.\n* **THE FLUID ONLY**: Removes the part of the signal that simply passes through, so the effect can be heard on its own."
+   "body": "RICHARDSON applies the physics of turbulence to whatever is played into it.\n\nEnergy given to a fluid at one scale does not stay there. In three dimensions it breaks into smaller and faster whorls until viscosity turns them into heat. In two dimensions the same equations run the other way: small whorls merge, and energy climbs to the largest scale available, which is why Jupiter has one permanent storm.\n\nNothing in the plugin switches between the two. There is one ladder of octaves, one flow of energy, and one number deciding its direction.\n\n### The ladder\n* **DIMENSION**: The dimension of the space. At 3 the sound's energy moves upward into air and hiss; at 2 it reverses and condenses into the sub-bass. In the picture, the big whorls break into small ones, or the small ones run together.\n* **Octave rungs**: Split so that they sum back to the input exactly. Each rung hands a fraction of itself to its neighbours, an octave up or down, exactly in tune.\n* **STIR and INJECT**: How hard, and at which scale, energy is put in.\n* **VISCOSITY and HEAT**: Where the cascade ends, and the noise it leaves behind.\n\n### Time\n* **TURNOVER**: How long a whorl lives before it breaks.\n* **SCALING**: How that lifetime changes with size. At 0 every scale takes the same time and the octaves arrive one after another.\n* **BACKSCATTER**: The share of the flow that runs against the current, making the ladder recirculate and ring.\n* **INTERMITTENCY**: Gusts, changing the shape of the flow without changing its loudness.\n\n### Space\n* **CONTAINER**: The size of the box, which caps how large the storm can grow.\n* **SWIRL, TILT and WIDTH**: Colour and stereo spread of the cascade.\n* **THE FLUID ONLY**: Removes the part of the signal that simply passes through, so the effect can be heard on its own."
   },
   {
    "id": "experiment-55",
@@ -2341,8 +2341,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-55-phone.webp",
-     "thumb": "images/experiment-55-phone-thumb.webp"
+     "src": "images/experiment-55-lab.webp",
+     "thumb": "images/experiment-55-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2352,7 +2352,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/AVALANCHE-macOS-VST3.zip"
     }
    ],
-   "body": "AVALANCHE is a sample slicer without pattern memory. Holding a key sends a read head through any file in blocks; each block is hashed to a 32-bit word, and its eight nybbles become eight LANES routed to slice, pitch, pan, level, reverse, ratchet, filter, bit reduction and drive. The same file at the same offset always yields the same groove.\n\n### Design\n* **CHAOS**: A continuum from the intact sample to fully hash-driven playback. At 0, step *n* plays slice *n*, so the break plays straight; higher values let the hash take over. A working groove is progressively deconstructed rather than assembled from noise.\n* **Built-in kit**: Sixteen synthesised drums arranged as a breakbeat in sequence, so a fresh instance is musical from the first key press.\n* **PULSE**: Weights the trigger threshold by metric position, establishing a downbeat. Negative values are anti-metric.\n* **BLOCK**: The structural control. Small blocks track local texture and repeat wherever the file repeats; large blocks shatter it.\n* **Seven hash functions**: Ordered by diffusion, the weaker ones being the most musical. STIR adds finaliser rounds to scramble a legible word.\n* **SPAN and EVOLVE**: Wrap the read head into a fixed loop, then let each repetition drift from its own start.\n* **Polyphony**: Each held key is an independent read head far apart in the file, so a chord becomes a polyrhythm.\n\n### THE LOOM\nThe last 48 steps are displayed as a pad grid, with the digest's 32 bits drawn beneath on the same columns, one row per lane, so each bit flip can be traced to the drum it moved. THE CORPUS ribbon shows the file's entropy landscape with the read head. Any file can be dropped anywhere: audio is sliced, anything else is hashed.",
+   "body": "AVALANCHE is a sample slicer without pattern memory. Holding a key sends a read head through any file in blocks; each block is hashed to a 32-bit word, and its eight nybbles become eight LANES routed to slice, pitch, pan, level, reverse, ratchet, filter, bit reduction and drive. The same file at the same offset always yields the same groove.\n\n### Design\n* **CHAOS**: A continuum from the intact sample to fully hash-driven playback. At 0, step *n* plays slice *n*, so the break plays straight; higher values let the hash take over. A working groove is progressively deconstructed rather than assembled from noise.\n* **Built-in kit**: Sixteen synthesised drums arranged as a breakbeat in sequence, so a fresh instance is musical from the first key press.\n* **PULSE**: Weights the trigger threshold by metric position, establishing a downbeat. Negative values are anti-metric.\n* **BLOCK**: The structural control. Small blocks track local texture and repeat wherever the file repeats; large blocks shatter it.\n* **Seven hash functions**: Ordered by diffusion, the weaker ones being the most musical. STIR adds finaliser rounds to scramble a legible word.\n* **SPAN and EVOLVE**: Wrap the read head into a fixed loop, then let each repetition drift from its own start.\n* **Polyphony**: Each held key is an independent read head far apart in the file, so a chord becomes a polyrhythm.\n\n### The pictures\nTHE SLIDE shows every hit as a rock tumbling down the slope. THE MOUNTAIN is the file as a range of peaks, with a skier as the read head. THE PUNCHED TAPE shows the eight lanes of the digest. Any file can be dropped anywhere: audio is sliced, anything else is hashed.",
    "demo": {
     "src": "audio/experiment-55-midi.m4a",
     "note": "A piano part (MIDI file, 90 BPM) played through four of its factory settings, one per phrase (0:00, 0:19, 0:37, 0:56), with CHAOS, ROLL and DENSITY swept.",
@@ -2383,8 +2383,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-56-phone.webp",
-     "thumb": "images/experiment-56-phone-thumb.webp"
+     "src": "images/experiment-56-lab.webp",
+     "thumb": "images/experiment-56-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2425,8 +2425,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-62-phone.webp",
-     "thumb": "images/experiment-62-phone-thumb.webp"
+     "src": "images/experiment-62-lab.webp",
+     "thumb": "images/experiment-62-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2454,8 +2454,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-57-phone.webp",
-     "thumb": "images/experiment-57-phone-thumb.webp"
+     "src": "images/experiment-57-lab.webp",
+     "thumb": "images/experiment-57-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2497,8 +2497,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-58-phone.webp",
-     "thumb": "images/experiment-58-phone-thumb.webp"
+     "src": "images/experiment-58-lab.webp",
+     "thumb": "images/experiment-58-lab-thumb.webp"
     }
    ],
    "video": "",
@@ -2539,8 +2539,8 @@
    "hidden": false,
    "images": [
     {
-     "src": "images/experiment-59-phone.webp",
-     "thumb": "images/experiment-59-phone-thumb.webp"
+     "src": "images/experiment-59-lab.webp",
+     "thumb": "images/experiment-59-lab-thumb.webp"
     }
    ],
    "video": "",
