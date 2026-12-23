@@ -884,7 +884,7 @@ function drawAura(){
    Cost: the lines are drawn into their own half-resolution layer, and only redrawn when something they depend on
    has moved; otherwise the finished layer is simply laid under the covers. Zooming close fades them out smoothly. */
 const MESH=!/[?&]nomesh\b/.test(location.search)&&!/[?&]fx=(threads|glow|reflect|strings|grid|echo|onestring|lyre|staff)\b/.test(location.search);
-const mesh={tx:0,ty:0,px:0,py:0,until:0,hot:new Set(),vx:null,vy:null,sun:0,away:false,tilt:null,sf:1,zf:1,sz:1,mx:0,my:0,lx:0,ly:0,hy:0};
+const mesh={tx:0,ty:0,px:0,py:0,until:0,hot:new Set(),vx:null,vy:null,sun:0,away:false,tilt:null,sf:1,zf:1,mx:0,my:0,lx:0,ly:0,hy:0,sy:0};
 const VOID_SET=1400,VOID_FLY=1.35;
 /* phones: the tilt of the phone leans the vanishing point, measured from however the phone is being held */
 function meshTilt(ev){
@@ -905,19 +905,19 @@ if(MESH&&!REDUCED&&matchMedia('(hover: none)').matches&&window.DeviceOrientation
     addEventListener('pointerdown',ask,true);
   }else listen();
 }
-/* The sun is a far-off thing fixed to the map: push the map and it follows, more slowly than the covers; go closer
-   and it grows a little. However far the map is pushed it stays in sight. The pointer leans the view slightly. */
-const SUN_DEPTH=.45,sunR=()=>clamp(H*.072,22,70)*mesh.sz;
+/* The sun is a far-off thing fixed to the map: push the map and it follows, more slowly than the covers, always the same
+   size. How high it stands over the horizon depends on where in the career the screen is: highest in the middle, and
+   towards the first and the last years it goes down behind the ground. The rays leave from the sun, or, once its centre
+   is down, from the place on the horizon where it set. The pointer leans the view slightly. */
+const SUN_DEPTH=.45,sunR=()=>clamp(H*.072,22,70);
 let sunFit=null;
 function voidTarget(){
   const fk=W+'x'+H+':'+world.w+':'+world.h;if(!sunFit||sunFit.k!==fk)sunFit={k:fk,bar:barH(),...fitMain()};
-  const F=sunFit,soft=(d,m)=>m*Math.tanh(d/m),r=clamp(H*.072,22,70);
-  const dx=soft((sx(F.x)-W/2)*SUN_DEPTH,W*.42),dy0=(sy(F.y)-H/2)*SUN_DEPTH,dy=soft(dy0,dy0<0?Math.max(20,H*.35-F.bar-r-8):H*.4);
-  mesh.sz=clamp(Math.pow(cam.z/F.z,.3),.85,W<=700?1.2:1.5);
-  /* the ground is nearer than the sun, so it moves more: the sun rises and sinks against it */
-  const side=dx/(W*.42),R=sunR(),x=W/2+dx+W*.05*mesh.lx-.12*W*mesh.px,y=H*.35+dy+R*.75*side*side+H*.04*mesh.ly-.12*H*mesh.py;
-  const hy=H*.35+R*1.12+soft(dy0*1.35,H*.42)+H*.015*mesh.ly;
-  return[x,y,Math.max(y+R*.1,Math.min(hy,sy(2)-6))];
+  const F=sunFit,soft=(d,m)=>m*Math.tanh(d/m),R=sunR();
+  const dx=soft((sx(F.x)-W/2)*SUN_DEPTH,W*.42),dy0=(sy(F.y)-H/2)*SUN_DEPTH,dy=soft(dy0,dy0<0?Math.max(20,H*.35-F.bar-R-8):H*.4);
+  const p=clamp(wx(W/2)/(world.w/2)-1,-1,1),up=R*(1.35-1.75*p*p);
+  const hy=Math.min(H*.35+R*1.35+dy+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6);
+  return[W/2+dx+W*.05*mesh.lx-.12*W*mesh.px,hy-up,hy];
 }
 function tickMesh(dt){
   if(!MESH||orient!=='h'||mode!=='browse'||view.name!=='line'||view.mix>0)return false;
@@ -926,9 +926,9 @@ function tickMesh(dt){
   const k=snap?1:1-Math.exp(-dt/.9),kv=snap?1:1-Math.exp(-dt/.16),kl=REDUCED?0:1-Math.exp(-dt/.45);
   mesh.lx+=(mesh.mx-mesh.lx)*kl;mesh.ly+=(mesh.my-mesh.ly)*kl;
   mesh.px+=(mesh.tx-mesh.px)*k;mesh.py+=(mesh.ty-mesh.py)*k;
-  if(mesh.vx==null){mesh.vx=tx;mesh.vy=ty;mesh.hy=th}
-  mesh.vx+=(tx-mesh.vx)*kv;mesh.vy+=(ty-mesh.vy)*kv;mesh.hy+=(th-mesh.hy)*kv;
-  if(Math.abs(tx-mesh.vx)>.5||Math.abs(ty-mesh.vy)>.5||Math.abs(th-mesh.hy)>.5||Math.abs(mesh.tx-mesh.px)>.003||Math.abs(mesh.ty-mesh.py)>.003||(!REDUCED&&(Math.abs(mesh.mx-mesh.lx)>.004||Math.abs(mesh.my-mesh.ly)>.004)))busy=true;
+  if(mesh.vx==null){mesh.vx=tx;mesh.sy=ty;mesh.hy=th}
+  mesh.vx+=(tx-mesh.vx)*kv;mesh.sy+=(ty-mesh.sy)*kv;mesh.hy+=(th-mesh.hy)*kv;mesh.vy=Math.min(mesh.sy,mesh.hy);
+  if(Math.abs(tx-mesh.vx)>.5||Math.abs(ty-mesh.sy)>.5||Math.abs(th-mesh.hy)>.5||Math.abs(mesh.tx-mesh.px)>.003||Math.abs(mesh.ty-mesh.py)>.003||(!REDUCED&&(Math.abs(mesh.mx-mesh.lx)>.004||Math.abs(mesh.my-mesh.ly)>.004)))busy=true;
   /* an open release stands clean: the lines fade away while it is open */
   const sft=sel?0:1,ks=REDUCED?1:1-Math.exp(-dt/.22);
   mesh.sf+=(sft-mesh.sf)*ks;if(Math.abs(sft-mesh.sf)>.004)busy=true;else mesh.sf=sft;
@@ -964,7 +964,7 @@ function voidPaint(al=1){if(al<.003)return;if(al<1){g.save();g.globalAlpha=al}g.
    ground and the light turns warm. In front, every year throws its shadow towards the reader, as long as its stack is tall. */
 const mix3=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t))).join();
 function voidLight(c,r,al){
-  const vx=mesh.vx,vy=mesh.vy,hy=mesh.hy,warm=clamp(1-(hy-vy-r*.1)/(r*1.05),0,1),M=Math.hypot(W,H);
+  const vx=mesh.vx,vy=mesh.vy,hy=mesh.hy,warm=clamp(1.04-(hy-mesh.sy)/(r*1.3),0,1),M=Math.hypot(W,H);
   c.save();c.globalAlpha=al;
   c.fillStyle='#e2ded2';c.fillRect(0,hy,W,H-hy+1);
   /* the air around the sun, above the horizon */
@@ -980,7 +980,7 @@ function voidShadows(c,list,now,vis){
   const vx=mesh.vx,z=cam.z,y0=sy(2)+3+clamp(COLW*z*.4,10,46)*1.75,dy=Math.max(40,y0-mesh.vy),n={};
   for(const{e,u}of list){const set=REDUCED||e._vl==null?1:voidEase(clamp((now-e._vl)/VOID_SET,0,1));n[e.year]=(n[e.year]||0)+set*(u!=null?1-u:1)*vis}
   const P=new Path2D();
-  for(const y in n){const o=yearX[y];if(!o)continue;const L=.13*n[y]/Math.max(1,Math.round(o.w/COLW));if(L<.01)continue;
+  for(const y in n){const o=yearX[y];if(!o)continue;const L=.058*n[y]/Math.max(1,Math.round(o.w/COLW));if(L<.01)continue;
     const a=sx(o.x),b=sx(o.x+o.w-GAP),h=H*.55*L,q=x=>x+(x-vx)*h/dy;P.moveTo(a,y0);P.lineTo(b,y0);P.lineTo(q(b),y0+h);P.lineTo(q(a),y0+h);P.closePath()}
   c.fillStyle='#8f8a7a42';c.fill(P);
 }
@@ -998,13 +998,12 @@ function voidRender(c,list,now,vis,floor,noLight){
     if(e._vh>.02)hot.push([p,k*e._vh]);
   }
   if(any<=.02)return;
-  const sun=()=>{const r=sunR()*Math.min(1,any);mesh.sun=r;if(mesh.away)return;c.save();if(floor){c.beginPath();c.rect(0,0,W,mesh.hy);c.clip()}c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,vy+Math.sin(t)*q)}c.closePath();c.fill();c.restore()};
+  const sun=()=>{const r=sunR()*Math.min(1,any);mesh.sun=r;if(mesh.away)return;c.save();if(floor){c.beginPath();c.rect(0,0,W,mesh.hy);c.clip()}c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,mesh.sy+Math.sin(t)*q)}c.closePath();c.fill();c.restore()};
   if(floor&&!noLight)voidLight(c,sunR(),Math.min(1,any));
   if(floor)voidShadows(c,list,now,vis);
   [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P)});
+  c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}
   sun();
-  /* the ray to the cover under the pointer lies on top and stops at the edge of the sun */
-  c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,Math.min(k,1-mesh.sun*.97/Math.max(mesh.sun,Math.hypot(p.x-vx,p.y-vy))));c.fill(P)}
 }
 /* for passing moments (flights, leaving): always drawn fresh */
 function drawVoid(list,now,vis,noLight){
@@ -1017,7 +1016,7 @@ function drawMesh(now){
   const vis=sstep(H*.42,H*.2,T*cam.z)*mesh.sf;if(vis<=.005)return;
   let h=0;for(const e of items)h=(h*31+((e._g||1)*997+(e._dx||0)*13+(e._dy||0)*7+(e._iy||0)*3+(e._vh||0)*101)|0)|0;
   const live=now<mesh.until||intro.t0!==null;
-  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.vy.toFixed(1),mesh.hy.toFixed(1),vis.toFixed(3),W,H,h,query,active.size].join();
+  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),vis.toFixed(3),W,H,h,query,active.size].join();
   if(key&&key===vlay.key){voidPaint(mesh.zf);return}
   const list=[];
   for(const e of items){if(!matches(e))continue;
@@ -2989,7 +2988,7 @@ LOOK.open($('#welcome').hidden?'line':null,true);
 /* From the timeline to Live the sun travels too: it leaves the years and settles on the map as the red dot at home. */
 function sunLeave(href){
   if(!document.startViewTransition||REDUCED||orient!=='h'||view.name!=='line'||view.mix>0||sel||mesh.vx==null||!mesh.sun||T*cam.z>H*.14||intro.t0!==null)return false;
-  const r=mesh.sun,d=document.createElement('i');d.id='sun';d.style.cssText=`left:${mesh.vx-r}px;top:${mesh.vy-r}px;width:${2*r}px;height:${2*r}px`;document.body.append(d);
+  const r=mesh.sun,d=document.createElement('i');d.id='sun';d.style.cssText=`left:${mesh.vx-r}px;top:${mesh.sy-r}px;width:${2*r}px;height:${2*r}px;clip-path:inset(0 0 ${clamp(mesh.sy+r-mesh.hy,0,2*r)}px 0)`;document.body.append(d);
   mesh.away=true;vlay.key='';dirty=true;LOOK.lean('live');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{location.href=href}));return true;
 }
