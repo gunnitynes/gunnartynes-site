@@ -116,10 +116,10 @@
    "subtitle": "",
    "kind": "Effect",
    "tags": [
-    "Spectral",
-    "Acoustic"
+    "Pitch",
+    "Spectral"
    ],
-   "tagline": "Bowed strings that sing the notes you just played, or only the ones you left out.",
+   "tagline": "Every note starts on a note you played before, and slides to its own.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -137,26 +137,26 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/APOPHASIS-macOS-VST3.zip"
     }
    ],
-   "body": "APOPHASIS is a small string section that listens to what you have just played. One control, **VIA**, decides what it does with it.\n\n* **To the right**: The strings carry your notes on. A chord you played a moment ago is still being bowed while you play the next one.\n* **To the left**: The notes you played are carved out of the sound, and the strings sing the ones that belong to the chord but were never played.\n* **In the middle**: Nothing changes at all.\n\nThe strings are bowed by your own sound, so they grow and fade with your playing and stay underneath it. There is no added delay on the live sound.\n\n### Controls\n* **RECALL**: How far back the strings are listening, from now to 8 seconds ago.\n* **GATHER**: How long a chord stays in their memory.\n* **HAZE**: From one clean string to a loose, breathing section.\n* **FOCUS and DEPTH**: How narrow the notes are, and how strongly they sing or are taken away.\n* **SETTLE**: How quickly the strings move to the next chord. Slow settings slide.\n* **HOLD**: Keeps the chord they are playing for as long as you like.",
+   "body": "APOPHASIS makes any instrument slide, even one that cannot. Play a chord, then another. On a piano the first one stops and the next one starts. Here every note of the new chord begins on the nearest note of the old one and slides to where you really played it. What you hear on the way are the notes in between, which nobody played.\n\nWhat slides is the recording itself, not a copy made by a synthesiser. The sound is divided between the notes, and each one moves in one piece, with its overtones, its breath and its place between the speakers. The strike goes straight through without delay, and the sliding sound comes in behind it.\n\n### VIA\n* **To the right**: Notes come from where you were.\n* **To the left**: They come from the opposite side, as far above as the old note was below.\n* **Further than 100 %**: They start even further away.\n* **In the middle**: Nothing changes at all.\n\nA note you play again stays where it is, so only what is new moves.\n\n### Controls\n* **SETTLE**: How long the journey takes. Play faster and the notes travel faster.\n* **DEPTH**: Holds the notes up as they fade.\n* **HAZE**: One voice, or three that set out together and arrive apart.\n* **RECALL**: Start from the chord just before, or from one you played up to 8 seconds ago.\n* **GATHER**: Start from one moment, or from everything it has heard.\n* **TILT**: Only the low notes slide, or only the high ones.\n* **HOLD**: Keeps the chord that is ringing, and makes every new note come out of it.",
    "demo": {
     "takes": [
      {
-      "name": "The Strings Were Listening",
+      "name": "Every Chord Leans In",
       "src": "audio/takes/experiment-03-1.m4a",
       "dry": "audio/takes/dry-rhodes.m4a",
-      "note": "Electric piano. Bowed strings pick up the notes that were just played and carry them on."
+      "note": "Electric piano. Each note starts on a note of the chord before it and slides to its own place."
      },
      {
-      "name": "Everything But The Chord",
+      "name": "The Long Way Home",
       "src": "audio/takes/experiment-03-2.m4a",
-      "dry": "audio/takes/dry-guitar.m4a",
-      "note": "Guitar. The notes it plays are taken away, and strings sing the ones it left out."
+      "dry": "audio/takes/dry-guitar2.m4a",
+      "note": "Guitar. The same chords, but every note takes its time to arrive, like a string section sliding."
      },
      {
-      "name": "A Section Behind The Piano",
+      "name": "One Still, One Moving",
       "src": "audio/takes/experiment-03-3.m4a",
-      "dry": "audio/takes/dry-felt2.m4a",
-      "note": "Felt piano with a slow string section one step behind, playing from memory."
+      "dry": "audio/takes/dry-felt3.m4a",
+      "note": "Felt piano. The piano stays in tune while a second one drifts in from the other side."
      }
     ]
    },
