@@ -38,8 +38,8 @@ export class AtlasVoices {
   pull() { while (this.line.length && (this.warm || this.near > 0) && this.busy.size < (this.S.loader.active > 1 && !(this.near > 0) ? 2 : 16)) { if (this.near > 0) this.near--; this.take(this.line.shift()).catch(() => {}); } }
   take(u) {
     if (this.shelf.has(u)) return Promise.resolve(this.shelf.get(u)); const b = this.busy.get(u); if (b) return b;
-    const p = this.S.loader.lightBytes(u).then((ab) => { this.shelf.set(u, ab); if (this.S.phone && this.shelf.size > 60) this.shelf.delete(this.shelf.keys().next().value); this.onready?.(u); return ab; }).finally(() => { this.busy.delete(u); this.pull(); });
-    this.busy.set(u, p); return p;
+    const p = this.S.loader.lightBytes(u).then((ab) => { this.shelf.set(u, ab); if (this.S.phone && this.shelf.size > 60) this.shelf.delete(this.shelf.keys().next().value); this.onready?.(u); return ab; }).finally(() => { this.busy.delete(u); this.pull(); this.onbusy?.(); });
+    this.busy.set(u, p); this.onbusy?.(); return p;
   }
   /** The sound of a cell: what the band already has, else the lighter copy, else the full one. */
   async cell(u) {

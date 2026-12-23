@@ -48,3 +48,6 @@ html[data-look] :is(.sheet-in h3,.atlas-t,.pickb span,.msw b,.sl b,.tape-empty,#
 @media (max-height:720px){html[data-look] #p-play .deck .slice{min-height:44px}html[data-look] #p-play .stemline{height:34px}}
 @media (max-height:720px){html[data-look] .pad{padding:4px 6px;min-height:0}html[data-look] #p-play .pads{grid-auto-rows:minmax(0,1fr);height:112px;overflow:hidden}html[data-look] .pad span{font-size:13px;line-height:1.3}}
 html[data-look] #tabs button{font-size:9px}
+
+#atlas.in-room .atlas-row{order:1;gap:10px}#atlas.in-room .atlas-row .atlas-now{order:0;text-align:left}.atlas-load b{width:34px}.atlas-load span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-look] #atlas.in-room .atlas-leg button{font-size:clamp(8.5px,2.5vw,10.5px)}html[data-look] #atlas.in-room .atlas-leg button i{width:10px;height:10px}html[data-look] .atlas-zoom button{min-width:42px;height:40px;font-size:18px}
