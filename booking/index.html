@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page="booking">
 <head><script>if(location.protocol==="http:"&&location.hostname==="gunnartynes.com")location.replace("https://gunnartynes.com"+location.pathname+location.search+location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -19,7 +19,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Jost:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:dark;--ground:#11141b;--plate:#1a1e28;--plate2:#242936;--rule:#ffffff1c;--paper:#ece8dc;--dim:#a3a6ad;--faint:#6f747f;--p:#e6b450;--bad:#e58b7a;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
@@ -98,8 +99,10 @@ input[type=date]{color-scheme:dark}
 }
 @media (prefers-reduced-motion:reduce){.rise{animation:none;opacity:1;transform:none}.step,.more,.ex{transition:none}.ex li{animation:none}}
 </style>
+<link rel="stylesheet" href="/look.css">
 </head>
 <body>
+<script src="/look.js"></script>
 <header id="bar">
   <h1><a href="../?start" title="Back to the start">gunnar tynes</a></h1>
   <nav id="views" aria-label="Pages">
@@ -114,6 +117,7 @@ input[type=date]{color-scheme:dark}
 
 <main>
   <section class="intro">
+    <canvas class="ipic rise" data-pic="booking" data-still aria-hidden="true"></canvas>
     <div class="eyebrow rise" style="--d:.05s">Booking</div>
     <h2 class="rise" style="--d:.12s">Work together</h2>
     <p class="rise" id="intro" style="--d:.25s">Film and television scores, production, recording, mixing, performance, theatre and collaborations. Tell me a little about the project and I will get back to you.</p>

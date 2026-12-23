@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="stage">
 <head><script>if(location.protocol==="http:"&&location.hostname==="gunnartynes.com")location.replace("https://gunnartynes.com"+location.pathname+location.search+location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -21,13 +21,14 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#11141b">
+<meta name="theme-color" content="#1c1c1b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>/* as much screen as a phone allows: where the browser lets a page go full screen (Android), the first touch does it */
 addEventListener('pointerdown',function f(e){if(e.pointerType!=='touch'||/iP(hone|od|ad)/.test(navigator.userAgent)||document.fullscreenElement||!document.documentElement.requestFullscreen)return;removeEventListener('pointerdown',f,true);document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(function(){})},true)</script>
-<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Jost:wght@500;700;800&display=swap">
 <style>
 /* One surface: every release has a fixed place on a time axis. Browsing moves a camera over it; the talk is one long camera move. */
 :root{
@@ -412,8 +413,10 @@ body.wall #welcome .eyebrow,body.wall #welcome .book{text-shadow:0 0 12px #0b0d1
 @media (max-height:640px){#welcome h2{font-size:clamp(44px,8vw,84px)}#welcome .lede{margin-top:12px;font-size:15px}#welcome .doors{margin-top:22px}#welcome .door{padding-top:12px;padding-bottom:12px}#welcome .door .t{font-size:27px}}
 @media (prefers-reduced-motion:reduce){#welcome .rise{animation:none;opacity:1;transform:none}#welcome .strip,#welcome .disc,#welcome .stems i{animation:none}#welcome{transition:none}}
 </style>
+<link rel="stylesheet" href="/look.css">
 </head>
 <body>
+<script src="/look-map.js"></script><script src="/look.js"></script>
 <!-- The whole catalogue as plain text, for search engines and screen readers; the timeline above draws the same releases. -->
 <section class="vh" id="readable" aria-label="Every release, as a list">
   <h2>Gunnar Tynes</h2>
@@ -428,7 +431,7 @@ body.wall #welcome .eyebrow,body.wall #welcome .book{text-shadow:0 0 12px #0b0d1
   <h1>gunnar tynes <small id="count"></small></h1>
   <div id="views" role="group" aria-label="View">
     <button class="quiet" id="vLine" aria-pressed="true">Timeline</button>
-    <span id="axis" role="group" aria-label="Timeline direction"><button type="button" data-o="h" aria-label="Across" title="Across: the years run left to right"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10h13M11.5 6l4 4-4 4"/></svg></button><button type="button" data-o="v" aria-label="Down" title="Down: the years run top to bottom"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v13M6 11.5l4 4 4-4"/></svg></button><button type="button" data-o="x" aria-label="Helix" title="Helix: every cover on a turning spiral"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5c0 1.6 12 1.6 12 3.2S4 9.3 4 10.9s12 1.6 12 3.2-12 1.6-12 3.2"/></svg></button></span>
+    <span id="axis" role="group" aria-label="Timeline view"><button type="button" data-o="h" aria-label="Across" title="Across: the years run left to right"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10h13M11.5 6l4 4-4 4"/></svg></button><button type="button" data-o="v" aria-label="Down" title="Down: the years run top to bottom"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v13M6 11.5l4 4 4-4"/></svg></button><button type="button" data-o="x" aria-label="Helix" title="Helix: every cover on a turning spiral"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5c0 1.6 12 1.6 12 3.2S4 9.3 4 10.9s12 1.6 12 3.2-12 1.6-12 3.2"/></svg></button><button type="button" id="axRec" aria-label="Record" title="Record: the whole catalogue on one record"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><circle cx="10" cy="10" r="1.6"/></svg></button></span>
     <button class="quiet" id="vOrient" aria-pressed="false" hidden>Vertical</button>
     <button class="quiet" id="vDisc" aria-pressed="false">Record</button>
     <a class="quiet live" id="vLive" href="live/" title="Every concert, tour by tour, on a map"><i aria-hidden="true"></i>Live<span class="arr" aria-hidden="true">→</span></a>
@@ -514,9 +517,9 @@ body.wall #welcome .eyebrow,body.wall #welcome .book{text-shadow:0 0 12px #0b0d1
     <div class="eyebrow rise" style="--d:.05s" id="wYears"></div>
     <h2 class="rise" style="--d:.15s">gunnar tynes</h2>
     <ul class="doors">
-      <li class="rise" style="--d:.55s"><button type="button" class="door" data-go="line"><span class="n">01</span><span class="t">Timeline</span><span class="d">All recorded projects</span><span class="pv"><svg class="route" id="wLine" viewBox="0 0 150 46" aria-hidden="true"></svg></span></button></li>
-      <li class="rise" style="--d:.68s"><button type="button" class="door" data-go="live"><span class="n">02</span><span class="t">Live</span><span class="d">The concerts, tour by tour, on a map</span><span class="pv"><svg class="route" viewBox="0 0 150 46" aria-hidden="true"><path id="wPath" d="M6 36 Q34 4 62 24 T118 16 Q132 12 144 30" fill="none" stroke="#ffffff38" stroke-width="1.2" stroke-dasharray="3 4"/><circle cx="6" cy="36" r="2.2" fill="#a3a6ad"/><circle cx="62" cy="24" r="2.2" fill="#a3a6ad"/><circle cx="118" cy="16" r="2.2" fill="#a3a6ad"/><circle cx="144" cy="30" r="2.2" fill="#a3a6ad"/><circle id="wLiveDot" r="3.6" fill="#e6b450" opacity="0"/></svg></span></button></li>
-      <li class="rise" style="--d:.81s"><button type="button" class="door" data-go="play"><span class="n">03</span><span class="t">Play</span><span class="d">Musical playground</span><span class="pv"><span class="stems" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></button></li>
+      <li class="rise" style="--d:.55s"><button type="button" class="door" data-go="line"><span class="n">01</span><span class="t">Timeline</span><span class="d">All recorded projects</span><span class="pv"><canvas id="wLine" aria-hidden="true"></canvas></span></button></li>
+      <li class="rise" style="--d:.68s"><button type="button" class="door" data-go="live"><span class="n">02</span><span class="t">Live</span><span class="d">The concerts, tour by tour, on a map</span><span class="pv"><canvas data-pic="live" aria-hidden="true"></canvas></span></button></li>
+      <li class="rise" style="--d:.81s"><button type="button" class="door" data-go="play"><span class="n">03</span><span class="t">Play</span><span class="d">Musical playground</span><span class="pv"><canvas data-pic="play" aria-hidden="true"></canvas></span></button></li>
     </ul>
     <a class="book rise" id="wBook" href="booking/" style="--d:.95s;margin-right:24px" hidden>Booking requests <span>→</span></a>
     <a class="book rise" id="wAbout" href="about/" style="--d:1s">About <span>→</span></a>
@@ -546,6 +549,9 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const C={};for(const k in ROLE)C[k]=css(ROLE[k][1]);
 const COL={p:css('--p'),ground:css('--ground'),plate:css('--plate'),plate2:css('--plate2'),paper:css('--paper'),dim:css('--dim'),faint:css('--faint')};
 const $=s=>document.querySelector(s);
+const stageW=()=>document.body.clientWidth||innerWidth,stageH=()=>document.body.clientHeight||innerHeight;
+/* the look: seven colours, Futura for words, DIN for figures (look.js, look.css) */
+const K=LOOK.C,SANS=LOOK.SANS,FIG=LOOK.FIG;
 const cv=$('#world'),g=cv.getContext('2d');
 const REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -581,7 +587,7 @@ function vFitZ(c,w,h){const top=($('#bar')?$('#bar').offsetHeight:46)+10;return 
 const vOldZ=w=>Math.min((w-24)/(VGUT+8*VCW-VGP),170/T);   /* never smaller than the old first view */
 function colsFor(w){
   if(w<=700)return 4;
-  let best=8,bz=0;for(let c=3;c<=8;c++){const z=vFitZ(c,w,innerHeight);if(z>bz*1.02){bz=z;best=c}}
+  let best=8,bz=0;for(let c=3;c<=8;c++){const z=vFitZ(c,w,stageH());if(z>bz*1.02){bz=z;best=c}}
   return bz>=vOldZ(w)?best:8;
 }
 function layout(){
@@ -591,7 +597,7 @@ function layout(){
   yearBlocks=[];
   if(orient==='v'){
     /* Years run down the page: a gutter for the year, then its covers in rows. Empty years are skipped. */
-    vCols=colsFor(innerWidth);let yy=0;
+    vCols=colsFor(stageW());let yy=0;
     for(let y=Y0;y<=Y1;y++){
       const list=by[y]||[];yearX[y]={x:0,w:VGUT+vCols*VCW,n:list.length};
       if(!list.length)continue;
@@ -653,13 +659,25 @@ function loadCover(e){
 /* ---------- camera ---------- */
 let W=0,H=0,DPR=1,dirty=true;
 const cam={x:0,y:0,z:.3,tx:0,ty:0,tz:.3,tau:.35};
-function resize(){if(wall.phase==='show')setTimeout(wallBuild);DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;dirty=true;if(orient==='v'&&colsFor(W)!==vCols){layout();if(mode==='browse'&&!sel){cam.ty=-1e9;clampCam();cam.y=cam.ty}}if(mode==='browse'&&!sel)fitAll(orient!=='v');else if(mode==='talk')aimTalk(true)}
+function resize(){if(wall.phase==='show')setTimeout(wallBuild);DPR=Math.min(2,devicePixelRatio||1);W=stageW();H=stageH();cv.width=W*DPR;cv.height=H*DPR;dirty=true;if(orient==='v'&&colsFor(W)!==vCols){layout();if(mode==='browse'&&!sel){cam.ty=-1e9;clampCam();cam.y=cam.ty}}if(mode==='browse'&&!sel&&fullOn())zoomFull(full.e,true);else if(mode==='browse'&&!sel)fitAll(orient!=='v');else if(mode==='talk')aimTalk(true)}
 /* Whole catalogue: the time axis rests just above the reserved bottom band, like the baseline of a bar chart. */
 const barH=()=>$('#bar').offsetHeight;
 function vZoom(){return W>700?Math.max(vFitZ(vCols,W,H),Math.min(vOldZ(W),(W-24)/world.w)):Math.min((W-24)/world.w,170/T)}
 function fitBox(top,bottom,mid){if(orient==='v'&&mode!=='talk'){const z=vZoom();return{z,x:world.w/2,y:(H/2-barH()-10)/z}}const z=Math.min((W*.975)/world.w,(H-top-bottom-30)/world.h),free=mid?Math.max(0,H-top-bottom-30-world.h*z)*.42:0;return{z,x:world.w/2,y:(bottom+30+free-H/2)/z}}
 const fitMain=()=>fitBox($('#bar').offsetHeight+10,matchMedia('(hover: none)').matches?40:14,true);
 function fitAll(snap){if(orient==='v'&&!snap&&mode!=='talk'){cam.tz=vZoom();clampCam();cam.tau=.3;dirty=true;return}const f=fitMain();cam.tx=f.x;cam.ty=f.y;cam.tz=f.z;cam.tau=.45;if(snap){cam.x=f.x;cam.y=f.y;cam.z=f.z}dirty=true}
+/* Across, with the whole career in view, a click on a release brings that release up until it fills the window.
+   The next click on it opens its details; a click beside it, or Escape, goes back to the whole. */
+let full=null;
+const fullPx=()=>Math.min(W-(W>700?48:28),H-barH()-(W>700?44:150));
+const fullOn=()=>!!full&&orient==='h'&&view.name==='line'&&Math.abs(cam.tz/full.z-1)<.03;
+const zoomedOut=()=>orient==='h'&&T*cam.tz<fullPx()*.45;
+function zoomFull(e,snap){
+  const z=fullPx()/T;full={e,z};hover=null;zl=null;flick.x=flick.y=0;abortCine();
+  cam.tx=e.cx;cam.ty=e.cy-(barH()/2)/z;cam.tz=z;cam.tau=.24;clampCam();if(snap){cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz}
+  preload(e);items.slice(e.seq+1,e.seq+3).forEach(preload);showPeek(e);dirty=true;
+}
+function zoomOut(){full=null;zl=null;hidePeek();fitAll()}
 /* Zooming across: the camera holds on to the release under the cursor. While the cover is small its middle sits at the cursor;
    as it grows it settles in the middle of the screen, but only as far as the cursor stays on it. Over empty ground the point itself is held.
    The lock lets go when the mouse moves on, or when anything else aims the camera. */
@@ -715,15 +733,15 @@ function wrap(ctx,text,maxW,maxLines){const words=text.split(/\s+/),lines=[];let
 function drawMissing(x,y,s,e,round){
   g.fillStyle=COL.plate;g.fillRect(x,y,s,s);
   g.save();g.beginPath();g.rect(x,y,s,s);g.clip();
-  g.strokeStyle='rgba(255,255,255,.045)';g.lineWidth=Math.max(1,s*.006);const st=Math.max(5,s/10);
+  g.strokeStyle=K.nickel;g.lineWidth=Math.max(1,s*.012);const st=Math.max(5,s/7);
   g.beginPath();for(let d=-s;d<s;d+=st){g.moveTo(x+d,y+s);g.lineTo(x+d+s,y)}g.stroke();g.restore();
-  const pad=s*.07;g.setLineDash([Math.max(2,s*.035),Math.max(2,s*.028)]);g.strokeStyle='rgba(236,232,220,.28)';g.lineWidth=Math.max(1,s*.008);
+  const pad=s*.07;g.setLineDash([Math.max(2,s*.035),Math.max(2,s*.028)]);g.strokeStyle=K.ink;g.lineWidth=Math.max(1,s*.012);
   g.strokeRect(x+pad,y+pad,s-pad*2,s-pad*2);g.setLineDash([]);
   if(s<=34)return;
   const ip=pad+s*.06;g.textBaseline='top';g.textAlign=round?'center':'left';const tx=round?x+s/2:x+ip;
-  const fs=s*.1;g.fillStyle=COL.paper;g.font=`italic 400 ${fs}px Newsreader,Georgia,serif`;
+  const fs=s*.1;g.fillStyle=COL.paper;g.font=`700 ${fs}px ${SANS}`;
   wrap(g,e.title,s-ip*2,s>90?4:3).forEach((l,i)=>g.fillText(l,tx,y+ip+i*fs*1.12));
-  if(s>64){const ls=Math.max(7,s*.052);g.font=`500 ${ls}px "IBM Plex Mono",monospace`;g.fillStyle=COL.p;g.globalAlpha*=.9;g.fillText('COVER COMING',tx,y+s-ip-ls*1.1)}
+  if(s>64){const ls=Math.max(7,s*.052);g.font=`700 ${ls}px ${FIG}`;g.fillStyle=K.red;g.fillText('COVER COMING',tx,y+s-ip-ls*1.1)}
   g.textAlign='left';
 }
 /* Covers are scaled with the best filter only while the view rests. While it moves (zoom, pan, a cover lifting) they use
@@ -755,12 +773,12 @@ function drawTileAt(e,cxs,cys,s,rot,alpha,outline){
     g.fillStyle=e.screen?COL.plate2:COL.plate;g.fillRect(x,y,s,s);
     if(s>34){
       const pad=s*.08;g.fillStyle=COL.paper;g.textBaseline='top';g.textAlign='left';
-      const fs=s*.105;g.font=`italic 400 ${fs}px Newsreader,Georgia,serif`;
+      const fs=s*.105;g.font=`700 ${fs}px ${SANS}`;
       wrap(g,e.title,s-pad*2,5).forEach((l,i)=>g.fillText(l,x+pad,y+pad+i*fs*1.12));
-      if(s>70){g.fillStyle=COL.dim;g.font=`${s*.05}px "IBM Plex Mono",monospace`;g.fillText(e.screen?(e.film&&e.film.kind||''):e.artist.slice(0,26),x+pad,y+s-pad-s*.14)}
+      if(s>70){g.fillStyle=COL.dim;g.font=`700 ${s*.05}px ${FIG}`;g.fillText(e.screen?(e.film&&e.film.kind||''):e.artist.slice(0,26),x+pad,y+s-pad-s*.14)}
     }
   }
-  if(outline){g.globalAlpha=1;g.strokeStyle=COL.paper;g.lineWidth=Math.max(1.5,s*.012);g.strokeRect(x-1,y-1,s+2,s+2)}
+  if(outline){g.globalAlpha=1;const lw=clamp(s*.028,3,7);g.strokeStyle=outline==='c'?K.cream:K.red;g.lineWidth=lw;g.strokeRect(x-lw/2,y-lw/2,s+lw,s+lw)}
   g.restore();
 }
 function drawTile(e,alpha,grow,outline){
@@ -768,37 +786,44 @@ function drawTile(e,alpha,grow,outline){
   if(x-s/2>W||y-s/2>H||x+s/2<0||y+s/2<0)return;
   drawTileAt(e,x,y,s,0,alpha,outline);
 }
+/* Every year is a slab of coloured paper in the gutter, and its covers lie beside it on putty; the year being read folds out. */
 function drawYearsV(curY){
-  const z=cam.z,fs=clamp(VGUT*z/3,12,34),top=barH()+8;
-  g.font=`${fs}px "IBM Plex Mono",monospace`;g.textBaseline='top';g.textAlign='left';
-  for(const b of yearBlocks){
-    const t=sy(b.top),bt=sy(b.bottom);
-    if(bt<0||t>H)continue;
-    if(b!==yearBlocks[0]){g.fillStyle='#ffffff14';g.fillRect(sx(0),sy(b.top-VGAP/2),world.w*z,1)}
+  const z=cam.z,x1=sx(VGUT)-16*z,top=barH()+10;let fs=clamp((x1-sx(0))*.46,15,60);
+  g.textBaseline='top';g.textAlign='right';
+  yearBlocks.forEach((b,i)=>{
+    const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):Math.min(barH(),sy(b.top)),bt=i===yearBlocks.length-1?H+1:sy(b.bottom+G2);
+    if(bt<0||t>H)return;
+    const c=LOOK.yearInk(b.year),on=b.year===curY,x2=Math.max(x1,9);
+    if(i%2){g.fillStyle=K.cream;g.fillRect(0,t,W,bt-t)}
+    g.fillStyle=c;g.fillRect(0,t+1,x2,bt-t-2);
     /* the year stays pinned while you are inside it, then the next one pushes it away */
-    g.fillStyle=b.year===curY?COL.paper:COL.faint;
-    g.fillText(String(b.year),sx(0),Math.min(Math.max(t,top),bt-fs));
-  }
-  if(!sel&&!lens.on){const fy=vFocusY();g.fillStyle='#ffffff26';g.fillRect(0,fy,sx(VGUT)-6,1)}
+    const y=Math.min(Math.max(sy(b.top),top),sy(b.bottom)-fs*.86);
+    if(on){const n=Math.min(9,z*26);g.beginPath();g.moveTo(x2-1,y+fs*.4-n);g.lineTo(x2+n,y+fs*.4);g.lineTo(x2-1,y+fs*.4+n);g.closePath();g.fill()}
+    g.fillStyle=LOOK.inkOn(c);g.font=`700 ${fs}px ${FIG}`;
+    if(x1>30)g.fillText(String(b.year),x2-Math.max(7,14*z),y);
+  });
+  g.textAlign='left';
 }
 const vFocusY=()=>(barH()+H-96)/2;
 function drawAxis(curY){
   if(orient==='v'&&mode!=='talk'){drawYearsV(curY==null&&focus?focus.year:curY);return}
-  const yA=sy(14);g.textBaseline='top';g.textAlign='left';
-  const spacing=COLW*cam.z,fs=clamp(spacing*.3,10,44);
-  g.font=`${fs}px "IBM Plex Mono",monospace`;
+  /* under the covers every year has its slab of coloured paper, on one ink line */
+  g.textBaseline='middle';g.textAlign='center';
+  const spacing=COLW*cam.z,fs=clamp(spacing*.4,10,46),y0=sy(2),hh=fs*1.75;
+  g.font=`700 ${fs}px ${FIG}`;
   for(let y=Y0;y<=Y1;y++){
     const c=yearX[y];if(!c)continue;
-    const dk=lensMode()==='dock'&&dock.a,x=dk?dockMap(sx(c.x))[0]:sx(c.x),cw=dk?dockMap(sx(c.x+c.w))[0]-x:c.w*cam.z;
+    const dk=lensMode()==='dock'&&dock.a,x=dk?dockMap(sx(c.x))[0]:sx(c.x)-(11+GAP/2)*cam.z*0,cw=(dk?dockMap(sx(c.x+c.w))[0]-x:(c.w-(c.n?GAP:0))*cam.z);
     if(x>W+80||x+cw<-80)continue;
     if(mode==='talk'&&!finished&&curY!=null&&y>curY)continue;
-    const label=(spacing<34||c.n===0)?"'"+String(y).slice(2):String(y);
-    if(g.measureText(label).width>cw+18*cam.z&&y!==curY)continue;
-    g.fillStyle=y===curY||(dk&&hover&&hover.year===y)?COL.paper:COL.faint;
-    g.fillText(label,x,yA);
+    const on=y===curY||(dk&&hover&&hover.year===y),col=LOOK.yearInk(y),full=String(y),label=g.measureText(full).width>cw-4?"'"+full.slice(2):full;
+    g.fillStyle=col;g.fillRect(x,y0+3,cw,on?hh*1.35:hh);
+    if(g.measureText(label).width>cw&&!on)continue;
+    g.fillStyle=LOOK.inkOn(col);g.fillText(label,x+cw/2,y0+3+(on?hh*1.35:hh)/2+fs*.04);
   }
+  g.textAlign='left';
   const axisEnd=(mode==='talk'&&!finished&&curY!=null&&yearX[curY])?yearX[curY].x+yearX[curY].w:world.w;
-  g.fillStyle='#ffffff22';g.fillRect(sx(0),sy(4),axisEnd*cam.z,1);
+  g.fillStyle=K.ink;g.fillRect(sx(0),y0,axisEnd*cam.z,2);
 }
 /* ---------- the breathing light ----------
    While a preview plays, the dark ground takes the colours of that release's cover. The low end of the music
@@ -919,35 +944,30 @@ const VOID_NB=8,VOID_AMAX=2.5;
 const vlay={c:null,x:null,key:'',w:0,h:0,r:1};
 function voidCtx(){
   if(!vlay.c){vlay.c=document.createElement('canvas');vlay.x=vlay.c.getContext('2d')}
-  const r=DPR>1.5?1:.8,w=Math.round(W*r),h=Math.round(H*r);
+  const r=DPR,w=Math.round(W*r),h=Math.round(H*r);
   if(vlay.w!==w||vlay.h!==h){vlay.c.width=w;vlay.c.height=h;vlay.w=w;vlay.h=h;vlay.key=''}
   vlay.r=r;const c=vlay.x;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.setTransform(r,0,0,r,0,0);return c;
 }
 function voidPaint(al=1){if(al<.003)return;if(al<1){g.save();g.globalAlpha=al}g.drawImage(vlay.c,0,0,W,H);if(al<1)g.restore()}
 /* list: [{e,x,y,s,u?,a?}] on screen now. u (0..1) = the void letting go: the line slides off the cover into the point.
    a overrides the strength. vis: overall fade */
+/* Cut from paper: from the sun behind the years a wedge runs to every cover, one sheet for each year. */
 function voidRender(c,list,now,vis){
-  const vx=mesh.vx,vy=mesh.vy,R=Math.hypot(Math.max(vx,W-vx),Math.max(vy,H-vy));
-  const paths=new Array(VOID_NB).fill(null);
+  const vx=mesh.vx,vy=mesh.vy,by=new Map(),hot=[];
+  const wedge=(P,p,k)=>{const{x,y,s}=p,ax=x+(vx-x)*k,ay=y+(vy-y)*k,h=s/2;if(Math.abs(ax-x)<h&&Math.abs(ay-y)<h)return;
+    const m=Math.atan2(y-ay,x-ax);let lo=9,hi=-9,A,B;
+    for(const[cx,cy]of[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]]){let d=Math.atan2(cy-ay,cx-ax)-m;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(d<lo){lo=d;A=[cx,cy]}if(d>hi){hi=d;B=[cx,cy]}}
+    P.moveTo(ax,ay);P.lineTo(A[0],A[1]);P.lineTo(B[0],B[1]);P.closePath()};
+  let any=0;
   for(const p of list){
-    const {e,x,y,s}=p;
-    if(s<.5||x+s<-W*.5||x-s>W*1.5)continue;
-    let a=p.a!=null?p.a:voidStrength(e,now),n0=0;
-    if(p.u!=null){if(p.u>=1)continue;n0=voidEase(p.u);a*=1-p.u*p.u}
-    if(a<.02)continue;
-    a*=1+.9*(e._vh||0);
-    const bk=Math.min(VOID_NB-1,Math.floor(a/VOID_AMAX*VOID_NB)),P=paths[bk]||(paths[bk]=new Path2D());
-    const t0=Math.min(n0,.93);
-    for(const [cx,cy] of [[x-s/2,y-s/2],[x+s/2,y-s/2],[x+s/2,y+s/2],[x-s/2,y+s/2]]){
-      P.moveTo(cx+(vx-cx)*t0,cy+(vy-cy)*t0);P.lineTo(vx+(cx-vx)*.06,vy+(cy-vy)*.06);
-    }
+    const {e,x,s}=p;if(s<.5||x+s<-W*.5||x-s>W*1.5)continue;
+    const k=clamp(Math.min(1,p.a!=null?p.a:voidStrength(e,now))*(p.u!=null?1-voidEase(Math.min(1,p.u)):1)*vis,0,1);if(k<.02)continue;any=Math.max(any,k);
+    let o=by.get(e.year);if(!o)by.set(e.year,o={P:new Path2D(),d:0,y:e.year});o.d=Math.max(o.d,Math.abs(x-vx));wedge(o.P,p,k);
+    if(e._vh>.02)hot.push([p,k*e._vh]);
   }
-  c.lineWidth=1/Math.max(.8,vlay.r);
-  paths.forEach((P,bk)=>{if(!P)return;const al=Math.min(.6,.15*(bk+.5)/VOID_NB*VOID_AMAX*vis);
-    const gr=c.createRadialGradient(vx,vy,0,vx,vy,R);
-    gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.035,'rgba(255,255,255,0)');
-    gr.addColorStop(.16,`rgba(255,255,255,${al*.3})`);gr.addColorStop(.38,`rgba(255,255,255,${al*.8})`);gr.addColorStop(1,`rgba(255,255,255,${al})`);
-    c.strokeStyle=gr;c.stroke(P)});
+  [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P)});
+  c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}
+  if(any>.02){const r=clamp(H*.072,22,70)*Math.min(1,any);c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,vy+Math.sin(t)*q)}c.closePath();c.fill()}
 }
 /* for passing moments (flights, leaving): always drawn fresh */
 function drawVoid(list,now,vis){
@@ -1109,7 +1129,7 @@ function drawFx2(now,vis){
         for(let k=1;k<cols;k++){const X2=sx(yearX[y].x+k*COLW-GAP/2);c.moveTo(X2,base);c.lineTo(X2,top)}}
       c.stroke();
       /* the count of each year, noted above its stack */
-      const fs=clamp(COLW*cam.z*.26,9,22);c.font=`${fs}px "IBM Plex Mono",monospace`;c.textAlign='center';c.textBaseline='bottom';c.fillStyle=`rgba(255,255,255,${.28*vis})`;
+      const fs=clamp(COLW*cam.z*.26,9,22);c.font=`700 ${fs}px ${FIG}`;c.textAlign='center';c.textBaseline='bottom';c.fillStyle=`rgba(255,255,255,${.28*vis})`;
       for(let y=Y0;y<=Y1;y++){if(!yearX[y]||!yearX[y].n)continue;const yt=sy(fxYearTop(y))-6;if(yt<top+fs)continue;c.fillText(String(yearX[y].n),sx(fxYearX(y)),yt)}
       fxl.key=key||'live'}
     g.drawImage(fxl.c,0,0,W,H);
@@ -1235,7 +1255,7 @@ if(MESH){
    the welcome wall, so it is simply there when the wall opens. Until its picture has arrived nothing changes.
    While it shows, the canvas clears instead of painting its ground; once it has faded out the ground comes back and
    the picture stops drawing. */
-const bgf={off:/[?&]nobg\b/.test(location.search),on:false,clear:false,api:null,ready:false,loading:false,el:$('#bgfx')};
+const bgf={off:true,on:false,clear:false,api:null,ready:false,loading:false,el:$('#bgfx')};
 function bgfLoad(){
   if(bgf.off||bgf.loading)return;bgf.loading=true;
   const sc=document.createElement('script');sc.src='bgfx.js?v=2';
@@ -1298,7 +1318,7 @@ function drawScene(){
       /* the shadow belongs to the lift: a cover that does not grow casts none */
       const sh=lf*clamp((gr-1)/.6,0,1);
       if(sh>.01){const s=T*cam.z*gr,x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0)+(e._iy||0);
-        g.save();g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=34*sh;g.shadowOffsetY=14*sh;g.fillStyle=COL.ground;g.globalAlpha=sh;g.fillRect(x-s/2,y-s/2,s,s);g.restore()}}
+        g.fillStyle=K.ink;g.fillRect(x-s/2+7*sh,y-s/2+7*sh,s,s)}}
     drawTile(e,a,gr,e===sel||e===peek.e||(mode==='browse'&&e.id===audio.id));
   });
   drawHoverPlay();
@@ -1518,7 +1538,7 @@ function drawWall(now){
     if(f<=0&&morph.t0===null){wall.phase=null;document.body.classList.remove('wall')}
     return;
   }
-  g.save();g.globalAlpha=wall.fade;g.fillStyle=COL.ground;g.fillRect(0,0,W,H);g.restore();
+  g.save();g.globalAlpha=wall.fade;g.fillStyle=K.ink;g.fillRect(0,0,W,H);g.restore();
   let hot=null;
   for(const cl of wall.cells){
     const p=wallPos(cl);if(p.y<-c||p.y>H+c||cl.e===wall.hide)continue;
@@ -1527,22 +1547,18 @@ function drawWall(now){
     if(cl.at===null&&age>=(REDUCED?0:cl.d*1100)&&(cl.e.wimg||cl.e.img||!cl.e.cover))cl.at=now;
     const a=cl.at===null?0:REDUCED?1:clamp((now-cl.at)/1100,0,1),o=a*a*(3-2*a);
     if(cl.at!==null&&wall.mx>=0&&Math.abs(wall.mx-p.x)<c/2&&Math.abs(wall.my-p.y)<c/2)hot={cl,p};
-    drawTileAt(cl.e,p.x,p.y,p.s*lerp(.96,1,o),0,.62*o*wall.fade,false);
+    drawTileAt(cl.e,p.x,p.y,p.s*lerp(.96,1,o),0,o*wall.fade,false);
   }
-  /* darker where the name and the doors sit, open towards the edges */
-  const gr=g.createRadialGradient(W/2,H*.48,0,W/2,H*.48,Math.max(W,H)*.62);
-  gr.addColorStop(0,'rgba(11,13,18,.86)');gr.addColorStop(.55,'rgba(11,13,18,.62)');gr.addColorStop(1,'rgba(11,13,18,.18)');
-  g.save();g.globalAlpha=wall.fade;g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore();
   /* the cover under the pointer lights up and says what it is */
   if(hot&&(!wall.hot||hot.cl!==wall.hot.cl)){wall.hot=hot;wall.hotA=0}
   if(!hot&&wall.hot){wall.hotA-=dt*4;if(wall.hotA<=0)wall.hot=null}else if(wall.hot)wall.hotA=Math.min(1,wall.hotA+dt*6);
   if(wall.hot){
     const cl=wall.hot.cl,p=wallPos(cl),k=wall.hotA*wall.fade,s=p.s*(1+.12*k);
-    g.save();g.shadowColor='#000';g.shadowBlur=30*k;drawTileAt(cl.e,p.x,p.y,s,0,k,false);g.restore();
-    const fs=Math.max(10.5,Math.min(13,c*.13)),txt=`${cl.e.year} · ${cl.e.title}`;
-    g.save();g.globalAlpha=k;g.font=`${fs}px "IBM Plex Mono",monospace`;g.textBaseline='top';
-    const tw=g.measureText(txt).width,tx=clamp(p.x-tw/2,8,W-tw-8),ty=p.y+s/2+8>H-fs-14?p.y-s/2-fs-14:p.y+s/2+8;
-    g.fillStyle='#0b0d12d9';g.fillRect(tx-7,ty-5,tw+14,fs+10);g.fillStyle=COL.paper;g.fillText(txt,tx,ty);g.restore();
+    drawTileAt(cl.e,p.x,p.y,s,0,k,k>.5?'c':false);
+    const fs=14,txt=`${cl.e.year} · ${cl.e.title}`;
+    g.save();g.globalAlpha=k;g.font=`700 ${fs}px ${SANS}`;g.textBaseline='top';
+    const tw=g.measureText(txt).width,tx=clamp(p.x-tw/2,8,W-tw-8),ty=p.y+s/2+13>H-fs-14?p.y-s/2-fs-19:p.y+s/2+13;
+    g.fillStyle=K.ink;g.fillRect(tx-10,ty-7,tw+20,fs+13);g.fillStyle=K.amber;g.fillText(txt,tx,ty);g.restore();
   }
 }
 function wallHit(x,y){if(wall.phase!=='show')return null;const c=wall.cell;for(const cl of wall.cells){const p=wallPos(cl);if(Math.abs(x-p.x)<c/2&&Math.abs(y-p.y)<c/2)return cl.e}return null}
@@ -1655,11 +1671,12 @@ function playMark(e){const s=T*cam.z*(e._g||1),r=clamp(s*.13,12,20),pad=Math.max
 const onMark=(e,x,y)=>{const m=playMark(e);return Math.hypot(x-m.x,y-m.y)<=m.r+6};
 let markHot=false;
 function drawHoverPlay(){
-  const e=hover;if(!e||orient==='x'||sel||mode!=='browse'||view.name!=='line'||W<=700||TOUCH||!biteOf(e)||intro.t0!==null)return;
+  /* zoomed out, the whole cover is for bringing it up large */
+  const e=hover;if(!e||orient==='x'||zoomedOut()||sel||mode!=='browse'||view.name!=='line'||W<=700||TOUCH||!biteOf(e)||intro.t0!==null)return;
   const lf=lensMode()==='lift'?(e._lf||0):1;if(lf<.5)return;
   const m=playMark(e),on=audioPlaying(e.id);
-  g.save();g.globalAlpha=(lf-.5)*2;g.fillStyle=markHot?'#ece8dc':'#11141bd9';g.beginPath();g.arc(m.x,m.y,m.r,0,Math.PI*2);g.fill();
-  g.strokeStyle='#ece8dc66';g.lineWidth=1;g.stroke();g.fillStyle=markHot?'#11141b':'#ece8dc';const r=m.r*.42;
+  g.save();g.globalAlpha=(lf-.5)*2;g.fillStyle=markHot?K.amber:K.ink;g.beginPath();g.arc(m.x,m.y,m.r,0,Math.PI*2);g.fill();
+  g.fillStyle=markHot?K.ink:K.cream;const r=m.r*.42;
   if(on){g.fillRect(m.x-r*.8,m.y-r,r*.55,r*2);g.fillRect(m.x+r*.25,m.y-r,r*.55,r*2)}
   else{g.beginPath();g.moveTo(m.x-r*.6,m.y-r);g.lineTo(m.x+r*1.05,m.y);g.lineTo(m.x-r*.6,m.y+r);g.closePath();g.fill()}
   g.restore();
@@ -1689,7 +1706,7 @@ function abortCine(){if(cine.t0===null)return;cine.t0=null;cam.tx=cine.to.x;cam.
 function clampCam(){
   if(orient==='v'&&mode!=='talk'){
     const z=cam.tz,lo=(H/2-barH()-10)/z,hi=Math.max(lo,world.h-(H/2-116)/z)+(sel&&W<=700?H*.45/z:0);
-    cam.tx=world.w/2+(sel&&W>700?200/z:0);cam.ty=clamp(cam.ty,lo,hi);return;
+    cam.tx=Math.max(world.w/2,sel&&W>700?sel.wx+T-(W/2-panelWidth()-24)/z:0);cam.ty=clamp(cam.ty,lo,hi);return;
   }
   /* across: the wall can be pushed aside until only its last column is left, standing at the left edge of the
      screen, and the other way until only the first is left, at the right edge. An open release may be aimed past this. */
@@ -1852,8 +1869,9 @@ function flyTo(e){
   /* On a phone the cover sits in the gap between the header and the sheet. */
   const phone=W<=700,headH=phone?$('#bar').offsetHeight:0,gap=H*.42-headH;
   const targetPx=phone?Math.max(90,gap-16):Math.min(H*.5,380);
-  const z=Math.max(cam.tz>targetPx/T?cam.tz:targetPx/T,.2);
-  cam.tz=z;cam.tx=e.cx+(pw/2)/z;cam.ty=e.cy+(phone?(H/2-(headH+gap/2))/z:0);cam.tau=.28;dirty=true;
+  /* a release that filled the window makes room for its details */
+  const z=fullOn()?(phone?targetPx:Math.min(fullPx(),W-pw-48))/T:Math.max(cam.tz>targetPx/T?cam.tz:targetPx/T,.2);if(full)full.z=z;
+  cam.tz=z;cam.tx=e.cx+(pw/2)/z;cam.ty=e.cy+(phone?(H/2-(headH+gap/2))/z:full?-(barH()/2)/z:0);cam.tau=.28;dirty=true;
 }
 /* every release on the timeline has its own page at /r/<id>/ (built by .github/build_release_pages.mjs);
    the address bar follows the open release as ?r=<id>, so it can be copied or reloaded */
@@ -1986,38 +2004,39 @@ function hit(mx,my){
 }
 const pts=new Map();let drag=null,moved=0,pinch=0;
 let dragT=0;
-cv.addEventListener('pointerdown',ev=>{if(orient==='x'){hvTouch();hv.vr=0}flick.x=flick.y=0;dragT=performance.now();cv.setPointerCapture(ev.pointerId);if(view.name==='disc'&&mode==='browse'){discDown(ev);return}pts.set(ev.pointerId,[ev.clientX,ev.clientY]);drag={x:ev.clientX,y:ev.clientY};moved=0;zl=null;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}cv.classList.add('drag')});
+cv.addEventListener('pointerdown',ev=>{if(orient==='x'){hvTouch();hv.vr=0}flick.x=flick.y=0;dragT=performance.now();cv.setPointerCapture(ev.pointerId);if(view.name==='disc'&&mode==='browse'){discDown(ev);return}pts.set(ev.pointerId,[(ev.clientX-LOOK.x),ev.clientY]);drag={x:(ev.clientX-LOOK.x),y:ev.clientY};moved=0;zl=null;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}cv.classList.add('drag')});
 cv.addEventListener('pointermove',ev=>{
   if(mode==='talk')return;
   if(view.name==='disc'){discMove(ev);return}
-  if(pts.has(ev.pointerId))pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
+  if(pts.has(ev.pointerId))pts.set(ev.pointerId,[(ev.clientX-LOOK.x),ev.clientY]);
   if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pinch,true);pinch=d;moved=99;return}
-  if(drag&&pts.size===1&&orient==='x'&&view.name==='line'){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);drag={x:ev.clientX,y:ev.clientY};
+  if(drag&&pts.size===1&&orient==='x'&&view.name==='line'){const dx=(ev.clientX-LOOK.x)-drag.x,dy=ev.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);drag={x:(ev.clientX-LOOK.x),y:ev.clientY};
     const tn=performance.now(),ms=Math.max(8,tn-dragT);dragT=tn;hvTouch();hvDrag=true;hv.trot=null;
     hv.rot+=dx*.006;hv.vr=lerp(hv.vr,dx*.006/(ms/1000),.4);const G=hvGeom();hv.tc=hvClampC(hv.tc-dy/G.RISE*.8);hv.c=lerp(hv.c,hv.tc,.5);
     if(moved>6)$('#tip').style.display='none';dirty=true;return}
-  if(drag&&pts.size===1){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(hx&&moved>12)hurryHelix();drag={x:ev.clientX,y:ev.clientY};
+  if(drag&&pts.size===1){const dx=(ev.clientX-LOOK.x)-drag.x,dy=ev.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(hx&&moved>12)hurryHelix();drag={x:(ev.clientX-LOOK.x),y:ev.clientY};
     const tn=performance.now(),ms=Math.max(4,tn-dragT);dragT=tn;
     flick.x=lerp(flick.x,-dx/cam.tz/(ms/1000),.35);flick.y=lerp(flick.y,-dy/cam.tz/(ms/1000),.35);
     if(moved>6){lens.on=false;$('#tip').style.display='none'}
     cam.tx-=dx/cam.tz;cam.ty-=dy/cam.tz;clampCam();cam.x=cam.tx;cam.y=cam.ty;dirty=true;return}
-  if(ev.pointerType==='mouse'){if(Math.hypot(ev.clientX-lift.ax,ev.clientY-lift.ay)>4){lift.fast=performance.now();lift.ax=ev.clientX;lift.ay=ev.clientY}lens.x=ev.clientX;lens.y=ev.clientY;lens.on=true}
-  const h=hit(ev.clientX,ev.clientY);
+  if(ev.pointerType==='mouse'){if(Math.hypot((ev.clientX-LOOK.x)-lift.ax,ev.clientY-lift.ay)>4){lift.fast=performance.now();lift.ax=(ev.clientX-LOOK.x);lift.ay=ev.clientY}lens.x=(ev.clientX-LOOK.x);lens.y=ev.clientY;lens.on=true}
+  const h=hit((ev.clientX-LOOK.x),ev.clientY);
   if(h!==hover){hover=h;dirty=true;cv.classList.toggle('over',!!h);if(h&&ev.pointerType==='mouse')preload(h)}
-  const hot=!!h&&ev.pointerType==='mouse'&&!TOUCH&&W>700&&!sel&&orient!=='x'&&!!biteOf(h)&&onMark(h,ev.clientX,ev.clientY);if(hot!==markHot){markHot=hot;dirty=true}
+  const hot=!!h&&ev.pointerType==='mouse'&&!TOUCH&&W>700&&!sel&&orient!=='x'&&!zoomedOut()&&!!biteOf(h)&&onMark(h,(ev.clientX-LOOK.x),ev.clientY);if(hot!==markHot){markHot=hot;dirty=true}
   const tip=$('#tip');
-  if(h&&!sel&&h!==peek.e&&ev.pointerType==='mouse')showTip(h,ev.clientX,ev.clientY);else if(ev.pointerType==='mouse')tip.style.display='none';
+  if(h&&!sel&&h!==peek.e&&ev.pointerType==='mouse')showTip(h,(ev.clientX-LOOK.x),ev.clientY);else if(ev.pointerType==='mouse')tip.style.display='none';
 });
 /* On the timelines the first click or tap on a release plays it and nothing else; the next one on the same release opens its details.
    This waits for the click itself, which every browser accepts as permission to play. */
 let tapped=null,armed=null,camBefore=null,tipTimer=0;
 const TOUCH=matchMedia('(hover: none)').matches;
-const tipHtml=h=>`<em>${esc(h.title)}</em><br><b>${esc(h.artist)}</b><span>${h.year}</span>${!TOUCH&&W>700?`<small>Click for details${biteOf(h)?' · ▶ to listen':''}</small>`:''}`;
+const tipHtml=h=>`<em>${esc(h.title)}</em><br><b>${esc(h.artist)}</b><span>${h.year}</span>${!TOUCH&&W>700?`<small>${zoomedOut()?'Click to see it large':'Click for details'}${biteOf(h)&&!zoomedOut()?' · ▶ to listen':''}</small>`:''}`;
 function showTip(h,x,y){const tip=$('#tip');tip.style.display='block';if(tip.dataset.id!==h.id){tip.innerHTML=tipHtml(h);tip.dataset.id=h.id}if(lensMode()){placeTip();return}tip.style.left=clamp(x+14,8,Math.max(8,W-330))+'px';tip.style.top=Math.min(H-90,y+14)+'px'}
 function closeInfo(){
   if(!sel)return;
   if(audio.id!==sel.id)armed=null;
-  select(null);
+  const was=sel,big=fullOn();select(null);
+  if(big){camBefore=null;zoomFull(was);return}
   if(view.name==='line'&&camBefore){cam.tx=camBefore.x;cam.ty=camBefore.y;cam.tz=camBefore.z;cam.tau=.28;clampCam();dirty=true}else fitAll();
   camBefore=null;
 }
@@ -2045,17 +2064,19 @@ cv.addEventListener('click',ev=>{
   if(hx){if(moved<6)pauseHelix();tapped=null;return}
   if(view.name==='disc'&&mode==='browse'){discClick(ev);return}
   if(!tapped||view.name!=='line'||mode!=='browse')return;
-  const h=tapped.e;tapped=null;clearTimeout(tipTimer);
+  /* covers a few pixels wide on a phone: a tap takes the nearest one */
+  const h=tapped.e||(TOUCH&&!sel&&zoomedOut()?items.filter(matches).map(e=>({e,d:Math.hypot(ev.clientX-LOOK.x-sx(e.cx),ev.clientY-sy(e.cy))})).filter(o=>o.d<22).sort((a,b)=>a.d-b.d).map(o=>o.e)[0]:null)||null;tapped=null;clearTimeout(tipTimer);
   const follow=()=>{if(soundOn&&anyPlaying()&&biteOf(h)&&audio.id!==h.id&&audio.wantId!==h.id){player.e=h;playBite(h,.25,.6)}};
-  if(!h){if(sel)closeInfo();else hidePeek();$('#tip').style.display='none';return}
-  if(orient!=='x'&&W>700&&!TOUCH&&!sel&&biteOf(h)&&onMark(h,ev.clientX,ev.clientY)){showPeek(h);playerToggle(h);setTimeout(syncPeek,40);dirty=true;return}
+  if(!h){if(sel)closeInfo();else if(fullOn())zoomOut();else hidePeek();$('#tip').style.display='none';return}
+  if(orient!=='x'&&W>700&&!TOUCH&&!sel&&!zoomedOut()&&biteOf(h)&&onMark(h,(ev.clientX-LOOK.x),ev.clientY)){showPeek(h);playerToggle(h);setTimeout(syncPeek,40);dirty=true;return}
+  if(!sel&&(zoomedOut()||fullOn()&&full.e!==h)){follow();armed=h;zoomFull(h);return}
   if(orient!=='x'&&W>700&&!TOUCH&&!sel){hidePeek();camBefore=camBefore||{x:cam.tx,y:cam.ty,z:cam.tz};armed=h;select(h);return}
   if(sel&&sel!==h){follow();armed=h;select(h);return}
   if(sel===h)return;
   if(peek.e===h){camBefore=camBefore||{x:cam.tx,y:cam.ty,z:cam.tz};select(h);return}
   follow();armed=h;showPeek(h);
 });
-cv.addEventListener('pointerup',ev=>{hvDrag=false;pts.delete(ev.pointerId);pinch=0;cv.classList.remove('drag');if(mode==='talk'){if(finished)leaveTalk(hit(ev.clientX,ev.clientY));return}if(view.name==='disc'){discUp(ev);return}if(moved<6&&pts.size===0){flick.x=flick.y=0;tapped={e:hit(ev.clientX,ev.clientY)}}
+cv.addEventListener('pointerup',ev=>{hvDrag=false;pts.delete(ev.pointerId);pinch=0;cv.classList.remove('drag');if(mode==='talk'){if(finished)leaveTalk(hit((ev.clientX-LOOK.x),ev.clientY));return}if(view.name==='disc'){discUp(ev);return}if(moved<6&&pts.size===0){flick.x=flick.y=0;tapped={e:hit((ev.clientX-LOOK.x),ev.clientY)}}
   if(performance.now()-dragT>90){flick.x=flick.y=0}
   drag=null});
 cv.addEventListener('pointerleave',ev=>{if(hover){hover=null;dirty=true}lens.on=false;dirty=true;$('#tip').style.display='none'});
@@ -2068,7 +2089,7 @@ function zoomAt(mx,my,f,keep){if(orient==='x'){hvTouch();hv.tzoom=clamp(hv.tzoom
 let gs=1;['gesturestart','gesturechange','gestureend'].forEach(t=>cv.addEventListener(t,ev=>{
   ev.preventDefault();if(pts.size||mode==='talk'||view.name!=='line')return;
   if(t==='gesturestart'){abortCine();hurryHelix();gs=1;return}
-  if(t==='gesturechange'&&ev.scale>0){zoomAt(ev.clientX,ev.clientY,ev.scale/gs);gs=ev.scale}
+  if(t==='gesturechange'&&ev.scale>0){zoomAt((ev.clientX-LOOK.x),ev.clientY,ev.scale/gs);gs=ev.scale}
 }));
 ['pointerdown','wheel'].forEach(t=>cv.addEventListener(t,abortCine,{capture:true,passive:true}));
 cv.addEventListener('wheel',hurryHelix,{capture:true,passive:true});
@@ -2080,7 +2101,7 @@ cv.addEventListener('wheel',ev=>{
   if(orient==='x'){hvTouch();if(ev.ctrlKey||ev.metaKey){hv.tzoom=clamp(hv.tzoom*Math.exp(-ev.deltaY*.004),.45,3.2)}else{const G=hvGeom();hv.tc=hvClampC(hv.tc+ev.deltaY/G.RISE*.5);hv.rot-=ev.deltaX*.004;hv.trot=null}dirty=true;return}
   if(orient==='v'){cam.ty+=ev.deltaY/cam.tz;clampCam();cam.tau=.08;dirty=true;return}
   if(!ev.ctrlKey&&Math.abs(ev.deltaX)>Math.abs(ev.deltaY)*1.2){cam.tx+=ev.deltaX/cam.tz;clampCam();cam.tau=.08;dirty=true;return}
-  zoomAt(ev.clientX,ev.clientY,Math.exp(-ev.deltaY*(ev.ctrlKey?.012:.0022)));
+  zoomAt((ev.clientX-LOOK.x),ev.clientY,Math.exp(-ev.deltaY*(ev.ctrlKey?.012:.0022)));
 },{passive:false});
 
 /* year strip */
@@ -2123,7 +2144,7 @@ function wakeSound(ev){
   if(view.name==='disc'&&!sel&&mode==='browse'&&items[disc.cur]){
     /* A first press on a release: its own click will start it, so do not start another one for a split second. */
     const p=ev.changedTouches?ev.changedTouches[0]:ev;
-    if(t===cv&&p&&discHit(p.clientX,p.clientY)){soundLive=true;syncPlay2();unbindWake();return}
+    if(t===cv&&p&&discHit((p.clientX-LOOK.x),p.clientY)){soundLive=true;syncPlay2();unbindWake();return}
     soundLive=true;syncPlay2();unbindWake()}   /* the record waits for its play button */
   else{soundLive=true;syncPlay2();unbindWake()}
 }
@@ -2353,15 +2374,15 @@ addEventListener('keydown',ev=>{
   }
   if(view.name==='disc'&&(ev.key==='ArrowRight'||ev.key==='ArrowLeft')){ev.preventDefault();discStep(ev.key==='ArrowRight'?1:-1);return}
   if(view.name==='disc'&&ev.key===' '&&!sel){ev.preventDefault();if(ev.target.id!=='discPlay')discToggle();return}
-  if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();const list=items.filter(matches);if(!list.length)return;const from=sel||peek.e||hover;let i=from?list.indexOf(from):-1;i=ev.key==='ArrowRight'?i+1:(i<0?list.length-1:i-1);select(list[clamp(i,0,list.length-1)])}
+  if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();const list=items.filter(matches);if(!list.length)return;const from=sel||peek.e||hover;let i=from?list.indexOf(from):-1;i=ev.key==='ArrowRight'?i+1:(i<0?list.length-1:i-1);const to=list[clamp(i,0,list.length-1)];if(!sel&&fullOn())zoomFull(to);else select(to)}
   /* up and down move to the nearest release above or below, as the eye sees it: up a stack, or to the row above */
   else if((ev.key==='ArrowUp'||ev.key==='ArrowDown')&&view.name==='line'&&orient!=='x'){ev.preventDefault();const list=items.filter(matches);if(!list.length)return;
     const from=sel||peek.e||hover;if(!from){select(list[0]);return}const d=ev.key==='ArrowUp'?-1:1;let best=null,bs=1e18;
     for(const e of list){const dy=(e.cy-from.cy)*d,dx=Math.abs(e.cx-from.cx);if(dy<=T*.3||e===from||(orient==='h'&&dx>T*.5))continue;   /* across: stay in the stack */const sc=dy+dx*2.2;if(sc<bs){bs=sc;best=e}}
-    if(best)select(best)}
+    if(best){if(!sel&&fullOn())zoomFull(best);else select(best)}}
   else if((ev.key==='Home'||ev.key==='End')&&view.name==='line'){ev.preventDefault();const list=items.filter(matches);if(list.length)select(ev.key==='Home'?list[0]:list[list.length-1])}
   else if(ev.key==='Enter'&&!sel&&peek.e&&view.name==='line'){ev.preventDefault();camBefore=camBefore||{x:cam.tx,y:cam.ty,z:cam.tz};select(peek.e)}
-  else if(ev.key==='Escape'){if(sel)closeInfo();else fitAll()}
+  else if(ev.key==='Escape'){if(sel)closeInfo();else if(view.name==='line')zoomOut();else fitAll()}
   else if(ev.key===' '&&sel){ev.preventDefault();$('#play').click()}
   else if(ev.key==='t'&&TALK)openSetup();
 });
@@ -2422,10 +2443,10 @@ function discToggle(){
 function discClick(ev){
   const tap=disc.tap;disc.tap=null;if(!tap)return;
   const now=performance.now(),l=disc.lastClick;
-  if(l&&now-l.t<400&&Math.hypot(ev.clientX-l.x,ev.clientY-l.y)<14){disc.lastClick=null;select(l.e);return}   /* the release has moved by now, so go by where the first click was */
+  if(l&&now-l.t<400&&Math.hypot((ev.clientX-LOOK.x)-l.x,ev.clientY-l.y)<14){disc.lastClick=null;select(l.e);return}   /* the release has moved by now, so go by where the first click was */
   /* on a phone the cover under the needle is the big one: tapping it plays it if the record waits, and opens its details if it is already playing */
   if(tap.e&&tap.band&&tap.e===items[disc.cur]&&(discLive()||!audible(tap.e))){disc.lastClick=null;select(tap.e);return}
-  if(tap.e){disc.lastClick={e:tap.e,t:now,x:ev.clientX,y:ev.clientY};discChoose(tap.e);return}
+  if(tap.e){disc.lastClick={e:tap.e,t:now,x:(ev.clientX-LOOK.x),y:ev.clientY};discChoose(tap.e);return}
   disc.lastClick=null;
   if(tap.label)select(items[disc.cur]);else if(sel)select(null);
 }
@@ -2456,7 +2477,7 @@ function discMetrics(dt){
   PH.on=phoneDisc();
   if(PH.on){
     /* the close-up fills the screen; the name of what is under the needle sits at the foot, with the play button */
-    const head=$('#bar').offsetHeight,nowH=W<=700?96:104,pw=sel&&W>700?400:0;
+    const head=$('#bar').offsetHeight,nowH=W<=700?116:112,pw=sel&&W>700?400:0;
     PH.w=W-pw;PH.top=head;PH.h=Math.max(200,H-head-nowH);PH.nx=PH.w/2;
     PH.tp=W<=700?clamp(W*.18,58,84):clamp(Math.min(PH.w,H)*.15,84,130);PH.Rb=PH.tp/disc.tile;
     /* the needle rides lower near the rim and higher near the label, so the record always fills the screen */
@@ -2467,11 +2488,11 @@ function discMetrics(dt){
     return;
   }
   const head=$('#bar').offsetHeight,capH=W<=700?78:92,pw=sel&&W>700?400:0;
-  const D=Math.max(180,Math.min(W-pw-24,H-head-capH-12));
+  const D=Math.max(180,Math.min(W-pw-24,H-head-capH-(W<=700?22:44)));
   disc.R=D/2;
   const tx=(W-pw)/2;
   disc.cxLive=disc.cxLive==null||!dt?tx:disc.cxLive+(tx-disc.cxLive)*(1-Math.exp(-dt/.16));
-  disc.cx=disc.cxLive;disc.cy=head+Math.max(0,H-head-D-capH-12)*.3+D/2+2;
+  disc.cx=disc.cxLive;disc.cy=head+Math.max(0,H-head-D-capH-12)*.3+D/2+(W<=700?6:12);
   const pb=$('#discPlay');pb.style.left=disc.cx+'px';pb.style.top=disc.cy+'px';pb.hidden=view.mix<1;
   const n=$('#now');n.style.width=Math.min(D,560)+'px';n.style.left=(disc.cx-Math.min(D,560)/2)+'px';n.style.top=(disc.cy+disc.R+5)+'px';
 }
@@ -2527,10 +2548,9 @@ function vinylCanvas(){
   const px=Math.ceil(disc.R*2*DPR);
   if(disc.vinyl&&disc.vinylR===px)return disc.vinyl;
   const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d'),r=px/2;
-  x.fillStyle='#090a0e';x.beginPath();x.arc(r,r,r,0,7);x.fill();
-  x.lineWidth=Math.max(.5,DPR*.5);
-  for(let i=0,n=46;i<n;i++){x.strokeStyle=i%6?'rgba(255,255,255,.028)':'rgba(255,255,255,.05)';x.beginPath();x.arc(r,r,r*(RIN+(1-RIN)*i/n),0,7);x.stroke()}
-  x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=DPR;x.beginPath();x.arc(r,r,r-DPR,0,7);x.stroke();
+  x.fillStyle=K.ink;x.beginPath();x.arc(r,r,r,0,7);x.fill();
+  x.lineWidth=DPR;
+  for(let i=0,n=30;i<n;i++){x.strokeStyle=i%6?'#262625':'#33332f';x.beginPath();x.arc(r,r,r*(RIN+(1-RIN)*i/n),0,7);x.stroke()}
   disc.vinyl=c;disc.vinylR=px;return c;
 }
 function drawLabel(e,alpha,rl){
@@ -2539,7 +2559,7 @@ function drawLabel(e,alpha,rl){
   else if(!e.cover)drawMissing(disc.cx-rl,disc.cy-rl,rl*2,e,true);
   else{
     g.fillStyle=COL.plate2;g.fillRect(disc.cx-rl,disc.cy-rl,rl*2,rl*2);
-    const fs=Math.max(11,rl*.2);g.fillStyle=COL.paper;g.font=`italic 400 ${fs}px Newsreader,Georgia,serif`;g.textAlign='center';g.textBaseline='top';
+    const fs=Math.max(11,rl*.2);g.fillStyle=COL.paper;g.font=`700 ${fs}px ${SANS}`;g.textAlign='center';g.textBaseline='top';
     const L=wrap(g,e.title,rl*1.45,4);L.forEach((l,i)=>g.fillText(l,disc.cx,disc.cy-(L.length*fs*1.12)/2+i*fs*1.12));g.textAlign='left';
   }
   g.globalAlpha=1;
@@ -2566,16 +2586,11 @@ function drawBand(alpha){
   const X=bandX(),top=PH.top,h=PH.h,Rb=PH.Rb,cur=items[disc.cur];
   g.save();g.globalAlpha=alpha;g.beginPath();g.rect(0,top,PH.w,h);g.clip();
   /* the vinyl, its grooves and the rim or the label when the needle is near either */
-  g.fillStyle='#090a0e';g.beginPath();g.arc(X.cx,X.cy,Rb,0,7);g.fill();
+  g.fillStyle=K.ink;g.beginPath();g.arc(X.cx,X.cy,Rb,0,7);g.fill();
   const rmin=Math.max(RIN*Rb,top-X.cy),rmax=Math.min(Rb,Math.hypot(PH.w/2+10,top+h-X.cy));
   g.lineWidth=1;
-  for(let r=rmax,i=0;r>rmin;r-=4.5,i++){const a=Math.asin(Math.min(1,(PH.w/2+20)/r));g.strokeStyle=i%7?'rgba(255,255,255,.03)':'rgba(255,255,255,.055)';g.beginPath();g.arc(X.cx,X.cy,r,Math.PI/2-a,Math.PI/2+a);g.stroke()}
-  if(g.createConicGradient){
-    const gr=g.createConicGradient(Math.PI/2-.55,X.cx,X.cy),hl='rgba(255,255,255,.06)',o='rgba(255,255,255,0)';
-    [[0,o],[.06,hl],[.11,o],[1,o]].forEach(q=>gr.addColorStop(q[0],q[1]));g.fillStyle=gr;g.beginPath();g.arc(X.cx,X.cy,Rb,0,7);g.fill();
-  }
-  g.strokeStyle='rgba(255,255,255,.16)';g.beginPath();g.arc(X.cx,X.cy,Rb-1,0,7);g.stroke();
-  if(RIN*Rb>top-X.cy){g.fillStyle=COL.plate;g.beginPath();g.arc(X.cx,X.cy,RIN*Rb*.9,0,7);g.fill()}
+  for(let r=rmax,i=0;r>rmin;r-=9,i++){const a=Math.asin(Math.min(1,(PH.w/2+20)/r));g.strokeStyle=i%6?'#262625':'#33332f';g.beginPath();g.arc(X.cx,X.cy,r,Math.PI/2-a,Math.PI/2+a);g.stroke()}
+  if(RIN*Rb>top-X.cy){g.fillStyle=K.red;g.beginPath();g.arc(X.cx,X.cy,RIN*Rb*.9,0,7);g.fill()}
   /* the covers in the grooves near the needle: this turn of the spiral and the ones either side */
   const pad=PH.tp;
   for(const e of items){
@@ -2585,23 +2600,19 @@ function drawBand(alpha){
     drawTileAt(e,p.x,p.y,p.s*.93,p.rot,(matches(e)?1:.12)*(ring<.5?1:.55),false);
   }
   /* each year is written in its gap in the groove */
-  g.font=`500 ${Math.round(PH.tp*.17)}px "IBM Plex Mono",monospace`;g.textAlign='center';g.textBaseline='middle';
-  disc.years.forEach(y=>{const p=bandPos(null,X,y.a,y.r);if(p.y<top-30||p.y>top+h+30||p.x<-40||p.x>PH.w+40)return;g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=y.year===cur.year?COL.paper:COL.dim;g.fillText(String(y.year),0,0);g.restore()});
+  g.font=`700 ${Math.round(PH.tp*.17)}px ${FIG}`;g.textAlign='center';g.textBaseline='middle';
+  disc.years.forEach(y=>{const p=bandPos(null,X,y.a,y.r);if(p.y<top-30||p.y>top+h+30||p.x<-40||p.x>PH.w+40)return;g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=y.year===cur.year?K.amber:K.nickel;g.fillText(String(y.year),0,0);g.restore()});
   g.textAlign='left';
-  /* soft edges, so the close-up reads as a window onto a bigger record */
-  const fade=(x0,y0,x1,y1)=>{const lg=g.createLinearGradient(x0,y0,x1,y1);lg.addColorStop(0,COL.ground);lg.addColorStop(1,'rgba(0,0,0,0)');return lg};
-  g.globalAlpha=alpha;g.fillStyle=fade(0,0,44,0);g.fillRect(0,top,44,h);g.fillStyle=fade(PH.w,0,PH.w-44,0);g.fillRect(PH.w-44,top,44,h);
-  g.fillStyle=fade(0,top+h,0,top+h-26);g.fillRect(0,top+h-26,PH.w,26);g.fillStyle=fade(0,top,0,top+18);g.fillRect(0,top,PH.w,18);
   /* the release under the needle lifts out of the groove, and the stylus rests on it */
   const pc=bandPos(cur,X),S=pc.s*1.42;
-  g.globalAlpha=alpha;g.save();g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=22;g.shadowOffsetY=8;g.fillStyle=COL.ground;g.fillRect(pc.x-S/2+2,pc.y-S/2+2,S-4,S-4);g.restore();
+  g.globalAlpha=alpha;
   drawTileAt(cur,pc.x,pc.y,S,0,alpha,true);
   const tipX=pc.x,tipY=pc.y-S/2-3,pivX=PH.w-22,pivY=top+16;
-  g.globalAlpha=alpha;g.strokeStyle=COL.paper;g.lineCap='round';g.lineWidth=2;
+  g.globalAlpha=alpha;g.strokeStyle=K.cream;g.lineCap='butt';g.lineWidth=4;
   g.beginPath();g.moveTo(pivX,pivY);g.lineTo(tipX+30,tipY-22);g.stroke();
-  g.lineWidth=7;g.beginPath();g.moveTo(tipX+30,tipY-22);g.lineTo(tipX+6,tipY-4);g.stroke();
-  g.lineWidth=1.5;g.beginPath();g.moveTo(tipX+6,tipY-4);g.lineTo(tipX,tipY);g.stroke();
-  g.fillStyle=COL.paper;g.beginPath();g.arc(pivX,pivY,6,0,7);g.fill();g.fillStyle=COL.ground;g.beginPath();g.arc(pivX,pivY,2,0,7);g.fill();
+  g.strokeStyle=K.red;g.lineWidth=10;g.beginPath();g.moveTo(tipX+30,tipY-22);g.lineTo(tipX+6,tipY-4);g.stroke();
+  g.strokeStyle=K.cream;g.lineWidth=2;g.beginPath();g.moveTo(tipX+6,tipY-4);g.lineTo(tipX,tipY);g.stroke();
+  g.fillStyle=K.red;g.beginPath();g.arc(pivX,pivY,8,0,7);g.fill();g.fillStyle=K.cream;g.beginPath();g.arc(pivX,pivY,2,0,7);g.fill();
   g.lineCap='butt';g.restore();g.globalAlpha=1;
 }
 function drawDisc(m){
@@ -2610,18 +2621,15 @@ function drawDisc(m){
   if(PH.on){
     const solid=sstep(.45,1,m);
     if(m<1){drawAxis(null);g.globalAlpha=1-solid;g.fillStyle=COL.ground;g.fillRect(0,0,W,H);g.globalAlpha=1}
+    g.globalAlpha=solid;g.fillStyle=K.amber;g.fillRect(0,0,W,H);g.globalAlpha=1;
     drawBand(solid);return;
   }
   const phi=discPhi(),R=disc.R,cur=items[disc.cur],em=m<.5?4*m*m*m:1-Math.pow(-2*m+2,3)/2,solid=sstep(.45,1,m);
   if(m<1){drawAxis(null);g.globalAlpha=1-solid;g.fillStyle=COL.ground;g.fillRect(0,0,W,H);g.globalAlpha=1}
+    g.globalAlpha=solid;g.fillStyle=K.amber;g.fillRect(0,0,W,H);g.globalAlpha=1;
   /* the vinyl, with a highlight that stays still while the record turns */
   g.globalAlpha=solid;
   g.drawImage(vinylCanvas(),disc.cx-R,disc.cy-R,R*2,R*2);
-  if(g.createConicGradient){
-    const gr=g.createConicGradient(-.5,disc.cx,disc.cy),h='rgba(255,255,255,.075)',o='rgba(255,255,255,0)';
-    [[0,o],[.08,h],[.17,o],[.5,o],[.58,h],[.67,o],[1,o]].forEach(p=>gr.addColorStop(p[0],p[1]));
-    g.fillStyle=gr;g.beginPath();g.arc(disc.cx,disc.cy,R,0,7);g.fill();
-  }
   g.globalAlpha=1;
   const tile=disc.tile*R,N=items.length;
   /* the void lets go of the covers as they leave for the groove, and takes them back on the way home */
@@ -2637,27 +2645,28 @@ function drawDisc(m){
   });
   /* year marks in the gaps between tracks */
   if(tile>30&&m>.7){
-    g.globalAlpha=sstep(.7,1,m);g.font=`${Math.max(9.5,tile*.22)}px "IBM Plex Mono",monospace`;g.textAlign='center';g.textBaseline='middle';
-    disc.years.forEach(y=>{const th=phi-y.a,r=y.r*R;g.save();g.translate(disc.cx+r*Math.cos(th),disc.cy+r*Math.sin(th));g.rotate(th+Math.PI/2);g.fillStyle=y.year===cur.year?COL.paper:COL.dim;g.fillText(String(y.year),0,0);g.restore()});
+    g.globalAlpha=sstep(.7,1,m);g.font=`700 ${Math.max(9.5,tile*.22)}px ${FIG}`;g.textAlign='center';g.textBaseline='middle';
+    disc.years.forEach(y=>{const th=phi-y.a,r=y.r*R;g.save();g.translate(disc.cx+r*Math.cos(th),disc.cy+r*Math.sin(th));g.rotate(th+Math.PI/2);g.fillStyle=y.year===cur.year?K.amber:K.nickel;g.fillText(String(y.year),0,0);g.restore()});
     g.textAlign='left';g.globalAlpha=1;
   }
   if(m<1)return;
   /* the label shows whatever is under the needle */
   const rl=R*RIN*.86;
   g.save();g.beginPath();g.arc(disc.cx,disc.cy,rl,0,7);g.clip();
-  g.fillStyle=COL.plate;g.fillRect(disc.cx-rl,disc.cy-rl,rl*2,rl*2);
+  g.fillStyle=K.red;g.fillRect(disc.cx-rl,disc.cy-rl,rl*2,rl*2);
   if(disc.prev>=0&&items[disc.prev]&&disc.labelT<1)drawLabel(items[disc.prev],1,rl);
   drawLabel(cur,disc.labelT,rl);
   g.restore();
-  g.fillStyle='#090a0e';g.beginPath();g.arc(disc.cx,disc.cy,Math.max(2.5,R*.012),0,7);g.fill();
+  g.fillStyle=K.ink;g.beginPath();g.arc(disc.cx,disc.cy,Math.max(2.5,R*.012),0,7);g.fill();
   /* the release under the needle lifts out of the groove; so does one under the cursor */
   const pc=discPos(cur,phi);drawTileAt(cur,pc.x,pc.y,Math.max(pc.s*1.5,W<=700?34:48),pc.rot,1,true);
   if(hover&&hover!==cur){const ph=discPos(hover,phi);drawTileAt(hover,ph.x,ph.y,Math.max(ph.s*2,ph.s+30),ph.rot,1,false)}
   /* tonearm */
   const ra=discR(disc.s),al=discAlpha(ra),nx=disc.cx+ra*R*Math.cos(al),ny=disc.cy+ra*R*Math.sin(al),px=disc.cx+PIVOT*R*Math.cos(BETA),py=disc.cy+PIVOT*R*Math.sin(BETA);
-  g.strokeStyle=COL.paper;g.lineCap='round';g.lineWidth=Math.max(1.5,R*.008);g.beginPath();g.moveTo(px,py);g.lineTo(nx,ny);g.stroke();
-  const ang=Math.atan2(ny-py,nx-px);g.lineWidth=Math.max(4,R*.026);g.beginPath();g.moveTo(nx-Math.cos(ang)*R*.07,ny-Math.sin(ang)*R*.07);g.lineTo(nx,ny);g.stroke();
-  g.fillStyle=COL.paper;g.beginPath();g.arc(px,py,Math.max(4,R*.026),0,7);g.fill();g.fillStyle=COL.ground;g.beginPath();g.arc(px,py,Math.max(1.5,R*.009),0,7);g.fill();
+  const ang=Math.atan2(ny-py,nx-px),ln=(c,w,x0,y0,x1,y1)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
+  g.lineCap='butt';ln(K.ink,Math.max(7,R*.03),px,py,nx-Math.cos(ang)*R*.05,ny-Math.sin(ang)*R*.05);ln(K.cream,Math.max(4,R*.016),px,py,nx-Math.cos(ang)*R*.05,ny-Math.sin(ang)*R*.05);
+  ln(K.red,Math.max(9,R*.05),nx-Math.cos(ang)*R*.1,ny-Math.sin(ang)*R*.1,nx,ny);
+  const pd=(c,r)=>{g.fillStyle=c;g.beginPath();g.arc(px,py,r,0,7);g.fill()};pd(K.ink,Math.max(12,R*.068));pd(K.cream,Math.max(7,R*.04));pd(K.red,Math.max(3,R*.016));
   g.lineCap='butt';
 }
 function discHit(mx,my){
@@ -2673,14 +2682,14 @@ function armNear(mx,my){
 }
 function discDown(ev){
   discTouch();disc.vel=0;disc.target=null;disc.wheelAt=0;disc.dist=0;disc.downCur=disc.cur;
-  const dx=ev.clientX-disc.cx,dy=ev.clientY-disc.cy;
-  disc.band=disc.lastBand=PH.on;disc.lastX=ev.clientX;disc.lastY=ev.clientY;
-  disc.arm=!disc.band&&armNear(ev.clientX,ev.clientY);
+  const dx=(ev.clientX-LOOK.x)-disc.cx,dy=ev.clientY-disc.cy;
+  disc.band=disc.lastBand=PH.on;disc.lastX=(ev.clientX-LOOK.x);disc.lastY=ev.clientY;
+  disc.arm=!disc.band&&armNear((ev.clientX-LOOK.x),ev.clientY);
   disc.drag=true;disc.lastA=Math.atan2(dy,dx);disc.lastT=performance.now();cv.classList.add('drag');
   $('#tip').style.display='none';clearTimeout(soundTimer);
 }
 function discMove(ev){
-  const dx=ev.clientX-disc.cx,dy=ev.clientY-disc.cy,r=Math.hypot(dx,dy);
+  const dx=(ev.clientX-LOOK.x)-disc.cx,dy=ev.clientY-disc.cy,r=Math.hypot(dx,dy);
   if(disc.drag){
     discTouch();
     const first=disc.stops[0],lastS=disc.stops[disc.stops.length-1];
@@ -2688,7 +2697,7 @@ function discMove(ev){
       disc.s=clamp((disc.R0-r/disc.R)/disc.pitch,first,lastS);disc.dist+=2;return;
     }
     if(disc.band){   /* the close-up turns with the finger, sideways: the groove moves exactly as far as the finger */
-      const dxp=ev.clientX-disc.lastX,dyp=ev.clientY-disc.lastY;disc.lastX=ev.clientX;disc.lastY=ev.clientY;
+      const dxp=(ev.clientX-LOOK.x)-disc.lastX,dyp=ev.clientY-disc.lastY;disc.lastX=(ev.clientX-LOOK.x);disc.lastY=ev.clientY;
       const d=Math.abs(dxp)>=Math.abs(dyp)?dxp:dyp;disc.dist+=Math.abs(d);
       const da=-d/(discR(disc.s)*PH.Rb),tn=performance.now(),ms=Math.max(4,tn-disc.lastT);disc.lastT=tn;
       disc.s=clamp(disc.s+da,first,lastS);disc.vel=lerp(disc.vel,da/(ms/1000),.35);return;
@@ -2701,19 +2710,19 @@ function discMove(ev){
     disc.vel=lerp(disc.vel,da/(ms/1000),.35);
     return;
   }
-  if(PH.on){const h=bandHit(ev.clientX,ev.clientY);cv.classList.toggle('over',!!h);return}
-  const h=discHit(ev.clientX,ev.clientY),overLabel=r<disc.R*RIN*.86,overArm=armNear(ev.clientX,ev.clientY);
+  if(PH.on){const h=bandHit((ev.clientX-LOOK.x),ev.clientY);cv.classList.toggle('over',!!h);return}
+  const h=discHit((ev.clientX-LOOK.x),ev.clientY),overLabel=r<disc.R*RIN*.86,overArm=armNear((ev.clientX-LOOK.x),ev.clientY);
   if(h!==hover){hover=h;dirty=true}
   cv.classList.toggle('over',!!h||overLabel||overArm);
   const tip=$('#tip');
-  if(h&&!sel&&ev.pointerType==='mouse'){tip.style.display='block';tip.innerHTML=`<em>${esc(h.title)}</em><br><b>${esc(h.artist)}</b><span>${h.year}</span>`;tip.style.left=Math.min(W-330,ev.clientX+14)+'px';tip.style.top=Math.min(H-90,ev.clientY+14)+'px'}else tip.style.display='none';
+  if(h&&!sel&&ev.pointerType==='mouse'){tip.style.display='block';tip.innerHTML=`<em>${esc(h.title)}</em><br><b>${esc(h.artist)}</b><span>${h.year}</span>`;tip.style.left=Math.min(W-330,(ev.clientX-LOOK.x)+14)+'px';tip.style.top=Math.min(H-90,ev.clientY+14)+'px'}else tip.style.display='none';
 }
 function discUp(ev){
   const wasArm=disc.arm,wasBand=disc.band,dist=disc.dist;
   disc.drag=false;disc.arm=false;cv.classList.remove('drag');discTouch();
   if(dist<6){   /* no movement is a tap, even on a cover lying under the arm */
     disc.vel=0;
-    const r=Math.hypot(ev.clientX-disc.cx,ev.clientY-disc.cy),h=disc.band?bandHit(ev.clientX,ev.clientY):discHit(ev.clientX,ev.clientY);
+    const r=Math.hypot((ev.clientX-LOOK.x)-disc.cx,ev.clientY-disc.cy),h=disc.band?bandHit((ev.clientX-LOOK.x),ev.clientY):discHit((ev.clientX-LOOK.x),ev.clientY);
     disc.tap={e:h,band:disc.band,label:!disc.band&&!h&&r<disc.R*RIN*.86};disc.band=false;   /* the click that follows decides what this means */
     disc.target=disc.target==null?disc.stops[discNearest(disc.s)]:disc.target;
     return;
@@ -2740,13 +2749,13 @@ function discStep(dir){
   if(sel)select(list[i]);else discGoTo(list[i]);
 }
 function setView(name){
-  if(view.name===name)return;
+  if(view.name===name)return;full=null;
   select(null);stopAudio(.2);clearTimeout(soundTimer);hover=null;lens.on=false;flick.x=flick.y=0;intro.t0=null;hx=null;$('#hxNote').classList.remove('on');$('#tip').style.display='none';
   items.forEach(e=>{e._g=1;e._dx=0;e._dy=0;e._iy=0});
   if(orient==='v'&&name==='disc'){fitAll();cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz;if(focus)disc.s=focus._da}
   else fitAll(true);
   if(orient==='v'&&name==='line'&&items[disc.cur]){cam.ty=items[disc.cur].cy;clampCam();cam.y=cam.ty}
-  view.name=name;view.to=name==='disc'?1:0;
+  view.name=name;view.to=name==='disc'?1:0;if($('#welcome').hidden||$('#welcome').classList.contains('out'))LOOK.open('line');
   document.body.classList.toggle('disc',name==='disc');
   $('#vLine').setAttribute('aria-pressed',name==='line');$('#vDisc').setAttribute('aria-pressed',name==='disc');
   cv.classList.remove('over');
@@ -2767,12 +2776,12 @@ function syncLayout(){
   $('#discPlay').hidden=view.name!=='disc'||view.mix<1;
   o.hidden=view.name!=='line';
   o.setAttribute('aria-pressed',orient==='v');
-  const ax=$('#axis');ax.hidden=view.name!=='line';ax.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===orient));
+  const ax=$('#axis');ax.hidden=false;ax.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',view.name==='line'&&b.dataset.o===orient));$('#axRec').setAttribute('aria-pressed',view.name==='disc');
   if(vert){n.style.left=n.style.top=n.style.width=''}
   bgfSync();
 }
 function setOrient(o){
-  if(o===orient)return;
+  if(o===orient)return;full=null;
   /* Each cover remembers where it is on screen and flies to its place in the new layout. */
   const HG=orient==='x'?hvGeom():null;
   const old=items.map(e=>{if(HG){const q=hvProj(e._vi,HG);return q?{e,x:q.x,y:q.y,s:q.s}:{e,x:W/2,y:-120,s:40}}return{e,x:sx(e.cx)+(e._dx||0),y:sy(e.cy)+(e._dy||0),s:T*cam.z*(e._g||1)}});
@@ -2786,7 +2795,10 @@ function setOrient(o){
   store.set('gt.orient2',o);syncLayout();dirty=true;
 }
 $('#vOrient').onclick=()=>setOrient(orient==='v'?'h':'v');
-$('#axis').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{setOrient(b.dataset.o);syncMenu()});
+$('#axis').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+  /* from the record: the timeline is laid out the asked way first, then the covers fly to it */
+  if(view.name==='disc'){if(b.dataset.o!==orient){orient=b.dataset.o;store.set('gt.orient2',orient);focus=null;layout()}setView('line')}else setOrient(b.dataset.o);syncMenu()});
+$('#axRec').onclick=()=>{setView('disc');syncMenu()};
 /* turning a phone turns the timeline: held upright the years run down, turned on its side they run across */
 {const land=matchMedia('(orientation: landscape)');const turn=ev=>{if(!TOUCH||Math.min(screen.width,screen.height)>700||mode!=='browse')return;setOrient(ev.matches?'h':'v');syncMenu()};
  if(land.addEventListener)land.addEventListener('change',turn);else if(land.addListener)land.addListener(turn)}
@@ -2829,8 +2841,8 @@ function openLive(){
   if(!nowPlaying()&&!(liveOv.on))return false;
   if(liveOv.on)return true;
   try{sessionStorage.setItem('gt.welcomed','1')}catch(e){}
-  const f=document.createElement('iframe');f.id='liveFrame';f.title='Live';f.src='live/?embed';f.allow='autoplay';
-  document.body.appendChild(f);liveOv.fr=f;liveOv.on=true;liveOv.shown=false;
+  const f=document.createElement('iframe');f.id='liveFrame';f.title='Live';f.src='live/?embed';f.allow='autoplay; fullscreen';
+  document.documentElement.appendChild(f);liveOv.fr=f;liveOv.on=true;liveOv.shown=false;
   hidePeek();$('#tip').style.display='none';
   f.addEventListener('load',()=>{requestAnimationFrame(()=>{f.classList.add('on');setTimeout(()=>{liveOv.shown=true},700)});liveSend()},{once:true});
   history.pushState({gtLive:1},'');return true;
@@ -2874,27 +2886,13 @@ let seenWelcome=false;try{seenWelcome=sessionStorage.getItem('gt.welcomed')==='1
   for(let i=0;i<12;i++){const e=covers[Math.round(i*(covers.length-1)/11)];if(e&&!pick.includes(e))pick.push(e)}
   /* the Timeline door: the shape of the career in miniature, a column of small squares for each year;
      a dot walks slowly along the years, the way the Live door's dot follows the tours, and lights each year it passes */
-  {const sv=$('#wLine'),cnt={};items.forEach(e=>{cnt[e.year]=(cnt[e.year]||0)+1});
-   const ny=Y1-Y0+1,cw=150/ny,mx=Math.max(...Object.values(cnt)),q=Math.min(cw-1.1,40/mx-1.1),base=40;
-   let h=`<path d="M0 ${base+3.5}H150" stroke="#ffffff38" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>`;
-   for(let y=Y0;y<=Y1;y++){const n=cnt[y]||0,x=(y-Y0)*cw+(cw-q)/2;h+=`<g data-y="${y}" fill="#a3a6ad" opacity=".42">`;for(let i=0;i<n;i++)h+=`<rect x="${x.toFixed(2)}" y="${(base-(i+1)*(q+1.1)).toFixed(2)}" width="${q.toFixed(2)}" height="${q.toFixed(2)}"/>`;h+='</g>'}
-   h+=`<circle id="wDot" r="3" cy="${base+3.5}" cx="0" fill="#e6b450" opacity="0"/>`;sv.innerHTML=h;
-   const cols=[...sv.querySelectorAll('g')],dot=sv.querySelector('#wDot'),T0=performance.now(),DUR=11000;
-   const tick=now=>{const w=$('#welcome');if(!w.hidden&&!w.classList.contains('out')){
-       const t=REDUCED?.62:((now-T0)%DUR)/DUR,u=Math.min(1,t/.9),x=u*150;
-       dot.setAttribute('cx',x.toFixed(1));dot.setAttribute('opacity',REDUCED?1:Math.min(1,t*25,(1-t)*12).toFixed(2));
-       cols.forEach((g,i)=>{const d=Math.abs(x-(i+.5)*cw)/cw,o=.42+.58*Math.max(0,1-d/1.6);g.setAttribute('opacity',o.toFixed(2));g.setAttribute('fill',d<.8?'#ece8dc':'#a3a6ad')})}
-     requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+  {const cnt=[];for(let y=Y0;y<=Y1;y++)cnt.push(items.filter(e=>e.year===y).length);LOOK.picture($('#wLine'),'line',{counts:cnt})}
   const rec=covers.find(e=>/finally we are no one/i.test(e.title))||covers[0];if(rec&&$('#wDisc'))$('#wDisc').src=rec.cover;
-  /* the Live door: an amber dot travels the route, eased, fading in and out (by script, so every phone animates it) */
-  {const path=$('#wPath'),dot=$('#wLiveDot'),L=path.getTotalLength(),T0=performance.now(),DUR=5000,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
-   const go=now=>{const w=$('#welcome');if(!w.hidden&&!w.classList.contains('out')){const t=REDUCED?.5:((now-T0)%DUR)/DUR,u=ease(Math.min(1,t/.96)),p=path.getPointAtLength(u*L);
-       const a=REDUCED?1:t<.1?t/.1:t<.84?1:t<.96?1-(t-.84)/.12:0;dot.setAttribute('cx',p.x.toFixed(1));dot.setAttribute('cy',p.y.toFixed(1));dot.setAttribute('opacity',a.toFixed(2));dot.setAttribute('r',(1.5+2.1*a).toFixed(2))}
-     requestAnimationFrame(go)};requestAnimationFrame(go)}
   const films=ALL.filter(e=>e.tier==='core'&&e.cover&&(e.roles||[]).includes('F')).sort((a,b)=>a.year-b.year);
   const fr=films.filter((e,i)=>i%2===0).slice(0,10);if($('#wFilm'))$('#wFilm').innerHTML=[...fr,...fr].map(e=>`<img src="${esc(e.cover)}" alt="" decoding="async">`).join('');
 })();
 function openWelcome(){
+  LOOK.open(null);
   const w=$('#welcome');select(null);stopAudio(.4);hover=null;$('#tip').style.display='none';hideEnterHint();
   w.hidden=false;w.classList.remove('out');if(WALL)wallShow();
   /* replay the entrance */
@@ -2905,7 +2903,7 @@ function hideEnterHint(){$('#enterHint').classList.remove('on')}
 function showEnterHint(){return;   /* retired: the player bar now teaches the two steps */
 
   const t=matchMedia('(hover: none)').matches;
-  $('#enterHint').textContent=t?'Tap a cover to play it · tap again for more':'Click a cover to hear it, click it again to read about it · drag to move through the years';
+  $('#enterHint').textContent=t?(orient==='h'?'Tap a cover to see it large · tap again for details':'Tap a cover to play it · tap again for more'):orient==='h'?'Click a cover to see it large, click it again to read about it':'Click a cover to read about it · scroll to move through the years';
   /* In the vertical layout the bottom belongs to the docked title, so the hint sits under the header. */
   const h=$('#enterHint'),vert=document.body.classList.contains('vert');h.style.top=vert?($('#bar').offsetHeight+6)+'px':'';h.style.bottom=vert?'auto':'';
   $('#enterHint').classList.add('on');clearTimeout(hintTimer);hintTimer=setTimeout(hideEnterHint,6500);
@@ -2915,6 +2913,7 @@ function enterFrom(go){
   if(go==='live'){if(openLive())return;wallOut();location.href='live/';return}
   if(go==='play'){stopAudio(.2);wallOut();location.href='play/';return}
   try{sessionStorage.setItem('gt.welcomed','1')}catch(e){}
+  LOOK.open('line');
   const w=$('#welcome');w.classList.add('out');setTimeout(()=>{if(w.classList.contains('out'))w.hidden=true},REDUCED?0:900);
   if(go==='disc'){wallOut();focus=null;if(view.name!=='disc')setView('disc');else{disc.target=disc.stops[0];discTouch()}return}
   if(view.name!=='line')setView('line');
@@ -2930,7 +2929,7 @@ document.querySelectorAll('#welcome .door').forEach(d=>{
   d.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')d.style.setProperty('--from',side(ev))});
 });
 $('#welcome').addEventListener('click',ev=>{const d=ev.target.closest('[data-go]');if(d){enterFrom(d.dataset.go);return}
-  if(!WALL||ev.target.closest('a,button,h2'))return;const e=wallHit(ev.clientX,ev.clientY);if(!e)return;
+  if(!WALL||ev.target.closest('a,button,h2'))return;const e=wallHit((ev.clientX-LOOK.x),ev.clientY);if(!e)return;
   wallToInfo(e)});
 /* A cover chosen on the wall lifts off and flies straight to its place in the information view, in one motion,
    while the wall dissolves to show the timeline already in place behind it. */
@@ -2949,14 +2948,14 @@ function wallToInfo(e){
   document.body.appendChild(h);pc.style.visibility='hidden';wall.hide=e;
   const dx=tx-(p.x-s0/2),dy=ty-(p.y-s0/2),k=tw/s0;
   const an=h.animate([
-    {transform:'translate(0,0) scale(1)',boxShadow:'0 0 0 #0000',opacity:.75},
-    {transform:`translate(${dx*.42}px,${dy*.42-30}px) scale(${1+(k-1)*.55+.12})`,boxShadow:'0 30px 60px #000c',opacity:1,offset:.45},
-    {transform:`translate(${dx}px,${dy}px) scale(${k})`,boxShadow:'0 8px 24px #0008',opacity:1}
+    {transform:'translate(0,0) scale(1)',opacity:.75},
+    {transform:`translate(${dx*.42}px,${dy*.42-30}px) scale(${1+(k-1)*.55+.12})`,opacity:1,offset:.45},
+    {transform:`translate(${dx}px,${dy}px) scale(${k})`,opacity:1}
   ],{duration:950,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});
   const done=()=>{pc.style.visibility='';wall.hide=null;h.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>h.remove()};
   an.onfinish=done;an.oncancel=done;
 }
-$('#welcome').addEventListener('pointermove',ev=>{if(!WALL||ev.pointerType!=='mouse')return;const over=ev.target.closest('.door,h2,.eyebrow,.book');wall.mx=over?-1:ev.clientX;wall.my=over?-1:ev.clientY});
+$('#welcome').addEventListener('pointermove',ev=>{if(!WALL||ev.pointerType!=='mouse')return;const over=ev.target.closest('.door,h2,.eyebrow,.book');wall.mx=over?-1:(ev.clientX-LOOK.x);wall.my=over?-1:ev.clientY});
 $('#welcome').addEventListener('pointerleave',()=>{wall.mx=wall.my=-1});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#welcome').hidden&&!$('#welcome').classList.contains('out')){ev.stopPropagation();enterFrom('line')}},true);
 const wantStart=/[?&]start\b/.test(location.search);
@@ -2974,6 +2973,16 @@ syncLayout();
 /* Opening on the record always starts at the beginning of the career. */
 if(startDisc&&!wantStart&&(wantedView||seenWelcome)){setTimeout(()=>{focus=null;setView('disc')},REDUCED?0:500)}
 placePeek();
+LOOK.open($('#welcome').hidden?'line':null,true);
+/* the spines: Timeline and Record open here, Live and Play leave the way their links always did */
+LOOK.onpick=(id,href)=>{
+  const w=$('#welcome'),front=!w.hidden&&!w.classList.contains('out');
+  if(id==='line'){if(front)enterFrom('line');else if(view.name!=='line')setView('line');else if(fullOn()){select(null);zoomOut()}else select(null);return true}
+  if(id==='live'&&nowPlaying()){openLive();return true}
+  stopAudio(.2);if(front){wallOut();return false}
+  return (id==='live'||id==='play')&&voidLeave(href);
+};
+if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 20px Jost'),document.fonts.load('700 20px Barlow')]).then(()=>dirty=true,()=>{});
 requestAnimationFrame(frame);
 </script>
 </body>

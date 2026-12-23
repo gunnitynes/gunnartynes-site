@@ -66,11 +66,14 @@ function page(e, i) {
 <link rel="canonical" href="${url}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Jost:wght@500;700;800&display=swap">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <link rel="stylesheet" href="/r/release.css">
+<link rel="stylesheet" href="/look.css">
 </head>
 <body>
+<script src="/look.js"></script>
 <header id="bar">
   <h1><a href="/?start" title="Back to the start">gunnar tynes</a></h1>
   <nav aria-label="Pages"><a class="quiet" href="/?view=timeline">Timeline</a><a class="quiet" href="/?view=record">Record</a><a class="quiet" href="/live/">Live</a><a class="quiet" href="/play/">Play</a>${ARCH.length ? '<a class="quiet" href="/archive/">Archive</a>' : ''}<a class="quiet" href="/about/">About</a></nav>
@@ -141,7 +144,8 @@ const listHead = (path, title, desc) => `<!doctype html>
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text summary">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Jost:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="/r/release.css">
 <style>
 .list{width:min(1060px,100%);margin:0 auto;padding:clamp(28px,7vh,80px) 20px 80px;display:block}
@@ -167,8 +171,10 @@ const listHead = (path, title, desc) => `<!doctype html>
 .list .foot{margin:48px 0 0;font-size:13.5px;color:var(--faint)}.list .foot a{color:var(--dim)}
 @media (max-width:760px){.list section{scroll-margin-top:110px}.rec li,.gig li{grid-template-columns:5.4em minmax(0,1fr)}.rec .r,.rec .f,.gig .v,.gig .n{grid-column:2}}
 </style>
+<link rel="stylesheet" href="/look.css">
 </head>
 <body>
+<script src="/look.js"></script>
 <header id="bar">
   <h1><a href="/?start" title="Back to the start">gunnar tynes</a></h1>
   <nav aria-label="Pages"><a class="quiet" href="/?view=timeline">Timeline</a><a class="quiet" href="/?view=record">Record</a><a class="quiet" href="/live/">Live</a><a class="quiet" href="/play/">Play</a>${ARCH.length ? '<a class="quiet" href="/archive/">Archive</a>' : ''}<a class="quiet" href="/about/">About</a></nav>

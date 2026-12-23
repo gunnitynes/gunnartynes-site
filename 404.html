@@ -9,7 +9,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Jost:wght@500;700;800&display=swap">
 <style>
 :root{--ground:#11141b;--paper:#ece8dc;--dim:#a3a6ad;--rule:#ffffff1a;--serif:"Newsreader",Georgia,serif;--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
@@ -29,16 +30,17 @@ nav a{display:flex;justify-content:space-between;align-items:baseline;padding:14
 nav a small{font:13px var(--sans);font-style:normal;color:var(--dim)}
 nav a:hover small{color:var(--paper)}
 nav a.live small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#e6b450;margin-right:8px;vertical-align:1px}
-</style></head><body>
+</style><link rel="stylesheet" href="/look.css">
+</head><body>
+<script src="/look.js"></script>
 <main>
-  <div class="groove" aria-hidden="true"></div>
+  <canvas class="nfpic" data-pic="record" aria-hidden="true"></canvas>
   <div class="n">404</div>
   <h1>This groove is empty.</h1>
   <p>The page you were looking for isn't here. Perhaps one of these:</p>
   <nav>
     <a href="/?start">Start page <small>gunnartynes.com</small></a>
     <a href="/?view=timeline">Timeline <small>All recorded projects</small></a>
-    <a href="/?view=record">Record <small>Play the catalogue like a record</small></a>
     <a class="live" href="/live/">Live <small>The concerts on a map</small></a>
   </nav>
 </main>
