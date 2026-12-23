@@ -907,15 +907,17 @@ if(MESH&&!REDUCED&&matchMedia('(hover: none)').matches&&window.DeviceOrientation
 }
 /* The sun is a far-off thing fixed to the map: push the map and it follows, more slowly than the covers, always the same
    size. How high it stands over the horizon depends on where in the career the screen is: highest in the middle, and
-   towards the first and the last years it goes down behind the ground. The rays leave from the sun, or, once its centre
+   towards the first and the last years, and on the way in close, it goes down behind the ground. The rays leave from the sun, or, once its centre
    is down, from the place on the horizon where it set. The pointer leans the view slightly. */
+/* trial: ?rays=plain | fade | floor | tiles */
+const RAYS=((location.search.match(/[?&]rays=(plain|fade|floor|tiles)\b/)||[])[1])||'floor',GROUND=RAYS==='floor'||RAYS==='tiles';
 const SUN_DEPTH=.45,sunR=()=>clamp(H*.072,22,70);
 let sunFit=null;
 function voidTarget(){
   const fk=W+'x'+H+':'+world.w+':'+world.h;if(!sunFit||sunFit.k!==fk)sunFit={k:fk,bar:barH(),...fitMain()};
   const F=sunFit,soft=(d,m)=>m*Math.tanh(d/m),R=sunR();
   const dx=soft((sx(F.x)-W/2)*SUN_DEPTH,W*.42),dy0=(sy(F.y)-H/2)*SUN_DEPTH,dy=soft(dy0,dy0<0?Math.max(20,H*.35-F.bar-R-8):H*.4);
-  const p=clamp(wx(W/2)/(world.w/2)-1,-1,1),up=R*(1.35-1.75*p*p);
+  const p=clamp(wx(W/2)/(world.w/2)-1,-1,1),q=clamp(Math.log(cam.z/F.z)/Math.log(Math.max(1.4,H*.15/T/F.z)),0,1),up=R*(1.35-1.75*(1-(1-p*p)*(1-Math.pow(q,1.6))));
   const hy=Math.min(H*.35+R*1.35+dy+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6);
   return[W/2+dx+W*.05*mesh.lx-.12*W*mesh.px,hy-up,hy];
 }
@@ -927,7 +929,7 @@ function tickMesh(dt){
   mesh.lx+=(mesh.mx-mesh.lx)*kl;mesh.ly+=(mesh.my-mesh.ly)*kl;
   mesh.px+=(mesh.tx-mesh.px)*k;mesh.py+=(mesh.ty-mesh.py)*k;
   if(mesh.vx==null){mesh.vx=tx;mesh.sy=ty;mesh.hy=th}
-  mesh.vx+=(tx-mesh.vx)*kv;mesh.sy+=(ty-mesh.sy)*kv;mesh.hy+=(th-mesh.hy)*kv;mesh.vy=Math.min(mesh.sy,mesh.hy);
+  mesh.vx+=(tx-mesh.vx)*kv;mesh.sy+=(ty-mesh.sy)*kv;mesh.hy+=(th-mesh.hy)*kv;mesh.vy=GROUND?mesh.hy:Math.min(mesh.sy,mesh.hy);
   if(Math.abs(tx-mesh.vx)>.5||Math.abs(ty-mesh.sy)>.5||Math.abs(th-mesh.hy)>.5||Math.abs(mesh.tx-mesh.px)>.003||Math.abs(mesh.ty-mesh.py)>.003||(!REDUCED&&(Math.abs(mesh.mx-mesh.lx)>.004||Math.abs(mesh.my-mesh.ly)>.004)))busy=true;
   /* an open release stands clean: the lines fade away while it is open */
   const sft=sel?0:1,ks=REDUCED?1:1-Math.exp(-dt/.22);
@@ -989,7 +991,7 @@ function voidRender(c,list,now,vis,floor,noLight){
   const wedge=(P,p,k)=>{const{x,y,s}=p,ax=x+(vx-x)*k,ay=y+(vy-y)*k,h=s/2;if(Math.abs(ax-x)<h&&Math.abs(ay-y)<h)return;
     const m=Math.atan2(y-ay,x-ax);let lo=9,hi=-9,A,B;
     for(const[cx,cy]of[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]]){let d=Math.atan2(cy-ay,cx-ax)-m;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(d<lo){lo=d;A=[cx,cy]}if(d>hi){hi=d;B=[cx,cy]}}
-    P.moveTo(ax,ay);P.lineTo(A[0],A[1]);P.lineTo(B[0],B[1]);P.closePath()};
+    P.moveTo(ax,ay);P.lineTo(A[0],A[1]);P.lineTo(B[0],B[1]);P.closePath();};
   let any=0;
   for(const p of list){
     const {e,x,s}=p;if(s<.5||x+s<-W*.5||x-s>W*1.5)continue;
@@ -1001,7 +1003,23 @@ function voidRender(c,list,now,vis,floor,noLight){
   const sun=()=>{const r=sunR()*Math.min(1,any);mesh.sun=r;if(mesh.away)return;c.save();if(floor){c.beginPath();c.rect(0,0,W,mesh.hy);c.clip()}c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,mesh.sy+Math.sin(t)*q)}c.closePath();c.fill();c.restore()};
   if(floor&&!noLight)voidLight(c,sunR(),Math.min(1,any));
   if(floor)voidShadows(c,list,now,vis);
-  [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P)});
+  const yrs=[...by.values()].sort((a,b)=>b.d-a.d);
+  if(GROUND&&floor){
+    /* every year's strip of ground runs on under its covers, back to the horizon */
+    const z=cam.z,y0=sy(2)+3+clamp(COLW*z*.4,10,46)*1.75,al=Math.min(1,any);c.save();c.globalAlpha=al;c.beginPath();c.rect(0,mesh.hy,W,H);c.clip();
+    for(const y in yearX){const o=yearX[y];if(!o.n||!by.has(+y))continue;c.fillStyle=y%2?'#f4f1e7':'#c4c0b4';c.beginPath();c.moveTo(vx,mesh.hy);c.lineTo(sx(o.x),y0);c.lineTo(sx(o.x+o.w-GAP),y0);c.closePath();c.fill();
+      /* paving: rows evenly deep, so they crowd together towards the horizon */
+      if(RAYS==='tiles'){c.fillStyle=y%2?'#c4c0b4':'#f4f1e7';c.beginPath();const a=sx(o.x)-vx,b=sx(o.x+o.w-GAP)-vx,d=y0-mesh.hy;
+        for(let i=0;i<12;i++){const m=1/(1+(i+.5)*.22),n=1/(1+(i+1)*.22);c.moveTo(vx+a*m,mesh.hy+d*m);c.lineTo(vx+b*m,mesh.hy+d*m);c.lineTo(vx+b*n,mesh.hy+d*n);c.lineTo(vx+a*n,mesh.hy+d*n);c.closePath()}c.fill()}}
+    /* the year of the cover under the pointer lights up */
+    c.fillStyle=K.amber;for(const[p,k]of hot){const o=yearX[p.e.year];if(!o)continue;c.globalAlpha=al*Math.min(1,k);c.beginPath();c.moveTo(vx,mesh.hy);c.lineTo(sx(o.x),y0);c.lineTo(sx(o.x+o.w-GAP),y0);c.closePath();c.fill()}
+    hot.length=0;c.restore();
+  }else if(RAYS==='plain')yrs.forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P)});
+  else{
+    const R1=Math.max(260,W*.5),ramp=st=>{const q=c.createRadialGradient(vx,vy,0,vx,vy,R1);st.forEach((v,i)=>q.addColorStop(i/(st.length-1),v));return q};
+    const gA=ramp(['#e9e4d7','#cfcbc0','#aeaa9e']),cA=ramp(['#fffdf4','#f7f5ee','#efebdf']);
+    yrs.forEach(o=>{c.fillStyle=o.y%2?cA:gA;c.fill(o.P);});
+  }
   c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}
   sun();
 }
@@ -2644,7 +2662,7 @@ function drawDisc(m){
   const tile=disc.tile*R,N=items.length;
   /* the void lets go of the covers as they leave for the groove, and takes them back on the way home */
   if(MESH&&orient==='h'&&m<1&&!PH.on){const vd=[];items.forEach(e=>{if(!matches(e))return;const p=discPos(e,phi),k=clamp((em*1.35)-(e.seq/N)*.35,0,1),q=k*k*(3-2*k);
-    if(q<1)vd.push({e,x:lerp(sx(e.cx),p.x,q),y:lerp(sy(e.cy),p.y,q),s:lerp(T*cam.z,p.s,q),u:sstep(0,.7,q),a:1})});drawVoid(vd,performance.now(),1-solid*.5,true)}
+    if(q<1)vd.push({e,x:lerp(sx(e.cx),p.x,q),y:lerp(sy(e.cy),p.y,q),s:lerp(T*cam.z,p.s,q),u:sstep(0,.7,q),a:1})});drawVoid(vd,performance.now(),1-solid*.5,true);g.save();g.globalAlpha=1-solid;drawAxis(null);g.restore()}
   items.forEach(e=>{
     if(e===cur&&m===1)return;
     const p=discPos(e,phi),a=matches(e)?1:.1;
