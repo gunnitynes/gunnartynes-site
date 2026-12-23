@@ -65,7 +65,7 @@
    "tags": [
     "Delay"
    ],
-   "tagline": "Every note goes into orbit around you: near and bright, then far and dark.",
+   "tagline": "Every note goes into orbit around you.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -83,7 +83,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/APHELION-macOS-VST3.zip"
     }
    ],
-   "body": "APHELION takes every note you play and sends it into orbit. The note is recorded, launched, and then circles you, coming close and bright, moving away until it is small and dark, and coming round again.\n\nHow hard you play decides how far it goes. A soft note stays in a small, quick orbit. A hard one is thrown far out, arrives late and takes a long time to return. So one phrase comes back in an order you did not play, and each note keeps its own time.\n\nWhat circles is your own recording. Notes that ring are held; short sounds are struck again every time they pass.\n\n### What distance does\n* **Time**: Sound needs time to travel, so a far note is a late note.\n* **Tone**: The air takes the brightness first, then the level.\n* **Place**: Each note moves from one side to the other as it goes round.\n* **Pitch**: Slightly sharp on the way in, slightly flat on the way out.\n\n### Controls\n* **THE FIELD**: HORIZON is the farthest orbit, from 3 m to 3 km. FAN is how wide the notes swing.\n* **THE AIR**: How much the air takes away, the echo from the ground, the wind, and DRIFT, which lets the orbits slowly grow or shrink.\n* **THE VALLEY**: The space the far notes fade into.\n* **TRAIL and BODIES**: How long a note stays up, and how many can be up at once.\n* **SUMMON**: Calls every note home at the same moment.",
+   "body": "APHELION takes every note you play and sends it into orbit. \nA soft note stays in a small, quick orbit. A hard one is thrown far out, arrives late and takes a long time to return. So one phrase comes back in an order you did not play, and each note keeps its own time.\n\nNotes that ring are held; short sounds are struck again every time they pass.\n\n### What distance does\n* **Time**: Sound needs time to travel, so a far note is a late note.\n* **Tone**: The air takes the brightness first, then the level.\n* **Place**: Each note moves from one side to the other as it goes round.\n* **Pitch**: Slightly sharp on the way in, slightly flat on the way out.\n\n### Controls\n* **THE FIELD**: HORIZON is the farthest orbit, from 3 m to 3 km. FAN is how wide the notes swing.\n* **THE AIR**: How much the air takes away, the echo from the ground, the wind, and DRIFT, which lets the orbits slowly grow or shrink.\n* **THE VALLEY**: The space the far notes fade into.\n* **TRAIL and BODIES**: How long a note stays up, and how many can be up at once.\n* **SUMMON**: Calls every note home at the same moment.",
    "demo": {
     "takes": [
      {
@@ -3506,7 +3506,7 @@
       ],
       "patterns": [
        [
-        0.0,
+        0,
         ""
        ],
        [
@@ -3604,7 +3604,7 @@
       ],
       "patterns": [
        [
-        0.0,
+        0,
         ""
        ],
        [
@@ -3668,7 +3668,7 @@
       ],
       "patterns": [
        [
-        0.0,
+        0,
         ""
        ],
        [
