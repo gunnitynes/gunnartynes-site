@@ -61,6 +61,10 @@ export class CellLoader {
     return this.ctx.decodeAudioData(await this.bytes(url));
   }
 
+  /** The lighter copy's bytes, and what they decode to: for the Atlas, which wants many cells quickly and has its own shelf for them. */
+  async lightBytes(url, signal) { const r = await fetch(url.replace('.flac', '.m4a'), { signal, priority: 'low' }); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.arrayBuffer(); }
+  async fromLight(ab, seconds) { const e = edges(ab); return cutLight(this.ctx, await this.ctx.decodeAudioData(ab.slice(0)), seconds, e); }
+
   // ---- full quality while the connection keeps up, the lighter copies while it does not
   get lighter() { return !!(this.light || (this.auto && this.slow)); }
   /** seconds: of one cell · stems: how many of them sound at once, on average. */

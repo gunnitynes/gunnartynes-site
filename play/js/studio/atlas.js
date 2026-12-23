@@ -22,7 +22,7 @@ export function openAtlas(S, { say = () => {}, room = null } = {}) {
   const byKey = new Map(pts.map((pt) => [pt.st.id + ':' + pt.b, pt]));
 
   const cv = h('canvas'), g = cv.getContext('2d'), stat = h('canvas'), sg = stat.getContext('2d');
-  const now = h('span', { class: 'atlas-now' }, S.phone ? 'Touch a dot to hear it · sweep to play a path' : 'Move over the dots to play them');
+  const now = h('span', { class: 'atlas-now' }, S.phone ? 'Touch a dot to hear it · sweep to play a path' : 'Move over the dots to play them · they brighten as their sound arrives');
   const drawB = h('button', { type: 'button', class: 'atlas-draw', title: 'Write the path you play onto the musicians’ lanes in the Arrangement, a bar at a time' }, h('i'), S.phone ? 'Draw onto the tape' : 'Draw onto the arrangement');
   const close = h('button', { type: 'button', class: 'atlas-x', 'aria-label': 'Close the Atlas' }, '×');
   const out = new Set();   // families taken off the map
@@ -41,22 +41,27 @@ export function openAtlas(S, { say = () => {}, room = null } = {}) {
   function paintStatic() {
     sg.clearRect(0, 0, W, H);
     sg.strokeStyle = '#ffffff0c'; for (let i = 1; i < 4; i++) { sg.beginPath(); sg.moveTo((W * i) / 4, 0); sg.lineTo((W * i) / 4, H); sg.moveTo(0, (H * i) / 4); sg.lineTo(W, (H * i) / 4); sg.stroke(); }
-    for (const pt of pts) { sg.globalAlpha = out.has(pt.st.group) ? 0.1 : 0.92; sg.fillStyle = onDark(pt.st.color || '#f7f5ee'); sg.beginPath(); sg.arc(X(pt), Y(pt), pt.r, 0, 7); sg.fill(); }
+    for (const pt of pts) { sg.globalAlpha = out.has(pt.st.group) ? 0.1 : S.phone || V.ready(pt) ? 0.95 : 0.4; sg.fillStyle = onDark(pt.st.color || '#f7f5ee'); sg.beginPath(); sg.arc(X(pt), Y(pt), pt.r, 0, 7); sg.fill(); }
     sg.globalAlpha = 1;
   }
 
+  // a dot brightens when its sound is here; around the hand they come first
+  let later = 0; V.onready = () => { if (!S.phone) later ||= setTimeout(() => { later = 0; if (!el.hidden) paintStatic(); }, 250); };
+  const near = (mx, my) => { const urls = pts.filter((pt) => !out.has(pt.st.group)).map((pt) => [(X(pt) - mx) ** 2 + (Y(pt) - my) ** 2, pt]).sort((a, b) => a[0] - b[0]).slice(0, S.phone ? 6 : 16).map(([, pt]) => V.url(pt)); V.ahead(urls); };
+  const everything = () => { if (S.phone || navigator.connection?.saveData) return; const urls = [...new Set(pts.map((pt) => V.url(pt)))]; for (let i = urls.length - 1; i > 0; i--) { const j = (i * 7919) % (i + 1); [urls[i], urls[j]] = [urls[j], urls[i]]; } V.ahead(urls, true); };   // spread over the whole map
   // ---- fingers: each one holds the dots nearest to it (as many as Dots says); with Hold on they go on after it lifts
   const fingers = new Map(); let kept = [], gesture = [], over = [], quiet = null;   // over: under a mouse that is not pressed
-  const nearest = (mx, my) => { const n = P.get('atlas.voices') || 1, lim = (30 + (n - 1) * 12) ** 2; return pts.filter((pt) => !out.has(pt.st.group)).map((pt) => [(X(pt) - mx) ** 2 + (Y(pt) - my) ** 2, pt]).filter(([d]) => d < lim).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, pt]) => pt); };
+  const nearest = (mx, my, here = false) => { const n = P.get('atlas.voices') || 1, lim = ((here ? 55 : 30) + (n - 1) * 12) ** 2; return pts.filter((pt) => !out.has(pt.st.group) && (!here || V.ready(pt))).map((pt) => [(X(pt) - mx) ** 2 + (Y(pt) - my) ** 2, pt]).filter(([d]) => d < lim).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, pt]) => pt); };
   const held = () => [...new Set([...kept, ...[...fingers.values()].flat()])], want = () => [...new Set([...held(), ...over])];
   const tell = () => { const w = want(); if (w.length) now.textContent = w.length === 1 ? `${w[0].st.name} · bar ${w[0].b + 1} of the song` : `${w.length} dots · ${[...new Set(w.map((x) => x.st.name))].join(', ')}`; };
-  const at = (e) => { const r = cv.getBoundingClientRect(), n = nearest(e.clientX - r.left, e.clientY - r.top), was = fingers.get(e.pointerId); if (!n.length && was?.length) return; fingers.set(e.pointerId, n); V.hold(want()); tell(); };
-  // a mouse plays what it moves over, without a click. Between dots the last one goes on; leaving the map lets it go.
   const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  const at = (e) => { const r = cv.getBoundingClientRect(), n = nearest(e.clientX - r.left, e.clientY - r.top), was = fingers.get(e.pointerId); if (!n.length && was?.length) return; fingers.set(e.pointerId, n); if (was && same(n, was)) return; V.hold(want()); tell(); near(e.clientX - r.left, e.clientY - r.top); };
+  // a mouse plays what it moves over, without a click. Between dots the last one goes on; leaving the map lets it go.
   const pass = (e) => {
-    if (e.pointerType !== 'mouse' || e.buttons || fingers.size) return; const r = cv.getBoundingClientRect(), n = nearest(e.clientX - r.left, e.clientY - r.top); if (!n.length) return;
+    if (e.pointerType !== 'mouse' || e.buttons || fingers.size) return; const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let n = nearest(mx, my); if (!n.length) return;
+    if (n.some((pt) => !V.ready(pt))) { near(mx, my); const h = nearest(mx, my, true); if (h.length) n = h; }   // its sound is still on the way: the nearest one that is here plays
     if (quiet) { if (n[0] === quiet) return; quiet = null; }   // it was just switched off by a click: silent until the mouse moves on
-    if (same(n, over)) return; over = n; V.hold(want()); tell();
+    if (same(n, over)) return; over = n; V.hold(want()); tell(); near(e.clientX - r.left, e.clientY - r.top);
   };
   const away = () => { quiet = null; if (!over.length) return; over = []; V.hold(want()); };
   cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !fingers.has(e.pointerId)) away(); });
@@ -128,9 +133,9 @@ export function openAtlas(S, { say = () => {}, room = null } = {}) {
     for (const [pt, e] of V.view()) { g.globalAlpha = 0.15 + e * 0.85; g.strokeStyle = '#fff'; g.lineWidth = 1 + e; g.beginPath(); g.arc(X(pt), Y(pt), pt.r + 4 + e * 7, 0, 7); g.stroke(); g.globalAlpha = 1; }   // the ring is the envelope
   }
   el.draw = frame;
-  el.open = () => { cancelAnimationFrame(raf); requestAnimationFrame(() => { size(); frame(); }); };
-  el.leave = () => lift();
-  close.onclick = () => { lift(); el.hidden = true; cancelAnimationFrame(raf); };
+  el.open = () => { cancelAnimationFrame(raf); requestAnimationFrame(() => { size(); frame(); }); everything(); };
+  el.leave = () => { lift(); V.pause(); };
+  close.onclick = () => { el.leave(); el.hidden = true; cancelAnimationFrame(raf); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.hidden && !room) close.onclick(); });
   void offBar;
   el.open();

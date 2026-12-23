@@ -50,21 +50,24 @@ function plan(from,to){
 LOOK.lean=id=>{const a=at2(LOOK.at),b=at2(id);all().forEach((s,i)=>{s.classList.toggle('on-go',i>a&&i<=b);s.classList.toggle('back-go',i>b&&i<=a)});clearTimeout(LOOK.lt);LOOK.lt=setTimeout(unlean,4000)};
 const unlean=()=>S.forEach(s=>s.classList.remove('on-go','back-go'));
 const byPath=p=>p==='/'?'line':(p.match(/^\/(live|play|about|booking)\//)||[])[1]||null;
-addEventListener('pageswap',ev=>{const vt=ev.viewTransition;if(vt){vt.ready.catch(()=>{});vt.finished.catch(()=>{})}try{sessionStorage.setItem('look.from',JSON.stringify({at:LOOK.at,t:Date.now(),sun:!!document.getElementById('sun')}))}catch(e){}});
+addEventListener('pageswap',ev=>{const vt=ev.viewTransition;if(vt){vt.ready.catch(()=>{});vt.finished.catch(()=>{});vt.updateCallbackDone&&vt.updateCallbackDone.catch(()=>{})}try{sessionStorage.setItem('look.from',JSON.stringify({at:LOOK.at,t:Date.now(),sun:!!document.getElementById('sun')}))}catch(e){}});
 addEventListener('pagereveal',ev=>{
   unlean();const vt=ev.viewTransition;if(!vt)return;
   let from=null;try{const s=JSON.parse(sessionStorage.getItem('look.from'));if(s&&Date.now()-s.t<20000)from=s;}catch(e){}
   if(!from){let p='/';try{p=new URL(navigation.activation.from.url).pathname}catch(e){}from={at:byPath(p)}}
   const p=plan(from.at,LOOK.at);html.dataset.vt=p.dir;html.style.setProperty('--vd',p.d+'px');html.style.setProperty('--vc',p.clip);
-  const end=()=>{delete html.dataset.vt};vt.finished.then(end,end);if(vt.ready)vt.ready.catch(()=>{});
+  const end=()=>{delete html.dataset.vt};vt.finished.then(end,end);for(const k of['ready','updateCallbackDone'])if(vt[k])vt[k].catch(()=>{});
 });
 addEventListener('pageshow',unlean);
 html.classList.toggle('arrived',LOOK.arrived);
 /* hold the first picture until the page is whole, so that a sheet never comes out half printed */
 if(LOOK.arrived){const l=document.createElement('link');l.rel='expect';l.href='#end';l.setAttribute('blocking','render');document.head.append(l)}
-/* fetch a page when the mouse rests on its spine */
-if(window.top===window&&window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')){const s=document.createElement('script');s.type='speculationrules';
-  s.textContent=JSON.stringify({prefetch:[{where:{selector_matches:'#shelf a:not([aria-current])'},eagerness:'moderate'}]});document.head.append(s)}
+/* the pages next door are fetched quietly once this one has settled, and what they read again when a spine is touched, so that a click
+   finds them waiting. (Not when the visitor saves data.) */
+const NEAR={line:['/?view=timeline','/catalogue.js?t=','/archive.js?t='],live:['/live/','/live/shows.js?t=','/catalogue.js?t='],play:['/play/'],about:['/about/','/r/release.css'],booking:['/booking/','/booking/config.js?t=','/booking/examples.js?t=']},had=new Set();
+const warm=id=>{if(id===LOOK.at||(navigator.connection||{}).saveData)return;for(const u of NEAR[id]||[]){const w=u.endsWith('=')?u+Math.floor(Date.now()/6e4):u;if(had.has(w))continue;had.add(w);fetch(w).then(r=>r.arrayBuffer()).catch(()=>had.delete(w))}};
+if(window.top===window){document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>Object.keys(NEAR).forEach(warm),1500));
+  for(const t of['pointerover','pointerdown','focusin'])document.addEventListener(t,ev=>{const a=ev.target.closest&&ev.target.closest('#shelf [data-id]');if(a)warm(a.dataset.id)},{passive:true})}
 /* the same movement for a page laid on top of this one (Live, while music plays) */
 LOOK.sheet=(el,id,out)=>{
   const p=plan(LOOK.at,id),done=()=>{html.classList.remove('sheet');el.style.clipPath='';el.style.transform=''};if(still||p.dir==='same')return Promise.resolve(done());

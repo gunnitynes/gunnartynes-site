@@ -70,8 +70,8 @@ export class Player extends EventTarget {
     this.emit('tempo', { bpm, warp });
   }
   /** The buffer to play for a cell at the current tempo (null while its warped copy is still being made). */
-  bufFor(url, id) {
-    const b = this.loader.get(url), a = this.alphaFor(id); if (!b || a === 1) return b;
+  bufFor(url, id, b = this.loader.get(url)) {
+    const a = this.alphaFor(id); if (!b || a === 1) return b;
     // while the copy for this tempo (and key) is being made, the nearest one already made plays, its speed nudged
     // to fit (a moment of slightly bent pitch instead of a gap: tempo can follow your walking)
     return this.stretcher.get(b, a) || this.stretcher.nearest(b, a) || b;

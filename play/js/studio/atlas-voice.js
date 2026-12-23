@@ -12,7 +12,7 @@ const FI = 0.005, FO = 0.016, AHEAD = 0.35;   // a round comes in quickly (its a
 export class AtlasVoices {
   constructor(S) {
     this.S = S; const c = S.ctx, P = S.params, g = (v = 1) => { const n = c.createGain(); n.gain.value = v; return n; }, t = () => c.currentTime;
-    this.want = []; this.voices = [];
+    this.want = []; this.voices = []; this.shelf = new Map(); this.bufs = new Map(); this.busy = new Map(); this.line = []; this.warm = false; this.onready = null;
     this.in = g(); const lp = c.createBiquadFilter(), hp = c.createBiquadFilter(), lv = g(), rev = g(0), dly = g(0); lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.6; hp.type = 'highpass'; hp.frequency.value = 18; hp.Q.value = 0.6;
     this.in.connect(lp).connect(hp).connect(lv).connect(S.strips.band.input); lv.connect(rev).connect(S.engine.revIn); lv.connect(dly).connect(S.engine.dlyIn);
     for (const [k, v] of Object.entries({ a: 0.25, d: 0.5, s: 1, r: 0.4, len: 1, sync: true, retrig: false, reverse: false, hold: false, voices: 1, pitch: 0 })) P.define('atlas.' + k, v);
@@ -24,17 +24,41 @@ export class AtlasVoices {
     S.player.on('seek', () => this.again()); S.player.on('transport', () => this.again()); S.player.on('tempo', () => this.again());
     onTick(() => this.tick());
   }
+  // ---- the cells, ahead of the hand: the lighter copies are kept as they came (small) and decoded when touched
+  get canShelve() { return !!this.S.song.light && !this.noLight; }
+  ready(pt) { const u = this.url(pt); return this.S.loader.has(u) || this.shelf.has(u) || this.bufs.has(u); }
+  url(pt) { return pt.st.cells[Math.floor(pt.b / this.S.song.barsPerCell)].url; }
+  /** all: everything on the map, little by little · near: what lies around the hand comes first. */
+  ahead(urls, all = false) {
+    if (!this.canShelve) return; const has = (u) => this.shelf.has(u) || this.busy.has(u) || this.S.loader.has(u), next = [...new Set(urls)].filter((u) => !has(u) && /\.flac(\?|$)/.test(u));
+    if (all) { this.warm = true; const old = new Set(this.line); this.line.push(...next.filter((u) => !old.has(u))); } else { const s = new Set(next); this.line = [...next, ...this.line.filter((u) => !s.has(u))]; this.near = next.length; }
+    this.pull();
+  }
+  pause() { this.warm = false; if (!this.S.phone) this.near = 0; else this.line = []; }
+  pull() { while (this.line.length && (this.warm || this.near > 0) && this.busy.size < (this.S.loader.active > 1 && !(this.near > 0) ? 2 : 16)) { if (this.near > 0) this.near--; this.take(this.line.shift()).catch(() => {}); } }
+  take(u) {
+    if (this.shelf.has(u)) return Promise.resolve(this.shelf.get(u)); const b = this.busy.get(u); if (b) return b;
+    const p = this.S.loader.lightBytes(u).then((ab) => { this.shelf.set(u, ab); if (this.S.phone && this.shelf.size > 60) this.shelf.delete(this.shelf.keys().next().value); this.onready?.(u); return ab; }).finally(() => { this.busy.delete(u); this.pull(); });
+    this.busy.set(u, p); return p;
+  }
+  /** The sound of a cell: what the band already has, else the lighter copy, else the full one. */
+  async cell(u) {
+    const L = this.S.loader; if (L.has(u)) return L.get(u); const had = this.bufs.get(u); if (had) { this.bufs.delete(u); this.bufs.set(u, had); return had; }
+    if (this.canShelve && /\.flac(\?|$)/.test(u)) { try { const b = await L.fromLight(await this.take(u), this.S.song.cellDur); this.bufs.set(u, b); this.fails = 0; if (this.bufs.size > (this.S.phone ? 10 : 40)) this.bufs.delete(this.bufs.keys().next().value); return b; } catch { if ((this.fails = (this.fails || 0) + 1) > 3) this.noLight = true; } }
+    return L.load(u);
+  }
+  drop() { for (const v of this.voices) if (!v.end && !this.want.includes(v.pt)) this.release(v); }
   again() { const w = this.want; if (!w.length) return; for (const v of this.voices) if (!v.end) this.release(v, 0.06); this.want = []; this.hold(w); }
   /** These dots sound, the others let go. */
   hold(pts) {
     const old = this.want; this.want = pts; this.S.ctx.resume();
-    for (const v of this.voices) if (!v.end && !pts.includes(v.pt)) this.release(v);
+    if (!pts.length || pts.some((pt) => this.voices.some((v) => v.pt === pt && !v.end) || this.ready(pt))) this.drop();   // else the last sound goes on until the next one has arrived
     for (const pt of pts) if (!old.includes(pt)) this.start(pt, 1 / Math.sqrt(pts.length));
   }
   async start(pt, amp) {
     const { S } = this, cb = S.song.barsPerCell, cell = pt.st.cells[Math.floor(pt.b / cb)]; if (!cell) return;
-    await S.loader.ensure(cell.url).catch(() => null); if (!this.want.includes(pt) || this.voices.some((v) => v.pt === pt && !v.end)) return;
-    const c = S.ctx, p = S.player, G = (k) => S.params.get('atlas.' + k), buf = p.bufFor(cell.url, pt.st.id); if (!buf) return;
+    const raw = await this.cell(cell.url).catch(() => null); if (this.want.includes(pt)) this.drop(); if (!this.want.includes(pt) || this.voices.some((v) => v.pt === pt && !v.end)) return;
+    const c = S.ctx, p = S.player, G = (k) => S.params.get('atlas.' + k), buf = raw && p.bufFor(cell.url, pt.st.id, raw); if (!buf) return;
     const bar = p.barDur, n = Math.round(G('len') * 16); let t = c.currentTime + 0.025, s0 = 0, off = 0;
     if (G('sync') && p.playing) { const k = Math.ceil((t - p.bar0) / p.stepDur - 1e-6), k16 = ((k % 16) + 16) % 16; t = p.bar0 + k * p.stepDur; s0 = Math.floor(k16 / n) * n; off = ((k16 - s0) / 16) * bar; s0 = (s0 / 16) * bar; }
     const env = c.createGain(); env.gain.value = 0; env.gain.setValueAtTime(0, t);
