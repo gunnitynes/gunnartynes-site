@@ -956,10 +956,10 @@ function voidCtx(){
 function voidPaint(al=1){if(al<.003)return;if(al<1){g.save();g.globalAlpha=al}g.drawImage(vlay.c,0,0,W,H);if(al<1)g.restore()}
 /* list: [{e,x,y,s,u?,a?}] on screen now. u (0..1) = the void letting go: the line slides off the cover into the point.
    a overrides the strength. vis: overall fade */
-/* Cut from paper: from the sun behind the years a wedge runs to every cover, one tone for each year. Between the covers
-   and the sun stand sheets with the outline of the whole timeline, each further off, smaller and paler, and the sun
-   sets behind them. In front, every year throws its shadow towards the reader, as long as its stack is tall. */
-const SHEETS=[[.72,'#e2dfd5'],[.56,'#d8d5ca'],[.4,'#cdcabf'],[.25,'#bfbdb2'],[.11,'#adaca2']];
+/* Cut from paper: from the sun behind the years a wedge runs to every cover. Each year has its tone, every other cover in
+   a year a shade of it, and a fine crease follows the edges of every cover's ray, fading out towards the sun.
+   In front, every year throws its shadow towards the reader, as long as its stack is tall. */
+const RAYS=[[K.nickel,'#bcb9af'],[K.cream,'#e0ddd2']];
 function voidShadows(c,list,now,vis){
   const vx=mesh.vx,z=cam.z,y0=sy(2)+3+clamp(COLW*z*.4,10,46)*1.75,dy=Math.max(40,y0-mesh.vy),n={};
   for(const{e,u}of list){const set=REDUCED||e._vl==null?1:voidEase(clamp((now-e._vl)/VOID_SET,0,1));n[e.year]=(n[e.year]||0)+set*(u!=null?1-u:1)*vis}
@@ -974,26 +974,23 @@ function voidRender(c,list,now,vis,floor){
     const m=Math.atan2(y-ay,x-ax);let lo=9,hi=-9,A,B;
     for(const[cx,cy]of[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]]){let d=Math.atan2(cy-ay,cx-ax)-m;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(d<lo){lo=d;A=[cx,cy]}if(d>hi){hi=d;B=[cx,cy]}}
     P.moveTo(ax,ay);P.lineTo(A[0],A[1]);P.lineTo(B[0],B[1]);P.closePath()};
+  /* the two outer edges of one cover's ray */
+  const crease=(P,p,k)=>{const{x,y,s}=p,h=s/2,sg=(x-vx)*(y-vy)>0?-1:1;for(const d of[-1,1]){const cx=x+h*d,cy=y+h*d*sg;P.moveTo(cx,cy);P.lineTo(cx+(vx-cx)*k,cy+(vy-cy)*k)}};
   let any=0;
   for(const p of list){
     const {e,x,s}=p;if(s<.5||x+s<-W*.5||x-s>W*1.5)continue;
     const k=clamp(Math.min(1,p.a!=null?p.a:voidStrength(e,now))*(p.u!=null?1-voidEase(Math.min(1,p.u)):1)*vis,0,1);if(k<.02)continue;any=Math.max(any,k);
-    p._k=k;let o=by.get(e.year);if(!o)by.set(e.year,o={P:new Path2D(),d:0,y:e.year});o.d=Math.max(o.d,Math.abs(x-vx));wedge(o.P,p,k);
+    let o=by.get(e.year);if(!o)by.set(e.year,o={P:new Path2D(),Q:new Path2D(),L:new Path2D(),d:0,y:e.year});o.d=Math.max(o.d,Math.abs(x-vx));wedge(o.P,p,k);if(Math.round(-e.wy/COLW)%2)wedge(o.Q,p,k);crease(o.L,p,k);
     if(e._vh>.02)hot.push([p,k*e._vh]);
   }
   if(any<=.02)return;
   const sun=()=>{const r=clamp(H*.072,22,70)*mesh.sz*Math.min(1,any);mesh.sun=r;if(mesh.away)return;c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,vy+Math.sin(t)*q)}c.closePath();c.fill()};
   if(floor)voidShadows(c,list,now,vis);
-  [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P)});
+  const R0=mesh.sun||60,cg=c.createRadialGradient(vx,vy,R0,vx,vy,Math.max(R0*2,Math.hypot(W,H)*.5));cg.addColorStop(0,'#7d7b7200');cg.addColorStop(.35,'#7d7b7255');cg.addColorStop(1,'#7d7b72b0');
+  c.strokeStyle=cg;c.lineWidth=.8;
+  [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{const t=RAYS[o.y%2];c.fillStyle=t[0];c.fill(o.P);c.fillStyle=t[1];c.fill(o.Q);c.stroke(o.L)});
   sun();
-  for(const[t,col]of SHEETS){
-    const P=new Path2D();let n=0;
-    for(const p of list){if(p._k==null||p._k<=t)continue;
-      const q=sstep(t,t+.12,p._k),x=p.x+(vx-p.x)*t,y=p.y+(vy-p.y)*t,h=p.s*(1-t)*.5*(COLW/T+.012)*q;
-      if(x+h<0||x-h>W||y+h<0||y-h>H)continue;P.rect(x-h,y-h,h*2,h*2);n++}
-    if(n){c.fillStyle=col;c.fill(P)}
-  }
-  /* the ray to the cover under the pointer passes in front of the sheets and stops at the edge of the sun */
+  /* the ray to the cover under the pointer lies on top and stops at the edge of the sun */
   c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,Math.min(k,1-mesh.sun*.97/Math.max(mesh.sun,Math.hypot(p.x-vx,p.y-vy))));c.fill(P)}
 }
 /* for passing moments (flights, leaving): always drawn fresh */
