@@ -116,10 +116,10 @@
    "subtitle": "",
    "kind": "Effect",
    "tags": [
-    "Pitch",
-    "Spectral"
+    "Texture",
+    "Acoustic"
    ],
-   "tagline": "Every note starts on a note you played before, and slides to its own.",
+   "tagline": "It swallows what you play and breathes it back.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -137,26 +137,26 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/APOPHASIS-macOS-VST3.zip"
     }
    ],
-   "body": "APOPHASIS makes any instrument slide, even one that cannot. Play a chord, then another. On a piano the first one stops and the next one starts. Here every note of the new chord begins on the nearest note of the old one and slides to where you really played it. What you hear on the way are the notes in between, which nobody played.\n\nWhat slides is the recording itself, not a copy made by a synthesiser. The sound is divided between the notes, and each one moves in one piece, with its overtones, its breath and its place between the speakers. The strike goes straight through without delay, and the sliding sound comes in behind it.\n\n### VIA\n* **To the right**: Notes come from where you were.\n* **To the left**: They come from the opposite side, as far above as the old note was below.\n* **Further than 100 %**: They start even further away.\n* **In the middle**: Nothing changes at all.\n\nA note you play again stays where it is, so only what is new moves.\n\n### Controls\n* **SETTLE**: How long the journey takes. Play faster and the notes travel faster.\n* **DEPTH**: Holds the notes up as they fade.\n* **HAZE**: One voice, or three that set out together and arrive apart.\n* **RECALL**: Start from the chord just before, or from one you played up to 8 seconds ago.\n* **GATHER**: Start from one moment, or from everything it has heard.\n* **TILT**: Only the low notes slide, or only the high ones.\n* **HOLD**: Keeps the chord that is ringing, and makes every new note come out of it.",
+   "body": "APOPHASIS listens to you, swallows what you play, and breathes. What comes out on each breath is your own recording, without the strikes, at its own pitch. The breaths are never quite the same length. It catches its breath when you strike a note, and sighs when you stop.\n\n### VIA\n* **To the right**: It breathes out what you have played.\n* **To the left**: It breathes in. The past is drawn in backwards, and your own sound is pulled in and darkened with it.\n* **Further than 100 %**: It purrs.\n* **In the middle**: It lies still. Nothing changes at all.\n\n### Controls\n* **SETTLE**: How long one breath takes.\n* **HAZE**: How much of the note turns to air.\n* **TILT**: How big it is, from large and heavy to small and light.\n* **FOCUS**: How bright a full breath gets.\n* **GATHER**: One alone, or up to five breathing together.\n* **RECALL**: Breathe what you just played, or what you played up to 8 seconds ago.\n* **SENSE**: How much it minds you.\n* **HOLD**: It keeps what it has, and goes on breathing it for as long as you like.",
    "demo": {
     "takes": [
      {
-      "name": "Every Chord Leans In",
+      "name": "Something Under The Keys",
       "src": "audio/takes/experiment-03-1.m4a",
       "dry": "audio/takes/dry-rhodes.m4a",
-      "note": "Electric piano. Each note starts on a note of the chord before it and slides to its own place."
+      "note": "Electric piano. Something has swallowed the chords and breathes them back out, in its own time."
      },
      {
-      "name": "The Long Way Home",
+      "name": "The Air In The Strings",
       "src": "audio/takes/experiment-03-2.m4a",
       "dry": "audio/takes/dry-guitar2.m4a",
-      "note": "Guitar. The same chords, but every note takes its time to arrive, like a string section sliding."
+      "note": "Guitar. The notes come back as breath, more air than string."
      },
      {
-      "name": "One Still, One Moving",
+      "name": "Pulled In Backwards",
       "src": "audio/takes/experiment-03-3.m4a",
       "dry": "audio/takes/dry-felt3.m4a",
-      "note": "Felt piano. The piano stays in tune while a second one drifts in from the other side."
+      "note": "Felt piano. Each breath in draws the last notes backwards, and the piano goes dark with it."
      }
     ]
    },
