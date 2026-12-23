@@ -132,11 +132,11 @@ export function shapeField(S, el, { xOf, barOf, top = 6, say = '' }) {
   for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, (e) => { if (p?.id === e.pointerId) p = null; }); el.addEventListener('pointerleave', () => { hov = null; });
   return { draw() {
     if (!W) return; const cb = sh.cb, n = sh.blocks, Y = (v) => top + (1 - v) * (H - top - 3), V = sh.v; g.clearRect(0, 0, W, H);
-    for (let t = 0; t < n; t++) { const x = xOf(t * cb), w = xOf(Math.min(S.seq.arr.bars, (t + 1) * cb)) - x; if (x > W || x + w < 0) continue; const y = Y(sh.now(t)); g.fillStyle = V[t] != null ? '#e6b45038' : '#ece8dc1c'; g.fillRect(x + 0.5, y, Math.max(1, w - 1), H - y); }
-    g.strokeStyle = '#e6b450'; g.lineWidth = 2; g.lineJoin = 'round'; let open = false; g.beginPath();
+    for (let t = 0; t < n; t++) { const x = xOf(t * cb), w = xOf(Math.min(S.seq.arr.bars, (t + 1) * cb)) - x; if (x > W || x + w < 0) continue; const y = Y(sh.now(t)); g.fillStyle = V[t] != null ? '#e8a838' : '#4a4e48'; g.fillRect(x + 0.5, y, Math.max(1, w - 1), H - y); }
+    g.strokeStyle = '#f7f5ee'; g.lineWidth = 3; g.lineJoin = 'round'; let open = false; g.beginPath();
     for (let t = 0; t < n; t++) { if (V[t] == null) { open = false; continue; } const x0 = xOf(t * cb), x1 = xOf(Math.min(S.seq.arr.bars, (t + 1) * cb)), y = Y(V[t]); if (!open) { g.moveTo(x0, y); open = true; } g.lineTo((x0 + x1) / 2, y); if (V[t + 1] == null) g.lineTo(x1, y); } g.stroke();
-    if (!sh.drawn && say) { g.font = '11px "IBM Plex Mono", monospace'; g.textBaseline = 'middle'; g.textAlign = 'center'; const tw = g.measureText(say).width + 16; g.fillStyle = '#0d0f12d0'; g.fillRect(W / 2 - tw / 2, top + 3, tw, 18); g.fillStyle = '#ece8dc'; g.fillText(say, W / 2, top + 12); g.textAlign = 'left'; }
-    if (hov && !p) { g.fillStyle = '#e6b450'; g.beginPath(); g.arc(xOf(hov[0]), Y(hov[1]), 3, 0, 7); g.fill(); }
-    if (S.seq.mode === 'song') { const x = xOf(S.seq.tl(S.seq.nowBeat()) / S.song.beatsPerBar); g.fillStyle = S.seq.rec ? '#df8a74' : '#ece8dc'; g.fillRect(x - 0.75, 0, 1.5, H); }
+    if (!sh.drawn && say) { g.font = '11px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; const tw = g.measureText(say).width + 16; g.fillStyle = '#12130fd0'; g.fillRect(W / 2 - tw / 2, top + 3, tw, 18); g.fillStyle = '#f7f5ee'; g.fillText(say, W / 2, top + 12); g.textAlign = 'left'; }
+    if (hov && !p) { g.fillStyle = '#e8a838'; g.beginPath(); g.arc(xOf(hov[0]), Y(hov[1]), 3, 0, 7); g.fill(); }
+    if (S.seq.mode === 'song') { const x = xOf(S.seq.tl(S.seq.nowBeat()) / S.song.beatsPerBar); g.fillStyle = S.seq.rec ? '#d94e28' : '#f7f5ee'; g.fillRect(x - 0.75, 0, 1.5, H); }
   } };
 }

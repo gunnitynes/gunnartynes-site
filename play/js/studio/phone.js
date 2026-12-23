@@ -2,6 +2,7 @@
 // the Process rack, the arrangement), reshaped for a phone: five pages, big touch surfaces, and the phone's own
 // motion as a controller — tilt bends what the page is about, a shake does something sudden, face-down freezes.
 // There is one place things go: the tape (the arrangement). With ● on, every touch, tilt and change lands on it.
+import { paint, gatePoster } from './lab.js';
 import { AudioEngine } from '../engine/audio.js';
 import { wakeSpeaker } from '../lib/speaker.js';
 import { CellLoader } from '../engine/loader.js';
@@ -50,7 +51,7 @@ async function boot() {
   addVoiceStem(song);   // "You": an empty stem until you record into it
   addChairs(song);      // and three for guests from the other songs (guests.js)
   document.title = `${song.title} · Playground`;
-  $('#title').textContent = song.title; $('#gate-title').textContent = song.title;
+  $('#title').textContent = song.title; $('#gate-title').textContent = song.title; gatePoster(song.title); paint(song);
   $('#gate-meta').textContent = `${song.artist} · ${seated(song).length - 1} stems · ${song.bpm} bpm`;
 
   const engine = new AudioEngine({ latency: 'balanced' }); await engine.ready;   // a little more time to make the sound: no gaps when a lot happens
@@ -419,13 +420,13 @@ function buildProcess() {
   // ---- the field: the song as it is in the middle, four treatments in the corners
   const macro = { get x() { return P.get('fx.field.x'); }, get y() { return 1 - P.get('fx.field.y'); }, set: (x, y, by) => { P.set('fx.field.x', x, { by }); P.set('fx.field.y', r3(1 - y), { by }); }, vals: () => standing(P), run: () => S.runField() };
   const showAuto = () => { autoB.setAttribute('aria-pressed', field.auto); speedB.hidden = !field.auto; const n = field.beats(); speedB.textContent = n >= 4 ? `${n / 4} bar${n > 4 ? 's' : ''}` : `${n} beat${n > 1 ? 's' : ''}`; };
-  const field = morphPad(S, { arms: () => PROC, corners: () => fresh().map((c) => [c.n, c.v]), key: () => 'process', color: () => '#e6b450', onAuto: () => showAuto(), macro });
+  const field = morphPad(S, { arms: () => PROC, corners: () => fresh().map((c) => [c.n, c.v]), key: () => 'process', color: () => '#e8a838', onAuto: () => showAuto(), macro });
   const autoB = h('button', { type: 'button', class: 'chip tog auto', 'aria-pressed': 'false', title: 'The point moves by itself: round the movement you drew last, or in a circle until you draw one', onclick: () => { field.setAuto(!field.auto); buzz(10); } }, h('i'), 'Auto'), speedB = h('button', { type: 'button', class: 'chip tog', title: 'How long once round takes', onclick: () => { field.speed(); buzz(6); } });
   const cornersB = h('button', { type: 'button', class: 'chip tog', title: 'Four other treatments in the corners (or shake the phone)', onclick: () => { field.shuffle(); buzz(12); } }, 'Corners');
   // ---- as it is: everything back
   const dryB = h('button', { type: 'button', class: 'chip', title: 'The song as it is, without any of this', onclick: () => { field.goTo(0.5, 0.5); setTimeout(() => { for (const a of PROC) P.reset(a[0]); for (const p of ['fx.gate.depth', 'fx.crush.mix', 'fx.rep.hold']) P.set(p, 0); }, 320); buzz(12); } }, 'As it is');
   // ---- controls
-  const tiles = tileField(S, () => PROC, { cols: 3, color: () => '#e6b450' });
+  const tiles = tileField(S, () => PROC, { cols: 3, color: () => '#e8a838' });
   // ---- hold buttons act while a finger is on them; toggles: tap on, tap off
   const hold = (label, title, down, upFn) => { const b = h('button', { type: 'button', class: 'fxb hold', title }, h('b', {}, label), h('small', {}, 'hold')); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('on'); down(); buzz(8); }); const u = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); upFn(); }; b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); b.addEventListener('pointerleave', u); b.addEventListener('contextmenu', (e) => e.preventDefault()); return b; };
   const tog = (label, path, onV, offV) => { const b = h('button', { type: 'button', class: 'fxb', onclick: () => { P.set(path, P.get(path) === onV ? offV : onV); buzz(6); } }, h('b', {}, label), h('small', {}, 'on / off')); const s = () => b.classList.toggle('on', P.get(path) === onV); P.on(({ path: p }) => p === path && s()); s(); return b; };
@@ -499,21 +500,21 @@ function buildMove() {
   S.rooms.move = {
     draw: () => {
       if (!R) return; const c = R / 2, rr = R / 2 - Math.min(82, R * 0.25); g.clearRect(0, 0, R, R);
-      g.strokeStyle = '#ffffff22'; g.lineWidth = 1; g.beginPath(); g.arc(c, c, rr, 0, 7); g.stroke();
+      g.strokeStyle = '#1c1c1b'; g.lineWidth = 1; g.beginPath(); g.arc(c, c, rr, 0, 7); g.stroke();
       const hd = T.heading;
       // where you face: a soft wedge, pointing up the screen
-      g.fillStyle = '#e6b4501c'; g.beginPath(); g.moveTo(c, c); g.arc(c, c, R / 2, -Math.PI / 2 - 0.2, -Math.PI / 2 + 0.2); g.closePath(); g.fill();
-      if (T.on && T.face && !T.alone) { const p = T.progress; g.strokeStyle = '#e6b450'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, 12, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.stroke(); }
-      g.fillStyle = '#ece8dc'; g.beginPath(); g.arc(c, c, 5, 0, 7); g.fill();
-      g.font = '10px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#e8a838'; g.beginPath(); g.moveTo(c, c); g.arc(c, c, R / 2, -Math.PI / 2 - 0.2, -Math.PI / 2 + 0.2); g.closePath(); g.fill();
+      if (T.on && T.face && !T.alone) { const p = T.progress; g.strokeStyle = '#d94e28'; g.lineWidth = 4; g.beginPath(); g.arc(c, c, 12, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.stroke(); }
+      g.fillStyle = '#1c1c1b'; g.beginPath(); g.arc(c, c, 7, 0, 7); g.fill();
+      g.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       const ring2 = T.on && T.az ? [...T.az] : S.song.stems.filter((s) => s.cells.some(Boolean)).map((s, i, a) => [s.id, (i / a.length) * Math.PI * 2]);
       for (const [id, a] of ring2) {
         const x = c + Math.sin(a - hd) * rr, y = c - Math.cos(a - hd) * rr, ch = S.engine.channels.get(id), lv = ch ? Math.min(1, ch.readLevel() * 3) : 0;
         const on = id === T.face, alone = id === T.alone;
-        g.fillStyle = alone ? '#e6b450' : on ? '#ece8dc' : '#a3a6ad'; g.globalAlpha = T.on ? (T.alone && !alone ? 0.3 : 1) : 0.75;
-        g.beginPath(); g.arc(x, y, 4 + lv * 7, 0, 7); g.fill();
+        g.fillStyle = alone || on ? '#d94e28' : '#1c1c1b'; g.globalAlpha = T.on ? (T.alone && !alone ? 0.3 : 1) : 1;
+        g.beginPath(); g.arc(x, y, 5 + lv * 9, 0, 7); g.fill();
         // the names stand outwards like spokes, so however many there are they never lie on each other
-        const th = a - hd - Math.PI / 2, left = Math.cos(th) < -0.001; g.save(); g.translate(c + Math.cos(th) * (rr + 14), c + Math.sin(th) * (rr + 14)); g.rotate(left ? th + Math.PI : th); g.textAlign = left ? 'right' : 'left'; g.font = `${on ? 600 : 400} 11px "IBM Plex Mono", monospace`; g.fillText(name(id), 0, 0, R / 2 - rr - 16); g.restore();
+        const th = a - hd - Math.PI / 2, left = Math.cos(th) < -0.001; g.save(); g.translate(c + Math.cos(th) * (rr + 14), c + Math.sin(th) * (rr + 14)); g.rotate(left ? th + Math.PI : th); g.textAlign = left ? 'right' : 'left'; g.font = `${on ? 600 : 400} 11px Futura, Jost, sans-serif`; g.fillText(name(id), 0, 0, R / 2 - rr - 16); g.restore();
       }
       g.globalAlpha = 1;
     },

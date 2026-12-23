@@ -6,9 +6,10 @@
 import { defaultTrack } from '../state/session.js';
 import { api, h } from '../lib/util.js';
 import { cos, rot } from './features.js';
+import { paperOf } from './lab.js';
 
 export const CHAIRS = 3, DRUMS = new Set(['rhythm']);
-export function addChairs(song) { for (let i = 1; i <= CHAIRS; i++) if (!song.stems.some((s) => s.id === `guest${i}`)) song.stems.push({ id: `guest${i}`, name: 'Guest', chair: true, group: 'other', color: '#ece8dc', order: 90 + i, gain: 1, cells: new Array(song.numCells).fill(null) }); }
+export function addChairs(song) { for (let i = 1; i <= CHAIRS; i++) if (!song.stems.some((s) => s.id === `guest${i}`)) song.stems.push({ id: `guest${i}`, name: 'Guest', chair: true, group: 'other', color: '#f7f5ee', order: 90 + i, gain: 1, cells: new Array(song.numCells).fill(null) }); }
 /** The stems there is something of: everyone but the empty chairs. */
 export const seated = (song) => song.stems.filter((s) => !s.chair || s.from);
 
@@ -44,7 +45,7 @@ export function planGuest(host, hostFeat, man, feat, stem) {
 export class Guests extends EventTarget {
   constructor(S) {
     super(); this.S = S; this.who = {}; this.mans = new Map(); this.busy = 0;
-    S.loader.maker = { is: (u) => u.startsWith('guest:'), make: (u) => this.make(u) };
+    S.loader.maker = { is: (u) => u.startsWith('guest:'), make: (u, fine) => this.make(u, fine) };
   }
   chair(id) { return this.S.song.stems.find((s) => s.id === id); }
   get list() { return Object.entries(this.who).map(([id, g]) => ({ id, ...g, st: this.chair(id) })); }
@@ -67,7 +68,7 @@ export class Guests extends EventTarget {
     const S = this.S, { man, feat } = await this.song(song), from = man.stems.find((s) => s.id === stem); if (!from) throw new Error('That stem is gone');
     const plan = planGuest(S.song, S.feat, man, feat, from); if (!plan) throw new Error(`${from.name} is silent`);
     const st = this.chair(id); this.who[id] = { song, stem };
-    Object.assign(st, { name: from.name, group: from.group, color: from.color || '#ece8dc', gain: from.gain ?? 1, from: man.title, bpm: man.bpm, semis: plan.semis });
+    Object.assign(st, { name: from.name, group: from.group, color: paperOf(from.group), gain: from.gain ?? 1, from: man.title, bpm: man.bpm, semis: plan.semis });
     plan.path.forEach((g, c) => { st.cells[c] = { url: `guest:${song}/${stem}/${g}/${plan.semis}`, rms: from.cells[g].rms }; });
     S.player.addSource(id, { id, kind: 'stem', name: st.name, cells: st.cells, gain: st.gain, cut: true });   // cut: its cells do not run on into each other
     return st;
@@ -81,14 +82,14 @@ export class Guests extends EventTarget {
       return Object.assign(st, { out });
     } finally { this.busy--; this.changed(); }
   }
-  empty(id) { const st = this.chair(id); delete this.who[id]; if (!st) return; const P = this.S.params; for (const k of Object.keys(P.def)) if (k.startsWith(`band.${id}.`) && P.v[k] !== P.def[k]) P.set(k, P.def[k], { by: 'ui' }); st.cells.fill(null); Object.assign(st, { name: 'Guest', from: null, group: 'other', color: '#ece8dc' }); }
+  empty(id) { const st = this.chair(id); delete this.who[id]; if (!st) return; const P = this.S.params; for (const k of Object.keys(P.def)) if (k.startsWith(`band.${id}.`) && P.v[k] !== P.def[k]) P.set(k, P.def[k], { by: 'ui' }); st.cells.fill(null); Object.assign(st, { name: 'Guest', from: null, group: 'other', color: '#f7f5ee' }); }
   leave(id) { const q = this.S.seq; this.empty(id); if (q.arr.clips.some((c) => c.lane === `stem:${id}`)) q.arr.clips = q.arr.clips.filter((c) => c.lane !== `stem:${id}`); if (q.arr.own) delete q.arr.own[id]; this.changed(); }
   changed() { this.S.seq.changed(); this.dispatchEvent(new Event('change')); }
 
   // ---- their sound: four bars of theirs, as long as four bars of ours
-  async make(url) {
+  async make(url, fine = false) {
     const [song, stem, g, semis] = url.slice(6).split('/'), { man } = await this.song(song), cell = man.stems.find((s) => s.id === stem)?.cells[+g]; if (!cell) throw new Error('no such cell');
-    const S = this.S, src = await S.loader.fetchCell(cell.url, man.cellDur), sr = S.ctx.sampleRate, N = Math.round(S.song.cellDur * sr), p = 2 ** (+semis / 12), L = src.length, alpha = (N * p) / L;
+    const S = this.S, src = await S.loader.fetchCell(cell.url, man.cellDur, fine), sr = S.ctx.sampleRate, N = Math.round(S.song.cellDur * sr), p = 2 ** (+semis / 12), L = src.length, alpha = (N * p) / L;
     const chans = Array.from({ length: src.numberOfChannels }, (_, i) => src.getChannelData(i).slice()), out = Math.abs(alpha - 1) < 1e-3 ? chans : await this.stretch(chans, alpha), M = out[0].length;
     const oc = new OfflineAudioContext(2, N, sr), b = oc.createBuffer(out.length, M, sr); out.forEach((c, i) => b.copyToChannel(c, i));
     const s = oc.createBufferSource(); s.buffer = b; s.playbackRate.value = M / N; s.connect(oc.destination); s.start(); return oc.startRendering();
@@ -111,7 +112,7 @@ export function guestSheet(S, { say = () => {}, onClose = () => {} } = {}) {
       h('p', { class: 'g-lede' }, `Ask someone from another song to play along. They come in at ${S.song.bpm} bpm, in the band's key.`),
       ...(here.length ? [h('div', { class: 'g-here' }, ...here.map((g) => h('div', { class: 'g-row', style: { '--c': g.st.color } }, h('i'), h('b', {}, g.st.name), h('span', {}, `${g.st.from} · ${g.st.bpm} → ${S.song.bpm} bpm${g.st.semis ? ` · ${sign(g.st.semis)} st` : ''}`), h('button', { type: 'button', onclick: () => { G.leave(g.id); show(); } }, 'Send home'))))] : []),
       ...(fail ? [h('p', { class: 'g-lede', role: 'alert' }, fail)] : []),
-      ...(songs ? songs.map((m) => h('section', {}, h('h4', {}, m.title), ...Object.entries(FAM).map(([k, l]) => [l, m.stems.filter((s) => (s.group || 'other') === k && s.cells.some((c) => c && c.rms > -46))]).filter(([, a]) => a.length).map(([l, a]) => h('div', { class: 'g-fam' }, h('span', {}, l), h('div', {}, ...a.map((s) => { const id = `${m.id}/${s.id}`; return h('button', { type: 'button', class: taken.has(id) ? 'on' : coming === id ? 'coming' : '', style: { '--c': s.color }, disabled: !!coming || taken.has(id), onclick: () => ask(m, s) }, h('i'), s.name); })))))) : [h('p', { class: 'g-lede' }, fail ? '' : 'Looking for them…')]));
+      ...(songs ? songs.map((m) => h('section', {}, h('h4', {}, m.title), ...Object.entries(FAM).map(([k, l]) => [l, m.stems.filter((s) => (s.group || 'other') === k && s.cells.some((c) => c && c.rms > -46))]).filter(([, a]) => a.length).map(([l, a]) => h('div', { class: 'g-fam' }, h('span', {}, l), h('div', {}, ...a.map((s) => { const id = `${m.id}/${s.id}`; return h('button', { type: 'button', class: taken.has(id) ? 'on' : coming === id ? 'coming' : '', style: { '--c': paperOf(s.group) }, disabled: !!coming || taken.has(id), onclick: () => ask(m, s) }, h('i'), s.name); })))))) : [h('p', { class: 'g-lede' }, fail ? '' : 'Looking for them…')]));
   };
   const ask = async (m, s) => { coming = `${m.id}/${s.id}`; fail = ''; show(); try { const st = await G.invite(m.id, s.id); say(`${st.name} from ${m.title} is on the table${st.out ? `, and ${st.out} went home` : ''}`); } catch (e) { fail = `${s.name} could not come: ${e.message}`; } coming = ''; show(); };
   for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel', 'dblclick']) el.addEventListener(t, (e) => e.stopPropagation());

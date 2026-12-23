@@ -64,7 +64,7 @@ export async function exportForDaw(S, { perStem = false, progress = () => {}, na
       for (let T = r0; T < r1; T++) {
         const e = pat[T]; if (!e) { prev = null; continue; }
         const [cell, bar, fx] = e, url = st.cells[cell]?.url; if (!url) { prev = null; continue; }
-        const buf = await S.loader.ensure(url).catch(() => null); if (!buf) continue;
+        const buf = await S.loader.full(url).catch(() => null); if (!buf) continue;
         const a = buf.getChannelData(0), b = buf.numberOfChannels > 1 ? buf.getChannelData(1) : a, D = a.length;
         const rate = fx?.s || 1, rev = !!fx?.r, g = (fx?.g ?? 1) * gain, slice = fx?.u ? barLen / fx.u : rate > 1 ? barLen / rate : 0;
         const at = (rev ? D - (bar + 1) * barLen : bar * barLen) + (fx?.o || 0) * barLen;

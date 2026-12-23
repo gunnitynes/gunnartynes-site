@@ -1,0 +1,47 @@
+/* The Broadcast Lab on a phone: ink above and below, putty in between, big printed boxes for thumbs. */
+html[data-look],html[data-look] body{background:var(--ink)}
+html[data-look] #top{background:var(--ink)!important;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-look] #top .title{font:700 16px/1.1 var(--sans);text-transform:uppercase;color:var(--amber)}html[data-look] #top .pos{font:700 14px var(--fig);color:var(--cream)}
+html[data-look] #top .ic{border:0;color:var(--cream)}html[data-look] #motion[aria-pressed=true]{background:var(--amber);color:var(--ink)}
+html[data-look] #top #play{background:var(--cream);color:var(--ink)}html[data-look] #top #play.on{background:var(--amber)}html[data-look] #top #rec{border:0;background:var(--olive)}html[data-look] #rec i{background:var(--red);width:18px;height:18px}html[data-look] #top #rec.on{background:var(--red)}html[data-look] #rec.on i{background:var(--cream)}
+html[data-look] #recline{background:var(--red);color:var(--cream);border:0;font:700 12px/1.3 var(--sans)}
+html[data-look] #pages{background:var(--putty);color:var(--ink)}html[data-look] .page{padding:12px 12px 14px}
+/* the tabs are the book's spines, lying down */
+html[data-look] #tabs{background:var(--ink)!important;border:0;box-shadow:none!important;gap:2px;padding-top:2px}
+html[data-look] #tabs button{--c:var(--red);--o:var(--cream);background:var(--c);color:var(--o);font:700 9.5px var(--sans);letter-spacing:0;border:0;text-transform:none;opacity:1;position:relative}
+html[data-look] #tabs button[data-p=stems],html[data-look] #tabs button[data-p=process]{--c:var(--amber);--o:var(--ink)}html[data-look] #tabs button[data-p=cloud]{--c:var(--blue)}html[data-look] #tabs button[data-p=tape]{--c:var(--olive)}html[data-look] #tabs button[data-p=move]{--c:var(--nickel);--o:var(--ink)}
+html[data-look] #tabs button svg,html[data-look] #tabs button[aria-pressed=true] svg{color:inherit}html[data-look] #tabs button::before,html[data-look] #tabs button::after{display:none}
+html[data-look] #tabs button[aria-pressed=true]{background:var(--putty);color:var(--ink);margin-top:-2px;padding-top:2px;border-bottom:5px solid var(--c)}
+/* words */
+html[data-look] :is(.head h2,.twos .two,h2){font:700 24px/1 var(--sans)!important;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}html[data-look] .twos .two{color:#8b8d85}html[data-look] .twos .two[aria-pressed=true]{color:var(--ink);background:none;box-shadow:none}
+html[data-look] :is(.cap,.src,.val,.faint){font:500 12.5px/1.35 var(--sans);letter-spacing:0;color:var(--dim)}
+html[data-look] :is(.surf-hint,.tip){color:var(--cream);background:var(--ink);font:700 14px/1.3 var(--sans)!important;padding:8px 12px;border-radius:0;text-shadow:none}html[data-look] .surf-hint b{font:inherit!important}
+/* boxes */
+html[data-look] #pages :is(.chip,.seg,.sw,.act,.fxb,.pc,.mem,.keepb,.recaudio,.pickb,.bigsw,.steppad,select){border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:var(--sans);font-weight:500;letter-spacing:0;box-shadow:none}
+html[data-look] #pages .seg button{color:var(--ink);font:500 11.5px var(--sans);letter-spacing:.02em}
+html[data-look] #pages :is(.chip,.seg button,.sw,.fxb,.act,.mem)[aria-pressed=true],html[data-look] #pages :is(.fxb.on,.act:active,.mem.full,.seg.big button[aria-pressed=true]){background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:none}html[data-look] #pages .fxb.on{background:var(--red);border-color:var(--red)}html[data-look] #pages .fxb.on small{color:var(--cream)}
+html[data-look] .fxb b{font:700 13.5px var(--sans)}html[data-look] .fxb small{font:500 10.5px var(--sans);color:var(--dim);letter-spacing:0}html[data-look] #pages .fxb{background:var(--cream)}
+html[data-look] #pages .chip.who i{width:13px;height:13px;border:1.5px solid var(--ink);background:var(--c)!important;border-radius:50%}html[data-look] #pages .chip.who[aria-pressed=true] i{border-color:var(--cream)}
+html[data-look] #pages .sw[aria-pressed=true]{background:var(--ink);color:var(--cream)}html[data-look] #pages .sw i{width:22px;height:13px;border-radius:7px;border:0;background:var(--nickel)}html[data-look] #pages .sw i::after{left:1.5px;top:1.5px;width:10px;height:10px;background:var(--ink)}html[data-look] #pages .sw[aria-pressed=true] i::after{left:10.5px;background:var(--red)}
+html[data-look] #pages :is(.recaudio,.rec,.atlas-draw).on{background:var(--red);color:var(--cream);border-color:var(--red)}
+html[data-look] #pages .keepb{background:var(--amber)}
+/* pads: the instrument's own paper */
+html[data-look] .pad{border:0;background:var(--c);opacity:1}html[data-look] .pad span,html[data-look] .pad.on span{font:700 13px var(--sans);color:var(--ink);background:var(--cream);padding:1px 6px}html[data-look] .pad.root{background:var(--ink)}html[data-look] .pad.on{background:var(--cream);box-shadow:inset 0 0 0 5px var(--c);transform:none}html[data-look] .pad.root.on{box-shadow:inset 0 0 0 5px var(--ink)}
+/* bezels, thinner than on the computer */
+html[data-look] :is(.table,.surface,.tape,.morph,.overview,.slice,.stemline,.songmap,.tline,.shapebox,.past,.editor,.piece,.atlas-map,.atlas-env,.cam){box-shadow:0 0 0 4px var(--olive)!important;margin:4px;border:0!important;background:var(--glass)!important}
+html[data-look] .dock{background:var(--putty);border-top:1.5px solid var(--ink);box-shadow:none}
+/* move */
+html[data-look] .movecard{border:1.5px solid var(--ink);background:none}html[data-look] .bigsw{background:var(--cream)!important}html[data-look] .bigsw b{font:700 22px var(--sans)!important;text-transform:uppercase}html[data-look] .bigsw small{font:500 13px var(--sans);color:var(--dim)}html[data-look] .bigsw i{background:var(--nickel)}html[data-look] .bigsw i::after{background:var(--ink)}html[data-look] .bigsw[aria-pressed=true]{background:var(--amber)!important}html[data-look] .bigsw[aria-pressed=true] i{background:var(--ink)}html[data-look] .bigsw[aria-pressed=true] i::after{background:var(--amber)}
+html[data-look] .readout span{border:0;background:var(--ink)}html[data-look] .readout .num{background:none;border:0;padding:0;color:var(--amber);font:700 34px/1 var(--fig)!important}html[data-look] .readout small{font:500 12px var(--sans);color:var(--cream)}html[data-look] #pages .steppad{border-style:dashed}html[data-look] #pages .steppad.hit{background:var(--red);color:var(--cream)}html[data-look] .ring.off{opacity:1}
+/* sheets */
+html[data-look] :is(#sheet,.pick){background:#1c1c1bd9}html[data-look] :is(#sheet .sheet-in,.pick-in){background:var(--putty)!important;color:var(--ink);border:0;border-radius:0}html[data-look] #sheet .mhead{background:var(--putty)}
+html[data-look] :is(#sheet,.pick) :is(.chip,.pickb,.act,.pill){border:1.5px solid var(--ink);background:var(--cream);color:var(--ink);font-family:var(--sans);font-weight:500}html[data-look] .pickb[aria-pressed=true]{background:var(--amber);border-color:var(--ink)}html[data-look] :is(#sheet,.pick) .chip[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+html[data-look] #top .title{font-size:13px;letter-spacing:-.01em}html[data-look] #top{gap:3px}html[data-look] #top #rec,html[data-look] #top #play{margin-left:5px}
+html[data-look] #pages .srcpick{font:700 17px var(--sans)!important;color:var(--ink)!important;background:var(--cream);border:1.5px solid var(--ink);border-radius:0}
+html[data-look] #pages .tlb{border:1.5px solid var(--ink);background:var(--cream);color:var(--ink);font:500 11.5px var(--sans);border-radius:0}html[data-look] #pages .tlb[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+html[data-look] :is(.sheet-in h3,.atlas-t,.pickb span,.msw b,.sl b,.tape-empty,#visit .v-n){font-family:var(--sans)!important;font-style:normal!important;color:var(--ink)}html[data-look] .sheet-in h3{font:700 24px var(--sans)!important;text-transform:uppercase}html[data-look] .tape-empty{font:500 16px/1.35 var(--sans)!important}html[data-look] :is(.pickb span,.msw b,.sl b){font-weight:700}
+@media (max-height:700px){html[data-look] .pads{min-height:0}html[data-look] #p-play{gap:7px}}
+@media (max-width:380px){html[data-look] .fxb b{font-size:12px}html[data-look] #pages .fxb{padding:0 7px;text-align:left}}
+@media (max-height:720px){html[data-look] #p-play .deck .slice{min-height:44px}html[data-look] #p-play .stemline{height:34px}}
+@media (max-height:720px){html[data-look] .pad{padding:4px 6px;min-height:0}html[data-look] #p-play .pads{grid-auto-rows:minmax(0,1fr);height:112px;overflow:hidden}html[data-look] .pad span,html[data-look] .pad.on span{font-size:12px;line-height:1.3}}
+html[data-look] #tabs button{font-size:9px}

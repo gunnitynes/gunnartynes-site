@@ -45,7 +45,7 @@ function heatCurve() { const n = 4096, cv = new Float32Array(n); for (let i = 0;
 export function buildStrips(S, COLORS, NAMES) {
   S.strips = {
     cloud: new Strip(S, 'cloud', NAMES[0], COLORS[0], { inst: true }),
-    band: new Strip(S, 'band', 'Stems', '#ece8dc'),
+    band: new Strip(S, 'band', 'Stems', '#f7f5ee'),
   };
   // instrument strips come and go with the Forge's instruments (f1 … f7)
   S.addStrip = (n) => { const k = `f${n}`; if (!S.strips[k]) { S.strips[k] = new Strip(S, k, NAMES[n], COLORS[n], { inst: true }); S.mixAddStrip?.(S.strips[k]); restart(); S.mixGates(); } return S.strips[k]; };
@@ -114,7 +114,7 @@ export function buildMixRoom(S, { recBtn }) {
   P.define('mix.master.level', 0.8, (v) => eng.master.gain.setTargetAtTime(faderGain(v) * 0.9, t(), 0.05));
   P.define('mix.master.glue', 0.3, (v) => { eng.glue.threshold.setTargetAtTime(-4 - v * 26, t(), 0.05); eng.glue.ratio.setTargetAtTime(1.5 + v * 4, t(), 0.05); });
   const ret = (key, name, kids) => { const vf = vfader(P, `mix.${key}.level`, { label: `${name} return` }); meters.push([{ readLevel: () => 0, key }, null]); return h('section', { class: 'ch ret' }, h('header', {}, h('i'), h('span', {}, name)), h('div', { class: 'ch-k one' }, ...kids), vf); };
-  const mvf = vfader(P, 'mix.master.level', { color: '#e6b450', label: 'Master level' }); S.masterFader = mvf;
+  const mvf = vfader(P, 'mix.master.level', { color: '#e8a838', label: 'Master level' }); S.masterFader = mvf;
   const times = [[0.5, '1/8'], [0.75, '1/8.'], [1, '1/4'], [1.5, '1/4.'], [2, '1/2']];
   const timeSel = h('select', { title: 'Echo time', 'aria-label': 'Echo time', onchange: (e) => P.set('mix.echo.time', +e.target.value) }, ...times.map(([v, l]) => h('option', { value: v }, l)));
   P.on(({ path }) => path === 'mix.echo.time' && (timeSel.value = P.get('mix.echo.time'))); timeSel.value = P.get('mix.echo.time');
@@ -150,7 +150,7 @@ export function buildMixRoom(S, { recBtn }) {
   const reset = h('button', { type: 'button', class: 'pill', title: 'Every fader, knob and send back to where it started', onclick: () => { for (const p of Object.keys(P.def)) if (isMix(p)) P.reset(p); } }, 'Reset the mix');
 
   room.append(
-    h('div', { class: 'bar2' }, recBtn('Record mix moves'), h('span', { class: 'cap' }, 'every fader, knob and mute you move is kept, in the pattern or on the arrangement'), h('span', { class: 'sp' }), h('span', { class: 'cap' }, 'Mix memories'), h('div', { class: 'seg mems' }, ...mems), store, reset),
+    h('div', { class: 'bar2' }, recBtn('Record mix moves'), h('span', { class: 'sp' }), h('span', { class: 'cap' }, 'Mix memories'), h('div', { class: 'seg mems' }, ...mems), store, reset),
     h('div', { class: 'mixer' },
       h('div', { class: 'chwrap' }, chs,
         ret('space', 'Space', [knob(P, 'mix.space.tone', 'Tone')]),

@@ -207,7 +207,7 @@ export class Player extends EventTarget {
     // prefetch the near future and pin it against eviction
     for (let k = 0; k <= this.prefetch; k++) for (const id of st.order) { const w = this.resolve(st.tracks[id], B + k); if (w) { wanted.add(w.url); if (k) this.loader.ensure(w.url).then((b) => { const a = this.alphaFor(id); if (b && a !== 1) this.stretcher.get(b, a); }); } }
     const chopUrl = this.chopUrl(); if (chopUrl) wanted.add(chopUrl);
-    this.loader.pinned = wanted;
+    this.loader.pinned = wanted; this.loader.sort(wanted);
     this.emit('bar', { bar: B, time: T });
   }
 

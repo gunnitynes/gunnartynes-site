@@ -1,6 +1,7 @@
 // The playground studio. The band plays on (the stems, re-arrangeable and switchable off as a whole); around it
 // three ways to make new sound out of them — a granular Cloud, a Forge of instruments built from any slice, and a
 // Textures rack on the master — all playable from the keys and recordable, as notes and moves, into four variations.
+import { paint, spines, slide, footline, needle, gatePoster } from './lab.js';
 import { AudioEngine } from '../engine/audio.js';
 import { wakeSpeaker } from '../lib/speaker.js';
 import { CellLoader } from '../engine/loader.js';
@@ -35,7 +36,7 @@ const params = new URLSearchParams(location.search);
 const S = { slots: [], rooms: {} };
 window.studio = S;
 const NOTE = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-const COLORS = ['#e6b450', '#9cc2f4', '#8fd3c5', '#f29ba0', '#c3a6f0', '#f0c08f', '#a8d68a', '#7fc9e8', '#e8a0d0'];
+const COLORS = ['#e8a838', '#2b5b84', '#d94e28', '#c9c6bd', '#e8a838', '#2b5b84', '#d94e28', '#c9c6bd', '#e8a838'];
 const NAMES = ['Cloud', 'Instrument 1', 'Instrument 2', 'Instrument 3', 'Instrument 4', 'Instrument 5', 'Instrument 6', 'Instrument 7', 'Instrument 8'];
 const MAX_FORGE = 8;
 const short = (n) => n.replace('Instrument ', 'Inst ');
@@ -46,15 +47,16 @@ boot().catch((e) => { console.error(e); $('#gate-status').textContent = 'Could n
 async function boot() {
   const songId = params.get('song') || (await api.get('/api/songs'))[0]?.id;
   const song = await api.get(`/api/songs/${songId}`);
-  addVoiceStem(song);   // "You": a stem that is empty until you record into it
+  paint(song); addVoiceStem(song);   // "You": a stem that is empty until you record into it
   addChairs(song);      // and three for guests from the other songs (guests.js)
   document.title = `${song.title} · Playground · Gunnar Tynes`;
-  $('#song span').textContent = song.title; $('#gate-title').textContent = song.title;
+  $('#song span').textContent = song.title; $('#gate-title').textContent = song.title; gatePoster(song.title);
   $('#gate-meta').textContent = `${song.artist} · ${seated(song).length - 1} stems · ${song.bpm} bpm`;
 
   const engine = new AudioEngine(); await engine.ready;
   await engine.ctx.audioWorklet.addModule(new URL('./dsp.js', import.meta.url));
   const loader = new CellLoader(engine.ctx, { max: 160 });
+  if (song.light) loader.adapt({ seconds: song.cellDur, stems: song.stems.reduce((n, s) => n + s.cells.filter(Boolean).length, 0) / song.numCells, onchange: (slow) => { if (slow && !loader.told) { loader.told = true; flash('Slow connection: playing lighter audio, so that nobody drops out'); } } });
   const ids = song.stems.map((s) => s.id);
   const session = new Session(initialState(song, { catalogIds: ids }));
   const player = new Player(engine, loader, session, song);
@@ -117,9 +119,8 @@ async function boot() {
   S.seq.emit();
   S.rooms.cloud.init(); S.forges.forEach((f) => f.init());
   S.selectSlot(0);
-  // the first time, the table, with the band already in; afterwards the room you were in last
-  let last = ''; try { last = localStorage.getItem('playground.room') || ''; } catch { /* private browsing */ }
-  showRoom(params.get('room') || (had && !visit && last) || 'stems');
+  // it always opens on the Arrangement; only a link that names another room opens that one
+  showRoom(params.get('room') || 'song');
   if (S.seq.mode === 'song' && !S.seq.arr.clips.some((c) => c.lane !== 'band') && S.seq.arr.bars === song.numBars) player.pausedBar = openBar(song);
   else if (visit && S.seq.arr.clips.some((c) => c.lane !== 'band')) player.pausedBar = Math.max(0, Math.floor(Math.min(...S.seq.arr.clips.filter((c) => c.lane !== 'band').map((c) => c.start)) / 4) * 4 - 4);   // a version opens just before what was done to it begins
   if (visit) $('#bar').after(visitBar(S, visit, { own, mine: async () => { if (own) await putAside(song.id, '', own, 'yours, before you took over a version').catch(() => {}); history.replaceState(null, '', plainUrl()); S.versions.save = async () => {}; work.replace(S.projectData(), '').catch((e) => alert(e.message)); } }));
@@ -173,7 +174,7 @@ function buildHeader() {
   const showMode = () => { modeBtns.forEach((b, i) => b.setAttribute('aria-pressed', ['jam', 'song'][i] === S.seq.mode)); document.body.classList.toggle('songmode', S.seq.mode === 'song'); };
   S.seq.addEventListener('change', showMode); showMode();
   player.on('transport', ({ playing }) => { $('#t-play').classList.toggle('on', playing); $('#t-play').setAttribute('aria-label', playing ? 'Stop' : 'Play'); });
-  document.querySelectorAll('#rooms button').forEach((b) => { b.onclick = () => showRoom(b.dataset.room); });
+  SPINES = spines(); SPINES.forEach((b) => { b.onclick = () => showRoom(b.dataset.room); }); S.footSay = footline($('#foot-say'), () => FOOT[S.room] || ''); S.needle = needle($('#vu'));
   // Q keeps what is passing (K plays a note on the keys)
   addEventListener('keydown', (e) => {
     if (e.target.closest('input,select,textarea') || e.metaKey || e.ctrlKey) return;
@@ -386,9 +387,10 @@ function buildArrange() {
   let hover = null; cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); hover = [e.clientX - r.left, e.clientY - r.top]; }); cv.addEventListener('pointerleave', () => { hover = null; });
   S.rooms.arrange = { draw: () => {
     if (!W) return; const { cols, cw, rh } = geom(); g.clearRect(0, 0, W, H);
-    g.font = '10px "IBM Plex Mono", monospace'; g.textBaseline = 'middle';
-    for (let c = 0; c < cols; c += 4) { g.fillStyle = '#6f747f'; g.fillText(String(c * cb + 1), c * cw + 2, 10); }
-    for (const s of song.sections) { g.fillStyle = '#ffffff22'; g.fillRect(s.startCell * cw, top, 1, H - top); g.fillStyle = '#a3a6ad'; if (s.startCell % 4) g.fillText(s.name, s.startCell * cw + 2, 10); }
+    g.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; g.textBaseline = 'middle';
+    g.fillStyle = '#f7f5ee'; g.fillRect(0, 0, W, H); for (let r = 0; r < seated(song).length; r++) if (r % 2) { g.fillStyle = '#ece9e1'; g.fillRect(0, top + r * rh, W, rh); }
+    for (let c = 0; c < cols; c += 4) { g.fillStyle = '#6a6c64'; g.fillText(String(c * cb + 1), c * cw + 2, 10); }
+    for (const s of song.sections) { g.fillStyle = '#1c1c1b66'; g.fillRect(s.startCell * cw, top, 1, H - top); g.fillStyle = '#1c1c1b'; if (s.startCell % 4) g.fillText(s.name, s.startCell * cw + 2, 10); }
     // no single song playhead: every stem shows where it is, which (looping) may be anywhere in the song
     const bn = Math.max(0, player.beatNow()), B = Math.floor(bn / bpb), frac = (bn / bpb) - B, live = player.playing || S.seq.mode === 'song';
     seated(song).forEach((st, r) => {
@@ -397,12 +399,13 @@ function buildArrange() {
       for (let c = 0; c < cols; c++) {
         const cell = st.cells[c]; if (!cell) continue;
         const a = Math.max(0.12, Math.min(1, (cell.rms + 50) / 40)), held = tr.mode === 'loop' && tr.cell === c;
-        g.fillStyle = held ? '#e6b450' : `rgba(236,232,220,${(w && w.cell === c ? 0.75 : tr.mode === 'loop' ? 0.12 : 0.4) * a})`;
-        g.fillRect(c * cw + 1, y + 1, cw - 2, rh - 2);
+        const bh = Math.max(3, (rh - 3) * a), now = w && w.cell === c;   // as tall as it is loud
+        g.globalAlpha = held || now ? 1 : tr.mode === 'loop' ? 0.22 : 0.8; g.fillStyle = held ? '#1c1c1b' : st.voice ? '#d94e28' : st.color || '#4a4e48';
+        if (held) g.fillRect(c * cw + 1, y + 1, cw - 2, rh - 2); else g.fillRect(c * cw + 1, y + rh - 1 - bh, cw - 2, bh); g.globalAlpha = 1;
       }
-      if (w) { const x = (w.cell + (w.bar + frac) / cb) * cw; g.fillStyle = take || S.liveHolds.has(st.id) ? '#df8a74' : tr.mode === 'loop' ? '#11141b' : '#ece8dc'; g.fillRect(x - 1, y + 1, 2, rh - 2); }
+      if (w) { const x = (w.cell + (w.bar + frac) / cb) * cw; g.fillStyle = take || S.liveHolds.has(st.id) ? '#d94e28' : tr.mode === 'loop' ? '#e8a838' : '#1c1c1b'; g.fillRect(x - 1.5, y, 3, rh); }
     });
-    if (hover) { const c = Math.floor(hover[0] / cw); g.strokeStyle = '#ece8dc'; g.lineWidth = 1; if (hover[1] > top) { const r = Math.floor((hover[1] - top) / rh); g.strokeRect(c * cw + 0.5, top + r * rh + 0.5, cw - 1, rh - 1); } else { g.strokeRect(c * cw + 0.5, 1, cw - 1, top - 3); } }
+    if (hover) { const c = Math.floor(hover[0] / cw); g.strokeStyle = '#d94e28'; g.lineWidth = 2; if (hover[1] > top) { const r = Math.floor((hover[1] - top) / rh); g.strokeRect(c * cw + 0.5, top + r * rh + 0.5, cw - 1, rh - 1); } else { g.strokeRect(c * cw + 0.5, 1, cw - 1, top - 3); } }
   } };
 }
 
@@ -436,8 +439,8 @@ function buildCloud() {
   waveBox.append(hint);
   const showY = () => { hint.querySelector('.yname').textContent = YAXES[P.get('cloud.yaxis')][0].toLowerCase(); }; P.on(({ path }) => path === 'cloud.yaxis' && showY()); showY();
   room.append(
-    h('div', { class: 'bar2' }, h('span', { class: 'cap' }, 'Grains from'), picker, micB, status, h('span', { class: 'sp' }),
-      h('span', { class: 'cap' }, 'Up and down'), seg(P, 'cloud.yaxis', Object.entries(YAXES).map(([k, v]) => [k, v[0]]), 'What dragging up and down changes'),
+    h('div', { class: 'bar2' }, h('span', { class: 'cap' }, 'From'), picker, micB, status, h('span', { class: 'sp' }),
+      h('span', { class: 'cap', title: 'What dragging up and down on the paper changes' }, 'Up/down'), seg(P, 'cloud.yaxis', Object.entries(YAXES).map(([k, v]) => [k, v[0]]), 'What dragging up and down changes'),
       sw(P, 'cloud.drone', 'Drone', 'Keep the cloud sounding without touching it'), sw(P, 'cloud.freeze', 'Freeze', 'Stop the cloud drifting through the sound'), recBtn('Record')),
     waveBox,
     h('div', { class: 'knobs' },
@@ -449,9 +452,9 @@ function buildCloud() {
   S.rooms.cloud = { init: () => { if (S.cloudSrc?.rec) { sourceOf(S, S.cloudSrc, loadSource).then((src) => useRec(src, false)).catch(() => { S.cloudSrc = null; S.rooms.cloud.init(); }); return; } const c = S.cloudSrc || { stemId: st0.id, ...(([a, b]) => ({ a, b }))(loudestCells(st0, 2)) }; picker.set(c.stemId, c.a, c.b); },
     draw: () => wave.draw((g, w, hh) => {
       const v = voice.view, pos = v.pos ?? P.get('cloud.pos'), sp = P.get('cloud.spread');
-      g.fillStyle = '#e6b45018'; g.fillRect((pos - sp) * w, 0, sp * 2 * w, hh);
-      g.fillStyle = '#e6b450'; g.fillRect(pos * w - 0.75, 0, 1.5, hh);
-      for (const x of v.grains || []) { g.globalAlpha = 0.85; g.beginPath(); g.arc(x * w, hh * (0.12 + Math.random() * 0.76), 1.8, 0, 7); g.fill(); }
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = '#d94e28'; g.fillRect((pos - sp) * w, 0, sp * 2 * w, hh); g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#f7f5ee'; g.fillRect(pos * w - 1.5, 0, 3, hh);
+      for (const x of v.grains || []) { g.globalAlpha = 0.85; g.beginPath(); g.arc(x * w, hh * (0.12 + Math.random() * 0.76), 4, 0, 7); g.fill(); }
       g.globalAlpha = 1;
       hint.classList.toggle('gone', touching || (v.voices || 0) > 0);
     }) };
@@ -591,7 +594,7 @@ function buildDeck() {
     seq.placePattern(k, bar); seq.changed(); flash(`${isTake(k) ? takeName(k) : `Pattern ${k}`} is on the arrangement at bar ${bar + 1}`);
   } }, '→ Arrangement');
   const lanes = h('div', { class: 'lanes' });
-  const buildLanes = () => { const L = [...Array(n()).keys(), 'm']; lanes.style.gridTemplateRows = `repeat(${L.length},1fr)`; lanes.replaceChildren(...L.map((l) => { const b = h('button', { type: 'button', class: 'lane', style: { '--c': l === 'm' ? '#a3a6ad' : COLORS[l] }, title: 'Click to mute this lane · double-click to empty it', onclick: () => { seq.mute.has(l) ? seq.mute.delete(l) : seq.mute.add(l); seq.emit(); }, ondblclick: () => seq.clearLane(l) }, h('i'), l === 'm' ? 'Moves' : short(NAMES[l])); b.dataset.l = l; return b; })); };
+  const buildLanes = () => { const L = [...Array(n()).keys(), 'm']; lanes.style.gridTemplateRows = `repeat(${L.length},1fr)`; lanes.replaceChildren(...L.map((l) => { const b = h('button', { type: 'button', class: 'lane', style: { '--c': l === 'm' ? '#c9c6bd' : COLORS[l] }, title: 'Click to mute this lane · double-click to empty it', onclick: () => { seq.mute.has(l) ? seq.mute.delete(l) : seq.mute.add(l); seq.emit(); }, ondblclick: () => seq.clearLane(l) }, h('i'), l === 'm' ? 'Moves' : short(NAMES[l])); b.dataset.l = l; return b; })); };
   const slotsChanged0 = S.slotsChanged; S.slotsChanged = () => { slotsChanged0?.(); buildChips(); buildLanes(); sync(); };
   const tl = h('div', { class: 'timeline', title: 'Double-click to edit this pattern' }), cv = h('canvas'); tl.append(cv);
   const recTarget = h('span', { class: 'cap rect' });
@@ -627,21 +630,24 @@ function buildDeck() {
       else (moves[e.path] ??= []).push(e);
     }
     g.globalAlpha = seq.mute.has('m') ? 0.25 : 0.9; g.lineWidth = 1;
-    for (const [path, pts] of Object.entries(moves)) { const m = /^(?:mix\.)?f(\d)/.exec(path); g.strokeStyle = /^(mix\.)?cloud/.test(path) ? COLORS[0] : m ? COLORS[+m[1]] : '#a3a6ad'; const [mn, mx] = S.params.range?.[path] || [0, 1]; pts.sort((a, b) => a.b - b.b); g.beginPath(); pts.forEach((e, i) => { const x = (e.b / B) * W, y = (R - 1) * rh + 2 + (rh - 4) * (1 - Math.max(0, Math.min(1, (+e.v - mn) / (mx - mn || 1)))); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+    for (const [path, pts] of Object.entries(moves)) { const m = /^(?:mix\.)?f(\d)/.exec(path); g.strokeStyle = /^(mix\.)?cloud/.test(path) ? COLORS[0] : m ? COLORS[+m[1]] : '#c9c6bd'; const [mn, mx] = S.params.range?.[path] || [0, 1]; pts.sort((a, b) => a.b - b.b); g.beginPath(); pts.forEach((e, i) => { const x = (e.b / B) * W, y = (R - 1) * rh + 2 + (rh - 4) * (1 - Math.max(0, Math.min(1, (+e.v - mn) / (mx - mn || 1)))); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
     g.globalAlpha = 1;
-    const lb = seq.loopBeat(); if (lb !== null) { g.fillStyle = seq.rec ? '#df8a74' : '#ece8dc'; g.fillRect((lb / B) * W, 0, 1.5, H); }
+    const lb = seq.loopBeat(); if (lb !== null) { g.fillStyle = seq.rec ? '#d94e28' : '#f7f5ee'; g.fillRect((lb / B) * W, 0, 1.5, H); }
   } };
 }
 
 // ------------------------------------------------------------------------------------------------ rooms, frame
+let SPINES = [];
+const FOOT = { song: 'Drag a pattern onto a lane · double-click a lane to add one · ⌥-drag copies · drag in Shape to draw how the song rises and falls', arrange: 'This is the Arrangement: click any block and that stem holds it, live', mix: 'Every fader, knob and mute you move while recording is kept', textures: 'Drag the ball: filter, tape, resonators and shimmer in one gesture', atlas: 'Every dot is a bar of the song: touch it, or sweep a path', cloud: 'Press the paper and drag: the grains come from under your hand', forge: 'Drag across the paper to choose the slice an instrument is made of', stems: '' };
+/** An instrument's own editor: Instruments with that one chosen, or Cloud. */
+S.editInstrument = (i) => { S.selectSlot(i); showRoom(i ? 'forge' : 'cloud'); if (i) requestAnimationFrame(() => S.slots[i]?.card?.scrollIntoView({ block: 'nearest', inline: 'nearest' })); };
 function showRoom(id) {
-  if (!S.rooms[id] || id === 'deck') id = 'stems';
-  if (id !== 'atlas') S.atlasEl?.leave(); S.room = id; document.body.dataset.room = id; S.showDeck?.(); try { localStorage.setItem('playground.room', id); } catch { /* private browsing */ }
-  document.querySelectorAll('.room').forEach((r) => { r.hidden = r.id !== `room-${id}`; });
-  document.querySelectorAll('#rooms button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.room === id));
-  const u = new URL(location.href); u.searchParams.set('room', id); history.replaceState(null, '', u);
+  if (!S.rooms[id] || id === 'deck') id = 'song';
+  if (id !== 'atlas') S.atlasEl?.leave(); S.room = id; document.body.dataset.room = id; S.showDeck?.();
+  slide(SPINES, () => { document.querySelectorAll('.room').forEach((r) => { r.hidden = r.id !== `room-${id}`; }); SPINES.forEach((b) => b.setAttribute('aria-pressed', b.dataset.room === id)); });
+  const u = new URL(location.href); if (u.searchParams.has('room')) { u.searchParams.delete('room'); history.replaceState(null, '', u); }
   if (id === 'cloud') S.selectSlot(0); else if (id === 'forge' && !S.slotNow()) S.selectSlot(1);
-  requestAnimationFrame(() => S.rooms[id]?.show?.());
+  S.footSay?.(); requestAnimationFrame(() => S.rooms[id]?.show?.());
 }
 const mbuf = new Float32Array(2048);
 function frame() {
@@ -652,7 +658,7 @@ function frame() {
   else { const s = song.sections.find((x) => bar / song.barsPerCell >= x.startCell && bar / song.barsPerCell < x.endCell); $('#part').textContent = s ? `part ${s.name}` : ''; }
   S.masterLevel = S.engine.meterLevel(mbuf);
   S.voiceLevel?.();
-  $('#master-meter').style.transform = `scaleX(${Math.min(1, S.masterLevel)})`;
+  S.needle?.(S.masterLevel ** 0.7);
   if (S.room === 'arrange') for (const [id, m] of S.meters) { const ch = S.engine.channels.get(id); m.style.transform = `scaleX(${ch ? Math.min(1, ch.readLevel() * 3) : 0})`; }
   S.growHolds?.(); S.tune.tick();
   S.rooms[S.room]?.draw(); S.rooms.deck.draw(); if (S.room !== 'stems') S.rooms.stems?.bg?.();

@@ -4,6 +4,7 @@
 //  Field    — four sounds in its four corners and your finger between them; Auto moves the point by itself, in time
 //  Controls — everything the sound is made of, each one the size of a thumb
 // Breath: blow into the microphone and the sound follows. Knock: knock on the phone and it plays. Shake: four new corners.
+import { inkOn } from './lab.js';
 import { h, $ } from '../lib/util.js';
 import { clamp, r3, buzz, surface, gestures, tileField, morphPad, zoomPeaks, COLORS, NAMES, NOTE } from './phone-kit.js';
 import { recButton } from './voice.js';
@@ -140,14 +141,14 @@ export function buildPlay(S, U) {
   function draw() {
     if (document.body.classList.contains('land')) return; const now = performance.now();
     if (view() === 'source' && N.W) {
-      const { W, H } = N, t = stemOf(ref()?.stemId), n = S.song.numCells, cw = W / n, k = ref(), at = nd ? nd.c : pend ?? k?.a ?? -1, wide = slot() ? 1 : 2; ng.clearRect(0, 0, W, H);
-      if (t) { const top = Math.max(...t.cells.map((c) => (c ? c.rms : -99))); t.cells.forEach((c, i) => { const v = c && c.rms > -60 ? clamp(1 + (c.rms - top) / 24, 0.1, 1) : 0, inn = i >= at && i < at + wide; if (inn) { ng.fillStyle = COLORS[slot()] + '30'; ng.fillRect(i * cw, 0, cw, H); } if (!v) return; ng.fillStyle = inn ? COLORS[slot()] : '#ece8dc55'; ng.fillRect(i * cw + 0.7, H - 3 - v * (H - 18), cw - 1.4, v * (H - 18)); }); ng.font = '10px "IBM Plex Mono", monospace'; ng.textBaseline = 'top'; ng.textAlign = 'left'; ng.fillStyle = '#c3c4c8'; ng.fillText(at >= 0 ? `BAR ${at * S.song.barsPerCell + 1}–${Math.min(S.song.numBars, (at + wide) * S.song.barsPerCell)}` : '', 7, 4); }
+      const { W, H } = N, t = stemOf(ref()?.stemId), n = S.song.numCells, cw = W / n, k = ref(), at = nd ? nd.c : pend ?? k?.a ?? -1, wide = slot() ? 1 : 2; const pap = COLORS[slot()], fg = inkOn(pap); ng.fillStyle = pap; ng.fillRect(0, 0, W, H);
+      if (t) { const top = Math.max(...t.cells.map((c) => (c ? c.rms : -99))); t.cells.forEach((c, i) => { const v = c && c.rms > -60 ? clamp(1 + (c.rms - top) / 24, 0.1, 1) : 0, inn = i >= at && i < at + wide; if (inn) { ng.fillStyle = '#f7f5ee'; ng.fillRect(i * cw, 0, cw, H); } if (!v) return; ng.fillStyle = inn ? '#1c1c1b' : fg; ng.fillRect(i * cw + 0.7, H - 3 - v * (H - 18), cw - 1.4, v * (H - 18)); }); ng.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; ng.textBaseline = 'top'; ng.textAlign = 'left'; ng.fillStyle = fg; ng.fillText(at >= 0 ? `BAR ${at * S.song.barsPerCell + 1}–${Math.min(S.song.numBars, (at + wide) * S.song.barsPerCell)}` : '', 7, 4); }
     }
     if (view() === 'source' && Z.W) {
       const { W, H } = Z, src = source(), [a, b] = shownSel(), key = `${src?.stemId}:${src?.fromCell}:${W}`; if (src && key !== zk) { zk = key; zp = zoomPeaks(src, 0, 1, Math.floor(W / 1.5)); }
-      zg.clearRect(0, 0, W, H); if (zp && src) { const n = zp.length / 2, pk = Math.max(0.02, ...zp.map(Math.abs)); for (let i = 0; i < n; i++) { const u = i / n, inn = u >= a && u <= b; zg.fillStyle = inn ? COLORS[slot()] : '#ece8dc3c'; const y0 = H / 2 - (zp[2 * i + 1] / pk) * H * 0.42, y1 = H / 2 - (zp[2 * i] / pk) * H * 0.42; zg.fillRect(u * W, y0, 1.2, Math.max(1, y1 - y0)); } }
-      zg.fillStyle = COLORS[slot()] + '22'; zg.fillRect(a * W, 0, Math.max(2, (b - a) * W), H); zg.fillStyle = COLORS[slot()]; zg.fillRect(a * W, 0, 2, H); zg.fillRect(b * W - 2, 0, 2, H); for (const u of [a, b]) { zg.beginPath(); zg.roundRect(clamp(u * W - 5, 0, W - 10), H / 2 - 14, 10, 28, 5); zg.fill(); }
-      if (src) { zg.font = '10px "IBM Plex Mono", monospace'; zg.textBaseline = 'top'; zg.textAlign = a > 0.7 ? 'right' : 'left'; zg.fillStyle = '#fff'; zg.fillText(sec((b - a) * src.dur), a > 0.7 ? a * W - 5 : Math.min(W - 50, b * W + 5), 5); }
+      const pap = COLORS[slot()], fg = inkOn(pap); zg.fillStyle = pap; zg.fillRect(0, 0, W, H); zg.fillStyle = '#f7f5ee'; zg.fillRect(a * W, 0, Math.max(2, (b - a) * W), H); if (zp && src) { const n = zp.length / 2, pk = Math.max(0.02, ...zp.map(Math.abs)); for (let i = 0; i < n; i++) { const u = i / n, inn = u >= a && u <= b; zg.fillStyle = inn ? '#1c1c1b' : fg; const y0 = H / 2 - (zp[2 * i + 1] / pk) * H * 0.42, y1 = H / 2 - (zp[2 * i] / pk) * H * 0.42; zg.fillRect(u * W, y0, 1.2, Math.max(1, y1 - y0)); } }
+      zg.fillStyle = '#1c1c1b'; zg.fillRect(a * W, 0, 2, H); zg.fillRect(b * W - 2, 0, 2, H); for (const u of [a, b]) { zg.beginPath(); zg.roundRect(clamp(u * W - 5, 0, W - 10), H / 2 - 14, 10, 28, 5); zg.fill(); }
+      if (src) { zg.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; zg.textBaseline = 'top'; zg.textAlign = a > 0.7 ? 'right' : 'left'; zg.fillStyle = fg; zg.fillText(sec((b - a) * src.dur), a > 0.7 ? a * W - 5 : Math.min(W - 50, b * W + 5), 5); }
     }
     field.tick(); if (view() === 'field') field.draw(); if (view() === 'controls') tiles.draw(); wob *= 0.95;
   }

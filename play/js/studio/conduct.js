@@ -64,8 +64,8 @@ export class Conduct extends EventTarget {
   draw(g, w, hh) {
     g.clearRect(0, 0, w, hh); if (!this.frame) return;
     const dx = w / W, dy = hh / H;
-    for (let i = 0; i < W * H; i++) { const v = this.frame[i] / 255; g.fillStyle = this.mask?.[i] ? '#e6b450' : `rgba(236,232,220,${(v * 0.35).toFixed(2)})`; g.fillRect((i % W) * dx, ((i / W) | 0) * dy, dx - 0.5, dy - 0.5); }
-    g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(this.x * w, this.y * hh, 7, 0, 7); g.stroke();
+    for (let i = 0; i < W * H; i++) { const v = this.frame[i] / 255; g.fillStyle = this.mask?.[i] ? '#e8a838' : `rgba(247,245,238,${(v * 0.35).toFixed(2)})`; g.fillRect((i % W) * dx, ((i / W) | 0) * dy, dx - 0.5, dy - 0.5); }
+    g.strokeStyle = '#d94e28'; g.lineWidth = 1.5; g.beginPath(); g.arc(this.x * w, this.y * hh, 7, 0, 7); g.stroke();
   }
   emit(type = 'change') { this.dispatchEvent(new Event(type)); }
 }

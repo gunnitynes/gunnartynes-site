@@ -9,8 +9,8 @@ const PENT = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24], PRATE = [2, 1, 0.5, 1 / 3
 const at = (list, k) => list[clamp(Math.round(k * (list.length - 1)), 0, list.length - 1)], pct = (k) => `${Math.round(k * 100)}`;
 /** name → [label, colour, what the handle changes, how to say it] */
 export const FX = {
-  echo: ['Echo', '#9cc2f4', 'repeats', pct], space: ['Space', '#b9a8f2', 'size', pct], dark: ['Dark', '#7d8bb5', 'peak', pct], thin: ['Thin', '#d8e6f2', 'peak', pct], heat: ['Heat', '#ef7f5f', 'tone', pct], crush: ['Crush', '#e6b450', 'grit', pct],
-  ring: ['Ring', '#8fd3c5', 'note', (k) => `${at(PENT, k)} st`], wobble: ['Wobble', '#f0a8c0', 'speed', (k) => `${(0.3 + k * k * 9).toFixed(1)} Hz`], pulse: ['Pulse', '#f2d06b', 'rate', (k) => ({ 2: '1/2', 1: '1/4', 0.5: '1/8', 0.25: '1/16', 0.125: '1/32' }[at(PRATE, k)] || '1/8 t')], fly: ['Fly', '#a5d98b', 'rate', (k) => `${at(FRATE, k)} beats`], far: ['Far', '#8e96a6', 'fog', pct], fade: ['Fade', '#c3c4c8', 'curve', pct],
+  echo: ['Echo', '#e8a838', 'repeats', pct], space: ['Space', '#2b5b84', 'size', pct], dark: ['Dark', '#4a4e48', 'peak', pct], thin: ['Thin', '#c9c6bd', 'peak', pct], heat: ['Heat', '#d94e28', 'tone', pct], crush: ['Crush', '#e8a838', 'grit', pct],
+  ring: ['Ring', '#2b5b84', 'note', (k) => `${at(PENT, k)} st`], wobble: ['Wobble', '#d94e28', 'speed', (k) => `${(0.3 + k * k * 9).toFixed(1)} Hz`], pulse: ['Pulse', '#d94e28', 'rate', (k) => ({ 2: '1/2', 1: '1/4', 0.5: '1/8', 0.25: '1/16', 0.125: '1/32' }[at(PRATE, k)] || '1/8 t')], fly: ['Fly', '#4a4e48', 'rate', (k) => `${at(FRATE, k)} beats`], far: ['Far', '#c9c6bd', 'fog', pct], fade: ['Fade', '#c9c6bd', 'curve', pct],
 };
 const ORDER = ['dark', 'thin', 'heat', 'crush', 'ring', 'wobble', 'pulse', 'far', 'fade', 'fly'];
 

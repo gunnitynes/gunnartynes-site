@@ -1,9 +1,10 @@
 // What the phone pages share: multi-touch gestures, a canvas that fits its box, and memories you glide between.
+import { C as C0, inkOn } from './lab.js';
 import { h } from '../lib/util.js';
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const r3 = (v) => Math.round(v * 1000) / 1000;
 export const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch { /* none */ } };
-export const COLORS = ['#e6b450', '#9cc2f4', '#8fd3c5', '#f0a8c0', '#b9a8f2'];
+export const COLORS = ['#e8a838', '#2b5b84', '#d94e28', '#c9c6bd', '#4a4e48'];
 export const NAMES = ['Cloud', 'Sound 1', 'Sound 2', 'Sound 3', 'Sound 4'];
 export const NOTE = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
@@ -42,7 +43,7 @@ export function gestures(el, cb) {
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 /** Four memories of some settings: an empty one keeps what is there, a full one glides back to it, holding one replaces it. */
-export function memories(S, key, paths, { say, color = '#e6b450' } = {}) {
+export function memories(S, key, paths, { say, color = '#e8a838' } = {}) {
   const P = S.params, mem = () => (S.mem ??= {})[(typeof key === 'function' ? key() : key)] ??= [null, null, null, null];
   let anim = 0;
   const take = () => Object.fromEntries(paths().map((p) => [p, P.get(p)]).filter(([, v]) => v !== undefined));
@@ -106,7 +107,7 @@ export class MotionLoop {
 // ------------------------------------------------------------------------------------------------ controls the size of a thumb
 /** arms() → [[path, name, say(v), min, max, step]]. Each control is a tile: put a finger anywhere on it and slide, across or
  *  up and down; the finger may leave the tile. Nothing jumps to where you touched. Two taps put it back. */
-export function tileField(S, arms, { cols = 3, color = () => '#e6b450' } = {}) {
+export function tileField(S, arms, { cols = 3, color = () => '#e8a838' } = {}) {
   const P = S.params, el = h('div', { class: 'tiles' }), C = surface(el), g = C.g, f = new Map(), GAP = 6; let tap = [0, -1];
   const geo = () => { const n = arms().length, rows = Math.ceil(n / cols); return { rows, w: (C.W - GAP * (cols - 1)) / cols, hh: (C.H - GAP * (rows - 1)) / rows }; };
   const val = ([p, , , a = 0, b = 1]) => clamp(((P.get(p) ?? a) - a) / (b - a), 0, 1);
@@ -127,10 +128,10 @@ export function tileField(S, arms, { cols = 3, color = () => '#e6b450' } = {}) {
     if (!C.W) return; const { w, hh } = geo(), A = arms(), col = color(), small = hh < 58 || w < 96; g.clearRect(0, 0, C.W, C.H); g.textBaseline = 'middle'; g.textAlign = 'left';
     A.forEach((a, i) => {
       const x = (i % cols) * (w + GAP), y = Math.floor(i / cols) * (hh + GAP), v = val(a), on = [...f.values()].some((l) => l.i === i), bi = (a[3] ?? 0) < 0, px = small ? 8 : 12;
-      g.save(); g.beginPath(); g.roundRect(x, y, w, hh, 12); g.fillStyle = on ? '#ffffff16' : '#ffffff0a'; g.fill(); g.clip();
-      const m = x + w / 2, x0 = bi ? Math.min(m, x + v * w) : x, x1 = bi ? Math.max(m, x + v * w) : x + v * w, bh = Math.max(9, hh * 0.16); g.fillStyle = col + (on ? '40' : '22'); g.fillRect(x0, y, x1 - x0, hh); g.fillStyle = '#ffffff10'; g.fillRect(x, y + hh - bh, w, bh); g.fillStyle = on ? '#fff' : col; g.fillRect(x0, y + hh - bh, Math.max(3, x1 - x0), bh); g.restore();
-      g.strokeStyle = on ? col : '#ffffff1c'; g.lineWidth = 1; g.beginPath(); g.roundRect(x + 0.5, y + 0.5, w - 1, hh - 1, 12); g.stroke();
-      const t = y + (hh - Math.max(9, hh * 0.16)) / 2; g.fillStyle = on ? '#fff' : '#d6d2c6'; g.font = `500 ${small ? 9.5 : 11}px "IBM Plex Mono", monospace`; g.fillText(a[1].toUpperCase(), x + px, t - (small ? 8 : 12), w - 2 * px); g.fillStyle = '#fff'; g.font = `${small ? 13 : 18}px "IBM Plex Mono", monospace`; g.fillText(String(a[2](P.get(a[0]) ?? 0)), x + px, t + (small ? 8 : 10), w - 2 * px);
+      g.save(); g.beginPath(); g.rect(x, y, w, hh); g.fillStyle = on ? '#fff' : '#f7f5ee'; g.fill(); g.clip();
+      const m = x + w / 2, x0 = bi ? Math.min(m, x + v * w) : x, x1 = bi ? Math.max(m, x + v * w) : x + v * w, bh = Math.max(9, hh * 0.16); g.fillStyle = '#ddd9cf'; g.fillRect(x, y + hh - bh, w, bh); g.fillStyle = col; g.fillRect(x0, y + hh - bh, Math.max(3, x1 - x0), bh); g.restore();
+      g.strokeStyle = '#1c1c1b'; g.lineWidth = on ? 3 : 1.5; g.beginPath(); g.rect(x + 0.75, y + 0.75, w - 1.5, hh - 1.5); g.stroke();
+      const t = y + (hh - Math.max(9, hh * 0.16)) / 2; g.fillStyle = '#1c1c1b'; g.font = `500 ${small ? 9.5 : 11.5}px Futura, Jost, sans-serif`; g.fillText(a[1].toUpperCase(), x + px, t - (small ? 8 : 12), w - 2 * px); g.font = `700 ${small ? 14 : 20}px "DIN Alternate", Barlow, "Arial Narrow", sans-serif`; g.fillText(String(a[2](P.get(a[0]) ?? 0)), x + px, t + (small ? 8 : 10), w - 2 * px);
     });
   };
   return el;
@@ -177,13 +178,15 @@ export function morphPad(S, { arms, corners, key, color, onAuto, say, macro = nu
     if (macro && !down && !st.auto && !st.from) st.p = [macro.x, macro.y];
     const [x, y] = macro ? [macro.x, macro.y] : st.p || [0.5, 0.5], w = [(1 - x) * (1 - y), x * (1 - y), (1 - x) * y, x * y];
     // each corner a colour; the field between them is what you hear
-    const hue = ['#e6b450', '#9cc2f4', '#df8a74', '#8fd3c5']; for (let c = 0; c < 4; c++) { const cx = c % 2 ? W : 0, cy = c > 1 ? H : 0, gr = g.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(W, H) * 0.72); gr.addColorStop(0, hue[c] + (st.p ? Math.round(34 + w[c] * 110).toString(16).padStart(2, '0') : '30')); gr.addColorStop(1, 'transparent'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
-    g.strokeStyle = '#ffffff10'; g.lineWidth = 1; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo((W * i) / 6, 0); g.lineTo((W * i) / 6, H); g.stroke(); } for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(0, (H * i) / 3); g.lineTo(W, (H * i) / 3); g.stroke(); }
-    g.textBaseline = 'middle'; for (let c = 0; c < 4; c++) { const r = c % 2, b = c > 1, k = flash[1] === c ? clamp(1 - (now - flash[0]) / 700, 0, 1) : 0; g.textAlign = r ? 'right' : 'left'; g.font = `italic ${16 + k * 5}px Newsreader, serif`; g.fillStyle = k ? '#fff' : hue[c]; g.fillText(cs[c].n, r ? W - 12 : 12, b ? H - 16 : 17); // the corner's sound, as a little profile
-      const vs = cs[c].v, bw = 4; vs.forEach((v, i) => { g.globalAlpha = 0.5; g.fillStyle = hue[c]; const bx = r ? W - 12 - (vs.length - i) * bw : 12 + i * bw, hh = 2 + v * 15; g.fillRect(bx, b ? H - 30 - hh : 30, bw - 1, hh); }); g.globalAlpha = 1; }
-    if (st.ml.pts && st.auto) { g.strokeStyle = col; g.globalAlpha = 0.65; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); st.ml.pts.forEach(([, u, v], i) => (i ? g.lineTo(px(u), py(v)) : g.moveTo(px(u), py(v)))); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
-    if (macro) { g.strokeStyle = '#ffffff40'; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.arc(W / 2, H / 2, 24, 0, 7); g.stroke(); g.setLineDash([]); g.font = '10px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.fillStyle = '#c3c4c8'; g.fillText('AS IT IS', W / 2, H / 2 + 38); }
-    if (st.p) { g.fillStyle = '#fff'; g.shadowColor = col; g.shadowBlur = 22; g.beginPath(); g.arc(px(x), py(y), down ? 15 : 11, 0, 7); g.fill(); g.shadowBlur = 0; }
+    const hue = [C0.amber, C0.blue, C0.red, C0.olive], paperIn = hue.map(inkOn), D = Math.min(W, H); g.fillStyle = C0.cream; g.fillRect(0, 0, W, H);
+    // a sheet in every corner, as big as you hear it
+    for (const c of [0, 1, 2, 3].sort((a, b) => w[b] - w[a])) { const cx = c % 2 ? W : 0, cy = c > 1 ? H : 0, r = D * (0.36 + 0.72 * (st.p ? w[c] : 0.25)); g.fillStyle = hue[c]; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.strokeStyle = C0.cream; g.lineWidth = 2.5; g.stroke(); }
+    g.strokeStyle = '#1c1c1b1c'; g.lineWidth = 1; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo((W * i) / 6, 0); g.lineTo((W * i) / 6, H); g.stroke(); } for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(0, (H * i) / 3); g.lineTo(W, (H * i) / 3); g.stroke(); }
+    g.textBaseline = 'middle'; for (let c = 0; c < 4; c++) { const r = c % 2, b = c > 1, k = flash[1] === c ? clamp(1 - (now - flash[0]) / 700, 0, 1) : 0; g.textAlign = r ? 'right' : 'left'; g.font = `700 ${16 + k * 5}px Futura, Jost, sans-serif`; g.fillStyle = paperIn[c]; g.fillText(cs[c].n, r ? W - 12 : 12, b ? H - 16 : 17); // the corner's sound, as a little profile
+      const vs = cs[c].v, bw = 4; vs.forEach((v, i) => { g.fillStyle = paperIn[c]; const bx = r ? W - 12 - (vs.length - i) * bw : 12 + i * bw, hh = 2 + v * 15; g.fillRect(bx, b ? H - 30 - hh : 30, bw - 1, hh); }); g.globalAlpha = 1; }
+    if (st.ml.pts && st.auto) { g.strokeStyle = '#1c1c1b'; g.lineWidth = 2; g.setLineDash([4, 5]); g.beginPath(); st.ml.pts.forEach(([, u, v], i) => (i ? g.lineTo(px(u), py(v)) : g.moveTo(px(u), py(v)))); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+    if (macro) { g.strokeStyle = '#1c1c1b'; g.lineWidth = 1.5; g.setLineDash([3, 4]); g.beginPath(); g.arc(W / 2, H / 2, 24, 0, 7); g.stroke(); g.setLineDash([]); g.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; g.textAlign = 'center'; g.fillStyle = '#1c1c1b'; g.fillText('AS IT IS', W / 2, H / 2 + 38); }
+    if (st.p) { g.fillStyle = '#1c1c1b'; g.beginPath(); g.arc(px(x), py(y), down ? 19 : 15, 0, 7); g.fill(); g.fillStyle = '#f7f5ee'; g.beginPath(); g.arc(px(x), py(y), 5, 0, 7); g.fill(); }
   };
   return el;
 }

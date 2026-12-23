@@ -1,0 +1,131 @@
+/* The Broadcast Lab, the look of the plugins: putty faceplates, olive bezels, Bakelite, book spines, cut paper. Loaded last.
+   Seven colours and no others; nothing glows, nothing fades. */
+html[data-look]{
+  --olive:#4a4e48;--putty:#ece9e1;--ink:#1c1c1b;--red:#d94e28;--amber:#e8a838;--blue:#2b5b84;--cream:#f7f5ee;--nickel:#c9c6bd;--glass:#12130f;
+  --sans:Futura,Jost,"Century Gothic",sans-serif;--serif:var(--sans);--mono:var(--sans);--fig:"DIN Alternate",Barlow,"Arial Narrow",sans-serif;
+  --ground:var(--ink);--plate:#2a2a28;--plate2:var(--olive);--rule:#f7f5ee2e;--rule2:#f7f5ee66;--paper:var(--cream);--dim:var(--nickel);--faint:#a5a49b;--p:var(--amber);--rec:var(--red);--play:var(--amber)}
+html[data-look] body{background:var(--ink);font-weight:500}
+/* the faceplate: ink printed on putty */
+html[data-look] :is(main,#deck,#more,#songpop,#sheet .sheet-in,.pick-in,.guestpick,.edgepick,#visit){
+  --ground:var(--putty);--plate:var(--cream);--plate2:var(--nickel);--rule:#1c1c1b38;--rule2:#1c1c1b;--paper:var(--ink);--dim:#3d3f3a;--faint:#5f6159;--p:var(--red);color:var(--ink)}
+html[data-look] :is(h3,h4,b,.slotname,.insp-t,.atlas-t,.sl b,.v-n,.more-sec h4,.two,.msw b,.pickb span){font-family:var(--sans)!important;font-style:normal!important}
+html[data-look] :is(.num,.pos,.kv,.vf-val,.octl,.snap b,.snap small,.k small){font-family:var(--fig)!important;font-weight:700}
+
+/* ---- words */
+html[data-look] :is(.cap,.gl,.knob .kl,.mod h3,.atlas-map .ax,.xy .ax,.lab){font:700 10px/1.2 var(--sans);letter-spacing:.06em;color:var(--paper)}
+html[data-look] :is(.hintline,.src-name,.arr-song,.atlas-now,.roomhelp,.more-lede,.more-info,.g-lede){font:500 13px/1.35 var(--sans);letter-spacing:0;color:var(--dim)}
+/* ---- buttons: printed boxes; the one that is on is ink */
+html[data-look] :is(.seg,.pill,.sw,.rec,.recaudio,.chip,.pchip,.mini,.ms,.tog,.hold,.snap,.addinst,select,.num,.atlas-draw,.st,.songpick,.g-row button,.g-fam button,.send-n){border:1.5px solid var(--paper);background:transparent;color:var(--paper);font-family:var(--sans);font-weight:500}
+html[data-look] :is(.pill,.sw,.rec,.recaudio,.chip,.pchip,.seg button,select,.tog,.atlas-draw,.addinst){font-size:11.5px;letter-spacing:.03em}
+html[data-look] .seg button{border-color:var(--paper);color:var(--paper);font-family:var(--sans);font-weight:500}
+html[data-look] :is(.pill,.sw,.chip,.pchip,.seg button,.tog,.mini,.ms,.snap,.hold,.g-fam button):hover:not(:disabled){background:var(--cream);color:var(--ink);border-color:var(--ink)}
+html[data-look] :is(.seg button,.pchip,.tog,.mini,.pill,.snap)[aria-pressed=true],html[data-look] :is(.pill.on,.snap.full){background:var(--ink);color:var(--cream);box-shadow:none;border-color:var(--ink)}
+html[data-look] :is(.snap.last,.hold.on,.mems button.hit){background:var(--red);border-color:var(--red);color:var(--cream)}html[data-look] :is(.snap.full,.snap.last) b,html[data-look] .pchip[aria-pressed=true] small{color:inherit}html[data-look] .snap small{color:inherit}
+html[data-look] :is(.pill,.chip,.snap,.tog,.sw):disabled{opacity:.32}
+html[data-look] select{background:var(--cream)}html[data-look] .num{background:var(--cream)}
+/* switches carry a lamp */
+html[data-look] :is(.sw i,.recaudio i,.rec i,.atlas-draw i){width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);background:var(--nickel);box-shadow:none}
+html[data-look] .sw[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:var(--ink)}html[data-look] .sw[aria-pressed=true] i{background:var(--amber);border-color:var(--ink);box-shadow:none}
+html[data-look] :is(.rec i,.recaudio i,.atlas-draw i){background:var(--red)}html[data-look] :is(.rec,.recaudio,.atlas-draw).on{background:var(--red);color:var(--cream);border-color:var(--red)}
+html[data-look] .ms{color:var(--paper)}html[data-look] .ms.mute[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--cream)}html[data-look] .ms.solo[aria-pressed=true]{background:var(--amber);border-color:var(--ink);color:var(--ink)}
+html[data-look] .dice{color:var(--red)}
+
+/* ---- Bakelite */
+html[data-look] .lk-tick{stroke:var(--paper);stroke-width:1}html[data-look] .lk-body{fill:var(--ink)}html[data-look] .lk-cap{fill:#2b2b29}html[data-look] .lk-hand{stroke:var(--cream);stroke-width:1.9;fill:none}
+html[data-look] :is(.gk,.knobs.tight,.ch-k)>.knob:first-child .lk-cap{fill:var(--red)}html[data-look] .knob:hover .lk-body,html[data-look] .knob.on .lk-body{stroke:var(--red);stroke-width:1.6}
+html[data-look] .knob .kv,html[data-look] .knob:hover .kv,html[data-look] .knob.on .kv{font-size:12px;color:var(--paper);letter-spacing:.02em}html[data-look] .knob .kl{font-weight:500;font-size:10px;letter-spacing:.03em}
+html[data-look] .bar-b .lk-body{fill:var(--olive)}html[data-look] .bar-b .lk-cap{fill:var(--red)}
+/* faders */
+html[data-look] .vf-track{background:repeating-linear-gradient(to bottom,var(--paper) 0 1.5px,transparent 1.5px 10%) 0 0/7px 100% no-repeat}html[data-look] .vf-track::before{width:5px;margin-left:-2.5px;background:var(--ink)}
+html[data-look] .vf-fill{width:5px;margin-left:-2.5px;opacity:1}html[data-look] .vf-cap{height:16px;margin-bottom:-8px;background:linear-gradient(var(--cream),var(--cream)) center/100% 2px no-repeat var(--ink);border:0}html[data-look] :is(.vf:hover,.vf.on) .vf-cap{background-color:var(--red)}
+html[data-look] .vf-meter{width:5px;right:-5px;background:linear-gradient(to top,var(--olive) 0 70%,var(--amber) 70% 88%,var(--red) 88%)}html[data-look] .vf-val{font-size:12px;color:var(--paper)}
+html[data-look] .strip .meter{background:var(--red)}html[data-look] .gain{height:9px;background:var(--nickel)}html[data-look] .gain .lvl,html[data-look] .gain:hover .lvl{background:var(--ink)}
+
+/* ---- screens in olive bezels */
+html[data-look] :is(.table,.tl,.arr .map,.wave,.viz,.songmap,.atlas-map,.atlas-env,.xy,.seqbox,.ed,.srcmap,.shapebox,.tline,.surface,.slice,.stemline,.overview,.past,.editor,.tape,.more-cam,.keybed){border:0!important;border-radius:2px!important;box-shadow:0 0 0 6px var(--olive);margin:6px;background:var(--glass)!important}
+html[data-look] :is(.viz,.atlas-env,.srcmap,.card .wave,.songmap,.seqbox,.stemline,.overview,.keybed){box-shadow:0 0 0 4px var(--olive);margin:4px}
+html[data-look] .wave-hint{background:var(--ink);color:var(--cream);font:500 12px var(--sans);padding:4px 8px}html[data-look] .wave-hint b{color:var(--amber)}
+html[data-look] .atlas-map .ax{background:var(--ink);color:var(--cream);text-shadow:none;padding:3px 6px}
+html[data-look] #toast{background:var(--red);color:var(--cream);font:700 13px var(--sans);padding:10px 16px}
+html[data-look] .guestpick{background:var(--putty)}html[data-look] .guest-in h3{font:700 24px var(--sans);text-transform:uppercase}html[data-look] .g-fam>span{font:700 11px var(--sans);color:var(--ink)}html[data-look] :is(.g-row i,.g-fam button i){width:12px;height:12px}html[data-look] .g-fam button.on{background:var(--ink);color:var(--cream)}html[data-look] .g-row span{font:500 12px var(--sans)}
+html[data-look] .edgepick{background:var(--putty)!important}html[data-look] .edgepick p{font:700 20px var(--sans)!important;color:var(--ink)!important}html[data-look] .edgegrid button{color:var(--ink)!important;font:700 12px var(--sans)!important;border:1.5px solid var(--ink)!important;margin:0 -1.5px -1.5px 0!important}html[data-look] .edgegrid button:hover{background:var(--cream)!important}html[data-look] .edgegrid .on{background:var(--red)!important;color:var(--cream)!important;border-color:var(--ink)!important}html[data-look] .sign{stroke-width:2.2}
+
+/* ---- the poster while a song comes in */
+html[data-look] #gate{background:var(--ink);transition:opacity .35s}html[data-look] .gate-in{width:min(380px,84vw);background:var(--ink);text-align:center}
+.gate-pic{height:min(380px,48vh);background:var(--amber);overflow:hidden}.poster{display:block;width:100%;height:100%}
+html[data-look] #gate .eyebrow{display:none}html[data-look] #gate h1{margin:18px 0 0;font:800 clamp(34px,9vw,54px)/.95 var(--sans);font-stretch:condensed;text-transform:uppercase;color:var(--cream);letter-spacing:-.01em}
+html[data-look] #gate .meta{font:500 14px var(--sans);color:var(--amber);margin-top:12px}html[data-look] #gate #gate-status{font:500 12px var(--sans);color:var(--nickel)}html[data-look] .loadbar{height:8px;background:var(--olive);margin:20px 0 10px}html[data-look] .loadbar i{background:var(--red)}
+.sl{grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.sl .poster{width:58px;height:58px;grid-row:1/3}.sl b{align-self:end}.sl small{align-self:start}
+html[data-look] .sl b{font:700 16px/1.1 var(--sans)}html[data-look] .sl small{font:500 12px var(--sans)}html[data-look] .sl:hover{background:var(--cream)}html[data-look] .sl-h{font:700 11px var(--sans);letter-spacing:.06em;color:var(--ink)}
+html[data-look] :is(#more,#songpop){background:var(--putty);border:0;box-shadow:0 0 0 6px var(--olive);color:var(--ink)}html[data-look] .more-sec h4{font:700 16px var(--sans);color:var(--ink)}html[data-look] .more-key{font-family:var(--fig)}
+html[data-look] #visit{background:var(--amber);color:var(--ink);border:0;font:500 13px var(--sans)}html[data-look] #visit .v-n{color:var(--ink);font:700 15px var(--sans)}html[data-look] #visit button,html[data-look] #visit button:first-of-type{border:1.5px solid var(--ink);color:var(--ink);border-radius:0;font:700 11px var(--sans)}html[data-look] #visit button:first-of-type{background:var(--ink);color:var(--cream)}
+html[data-look] .send-b,html[data-look] .pill.strong{background:var(--red);color:var(--cream);border-color:var(--red);font:700 12px var(--sans)}html[data-look] .send-n{background:var(--cream)}html[data-look] .keep-float{background:var(--red);color:var(--cream);font-family:var(--sans)}
+html[data-look] #recnote{background:var(--red);color:var(--cream);border:0;font:700 12px var(--sans)}
+
+/* ================================================================ the computer */
+@media (min-width:0){
+#bar .bar-a{display:none}
+html[data-look] #bar{border:0;background:var(--ink)}html[data-look] .bar-b{border:0;min-height:58px;gap:12px;padding:0 14px}
+html[data-look] #bar .songpick{border:0;padding:0 10px 0 2px;height:38px;flex:0 1 auto}html[data-look] #bar .songpick span{font:700 17px var(--sans);text-transform:uppercase;letter-spacing:.01em;color:var(--amber)}html[data-look] #bar .songpick:hover{background:none}
+html[data-look] .transport button{border:0;background:var(--olive);color:var(--cream)}html[data-look] .transport button:hover{background:#5d625a}html[data-look] #t-play{background:var(--cream)!important;color:var(--ink)!important}html[data-look] #t-play.on{background:var(--amber)!important;box-shadow:none}
+html[data-look] #t-rec i{background:var(--red);border-radius:50%;border:0;width:14px;height:14px}html[data-look] #t-rec.on{background:var(--red)}html[data-look] #t-rec.on i{background:var(--cream)}
+html[data-look] #bar .more-btn{background:var(--red);color:var(--cream);font:700 12px var(--sans);border-radius:0}
+html[data-look] .bar-b .pos{font-size:22px;color:var(--amber);letter-spacing:.02em}html[data-look] .bar-b .part{font:500 11px var(--sans);letter-spacing:.02em;color:var(--nickel)}
+html[data-look] .bar-b :is(.seg,.tempo,.bandsw,.pill){border:0;background:var(--plate)}html[data-look] .bar-b .seg button{border-color:var(--ink);color:var(--cream)}html[data-look] .bar-b .seg button:hover{background:var(--olive);color:var(--cream)}html[data-look] .bar-b .seg button[aria-pressed=true]{background:var(--amber);color:var(--ink)}
+html[data-look] .bar-b .tempo .num{background:none;color:var(--cream);border:0;font-size:17px}html[data-look] .bar-b .tempo .warp{border:1.5px solid var(--faint)!important;font:700 10px var(--sans);color:var(--nickel)}html[data-look] .bar-b .tempo .warp[aria-pressed=true]{background:var(--amber);color:var(--ink);border-color:var(--amber)!important}
+html[data-look] .bandsw{color:var(--cream);font:500 12px var(--sans)}html[data-look] .bandsw i{background:var(--ink);border-radius:8px;width:28px;height:16px}html[data-look] .bandsw i::after{width:12px;height:12px;background:var(--nickel)}html[data-look] .bandsw[aria-pressed=true] i{background:var(--ink)}html[data-look] .bandsw[aria-pressed=true] i::after{background:var(--amber);transform:translateX(12px)}
+#vu{width:74px;height:38px;flex:none;box-shadow:0 0 0 4px var(--olive);margin:0 4px}
+html[data-look] main:has(.spine){display:flex;padding:0;gap:0;background:var(--putty)}
+.spine{flex:0 0 29px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;padding:11px 0;background:var(--sp);color:var(--on);border-right:2px solid var(--ink)!important;position:relative;z-index:1}
+.spine span{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;align-self:end;margin-bottom:10px;font:700 13px/1 var(--sans);letter-spacing:.05em;white-space:nowrap}
+.spine .sp-a{width:9px;height:9px;fill:currentColor;transition:transform .2s}.spine[aria-pressed=true] .sp-a{transform:rotate(180deg)}.spine .sp-m{width:16px;height:16px;fill:currentColor}
+.spine:hover .sp-a{transform:translateX(2px)}.spine[aria-pressed=true]:hover .sp-a{transform:rotate(180deg)}.spine:focus-visible{outline:3px solid var(--cream);outline-offset:-5px}
+main:has(.spine)>.room{flex:1 1 0;min-width:0;padding:12px 14px;height:auto}
+html[data-look] #dock{display:block!important;background:var(--ink)!important;border:0}html[data-look] #deck{background:var(--putty)!important;border:0!important;border-top:2px solid var(--ink)!important;padding:12px 16px}
+#foot{display:flex;align-items:center;gap:20px;height:30px;padding:0 14px;color:var(--cream)}#foot .home{font:700 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--cream);text-decoration:none;white-space:nowrap}#foot .home:hover{color:var(--amber)}
+#foot-say{flex:1;min-width:0;font:500 12.5px var(--sans);color:var(--nickel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#foot #dock-playing{display:none}
+#foot #deck-open{font:700 12px var(--sans);letter-spacing:.04em;color:var(--amber);padding:0;white-space:nowrap}#foot #deck-open svg{transform:none;color:inherit}#foot #deck-open[aria-expanded=true] svg{transform:rotate(180deg)}
+}
+/* groups: a name between its printed corners */
+html[data-look] :is(.grp,.mod,.card,.band-mix,.ch){border:0!important;background:none!important;position:relative}
+html[data-look] :is(.grp,.mod,.card,.band-mix)::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;border:1.5px solid var(--ink);border-bottom:0;pointer-events:none}
+html[data-look] :is(.grp .gl,.band-mix>.cap){justify-self:start;align-self:start;background:var(--putty);padding:0 7px;margin:-14px 0 2px 2px;position:relative;font:700 11.5px/1.2 var(--sans)}
+html[data-look] .grp{padding:12px 10px 4px}html[data-look] .mod{padding:0 6px 4px;margin-top:6px}html[data-look] .mod header{margin-top:-7px;z-index:1}html[data-look] .mod h3{background:var(--putty);padding:0 7px;margin-left:2px;font:700 11.5px/1.2 var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html[data-look] .mod .dice{background:var(--putty);padding:0 5px;margin-left:auto}
+html[data-look] .card{padding:14px 8px 8px}html[data-look] .card.playing{box-shadow:none}html[data-look] .card.playing::before{border-color:var(--c);border-width:6px 6px 0}html[data-look] .slotname{font:700 17px var(--sans);text-transform:uppercase}html[data-look] .slotname i,html[data-look] .chip i,html[data-look] .lh>i{border-radius:50%;width:12px;height:12px;opacity:1;box-shadow:none!important;border:1.5px solid var(--ink);background:var(--c)}
+html[data-look] .addcard{border:2px dashed var(--ink)!important;font:700 15px var(--sans);color:var(--ink)}html[data-look] .addcard::before{display:none}html[data-look] .addcard .plus{color:var(--red);font:700 46px/1 var(--sans)}html[data-look] .addcard:hover{background:var(--cream)!important}
+/* arrangement */
+html[data-look] :is(.tl-corner,.tl-shapehead,.tl-heads,.lanes,.arr .mix){background:var(--putty)}html[data-look] .tl{--rule:#1c1c1b38}html[data-look] .lh{border-bottom-color:var(--rule);font-weight:500}html[data-look] .lh .ln,html[data-look] .lh.stem .ln{font:500 12px var(--sans);color:var(--ink)}html[data-look] .lh.stem .ln{font-size:11px}html[data-look] .lh .mini{font:700 9.5px var(--sans)}html[data-look] .lh .mini[aria-pressed=true]{background:var(--ink)}
+html[data-look] .tl-shape{margin:0;background:var(--glass)}html[data-look] .ed.closed{box-shadow:none;margin:0;background:none}html[data-look] .ed.closed .ed-bar{padding:0}html[data-look] .ed-bar{background:var(--putty)}html[data-look] .edfold{font:700 12px var(--sans);color:var(--ink)}html[data-look] .insp{background:var(--putty)}html[data-look] .insp-t{font:700 16px var(--sans)}
+html[data-look] .pchip .dots i{border-radius:50%}html[data-look] .lane{color:var(--ink);font:500 11px var(--sans);border-top-color:var(--rule)}html[data-look] .lane i{width:9px;height:9px;border:1px solid var(--ink)}
+/* re-arrange */
+html[data-look] .arr{border:0;background:none;padding:0}html[data-look] .arr .mix{border:0}html[data-look] .strip{border-top-color:var(--rule)}html[data-look] .strip .nm{font-weight:500;font-size:12.5px}html[data-look] .legend{font:500 12px var(--sans);color:var(--ink)}html[data-look] .legend .lf{background:linear-gradient(90deg,var(--red) 0 33%,var(--blue) 33% 66%,var(--amber) 66%);width:18px}html[data-look] .legend .lh{background:var(--ink);display:inline-block;padding:0;border:0}html[data-look] .legend .lp{background:var(--ink);width:3px!important}
+/* cloud, instruments, keys */
+html[data-look] #deck .chip{border-color:transparent}html[data-look] #deck .chip[aria-pressed=true]{border-color:var(--ink);background:var(--cream);color:var(--ink)}
+html[data-look] .k{background:var(--cream);border:1px solid var(--ink)}html[data-look] .k.b{background:none;border:0}html[data-look] .k.b::before{background:var(--ink);border:0}html[data-look] .k small{color:var(--ink);font-size:11px}html[data-look] .k.on,html[data-look] .k.b.on::before{background:var(--red)}
+html[data-look] .k.fit::after{background:var(--nickel);border-radius:50%;width:7px;height:7px;margin-left:-3.5px}html[data-look] .k.fit.b::after{background:var(--faint)}html[data-look] .k.now::after,html[data-look] .k.now.b::after{background:var(--amber);border-radius:50%;width:12px;height:12px;margin-left:-6px}html[data-look] .k.now:not(.b)::after{box-shadow:0 0 0 1.5px var(--ink)}html[data-look] .songkey{font:700 13px var(--sans);color:var(--red)}
+/* process */
+html[data-look] .xy.xy.xy{background:linear-gradient(#f7f5ee40 1.5px,transparent 1.5px) 0 0/25% 25%,linear-gradient(90deg,#f7f5ee40 1.5px,transparent 1.5px) 0 0/25% 25%,var(--blue)!important}html[data-look] .xy .ax{color:var(--cream);background:var(--ink);padding:3px 6px}html[data-look] .xy .dot{width:34px;height:34px;margin:-17px 0 0 -17px;background:var(--red);box-shadow:0 0 0 5px var(--cream)}
+html[data-look] .xy .corner{border:1.5px dashed var(--cream);color:var(--cream)}html[data-look] .xy .corner.has{background:var(--amber);color:var(--ink);border-color:var(--ink)}
+html[data-look] .st{border-width:1.5px}html[data-look] .st.on,html[data-look] .st.on.now{background:var(--red)}html[data-look] .st.now{box-shadow:inset 0 -4px 0 var(--amber)}html[data-look] .hold{font-weight:700}
+/* mix */
+html[data-look] .ch{border-right:1.5px solid var(--ink)!important}html[data-look] .ch header{font:700 13px var(--sans);text-transform:uppercase}html[data-look] .ch header i{width:12px;height:12px;border:1.5px solid var(--ink)}html[data-look] .mu{border-right-color:var(--rule)}html[data-look] .mu-n{font:700 11px/1.1 var(--sans)}
+html[data-look] .atlas-leg button{font:700 11px var(--sans);color:var(--ink);text-transform:uppercase;letter-spacing:.03em}html[data-look] .atlas-leg button i{width:12px;height:12px;border:1.5px solid var(--ink)}html[data-look] #atlas{color:var(--ink)}
+@media (max-width:1330px){html[data-look] .bar-b{gap:8px;padding:0 10px}.spine{flex-basis:26px}html[data-look] #bar .songpick span{font-size:15px}main:has(.spine)>.room{padding:10px 10px}}
+body{grid-template-columns:minmax(0,1fr)}@media (max-width:1390px){#vu{display:none}}
+@media (max-width:1240px){html[data-look] .bar-b{gap:6px;padding:0 8px}html[data-look] .bar-b .lvls .kl{max-width:44px;overflow:hidden;text-overflow:clip}html[data-look] #bar .songpick span{font-size:13px}html[data-look] .bar-b :is(.modesw button,.bandsw,#t-cap,.more-btn){padding:0 6px!important;font-size:10.5px}.spine{flex-basis:24px}}
+html[data-look] #room-stems .chip{border:1.5px solid var(--ink);border-radius:0;font:500 11.5px var(--sans)}html[data-look] #room-stems .chip:hover:not(:disabled){background:var(--cream)}html[data-look] #room-stems .chip[aria-pressed=true]{background:var(--ink);color:var(--cream)}html[data-look] #room-stems .stems-bar .cap{font:500 13px var(--sans);color:var(--dim)}
+/* the foot line carries what the rooms used to print in their toolbars, so those stay on one row */
+#room-song .palette .hintline,#room-mix .hintline,#room-mix .bar2>.cap.mix-say,.snaps .arr-song{display:none}
+html[data-look] main:has(.spine) .bar2{gap:7px}html[data-look] main:has(.spine) :is(.bar2,.palette,.snaps) :is(.pill,.sw,.rec,.recaudio,select,.pchip){padding-left:8px;padding-right:8px;white-space:nowrap}html[data-look] main:has(.spine) .bar2 select{max-width:132px}
+html[data-look] .snap{min-width:66px;padding:0 8px;height:34px}
+html[data-look] .tex2{grid-template-columns:minmax(200px,236px) minmax(0,1fr);gap:14px}html[data-look] .mods2{gap:12px 16px}html[data-look] .mod{padding:0 2px 2px}html[data-look] .mod .knob{min-width:0}html[data-look] .mod .knob svg{width:40px;height:40px}html[data-look] .mod .knob .kl{font-size:9.5px;letter-spacing:0}html[data-look] .mod .pchip,html[data-look] .mod .seg button{padding:3px 6px;font-size:10.5px}html[data-look] .mod .subcap .cap{font:500 11px var(--sans);text-transform:none;letter-spacing:0}
+html[data-look] .forge{grid-template-columns:repeat(auto-fill,minmax(264px,1fr))}html[data-look] .forge .srcrow select{max-width:118px}
+html[data-look] .band-mix{padding-top:14px;overflow:visible!important}html[data-look] .mu .knob .kl{font-size:8.5px;letter-spacing:0}
+.filebs{display:flex;gap:7px}#room-cloud .bar2 .src-name{display:none}html[data-look] #room-cloud .bar2 select{max-width:120px}
+html[data-look] .ch header{font-size:12px;letter-spacing:0;white-space:nowrap}html[data-look] .ch .vf{margin-top:8px}
+#room-song .palette button:disabled{display:none}html[data-look] .xy.xy .b{bottom:44px}html[data-look] main select{letter-spacing:0;font-size:11px}html[data-look] #room-cloud .bar2 select{max-width:126px}
+html[data-look] #bar .more-btn:hover,html[data-look] #bar .more-btn[aria-expanded=true]{background:var(--cream);color:var(--ink)}
+@media (min-width:901px){#more{top:70px;max-height:calc(100vh - 114px)}#songpop{top:64px;left:12px}}
+@media (min-width:901px){html[data-look] #room-textures{overflow:auto}html[data-look] .mods2{grid-auto-rows:minmax(min-content,1fr)!important;grid-template-rows:none!important;height:auto!important;min-height:100%;overflow:visible!important}html[data-look] .mods2 .viz{min-height:44px}}
+@media (min-width:901px) and (max-width:1330px){html[data-look] .ch{min-width:118px;flex-basis:118px;grid-template-columns:minmax(0,1fr) 38px;padding:10px 6px}html[data-look] .ch.ret{flex:0 0 84px;min-width:84px;grid-template-columns:minmax(0,1fr) 38px}html[data-look] .mu{min-width:46px;flex-basis:46px;padding:0 1px 2px}html[data-look] main:has(.spine) .bar2 select{max-width:98px}html[data-look] main:has(.spine) .bar2{gap:5px}html[data-look] main:has(.spine) .bar2 :is(.pill,.sw,.rec,.recaudio,.seg button){padding-left:6px;padding-right:6px}}
+html[data-look] .ch.ret select{width:46px;padding:0 2px;margin-left:-6px}

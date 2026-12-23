@@ -2,6 +2,7 @@
 // The link carries the moves, never the sound: where the discs lie, the arrangement, every knob that is not where it
 // starts, packed into the part of the address after # (which is not sent anywhere). What was recorded with a
 // microphone, and pieces cut from the tape, are sound, so they stay in the browser they were made in.
+import { poster } from './lab.js';
 import { h, api } from '../lib/util.js';
 import { squeeze, unsqueeze } from '../lib/static.js';
 
@@ -53,7 +54,7 @@ export function visitBar(S, visit, { own, mine }) {
 export async function songList(S, page) {
   const songs = await api.get('/api/songs').catch(() => []), me = S.song, out = [], go = (q) => { const u = new URL(page, location.href); u.search = q; return u.href; };
   const now = S.visit ? new URLSearchParams(location.search).get('version') : 'own';
-  const row = (on, href, name, sub) => h('a', { class: 'sl' + (on ? ' on' : ''), href, ...(on ? { 'aria-current': 'true' } : {}) }, h('b', {}, name), h('small', {}, sub));
+  const row = (on, href, name, sub) => h('a', { class: 'sl' + (on ? ' on' : ''), href, ...(on ? { 'aria-current': 'true' } : {}) }, poster(name, 58, 58), h('b', {}, name), h('small', {}, sub));
   if (me.versions?.length) {
     out.push(h('p', { class: 'sl-h' }, `Versions of ${me.title}`), row(now === 'own', go(`?song=${me.id}`), S.visit ? 'Mine, or the record' : 'This one', 'what is kept in this browser'));
     me.versions.forEach((v, i) => out.push(row(now === String(i), go(`?song=${me.id}&version=${i}`), v.title, v.by || me.artist)));

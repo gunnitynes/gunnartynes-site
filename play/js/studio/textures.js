@@ -1,5 +1,6 @@
 // The Textures room: a gesture pad (or a four-corner morph between stored settings) and eight effect modules on
 // everything — each with something to look at, something to play, and a dice to throw.
+import { C, FIG, dancer } from './lab.js';
 import { defineField, fresh } from './process-field.js';
 import { $, h } from '../lib/util.js';
 import { knob } from './ui.js';
@@ -57,7 +58,7 @@ export function buildTexturesRoom(S, { seg, sw, recBtn }) {
   // ---------------------------------------------------------------- modules
   const dice = (paths) => h('button', { type: 'button', class: 'dice', title: 'Throw the dice: new settings for this module', onclick: () => { for (const p of paths) { const [mn, mx] = P.range?.[p] || [0, 1], r = Math.random(); const v = /mix|depth|amount|lfo$/.test(p) ? 0.25 + r * 0.55 : r; P.set(p, +(mn + v * (mx - mn)).toFixed(3)); } } }, '⚄');
   const mod = (title, amount, paths, ...kids) => {
-    const el = h('section', { class: 'mod' }, h('header', {}, h('h3', {}, title), h('span', { class: 'sp' }), dice(paths)), ...kids);
+    const el = h('section', { class: 'mod' }, h('header', {}, h('h3', { title: title }, title.split(' · ')[0]), h('span', { class: 'sp' }), dice(paths)), ...kids);
     if (amount) { const s = () => el.classList.toggle('idle', !(P.get(amount) > 0.001)); P.on(({ path }) => path === amount && s()); s(); }
     return el;
   };
@@ -106,12 +107,12 @@ export function buildTexturesRoom(S, { seg, sw, recBtn }) {
     h('div', { class: 'subcap' }, h('span', { class: 'cap' }, 'Steps of'), segP('fx.gate.rate', [[2, '1/8'], [4, '1/16'], [8, '1/32']], 'Step length')));
   // the gate's volume over one cycle of its steps
   draws.push(() => {
-    const { g, w, h: hh } = gviz; if (!w) return; g.clearRect(0, 0, w, hh);
+    const { g, w, h: hh } = gviz; if (!w) return; g.fillStyle = C.red; g.fillRect(0, 0, w, hh);
     const st = P.get('fx.gate.steps'), d = Math.max(0.12, P.get('fx.gate.depth')), sm = P.get('fx.gate.smooth'), pl = P.get('fx.gate.pluck'), n = 16, sw = w / n;
     let lv = 1; g.beginPath();
     for (let x = 0; x <= w; x += 1) { const i = Math.min(n - 1, Math.floor(x / sw)), ph = (x % sw) / sw, tgt = st[i] === '1' ? 1 - d * pl * ph : 1 - d; lv += (tgt - lv) * (1 - Math.exp(-1 / (0.4 + sm * sm * sw * 0.7))); const y = hh - 4 - lv * (hh - 8); x ? g.lineTo(x, y) : g.moveTo(x, y); }
-    g.strokeStyle = '#e6b450'; g.lineWidth = 1.4; g.stroke(); g.lineTo(w, hh); g.lineTo(0, hh); g.fillStyle = '#e6b45016'; g.fill();
-    const rate = P.get('fx.gate.rate'), i = player.playing ? Math.floor(player.beatNow() * rate) % n : -1; if (i >= 0) { g.fillStyle = '#ece8dc'; g.fillRect(i * sw, 0, 1.5, hh); }
+    g.lineTo(w, hh); g.lineTo(0, hh); g.fillStyle = C.cream; g.fill();
+    const rate = P.get('fx.gate.rate'), i = player.playing ? Math.floor(player.beatNow() * rate) % n : -1; if (i >= 0) { g.fillStyle = C.ink; g.fillRect(i * sw, 0, sw, hh); g.fillStyle = C.amber; g.fillRect(i * sw, hh - 6, sw, 6); }
   });
 
   // filter: a response curve you can grab
@@ -127,13 +128,12 @@ export function buildTexturesRoom(S, { seg, sw, recBtn }) {
     row(knob(P, 'fx.filter.lp', 'Low pass'), knob(P, 'fx.filter.hp', 'High pass'), knob(P, 'fx.filter.q', 'Peak'), knob(P, 'fx.filter.lfo', 'Sweep')),
     h('div', { class: 'subcap' }, h('span', { class: 'cap' }, 'Sweep every'), segP('fx.filter.rate', [[1, '1'], [2, '2'], [4, 'bar'], [8, '2 bars'], [16, '4 bars']], 'How long one sweep takes (beats)'), segP('fx.filter.shape', [['sine', '∿'], ['triangle', '⋀'], ['sawtooth', '⩘'], ['square', '⊓']], 'Sweep shape')));
   draws.push(() => {
-    const { g, w, h: hh } = fviz; if (!w) return; g.clearRect(0, 0, w, hh);
+    const { g, w, h: hh } = fviz; if (!w) return; g.fillStyle = C.blue; g.fillRect(0, 0, w, hh);
     S.tex.lp.getFrequencyResponse(freqs, mL, ph); S.tex.hp.getFrequencyResponse(freqs, mH, ph);
-    for (const f of [100, 1000, 10000]) { const x = Math.log(f / 20) / Math.log(1000) * w; g.fillStyle = '#ffffff10'; g.fillRect(x, 0, 1, hh); g.fillStyle = '#6f747f'; g.font = '9px "IBM Plex Mono", monospace'; g.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x + 3, hh - 4); }
+    for (const f of [100, 1000, 10000]) { const x = Math.log(f / 20) / Math.log(1000) * w; g.fillStyle = '#f7f5ee44'; g.fillRect(x, 0, 1, hh); } g.font = `700 11px ${FIG}`;
     const y = (m) => hh * 0.62 - (20 * Math.log10(Math.max(1e-4, m))) / 24 * hh * 0.5;
-    g.beginPath(); for (let i = 0; i < 160; i++) { const x = (i / 159) * w; i ? g.lineTo(x, y(mL[i] * mH[i])) : g.moveTo(x, y(mL[i] * mH[i])); } g.strokeStyle = '#e6b450'; g.lineWidth = 1.5; g.stroke();
-    g.lineTo(w, hh); g.lineTo(0, hh); g.fillStyle = '#e6b45014'; g.fill();
-    for (const [n, f] of [['lp', 60 * 333 ** P.get('fx.filter.lp')], ['hp', 18 * 120 ** P.get('fx.filter.hp')]]) { const x = Math.log(f / 20) / Math.log(1000) * w; g.beginPath(); g.arc(x, hh * 0.62 - P.get('fx.filter.q') * hh * 0.35, n === fdrag ? 6 : 4.5, 0, 7); g.fillStyle = '#ece8dc'; g.fill(); }
+    g.beginPath(); for (let i = 0; i < 160; i++) { const x = (i / 159) * w; i ? g.lineTo(x, y(mL[i] * mH[i])) : g.moveTo(x, y(mL[i] * mH[i])); } g.lineTo(w, hh); g.lineTo(0, hh); g.fillStyle = C.amber; g.fill(); g.fillStyle = C.ink; for (const f of [100, 1000, 10000]) g.fillText(f >= 1000 ? `${f / 1000}k` : String(f), Math.log(f / 20) / Math.log(1000) * w + 3, hh - 5);
+    for (const [n, f] of [['lp', 60 * 333 ** P.get('fx.filter.lp')], ['hp', 18 * 120 ** P.get('fx.filter.hp')]]) { const x = Math.log(f / 20) / Math.log(1000) * w; g.beginPath(); g.arc(x, hh * 0.62 - P.get('fx.filter.q') * hh * 0.35, n === fdrag ? 9 : 7, 0, 7); g.fillStyle = n === 'lp' ? C.red : C.ink; g.fill(); g.strokeStyle = C.cream; g.lineWidth = 2; g.stroke(); }
   });
 
   // echo
@@ -145,12 +145,11 @@ export function buildTexturesRoom(S, { seg, sw, recBtn }) {
     row(knob(P, 'fx.echo.mix', 'Amount'), knob(P, 'fx.echo.fb', 'Repeats'), knob(P, 'fx.echo.tone', 'Tone'), knob(P, 'fx.echo.spin', 'Spin')),
     h('div', { class: 'subcap' }, segP('fx.echo.time', [[0.25, '1/16'], [0.5, '1/8'], [0.75, '1/8.'], [1, '1/4'], [1.5, '1/4.'], [2, '1/2']], 'Echo time'), throwB));
   draws.push(() => {
-    const { g, w, h: hh } = eviz; if (!w) return; g.clearRect(0, 0, w, hh);
+    const { g, w, h: hh } = eviz; if (!w) return; g.fillStyle = C.amber; g.fillRect(0, 0, w, hh);
     const tm = P.get('fx.echo.time'), fb = P.get('fx.echo.fb') * 0.98, spin = P.get('fx.echo.spin'), amt = 0.45 + 0.55 * P.get('fx.echo.mix'), span = 8, mid = hh / 2;
-    g.fillStyle = '#ffffff12'; g.fillRect(0, mid, w, 1);
-    for (let b = 0; b <= span; b++) { g.fillStyle = '#ffffff08'; g.fillRect((b / span) * w, 0, 1, hh); }
-    g.fillStyle = '#ece8dc'; g.fillRect(2, mid - hh * 0.4, 3, hh * 0.8);
-    let a = amt; for (let k = 1; k * tm <= span && a > 0.01; k++) { const x = (k * tm / span) * w, hgt = hh * 0.44 * a; g.fillStyle = '#e6b450'; g.globalAlpha = 0.35 + 0.65 * a; if (spin > 0.05) g.fillRect(x - 1.5, k % 2 ? mid - hgt * (0.4 + spin * 0.6) : mid, 3, hgt * (0.4 + spin * 0.6)); else g.fillRect(x - 1.5, mid - hgt / 2, 3, hgt); a *= fb; }
+    const fl = hh * 0.86; g.fillStyle = C.ink; g.fillRect(0, fl, w, hh - fl); g.fillStyle = C.cream; for (let b = 0; b <= span; b++) g.fillRect((b / span) * w, fl + 3, 1.5, 5);
+    const him = []; let a = amt; for (let k = 1; k * tm <= span && a > 0.04; k++) { him.push([(k * tm / span) * (w - 60) + 48, a, k]); a *= fb; }
+    for (const [x, v, k] of him.reverse()) dancer(g, k % 2 ? C.olive : C.ink, x, fl, (hh / 118) * (0.16 + 0.72 * v), spin > 0.05 && k % 2 ? -1 : 1, false); dancer(g, C.red, 26, fl, (hh / 118) * 0.8, 1, true);
     g.globalAlpha = 1;
   });
 
@@ -164,13 +163,13 @@ export function buildTexturesRoom(S, { seg, sw, recBtn }) {
     const { g, w, h: hh } = tviz; if (!w) return; const now = performance.now(), dt = (now - last) / 1000; last = now;
     const wob = 1 + Math.sin(now / 1000 * 0.55 * 6.28) * P.get('fx.tape.wow') * 0.5 * P.get('fx.tape.mix');
     if (player.playing) reel += dt * 2.4 * wob;
-    g.clearRect(0, 0, w, hh); const r = Math.min(hh * 0.42, w * 0.2), cy = hh / 2, xs = [w * 0.3, w * 0.7];
-    g.strokeStyle = '#ffffff22'; g.lineWidth = 1; g.beginPath(); g.moveTo(xs[0], cy + r); g.lineTo(xs[1], cy + r); g.stroke();
+    g.fillStyle = C.olive; g.fillRect(0, 0, w, hh); const r = Math.min(hh * 0.42, w * 0.2), cy = hh / 2, xs = [w * 0.3, w * 0.7];
+    g.strokeStyle = C.ink; g.lineWidth = 4; g.beginPath(); g.moveTo(xs[0], cy + r - 2); g.lineTo(xs[1], cy + r - 2); g.stroke();
     xs.forEach((cx, j) => {
-      const age = P.get('fx.tape.age'); g.beginPath(); g.arc(cx, cy, r * (j ? 0.62 : 0.95), 0, 7); g.fillStyle = `rgba(${150 - age * 60},${110 - age * 40},${70 - age * 30},0.35)`; g.fill();
-      g.beginPath(); g.arc(cx, cy, r, 0, 7); g.strokeStyle = '#ffffff30'; g.stroke();
-      for (let k = 0; k < 3; k++) { const a = reel * (j ? 1.4 : 1) + k * 2.094; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 0.18, cy + Math.sin(a) * r * 0.18); g.lineTo(cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.5); g.strokeStyle = '#ece8dc'; g.lineWidth = 2; g.stroke(); }
-      g.beginPath(); g.arc(cx, cy, r * 0.12, 0, 7); g.fillStyle = '#ece8dc'; g.fill();
+      const age = P.get('fx.tape.age'); g.beginPath(); g.arc(cx, cy, r * (j ? 0.62 : 0.95), 0, 7); const inner = r * (j ? 0.62 : 0.95); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fillStyle = C.cream; g.fill(); g.beginPath(); g.arc(cx, cy, inner, 0, 7); g.fillStyle = C.ink; g.fill(); if (age > 0.01) { g.strokeStyle = C.olive; g.lineWidth = 1 + age * 2; for (let q = 1; q < 5; q++) { g.beginPath(); g.arc(cx, cy, inner * (0.5 + q * 0.1), q + reel, q + reel + 1 + age * 3); g.stroke(); } }
+      g.beginPath(); g.arc(cx, cy, r * 0.44, 0, 7); g.fillStyle = j ? C.amber : C.red; g.fill();
+      for (let k = 0; k < 3; k++) { const a = reel * (j ? 1.4 : 1) + k * 2.094; g.beginPath(); g.arc(cx + Math.cos(a) * r * 0.27, cy + Math.sin(a) * r * 0.27, r * 0.09, 0, 7); g.fillStyle = C.ink; g.fill(); }
+      g.beginPath(); g.arc(cx, cy, r * 0.12, 0, 7); g.fillStyle = '#f7f5ee'; g.fill();
     });
     g.lineWidth = 1;
   });
@@ -187,13 +186,13 @@ export function buildTexturesRoom(S, { seg, sw, recBtn }) {
     chordChips);
   let rph = 0;
   draws.push(() => {
-    const { g, w, h: hh } = rviz; if (!w) return; g.clearRect(0, 0, w, hh);
+    const { g, w, h: hh } = rviz; if (!w) return; g.fillStyle = C.amber; g.fillRect(0, 0, w, hh);
     const fr = S.resFreqs?.() || [], amt = P.get('fx.res.mix'), lvl = Math.min(1, (S.masterLevel || 0) * 1.6); rph += 0.35;
     fr.forEach((f, i) => {
       const y = ((i + 0.7) / (fr.length + 0.4)) * hh, A = amt * lvl * hh / (fr.length * 2.2), k = (Math.log2(f / 55) % 1) * 3 + 1;
       g.beginPath(); for (let x = 0; x <= w; x += 4) { const yy = y + Math.sin((x / w) * Math.PI) * Math.sin(rph * (0.4 + f / 600) + i) * A * Math.sin((x / w) * Math.PI * k); x ? g.lineTo(x, yy) : g.moveTo(x, yy); }
-      g.strokeStyle = amt > 0.01 ? '#e6b450' : '#ffffff30'; g.globalAlpha = 0.5 + 0.5 * amt; g.lineWidth = 1; g.stroke(); g.globalAlpha = 1;
-      const m = Math.round(12 * Math.log2(f / 440) + 69); g.fillStyle = '#6f747f'; g.font = '9px "IBM Plex Mono", monospace'; g.fillText(NOTE[((m % 12) + 12) % 12], 3, y - 3);
+      g.strokeStyle = amt > 0.01 ? C.red : C.ink; g.lineWidth = 1.5 + 3 * (1 - i / Math.max(1, fr.length)); g.stroke();
+      const m = Math.round(12 * Math.log2(f / 440) + 69); if (hh / fr.length < 14) return; g.fillStyle = C.ink; g.fillRect(0, y - 7, 20, 14); g.fillStyle = C.cream; g.font = `700 11px ${FIG}`; g.fillText(NOTE[((m % 12) + 12) % 12], 4, y + 4);
     });
   });
 
@@ -203,10 +202,11 @@ export function buildTexturesRoom(S, { seg, sw, recBtn }) {
     row(knob(P, 'fx.shim.mix', 'Amount'), knob(P, 'fx.shim.rise', 'Rise'), knob(P, 'fx.shim.tone', 'Tone'), h('div', { class: 'sel2' }, sw(P, 'fx.shim.freeze', 'Freeze', 'Hold the hall as it is, forever'))),
     h('div', { class: 'subcap' }, segP('fx.shim.interval', [[7, '+5th'], [12, '+8va'], [19, '+12th'], [24, '+2 oct'], [-12, '−8va']], 'Interval'), segP('fx.shim.size', [[3, 'room'], [7, 'hall'], [14, 'cathedral']], 'Size')));
   draws.push(() => {
-    const { g, w, h: hh } = sviz; if (!w) return; g.clearRect(0, 0, w, hh);
+    const { g, w, h: hh } = sviz; if (!w) return; g.fillStyle = C.blue; g.fillRect(0, 0, w, hh);
     const amt = P.get('fx.shim.mix'), rise = P.get('fx.shim.rise'), frz = P.get('fx.shim.freeze'), up = P.get('fx.shim.interval') > 0 ? 1 : -1;
     if (!frz && Math.random() < amt * 1.2 * Math.min(1, (S.masterLevel || 0) * 3 + 0.2)) motes.push({ x: Math.random() * w, y: up > 0 ? hh : 0, v: 0.3 + Math.random() * (0.4 + rise * 1.5), a: 1 });
-    for (let i = motes.length - 1; i >= 0; i--) { const m = motes[i]; if (!frz) { m.y -= m.v * up; m.a *= 0.992 - (1 - rise) * 0.01; } if (m.a < 0.03 || m.y < -4 || m.y > hh + 4) { motes.splice(i, 1); continue; } g.fillStyle = `rgba(230,180,80,${m.a})`; g.fillRect(m.x, m.y, 1.6, 1.6); }
+    for (let i = motes.length - 1; i >= 0; i--) { const m = motes[i]; if (!frz) { m.y -= m.v * up; m.a *= 0.992 - (1 - rise) * 0.01; } if (m.a < 0.03 || m.y < -4 || m.y > hh + 4) { motes.splice(i, 1); continue; } const q = 2 + m.a * 5, fl = Math.sin(performance.now() / 160 + m.x) * q * 0.5; g.fillStyle = m.x % 3 < 1 ? C.amber : C.cream; g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x - q * 1.5, m.y - q * 0.6 - fl); g.lineTo(m.x - q * 0.2, m.y + q * 0.55); g.lineTo(m.x + q * 1.5, m.y - q * 0.6 - fl); g.closePath(); g.fill(); }
+    g.fillStyle = C.ink; g.beginPath(); g.moveTo(0, hh); const col = w / 9; for (let k = 0; k < 9; k++) { const top = hh * (0.62 - 0.26 * Math.abs(Math.sin(k * 1.9 + 0.4)) * (0.4 + rise)); g.lineTo(k * col, top + col * 0.4); g.lineTo((k + 0.5) * col, top); g.lineTo((k + 0.95) * col, top + col * 0.4); g.lineTo((k + 0.95) * col, hh); } g.lineTo(w, hh); g.fill(); if (frz) { g.fillStyle = C.cream; g.fillRect(0, hh - 7, w, 7); }
     if (motes.length > 400) motes.splice(0, motes.length - 400);
   });
 
@@ -215,11 +215,10 @@ export function buildTexturesRoom(S, { seg, sw, recBtn }) {
   const crushMod = mod('Crush · and width', 'fx.crush.mix', ['fx.crush.mix', 'fx.crush.bits', 'fx.crush.down', 'fx.width'], cviz.box,
     row(knob(P, 'fx.crush.mix', 'Amount'), knob(P, 'fx.crush.bits', 'Bits', { fmt: (v) => Math.round(16 - v * 13) }), knob(P, 'fx.crush.down', 'Rate'), knob(P, 'fx.width', 'Width', { min: 0, max: 2, fmt: (v) => (v < 0.03 ? 'mono' : `${Math.round(v * 100)}%`) })));
   draws.push(() => {
-    const { g, w, h: hh } = cviz; if (!w) return; g.clearRect(0, 0, w, hh);
+    const { g, w, h: hh } = cviz; if (!w) return; g.fillStyle = C.red; g.fillRect(0, 0, w, hh);
     const mix = P.get('fx.crush.mix'), levels = 2 ** Math.round(16 - P.get('fx.crush.bits') * 13), hold = 1 + Math.round(P.get('fx.crush.down') * 30), wd = P.get('fx.width');
     g.beginPath(); let held = 0; for (let x = 0; x <= w; x++) { if (x % Math.max(1, Math.round(hold * mix * 0.5 + 1)) === 0) { const s = Math.sin((x / w) * Math.PI * 4); held = mix > 0.01 ? Math.round(s * Math.min(levels, 64) / 2) / (Math.min(levels, 64) / 2) * mix + s * (1 - mix) : s; } const y = hh / 2 - held * hh * 0.32; x ? g.lineTo(x, y) : g.moveTo(x, y); }
-    g.strokeStyle = '#e6b450'; g.lineWidth = 1.2; g.stroke();
-    g.fillStyle = '#ffffff22'; g.fillRect(w / 2 - (w * 0.22 * wd), hh - 5, w * 0.44 * wd, 2);
+    g.lineTo(w, hh); g.lineTo(0, hh); g.fillStyle = C.ink; g.fill(); g.fillStyle = C.amber; g.fillRect(w / 2 - (w * 0.22 * wd), hh - 10, Math.max(3, w * 0.44 * wd), 5);
   });
 
   // ensemble: three drifting voices
@@ -228,13 +227,13 @@ export function buildTexturesRoom(S, { seg, sw, recBtn }) {
     row(knob(P, 'fx.ens.mix', 'Amount'), knob(P, 'fx.ens.rate', 'Speed', { fmt: (v) => `${(0.08 + 6 * v * v).toFixed(1)} Hz` }), knob(P, 'fx.ens.depth', 'Depth'), knob(P, 'fx.ens.spread', 'Spread')),
     h('div', { class: 'subcap' }, sw(P, 'fx.ens.vib', 'Vibrato', 'Only the drifting voices: everything wavers in pitch'), h('span', { class: 'cap' }, 'three drifting voices')));
   draws.push(() => {
-    const { g, w, h: hh } = enviz; if (!w) return; g.clearRect(0, 0, w, hh);
+    const { g, w, h: hh } = enviz; if (!w) return; g.fillStyle = C.cream; g.fillRect(0, 0, w, hh);
     const rate = 0.08 + 6 * P.get('fx.ens.rate') ** 2, dep = P.get('fx.ens.depth'), sp = P.get('fx.ens.spread'), amt = P.get('fx.ens.mix');
     enph += rate / 60;
-    ['#e6b450', '#ece8dc', '#e6b450'].forEach((col, i) => {
+    [C.red, C.blue, C.amber].forEach((col, i) => {
       const cx = w / 2 + (i - 1) * sp * w * 0.32; g.beginPath();
       for (let y = 0; y <= hh; y += 3) { const x = cx + Math.sin((y / hh) * 6.28 * 1.5 + enph * 6.28 * (1 + i * 0.31) + i) * (4 + dep * w * 0.08); y ? g.lineTo(x, y) : g.moveTo(x, y); }
-      g.strokeStyle = col; g.globalAlpha = 0.3 + 0.7 * amt; g.lineWidth = 1.3; g.stroke();
+      g.strokeStyle = col; g.globalAlpha = 1; g.lineWidth = 7 + 9 * amt; g.stroke();
     });
     g.globalAlpha = 1;
   });

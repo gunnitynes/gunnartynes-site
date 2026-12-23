@@ -31,7 +31,7 @@ export function buildStems(S, U, { room: el = null } = {}) {
   const TH = () => T.H - PH, rad = (d) => R * d.z, poolOf = (d) => (d.y > TH() + 2 ? clamp(Math.floor((d.x / T.W) * POOLS.length), 0, POOLS.length - 1) : -1);
   const words = (n) => { const w = n.split(' '); return (w.length > 1 ? [w[0], w.slice(1).join(' ')] : [n]); };
   /** A name in its disc, smaller if it must be; cut off only when it would be too small to read. */
-  const fit = (w, fs, max) => { const f = (s) => `${s}px "Instrument Sans", sans-serif`; g.font = f(fs); let tw = g.measureText(w).width; if (tw <= max) return w; const s = Math.max(desk ? 8.5 : 7, (fs * max) / tw); g.font = f(s); while (w.length > 3 && g.measureText(w).width > max + 1) w = w.slice(0, -2).replace(/\W$/, '') + '…'; return w; };
+  const fit = (w, fs, max) => { const f = (s) => `${s}px Futura, Jost, sans-serif`; g.font = f(fs); let tw = g.measureText(w).width; if (tw <= max) return w; const s = Math.max(desk ? 8.5 : 7, (fs * max) / tw); g.font = f(s); while (w.length > 3 && g.measureText(w).width > max + 1) w = w.slice(0, -2).replace(/\W$/, '') + '…'; return w; };
   const zOf = (gain) => clamp((gain / 0.85) ** (1 / 2.4), 0.42, 1.34), gainOf = (z) => (z <= 0.43 ? 0 : +(0.85 * z ** 2.4).toFixed(3));
   P.on(({ path, by }) => { if (by === 'user' || !/^band\..+\.gain$/.test(path)) return; const d = discs.find((x) => path === `band.${x.st.id}.gain`); if (d && !d.pinch) d.z = zOf(P.get(path)); });
   /** As large as the discs may be and still lie, all rows of them, inside the middle of the table, where nothing touches them. */
@@ -238,10 +238,10 @@ export function buildStems(S, U, { room: el = null } = {}) {
   function seeWho(now) { if (now - quietAt <= 200) return; quietAt = now; const B = S.player.playing ? S.player.barNow() : S.player.pausedBar; for (const d of discs) { const w = S.player.resolve(S.session.state.tracks[d.st.id], B), c = w && d.st.cells[w.cell]; d.quiet = !c || c.rms < -45; } }
   function drawMap() {
     const mg = m.g; if (!m.W) return; const n = Math.max(1, q.arr.bars), bw = m.W / n, top = 13, hh = m.H - top - 2; mg.clearRect(0, 0, m.W, m.H);
-    for (let b = 0; b < n; b++) { mg.fillStyle = '#ece8dc30'; const y = hh * Math.min(1, busy(b) / 14); mg.fillRect(b * bw, top + hh - y, Math.max(1, bw - 0.6), y); }
-    mg.font = '9px "IBM Plex Mono", monospace'; mg.textBaseline = 'top'; for (const c of q.arr.clips) if (c.lane === 'band') { mg.fillStyle = '#ffffff30'; mg.fillRect(c.start * bw, 0, 1, m.H); if (c.name && c.len * bw > 14) { mg.fillStyle = '#a3a6ad'; mg.fillText(c.name, c.start * bw + 3, 1); } }
-    if (q.arr.cycle) { mg.fillStyle = '#e6b45024'; mg.fillRect(q.arr.cycle[0] * bw, 0, (q.arr.cycle[1] - q.arr.cycle[0]) * bw, m.H); }
-    mg.fillStyle = q.rec ? '#df8a74' : '#e6b450'; mg.fillRect((q.tl(q.nowBeat()) / bpb()) * bw - 1, 0, 2, m.H);
+    for (let b = 0; b < n; b++) { mg.fillStyle = '#f7f5ee30'; const y = hh * Math.min(1, busy(b) / 14); mg.fillRect(b * bw, top + hh - y, Math.max(1, bw - 0.6), y); }
+    mg.font = '9px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; mg.textBaseline = 'top'; for (const c of q.arr.clips) if (c.lane === 'band') { mg.fillStyle = '#ffffff30'; mg.fillRect(c.start * bw, 0, 1, m.H); if (c.name && c.len * bw > 14) { mg.fillStyle = '#c9c6bd'; mg.fillText(c.name, c.start * bw + 3, 1); } }
+    if (q.arr.cycle) { mg.fillStyle = '#e8a83824'; mg.fillRect(q.arr.cycle[0] * bw, 0, (q.arr.cycle[1] - q.arr.cycle[0]) * bw, m.H); }
+    mg.fillStyle = q.rec ? '#d94e28' : '#e8a838'; mg.fillRect((q.tl(q.nowBeat()) / bpb()) * bw - 1, 0, 2, m.H);
   }
   S.rooms.stems = {
     tilt: (x, y) => { grav = [x, -y]; },

@@ -4,6 +4,7 @@
 // "Draw onto the tape" on, the path is written on the musicians' lanes in the Arrangement, a bar at a time.
 // The bars the band is playing right now glow where they sit on the map. How a dot sounds is yours to shape: an
 // envelope, how much of the bar, how many dots at once, pitch, tone, sends (atlas-voice.js makes the sound).
+import { onDark } from './lab.js';
 import { h } from '../lib/util.js';
 import { knob, choice, toggle } from './ui.js';
 import { AtlasVoices, envTimes, ms } from './atlas-voice.js';
@@ -40,7 +41,7 @@ export function openAtlas(S, { say = () => {}, room = null } = {}) {
   function paintStatic() {
     sg.clearRect(0, 0, W, H);
     sg.strokeStyle = '#ffffff0c'; for (let i = 1; i < 4; i++) { sg.beginPath(); sg.moveTo((W * i) / 4, 0); sg.lineTo((W * i) / 4, H); sg.moveTo(0, (H * i) / 4); sg.lineTo(W, (H * i) / 4); sg.stroke(); }
-    for (const pt of pts) { sg.globalAlpha = out.has(pt.st.group) ? 0.07 : 0.55; sg.fillStyle = pt.st.color || '#ece8dc'; sg.beginPath(); sg.arc(X(pt), Y(pt), pt.r, 0, 7); sg.fill(); }
+    for (const pt of pts) { sg.globalAlpha = out.has(pt.st.group) ? 0.1 : 0.92; sg.fillStyle = onDark(pt.st.color || '#f7f5ee'); sg.beginPath(); sg.arc(X(pt), Y(pt), pt.r, 0, 7); sg.fill(); }
     sg.globalAlpha = 1;
   }
 
@@ -69,7 +70,7 @@ export function openAtlas(S, { say = () => {}, room = null } = {}) {
   function controls() {
     const ec = h('canvas'), eg = ec.getContext('2d'), eb = h('div', { class: 'atlas-env', title: 'The envelope: drag the points · double-click resets it', role: 'img', 'aria-label': 'Envelope' }, ec); let ew = 0, eh = 0, grab = -1;
     const G = (k) => P.get('atlas.' + k), pos = () => { const u = (ew - 20) / 4, x0 = 10, a = x0 + 4 + G('a') * (u - 4), d = a + 6 + G('d') * (u - 6), s = d + u * 0.8, top = 10, bot = eh - 8, sy = bot - G('s') * (bot - top); return { x0, top, bot, a: [a, top], d: [d, sy], s: [s, sy], r: [s + 6 + G('r') * (u * 1.2 - 8), bot] }; };
-    const paint = () => { if (!ew) return; const o = pos(); eg.clearRect(0, 0, ew, eh); eg.beginPath(); eg.moveTo(o.x0, o.bot); for (const k of ['a', 'd', 's', 'r']) eg.lineTo(...o[k]); eg.strokeStyle = '#e6b450'; eg.lineWidth = 1.5; eg.lineJoin = 'round'; eg.stroke(); eg.lineTo(o.x0, o.bot); eg.fillStyle = '#e6b4501c'; eg.fill(); ['a', 'd', 'r'].forEach((k, i) => { eg.beginPath(); eg.arc(o[k][0], o[k][1], grab === i ? 6 : 4.5, 0, 7); eg.fillStyle = grab === i ? '#e6b450' : '#0d0f12'; eg.fill(); eg.strokeStyle = '#ece8dc'; eg.stroke(); }); };
+    const paint = () => { if (!ew) return; const o = pos(); eg.fillStyle = '#2b5b84'; eg.fillRect(0, 0, ew, eh); eg.beginPath(); eg.moveTo(o.x0, o.bot); for (const k of ['a', 'd', 's', 'r']) eg.lineTo(...o[k]); eg.strokeStyle = '#e8a838'; eg.lineWidth = 0.01; eg.lineJoin = 'round'; eg.stroke(); eg.lineTo(o.x0, o.bot); eg.fillStyle = '#e8a838'; eg.fill(); eg.lineWidth = 2; ['a', 'd', 'r'].forEach((k, i) => { eg.beginPath(); eg.arc(o[k][0], o[k][1], grab === i ? 6 : 4.5, 0, 7); eg.fillStyle = grab === i ? '#d94e28' : '#f7f5ee'; eg.fill(); eg.strokeStyle = '#1c1c1b'; eg.stroke(); }); };
     new ResizeObserver(() => { const r = eb.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); ew = r.width; eh = r.height; ec.width = ew * d; ec.height = eh * d; ec.style.width = ew + 'px'; ec.style.height = eh + 'px'; eg.setTransform(d, 0, 0, d, 0, 0); paint(); }).observe(eb);
     const xy = (e) => { const r = eb.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, cl = (v) => +Math.max(0, Math.min(1, v)).toFixed(3);
     const drag = (e) => { const [x, y] = xy(e), o = pos(), u = (ew - 20) / 4; if (grab === 0) P.set('atlas.a', cl((x - o.x0 - 4) / (u - 4))); else if (grab === 1) { P.set('atlas.d', cl((x - o.a[0] - 6) / (u - 6))); P.set('atlas.s', cl((o.bot - y) / (o.bot - o.top))); } else P.set('atlas.r', cl((x - o.s[0] - 6) / (u * 1.2 - 8))); };
@@ -109,8 +110,8 @@ export function openAtlas(S, { say = () => {}, room = null } = {}) {
         const w = p.resolve(S.session.state.tracks[st.id], B); if (!w) continue;
         const pt = byKey.get(st.id + ':' + (w.cell * cb + w.bar)); if (!pt) continue;
         const ch = S.engine.channels.get(st.id), lv = ch ? Math.min(1, ch.readLevel() * 3) : 0.3;
-        g.fillStyle = pt.st.color || '#ece8dc'; g.globalAlpha = 0.25 + lv * 0.6; g.beginPath(); g.arc(X(pt), Y(pt), pt.r + 6 + lv * 10, 0, 7); g.fill();
-        g.globalAlpha = 1; g.beginPath(); g.arc(X(pt), Y(pt), pt.r + 1, 0, 7); g.fill();
+        g.fillStyle = '#f7f5ee'; g.globalAlpha = 1; g.beginPath(); g.arc(X(pt), Y(pt), pt.r + 3 + lv * 10, 0, 7); g.fill();
+        g.fillStyle = onDark(pt.st.color || '#f7f5ee'); g.beginPath(); g.arc(X(pt), Y(pt), pt.r + 1, 0, 7); g.fill();
       }
     }
     for (const [pt, e] of V.view()) { g.globalAlpha = 0.15 + e * 0.85; g.strokeStyle = '#fff'; g.lineWidth = 1 + e; g.beginPath(); g.arc(X(pt), Y(pt), pt.r + 4 + e * 7, 0, 7); g.stroke(); g.globalAlpha = 1; }   // the ring is the envelope

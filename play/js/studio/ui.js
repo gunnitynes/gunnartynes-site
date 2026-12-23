@@ -1,6 +1,7 @@
 // Small, quiet controls in the site's language: mono labels, thin rules, one amber accent.
 import { h } from '../lib/util.js';
 import { knobFace } from './look.js';
+import { C, SANS, inkOn } from './lab.js';
 
 /** A horizontal fader bound to a param path. Drag, arrow keys, double-click to reset. */
 export function fader(P, path, label, { fmt = (v) => Math.round(v * 100), min = 0, max = 1, step = 0 } = {}) {
@@ -56,13 +57,14 @@ export class Wave {
     this.peaks = pk;
   }
   draw(extra) {
-    const g = this.g, w = this.w, hh = this.h; g.clearRect(0, 0, w, hh);
-    if (!this.src) { g.fillStyle = '#6f747f'; g.font = '12px "IBM Plex Mono", monospace'; g.fillText('choose a source', 12, hh / 2); return; }
+    const g = this.g, w = this.w, hh = this.h, paper = (this.paper ??= getComputedStyle(this.cv).getPropertyValue('--c').trim() || C.amber), fg = inkOn(paper); g.fillStyle = paper; g.fillRect(0, 0, w, hh);
+    if (!this.src) { g.fillStyle = fg; g.font = `500 13px ${SANS}`; g.fillText('choose a source', 12, hh / 2); return; }
     if (!this.peaks) this.build();
-    const mid = hh / 2, pk = this.peaks;
-    if (this.sel) { const [a, b] = [...this.sel].sort((x, y) => x - y); g.fillStyle = '#e6b4501a'; g.fillRect(a * w, 0, (b - a) * w, hh); g.fillStyle = '#e6b450'; g.fillRect(a * w, 0, 1, hh); g.fillRect(b * w, 0, 1, hh); }
-    g.fillStyle = '#ece8dc'; for (let x = 0; x < pk.length; x++) { const v = pk[x] * mid * 0.86, inSel = this.sel && x / w >= Math.min(...this.sel) && x / w <= Math.max(...this.sel); g.globalAlpha = inSel ? 0.95 : 0.42; g.fillRect(x, mid - v, 1, Math.max(1, v * 2)); }
-    g.globalAlpha = 1; extra?.(g, w, hh);
+    const mid = hh / 2, pk = this.peaks, [a, b] = this.sel ? [...this.sel].sort((x, y) => x - y) : [2, 2];
+    if (this.sel) { g.fillStyle = C.cream; g.fillRect(a * w, 0, (b - a) * w, hh); }
+    for (let x = 0; x < pk.length; x++) { const v = pk[x] * mid * 0.88, q = x / w; g.fillStyle = q >= a && q <= b ? C.ink : fg; g.fillRect(x, mid - v, 1, Math.max(1, v * 2)); }
+    if (this.sel) { g.fillStyle = C.ink; g.fillRect(a * w - 1, 0, 3, hh); g.fillRect(b * w - 1, 0, 3, hh); }
+    extra?.(g, w, hh);
   }
 }
 

@@ -2,6 +2,7 @@
 // (drag the song's parts around, repeat them, cut them; open the lane up to give each musician their own pieces);
 // the instrument lanes hold pattern clips; the moves lane holds recorded and drawn knob moves. Below it, the
 // pattern editor: a piano roll for notes (drawn, played in step by step, or recorded live) and a pencil for moves.
+import { inkOn, onDark } from './lab.js';
 import { $, h } from '../lib/util.js';
 import { PATS, isTake, takeName, srcBar, shiftSrc } from './core.js';
 import { FX } from './phone-fx.js';
@@ -19,19 +20,22 @@ export function buildSong(S, { COLORS, NAMES }) {
   // what was done to a stem (pushed to an edge, louder, off) is drawn under the arrangement, a lane for each stem touched
   const MV = /^band\.([\w-]+)\.(fx\.\w+|gain|mute|solo|pan|key)$/;
   const movedStems = () => { const on = new Map(); for (const c of seq.arr.clips) if (c.lane === 'm') for (const e of seq.vars[c.pat] || []) { const m = e.k === 'm' && MV.exec(e.path); if (m) (on.get(m[1]) || on.set(m[1], new Set()).get(m[1])).add(m[2]); } return on; };
-  const fxOf = (k) => FX[k.slice(3)], mvName = (k) => (k.startsWith('fx.') ? fxOf(k)?.[0] || k.slice(3) : { gain: 'Level', mute: 'Off', solo: 'Alone', pan: 'Pan', key: 'Key' }[k]), mvColor = (k) => (k.startsWith('fx.') ? fxOf(k)?.[1] || '#ece8dc' : '#ece8dc');
+  const fxOf = (k) => FX[k.slice(3)], mvName = (k) => (k.startsWith('fx.') ? fxOf(k)?.[0] || k.slice(3) : { gain: 'Level', mute: 'Off', solo: 'Alone', pan: 'Pan', key: 'Key' }[k]), mvColor = (k) => (k.startsWith('fx.') ? fxOf(k)?.[1] || '#f7f5ee' : '#f7f5ee');
   const laneKey = () => JSON.stringify([[...movedStems()].map(([k, v]) => [k, ...v]), expanded ? seated(song).map((s) => s.name) : seated(song).filter((st) => seq.arr.clips.some((c) => c.lane === 'stem:' + st.id && !c.mut)).map((st) => st.id)]);
-  let expanded = false, sel = null, pxb = 0, x0 = 0, fit = true, W = 0;
+  let fileBs, expanded = false, sel = null, pxb = 0, x0 = 0, fit = true, W = 0, SH = 0;
   const level = (cell) => (cell ? clamp((cell.rms + 50) / 40, 0.08, 1) : 0);
+  const PILE = ['#2b5b84', '#1c1c1b', '#4a4e48', '#c9c6bd', '#e8a838', '#d94e28']; let PEAK = 1; for (let i = 0; i < song.numCells; i++) PEAK = Math.max(PEAK, song.stems.reduce((a, st) => a + (st.voice ? 0 : level(st.cells[i]) ** 1.5), 0));
   const bandAt = (bar) => { const c = Math.floor((((bar % song.numBars) + song.numBars) % song.numBars) / cb); let m = 0; for (const st of song.stems) m = Math.max(m, level(st.cells[c])); return m; };
   const lanes = () => {
-    const L = [{ id: 'band', name: 'Stems', color: '#ece8dc', h: LANE }];
-    if (expanded) for (const st of seated(song)) L.push({ id: 'stem:' + st.id, name: st.name, color: '#a3a6ad', h: STEM, stem: st });
-    else for (const st of seated(song)) if (seq.arr.clips.some((c) => c.lane === 'stem:' + st.id && !c.mut)) L.push({ id: 'stem:' + st.id, name: st.name, color: '#a3a6ad', h: STEM, stem: st });   // closed, only those with pieces of their own
-    if (seq.arr.clips.some((c) => c.lane === 'cap')) L.push({ id: 'cap', name: 'Pieces', color: '#e6b450', h: LANE });   // kept on a phone
+    const L = [{ id: 'band', name: 'Stems', color: '#f7f5ee', h: expanded ? 58 : innerHeight > 700 ? 124 : 84 }];
+    if (expanded) for (const st of seated(song)) L.push({ id: 'stem:' + st.id, name: st.name, color: '#c9c6bd', h: STEM, stem: st });
+    else for (const st of seated(song)) if (seq.arr.clips.some((c) => c.lane === 'stem:' + st.id && !c.mut)) L.push({ id: 'stem:' + st.id, name: st.name, color: '#c9c6bd', h: STEM, stem: st });   // closed, only those with pieces of their own
+    if (seq.arr.clips.some((c) => c.lane === 'cap')) L.push({ id: 'cap', name: 'Pieces', color: '#e8a838', h: LANE });   // kept on a phone
     for (let i = 0; i < S.slots.length; i++) L.push({ id: i, name: NAMES[i], color: COLORS[i], h: LANE });
-    L.push({ id: 'm', name: 'Moves', color: '#a3a6ad', h: LANE });
-    const mv = movedStems(); for (const st of song.stems) if (mv.has(st.id)) L.push({ id: 'mv:' + st.id, name: st.name, color: st.color || '#ece8dc', h: MOVE, mv: st, what: [...mv.get(st.id)] });
+    L.push({ id: 'm', name: 'Moves', color: '#c9c6bd', h: LANE });
+    const mv = movedStems(); for (const st of song.stems) if (mv.has(st.id)) L.push({ id: 'mv:' + st.id, name: st.name, color: onDark(st.color || '#f7f5ee'), h: MOVE, mv: st, what: [...mv.get(st.id)] });
+    // room to spare under the lanes: they all grow into it, so that the window is filled
+    const sum = L.reduce((a, l) => a + l.h, 0), room = SH - ADD - sum; if (room > 0) { let left = room; for (const l of L.slice(1)) { const d = Math.floor(room * l.h / sum); l.h += d; left -= d; } L[0].h += left; }
     let y = 0; for (const l of L) { if (l.id === 'm') y += ADD; l.y = y; y += l.h; } L.total = y; return L;
   };
   let L = lanes();
@@ -42,13 +46,14 @@ export function buildSong(S, { COLORS, NAMES }) {
   const ghostAt = (lane, bar) => lane.stem && !clipAt(lane.id, bar) && ghostsOf(lane.stem.id).find((c) => bar >= c.start && bar < c.start + c.len);
   /** Turn a ghost into a real piece on the stem's own lane (the stem stops following the Stems lane). */
   const realize = (g, bar) => { seq.detach(g.stemId); seq.applyBand(); buildHeads(); return clipAt('stem:' + g.stemId, bar ?? g.at) || null; };
-  const laneColor = (id) => (typeof id === 'number' ? COLORS[id] : id === 'cap' ? '#e6b450' : id === 'm' ? '#a3a6ad' : '#ece8dc');
+  const laneColor = (id) => (typeof id === 'number' ? COLORS[id] : id === 'cap' ? '#e8a838' : id === 'm' ? '#c9c6bd' : '#f7f5ee');
 
   // ---------------------------------------------------------------- toolbar
   const btn = (label, title, onclick, cls = 'pill') => h('button', { type: 'button', class: cls, title, onclick }, label);
   const cycle = h('button', { type: 'button', class: 'sw', title: 'Loop one stretch of the arrangement (drag across the ruler to choose it)', onclick: () => { seq.snapshot(); if (seq.arr.cycle) { seq.lastCycle = seq.arr.cycle; seq.arr.cycle = null; } else { const b = Math.floor(seq.tl(seq.nowBeat()) / bpb / 4) * 4; seq.arr.cycle = seq.lastCycle || [b, Math.min(seq.arr.bars, b + 4)]; } seq.changed(); } }, h('i'), 'Loop');
   const lenIn = h('input', { type: 'number', min: 1, max: 999, class: 'num', title: 'Length of the arrangement in bars', onchange: (e) => { seq.snapshot(); seq.arr.bars = clamp(Math.round(+e.target.value || 1), 1, 999); seq.changed(); } });
-  const zoom = (f, at) => { const ph = seq.tl(seq.nowBeat()) / bpb, ox = at ?? (xOf(ph) >= 0 && xOf(ph) <= W ? xOf(ph) : 0), bar = x0 + ox / pxb; fit = false; pxb = clamp(pxb * f, 2, 160); x0 = Math.max(0, bar - ox / pxb); };
+  const wide = () => W / Math.max(4, seq.arr.bars);   // the whole song across the whole window: never narrower than this
+  const zoom = (f, at) => { const ph = seq.tl(seq.nowBeat()) / bpb, ox = at ?? (xOf(ph) >= 0 && xOf(ph) <= W ? xOf(ph) : 0), bar = x0 + ox / pxb; fit = false; pxb = clamp(pxb * f, wide(), 160); x0 = Math.max(0, bar - ox / pxb); };
   const undo = btn('Undo', 'Undo (⌘Z)', () => seq.undo()), redo = btn('Redo', 'Redo (⇧⌘Z)', () => seq.redo());
   const bounceB = btn('Bounce', 'Play the whole arrangement (or the loop) once and save it as a sound file', () => bounce());
   // Mutate: the song keeps evolving (mutate.js); Keep (Q) holds on to what is changing now
@@ -83,9 +88,9 @@ export function buildSong(S, { COLORS, NAMES }) {
     btn('Reset stems', 'Put the original stems back on the Stems lanes', () => { if (!confirm('Reset the stems?\n\nThis puts the original stems back in the arrangement and replaces every change you made on the Stems lanes (moved, repeated or cut parts, and each stem\'s own lane). Your instrument clips and moves stay.\n\nYou can undo this.')) return; seq.snapshot(); seq.fillFromSong(); seq.arr.clips = seq.arr.clips.filter((c) => !String(c.lane).startsWith('stem:')); seq.arr.own = {}; seq.changed(); buildHeads(); }),
     h('div', { class: 'seg' }, btn('−', 'Zoom out', () => zoom(1 / 1.4), ''), btn('Fit', 'Show the whole song', () => { fit = true; x0 = 0; }, ''), btn('+', 'Zoom in', () => zoom(1.4), '')),
     h('span', { class: 'sp' }), undo, redo,
-    btn('Save', 'Save the whole project as one file, with everything you recorded; it opens on a phone too', () => S.saveProject()),
+    fileBs = h('div', { class: 'filebs' }, btn('Save', 'Save the whole project as one file, with everything you recorded; it opens on a phone too', () => S.saveProject()),
     btn('Open', 'Open a project file, from this computer or from a phone', () => S.openField.click()),
-    btn('New', 'Start again from nothing', () => { if (confirm('Start again from the song? What is here now stays under More, Versions.')) S.reset(); }), bounceB));
+    btn('New', 'Start again from nothing', () => { if (confirm('Start again from the song? What is here now stays under More, Versions.')) S.reset(); }), bounceB)));
 
   // ---------------------------------------------------------------- palette (drag onto the timeline)
   const pats = h('div', { class: 'pal' });
@@ -93,7 +98,7 @@ export function buildSong(S, { COLORS, NAMES }) {
     const shown = seq.shownPats();
     pats.replaceChildren(...shown.map((k) => {
       const ev = seq.vars[k], dots = [...S.slots.keys()].filter((s) => ev.some((e) => e.k === 'n' && e.slot === s)).map((s) => h('i', { style: { background: COLORS[s] } }));
-      if (ev.some((e) => e.k === 'm')) dots.push(h('i', { style: { background: '#a3a6ad' } }));
+      if (ev.some((e) => e.k === 'm')) dots.push(h('i', { style: { background: '#c9c6bd' } }));
       const c = h('button', { type: 'button', class: 'pchip pat', draggable: 'true', 'aria-pressed': k === seq.cur, title: `Pattern ${k} · ${seq.lens[k]} bars · click to edit, drag onto an instrument lane` , onclick: () => { seq.cur = k; seq.emit(); edOpen = true; showEd(); } }, k, h('span', { class: 'dots' }, ...dots), h('small', {}, `${seq.lens[k]}`));
       c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', JSON.stringify({ pat: k })); e.dataTransfer.effectAllowed = 'copy'; drag = { kind: 'pat', len: seq.lens[k] }; });
       c.addEventListener('dragend', () => { drag = null; });
@@ -101,7 +106,7 @@ export function buildSong(S, { COLORS, NAMES }) {
     }), ...(shown.length < PATS.length ? [h('button', { type: 'button', class: 'pchip pat addpat', title: 'Add a pattern', onclick: () => seq.addPat() }, '+')] : []));
   };
   let drag = null;
-  room.append(h('div', { class: 'palette' }, h('span', { class: 'cap' }, 'Patterns'), pats, h('span', { class: 'cap shcap' }, 'Shape'), shapeButtons(S), h('span', { class: 'sp' }), mutInfo, h('span', { class: 'hintline' }, 'drag a pattern onto a lane · double-click adds · ⌥-drag copies')));
+  room.append(h('div', { class: 'palette' }, h('span', { class: 'cap' }, 'Patterns'), pats, h('span', { class: 'cap shcap' }, 'Shape'), shapeButtons(S), h('span', { class: 'sp' }), mutInfo, fileBs, h('span', { class: 'hintline' }, 'drag a pattern onto a lane · double-click adds · ⌥-drag copies')));
 
   // ---------------------------------------------------------------- the timeline
   const ruler = h('div', { class: 'tl-ruler' }), rcv = h('canvas'), rg = rcv.getContext('2d'); ruler.append(rcv);
@@ -116,8 +121,9 @@ export function buildSong(S, { COLORS, NAMES }) {
   let RW = 0, H = 0;
   sizer(ruler, rcv, rg, (w) => { RW = w; });
   sizer(box, cv, g, (w, hh) => { W = w; H = hh; });
+  new ResizeObserver(() => { if (scroll.clientHeight && scroll.clientHeight !== SH) { SH = scroll.clientHeight; buildHeads(); } }).observe(scroll);
   const fitNow = () => {
-    if (fit && W) { pxb = W / Math.max(4, seq.arr.bars); x0 = 0; return; }
+    if (W && (fit || pxb <= wide())) { fit = true; pxb = wide(); x0 = 0; return; }
     // while playing, the view turns the page when the playhead runs off it
     if (seq.mode === 'song' && S.player.playing && !act && W) { const ph = seq.tl(seq.nowBeat()) / bpb, vis = W / pxb; if (ph < x0 || ph > x0 + vis * 0.97) x0 = Math.max(0, ph - vis * 0.05); }
   };
@@ -125,7 +131,7 @@ export function buildSong(S, { COLORS, NAMES }) {
 
   const buildHeads = () => {
     L = lanes(); box.style.height = L.total + 'px'; room.classList.toggle('stems-open', expanded);
-    const addRow = () => { const full = S.slots.length > 8; return h('div', { class: 'lh addlane', style: { height: ADD + 'px' } }, h('button', { type: 'button', class: 'addinst', disabled: full, title: full ? 'Eight instruments is the most' : 'Add another instrument, built from a slice of the stems (it opens in Instruments)', onclick: () => { S.addInstrument?.(); } }, '+', h('span', {}, full ? 'eight instruments' : 'Instrument'))); };
+    const addRow = () => { const full = S.slots.length > 8; return h('div', { class: 'lh addlane', style: { height: ADD + 'px' } }, h('button', { type: 'button', class: 'addinst', disabled: full, title: full ? 'Eight instruments is the most' : 'Add another instrument, built from a slice of the stems (it opens in Instruments)', onclick: () => { if (S.addInstrument?.()) S.editInstrument(S.slots.length - 1); } }, '+', h('span', {}, full ? 'eight instruments' : 'Instrument'))); };
     heads.replaceChildren(...L.flatMap((l) => {
       const row = h('div', { class: 'lh' + (l.stem ? ' stem' : ''), style: { height: l.h + 'px', '--c': l.color } });
       if (l.id === 'band') row.append(h('button', { type: 'button', class: 'exp', title: expanded ? 'Close the stems' : 'Open the stems up: a lane for every stem', onclick: () => { expanded = !expanded; buildHeads(); } }, expanded ? '▾' : '▸'), h('i'), h('span', { class: 'ln' }, 'Stems'), sw2('band.on', 'On', 'All the stems on or off (B)'));
@@ -144,7 +150,7 @@ export function buildSong(S, { COLORS, NAMES }) {
       else {
         const m = h('button', { type: 'button', class: 'ms mute', title: 'Mute this lane in the song', onclick: () => { seq.mute.has(l.id) ? seq.mute.delete(l.id) : seq.mute.add(l.id); seq.emit(); } }, 'M');
         m.setAttribute('aria-pressed', seq.mute.has(l.id));
-        row.append(h('i'), h('button', { type: 'button', class: 'ln', title: l.id === 'm' ? 'Moves of every knob' : l.id === 'cap' ? 'Pieces kept on a phone' : `Play and edit ${l.name}`, onclick: () => { if (l.id === 'cap') return; if (l.id !== 'm') S.selectSlot(l.id); ed.part = l.id; showEd(); } }, l.name), m);
+        row.append(h('i'), h('button', { type: 'button', class: 'ln', title: l.id === 'm' ? 'Moves of every knob' : l.id === 'cap' ? 'Pieces kept on a phone' : `Open ${l.name}: its sound and its knobs`, onclick: () => { if (l.id === 'cap') return; if (l.id !== 'm') { S.editInstrument(l.id); return; } ed.part = l.id; showEd(); } }, l.name), m);
       }
       return l.id === S.slots.length - 1 ? [row, addRow()] : [row];
     }));
@@ -339,9 +345,9 @@ export function buildSong(S, { COLORS, NAMES }) {
     const lvlAt = (b) => (stemObj ? level(stemObj.cells[Math.floor(b / cb)]) : bandAt(b));
     const drawMap = () => {
       if (!SW) return; const n = song.numBars, bw = SW / n; sg.clearRect(0, 0, SW, 60);
-      for (let b = 0; b < n; b++) { const v = lvlAt(b); sg.fillStyle = '#ece8dc'; sg.globalAlpha = 0.15 + v * 0.5; sg.fillRect(b * bw, 60 - 8 - v * 38, Math.max(1, bw - 1), 8 + v * 38); }
-      sg.globalAlpha = 1; for (const s of song.sections) { sg.fillStyle = '#6f747f'; sg.font = '10px "IBM Plex Mono", monospace'; sg.fillText(s.name, s.startCell * cb * bw + 3, 10); sg.fillRect(s.startCell * cb * bw, 0, 1, 60); }
-      const span = c.loop || Math.ceil(c.len * (c.fx?.s || 1)), x0 = Math.floor(c.src); sg.fillStyle = '#e6b45040'; sg.fillRect(x0 * bw, 0, span * bw, 60); sg.fillStyle = '#e6b450'; sg.fillRect(x0 * bw, 0, 1.5, 60); sg.fillRect((x0 + span) * bw, 0, 1.5, 60);
+      for (let b = 0; b < n; b++) { const v = lvlAt(b); sg.fillStyle = '#f7f5ee'; sg.globalAlpha = 0.15 + v * 0.5; sg.fillRect(b * bw, 60 - 8 - v * 38, Math.max(1, bw - 1), 8 + v * 38); }
+      sg.globalAlpha = 1; for (const s of song.sections) { sg.fillStyle = '#9b9a91'; sg.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; sg.fillText(s.name, s.startCell * cb * bw + 3, 10); sg.fillRect(s.startCell * cb * bw, 0, 1, 60); }
+      const span = c.loop || Math.ceil(c.len * (c.fx?.s || 1)), x0 = Math.floor(c.src); sg.fillStyle = '#e8a83840'; sg.fillRect(x0 * bw, 0, span * bw, 60); sg.fillStyle = '#e8a838'; sg.fillRect(x0 * bw, 0, 1.5, 60); sg.fillRect((x0 + span) * bw, 0, 1.5, 60);
       const who = stemName || (c.mute?.length ? `${seated(song).filter((s) => !c.mute.includes(s.id)).length} of the stems` : 'all the stems');
       title.textContent = `${who}: bars ${x0 + 1}–${x0 + span} of the original${c.loop ? ', repeated' : ''} · ${c.len} bars at bar ${c.start + 1}${ghost ? ' · following the Stems lane' : ''}`;
     };
@@ -464,30 +470,29 @@ export function buildSong(S, { COLORS, NAMES }) {
     const mk = [...seq.mute].join(); if (mk !== lastMuteKey) { lastMuteKey = mk; buildHeads(); }
     // ruler
     if (RW) {
-      rg.clearRect(0, 0, RW, 24); rg.font = '10px "IBM Plex Mono", monospace'; rg.textBaseline = 'middle';
+      rg.clearRect(0, 0, RW, 24); rg.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; rg.textBaseline = 'middle';
       const every = pxb > 40 ? 1 : pxb > 16 ? 2 : pxb > 7 ? 4 : 8;
-      const c = seq.arr.cycle; if (c) { rg.fillStyle = '#e6b45033'; rg.fillRect(xOf(c[0]), 0, (c[1] - c[0]) * pxb, 24); rg.fillStyle = '#e6b450'; rg.fillRect(xOf(c[0]), 20, (c[1] - c[0]) * pxb, 3); }
-      for (let b = Math.floor(x0); b <= x0 + RW / pxb; b++) { if (b % every) continue; const x = xOf(b); rg.fillStyle = b % 4 ? '#ffffff22' : '#ffffff44'; rg.fillRect(x, 14, 1, 10); rg.fillStyle = '#6f747f'; rg.fillText(String(b + 1), x + 3, 8); }
+      const c = seq.arr.cycle; if (c) { rg.fillStyle = '#e8a83833'; rg.fillRect(xOf(c[0]), 0, (c[1] - c[0]) * pxb, 24); rg.fillStyle = '#e8a838'; rg.fillRect(xOf(c[0]), 20, (c[1] - c[0]) * pxb, 3); }
+      for (let b = Math.floor(x0); b <= x0 + RW / pxb; b++) { if (b % every) continue; const x = xOf(b); rg.fillStyle = b % 4 ? '#ffffff22' : '#ffffff44'; rg.fillRect(x, 14, 1, 10); rg.fillStyle = '#9b9a91'; rg.fillText(String(b + 1), x + 3, 8); }
       rg.fillStyle = '#ffffff30'; rg.fillRect(xOf(seq.arr.bars), 0, 1, 24);
-      if (seq.mode === 'song') { const pb = seq.tl(seq.nowBeat()) / bpb; rg.fillStyle = seq.rec ? '#df8a74' : '#ece8dc'; rg.beginPath(); rg.moveTo(xOf(pb) - 5, 12); rg.lineTo(xOf(pb) + 5, 12); rg.lineTo(xOf(pb), 22); rg.fill(); }
+      if (seq.mode === 'song') { const pb = seq.tl(seq.nowBeat()) / bpb; rg.fillStyle = seq.rec ? '#d94e28' : '#f7f5ee'; rg.beginPath(); rg.moveTo(xOf(pb) - 5, 12); rg.lineTo(xOf(pb) + 5, 12); rg.lineTo(xOf(pb), 22); rg.fill(); }
     }
     field.draw();
     if (!W) return;
     g.clearRect(0, 0, W, H);
     for (const l of L) { g.fillStyle = l.stem ? '#ffffff04' : (L.indexOf(l) % 2 ? '#ffffff05' : '#ffffff02'); g.fillRect(0, l.y, W, l.h); g.fillStyle = '#ffffff0a'; g.fillRect(0, l.y + l.h - 1, W, 1); }
     for (let b = Math.floor(x0); b <= x0 + W / pxb; b++) { g.fillStyle = b % 4 ? '#ffffff06' : '#ffffff12'; if (pxb > 5 || b % 4 === 0) g.fillRect(xOf(b), 0, 1, H); }
-    g.fillStyle = '#0b0d12aa'; g.fillRect(xOf(seq.arr.bars), 0, W, H);
-    const c = seq.arr.cycle; if (c) { g.fillStyle = '#e6b45008'; g.fillRect(xOf(c[0]), 0, (c[1] - c[0]) * pxb, H); }
+    g.fillStyle = '#12130faa'; g.fillRect(xOf(seq.arr.bars), 0, W, H);
+    const c = seq.arr.cycle; if (c) { g.fillStyle = '#e8a83808'; g.fillRect(xOf(c[0]), 0, (c[1] - c[0]) * pxb, H); }
     // ghosts: on a stem's lane, the pieces it plays from the Stems lane, and how loud it is in each bar
     for (const l of L) {
       if (!l.stem || isOwn(l.stem.id)) continue;
       for (const gc of ghostsOf(l.stem.id)) {
         const x = xOf(gc.start), w = gc.len * pxb, y = l.y + 2, hh = l.h - 4; if (x > W || x + w < 0) continue;
         const on = sel?.ghost && sel.band === gc && sel.stemId === l.stem.id;
-        g.fillStyle = on ? '#ece8dc22' : '#ece8dc0a'; g.fillRect(x + 1, y, w - 2, hh);
-        g.fillStyle = '#ece8dc44'; g.fillRect(x + 1, y, 1, hh);
-        for (let k = 0; k < gc.len; k++) { const v = level(l.stem.cells[Math.floor(srcBar(gc, k, song.numBars).bar / cb)]); if (!v) continue; g.fillStyle = '#ece8dc40'; const bh = (hh - 4) * v; g.fillRect(xOf(gc.start + k) + 2, y + hh - 2 - bh, Math.max(1, pxb - 3), bh); }
-        if (on) { g.strokeStyle = '#ece8dc'; g.setLineDash([3, 3]); g.strokeRect(x + 1.5, y + 0.5, w - 3, hh - 1); g.setLineDash([]); }
+        const own = onDark(l.stem.color || '#c9c6bd'); g.fillStyle = on ? '#f7f5ee44' : '#f7f5ee0c'; g.fillRect(x + 1, y, w - 2, hh);
+        for (let k = 0; k < gc.len; k++) { const v = level(l.stem.cells[Math.floor(srcBar(gc, k, song.numBars).bar / cb)]); if (!v) continue; g.fillStyle = own; const bh = (hh - 4) * v; g.fillRect(xOf(gc.start + k) + 2, y + hh - 2 - bh, Math.max(1, pxb - 3), bh); }
+        if (on) { g.strokeStyle = '#f7f5ee'; g.setLineDash([3, 3]); g.strokeRect(x + 1.5, y + 0.5, w - 3, hh - 1); g.setLineDash([]); }
       }
     }
     for (const l of L) if (l.mv) drawMoves(l);
@@ -496,50 +501,52 @@ export function buildSong(S, { COLORS, NAMES }) {
       const x = xOf(cl.start), w = cl.len * pxb, y = l.y + 2, hh = l.h - 4; if (x > W || x + w < 0) continue;
       const col = laneColor(cl.lane), on = cl === sel;
       g.globalAlpha = seq.mute.has(cl.lane) ? 0.35 : 1;
-      if (l.stem) { g.fillStyle = '#151820'; g.fillRect(x + 1, y, w - 2, hh); }
-      g.fillStyle = col + (on ? '38' : '1c'); g.fillRect(x + 1, y, w - 2, hh);
-      g.fillStyle = col; g.fillRect(x + 1, y, 2, hh);
-      if (on) { g.strokeStyle = '#ece8dc'; g.lineWidth = 1; g.strokeRect(x + 1.5, y + 0.5, w - 3, hh - 1); }
+      if (l.stem) { g.fillStyle = '#2a2a28'; g.fillRect(x + 1, y, w - 2, hh); }
+      const pr = inkOn(col); g.fillStyle = col; g.fillRect(x + 1, y, w - 2, hh);
+      if (on) { g.strokeStyle = '#d94e28'; g.lineWidth = 3; g.strokeRect(x + 2.5, y + 1.5, w - 5, hh - 3); g.lineWidth = 1; }
       g.save(); g.beginPath(); g.rect(x + 3, y, w - 5, hh); g.clip();
       if (cl.src !== undefined) {
         const st = l.stem;
-        for (let k = 0; k < cl.len; k++) { const sb = srcBar(cl, k, song.numBars).bar, v = st ? level(st.cells[Math.floor(sb / cb)]) : bandAt(sb); if (allRest(song, cl)) continue; g.fillStyle = col + '55'; const bh = (hh - 6) * v; g.fillRect(xOf(cl.start + k) + 2, y + hh - 2 - bh, Math.max(1, pxb - 3), bh); }
-        if (cl.loop) { g.fillStyle = col + '88'; for (let k = cl.loop; k < cl.len; k += cl.loop) g.fillRect(xOf(cl.start + k), y + 2, 1, hh - 4); }
-        if (l.h > 20 && w > 40) { g.fillStyle = '#ece8dc'; g.font = '10px "IBM Plex Mono", monospace'; g.textBaseline = 'top'; const f = cl.fx || {}, tag = `${f.r ? ' ◂rev' : ''}${f.s === 0.5 ? ' ½' : f.s === 2 ? ' 2×' : ''}${f.u ? ` stut/${f.u}` : ''}${(f.g ?? 1) !== 1 ? ` ${f.g > 1 ? '+3' : f.g >= 0.7 ? '−3' : f.g >= 0.5 ? '−6' : '−9'}dB` : ''}`; g.fillText(`${cl.name && !cl.loop ? cl.name + ' · ' : ''}${Math.floor(cl.src) + 1}${cl.loop ? `×${cl.loop}` : ''}${cl.mute?.length ? ` · ${song.stems.length - cl.mute.length} play` : ''}${tag}`, x + 6, y + 3); }
+        if (!st && !allRest(song, cl)) for (let k = 0; k < cl.len; k++) {   // everybody who plays in this bar, laid on top of each other, each family in its own paper
+          const cell = Math.floor(srcBar(cl, k, song.numBars).bar / cb), pile = PILE.map((q) => { let v = 0; for (const s of song.stems) if (s.color === q && !cl.mute?.includes(s.id)) v += level(s.cells[cell]) ** 1.5; return v; }); let yy = y + hh; const bx = xOf(cl.start + k), bw = pxb + 0.6;
+          pile.forEach((v, i) => { const q = v * (hh - 14) / PEAK; if (!q) return; yy -= q; g.fillStyle = PILE[i]; g.fillRect(bx, yy, bw, q); });
+        } else for (let k = 0; k < cl.len; k++) { const sb = srcBar(cl, k, song.numBars).bar, v = st ? level(st.cells[Math.floor(sb / cb)]) : bandAt(sb); if (allRest(song, cl)) continue; g.fillStyle = pr + '70'; const bh = (hh - 6) * v; g.fillRect(xOf(cl.start + k) + 2, y + hh - 2 - bh, Math.max(1, pxb - 3), bh); }
+        if (cl.loop) { g.fillStyle = pr; for (let k = cl.loop; k < cl.len; k += cl.loop) g.fillRect(xOf(cl.start + k), y + 2, 1, hh - 4); }
+        if (l.h > 20 && w > 40) { g.fillStyle = pr; g.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; g.textBaseline = 'top'; const f = cl.fx || {}, tag = `${f.r ? ' ◂rev' : ''}${f.s === 0.5 ? ' ½' : f.s === 2 ? ' 2×' : ''}${f.u ? ` stut/${f.u}` : ''}${(f.g ?? 1) !== 1 ? ` ${f.g > 1 ? '+3' : f.g >= 0.7 ? '−3' : f.g >= 0.5 ? '−6' : '−9'}dB` : ''}`; g.fillText(`${cl.name && !cl.loop ? cl.name + ' · ' : ''}${Math.floor(cl.src) + 1}${cl.loop ? `×${cl.loop}` : ''}${cl.mute?.length ? ` · ${song.stems.length - cl.mute.length} play` : ''}${tag}`, x + 6, y + 3); }
       } else if (cl.cap) {
         const c = S.pieces?.find((k) => k.id === cl.cap);
-        if (c) { const pk = (c._pk ??= Array.from({ length: 160 }, (_, i) => { let m = 0; for (let j = Math.floor((i / 160) * c.L.length), e = Math.floor(((i + 1) / 160) * c.L.length); j < e; j += 32) m = Math.max(m, Math.abs(c.L[j])); return m; })), nb = Math.max(1, Math.round(c.bars || c.L.length / S.ctx.sampleRate / S.player.barDur)) * pxb; g.fillStyle = col + 'aa'; for (let k = 0; k < w; k += 2) { const v = pk[Math.floor((((k + (cl.off || 0) * pxb) % nb) / nb) * 160)] || 0, bh = Math.max(1, v * (hh - 8)); g.fillRect(x + k, y + (hh - bh) / 2, 1.3, bh); } }
-        else { g.fillStyle = '#ece8dc'; g.font = '10px "IBM Plex Mono", monospace'; g.textBaseline = 'top'; g.fillText('not in this browser', x + 6, y + 3); }
+        if (c) { const pk = (c._pk ??= Array.from({ length: 160 }, (_, i) => { let m = 0; for (let j = Math.floor((i / 160) * c.L.length), e = Math.floor(((i + 1) / 160) * c.L.length); j < e; j += 32) m = Math.max(m, Math.abs(c.L[j])); return m; })), nb = Math.max(1, Math.round(c.bars || c.L.length / S.ctx.sampleRate / S.player.barDur)) * pxb; g.fillStyle = pr; for (let k = 0; k < w; k += 2) { const v = pk[Math.floor((((k + (cl.off || 0) * pxb) % nb) / nb) * 160)] || 0, bh = Math.max(1, v * (hh - 8)); g.fillRect(x + k, y + (hh - bh) / 2, 1.3, bh); } }
+        else { g.fillStyle = pr; g.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; g.textBaseline = 'top'; g.fillText('not in this browser', x + 6, y + 3); }
       } else {
         const pb = seq.pb(cl.pat), ev = seq.vars[cl.pat], base = (cl.start - (cl.off || 0)) * bpb, endB = (cl.start + cl.len) * bpb, part = cl.part ?? cl.lane;
         const notes = ev.filter((e) => (cl.lane === 'm' ? e.k === 'm' && !MV.test(e.path) : e.k === 'n' && e.slot === part));
         let lo = 127, hi = 0; for (const e of notes) if (e.k === 'n') { lo = Math.min(lo, e.note); hi = Math.max(hi, e.note); }
         for (let k = 0; base + k * pb < endB; k++) {
-          if (k) { g.fillStyle = col + '44'; g.fillRect(xOf((base + k * pb) / bpb), y + 3, 1, hh - 6); }
+          if (k) { g.fillStyle = pr + '66'; g.fillRect(xOf((base + k * pb) / bpb), y + 3, 1, hh - 6); }
           if (cl.lane === 'm') {
             const by = {}; for (const e of notes) (by[e.path] ??= []).push(e);
-            g.strokeStyle = col; g.lineWidth = 1; g.globalAlpha *= 0.8;
+            g.strokeStyle = pr; g.lineWidth = 1; g.globalAlpha *= 0.8;
             for (const pts of Object.values(by)) { const [mn, mx] = P.range?.[pts[0].path] || [0, 1]; pts.sort((a, b) => a.b - b.b); g.beginPath(); pts.forEach((e, i) => { const t = base + k * pb + e.b; const px = xOf(t / bpb), py = y + hh - 3 - (hh - 6) * clamp((e.v - mn) / (mx - mn || 1), 0, 1); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); }
             g.globalAlpha = seq.mute.has(cl.lane) ? 0.35 : 1;
           } else for (const e of notes) {
             const t = base + k * pb + e.b; if (t < cl.start * bpb || t >= endB) continue;
             const py = y + hh - 4 - (hh - 9) * (hi > lo ? (e.note - lo) / (hi - lo) : 0.5);
-            g.fillStyle = col; g.fillRect(xOf(t / bpb), py, Math.max(1.5, Math.min(e.d, endB - t) / bpb * pxb - 1), 2.5);
+            g.fillStyle = pr; g.fillRect(xOf(t / bpb), py, Math.max(1.5, Math.min(e.d, endB - t) / bpb * pxb - 1), 2.5);
           }
         }
-        if (w > 26) { g.fillStyle = '#ece8dc'; g.font = '500 10px "IBM Plex Mono", monospace'; g.textBaseline = 'top'; g.fillText(`${isTake(cl.pat) ? '● ' + takeName(cl.pat) : cl.pat}${cl.part !== undefined && cl.part !== cl.lane && cl.lane !== 'm' ? `·${cl.part + 1}` : ''}${cl.tr ? ` ${cl.tr > 0 ? '+' : ''}${cl.tr}` : ''}`, x + 6, y + 3); }
+        if (w > 26) { g.fillStyle = pr; g.font = '500 10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; g.textBaseline = 'top'; g.fillText(`${isTake(cl.pat) ? '● ' + takeName(cl.pat) : cl.pat}${cl.part !== undefined && cl.part !== cl.lane && cl.lane !== 'm' ? `·${cl.part + 1}` : ''}${cl.tr ? ` ${cl.tr > 0 ? '+' : ''}${cl.tr}` : ''}`, x + 6, y + 3); }
       }
       g.restore(); g.globalAlpha = 1;
     }
     // passing pieces (Mutate): dashed in amber on the stem's lane; on the Stems lane too while it is closed
     for (const cl of seq.arr.clips) if (cl.mut) {
       const l = L.find((x) => x.id === cl.lane), bl = L[0], x = xOf(cl.start), w = cl.len * pxb;
-      if (l) { g.strokeStyle = '#e6b450'; g.setLineDash([3, 3]); g.strokeRect(x + 1.5, l.y + 2.5, w - 3, l.h - 5); g.setLineDash([]); }
-      else { g.fillStyle = '#e6b450'; g.fillRect(x + 1, bl.y + bl.h - 6, w - 2, 3); }
+      if (l) { g.strokeStyle = '#e8a838'; g.setLineDash([3, 3]); g.strokeRect(x + 1.5, l.y + 2.5, w - 3, l.h - 5); g.setLineDash([]); }
+      else { g.fillStyle = '#e8a838'; g.fillRect(x + 1, bl.y + bl.h - 6, w - 2, 3); }
     }
-    if (hoverDrop) { const l = L.find((x) => x.id === hoverDrop.lane); if (l) { g.strokeStyle = '#e6b450'; g.setLineDash([4, 3]); g.strokeRect(xOf(hoverDrop.bar) + 0.5, l.y + 1.5, hoverDrop.len * pxb - 1, l.h - 3); g.setLineDash([]); } }
-    if (seq.mode === 'song') { const pb = seq.tl(seq.nowBeat()) / bpb; g.fillStyle = seq.rec ? '#df8a74' : '#ece8dc'; g.fillRect(xOf(pb), 0, 1.5, H); }
-    if (seq.take) { const t = seq.take, l1 = seq.take.len || Math.max(1, (seq.tl(seq.nowBeat()) / bpb) - t.start); g.fillStyle = '#df8a7422'; g.fillRect(xOf(t.start), 0, l1 * pxb, H); }
+    if (hoverDrop) { const l = L.find((x) => x.id === hoverDrop.lane); if (l) { g.strokeStyle = '#e8a838'; g.setLineDash([4, 3]); g.strokeRect(xOf(hoverDrop.bar) + 0.5, l.y + 1.5, hoverDrop.len * pxb - 1, l.h - 3); g.setLineDash([]); } }
+    if (seq.mode === 'song') { const pb = seq.tl(seq.nowBeat()) / bpb; g.fillStyle = seq.rec ? '#d94e28' : '#f7f5ee'; g.fillRect(xOf(pb), 0, 1.5, H); }
+    if (seq.take) { const t = seq.take, l1 = seq.take.len || Math.max(1, (seq.tl(seq.nowBeat()) / bpb) - t.start); g.fillStyle = '#d94e2822'; g.fillRect(xOf(t.start), 0, l1 * pxb, H); }
     drawEditor();
   };
   /** One stem's moves: a line for each effect it was pushed into (as high as there is of it), its level, and where it was off. */
@@ -550,7 +557,7 @@ export function buildSong(S, { COLORS, NAMES }) {
       const by = {}; for (const e of seq.vars[cl.pat] || []) { const m = e.k === 'm' && MV.exec(e.path); if (m && m[1] === l.mv.id) (by[m[2]] ??= []).push(e); }
       const ks = Object.keys(by); if (!ks.length) continue;
       g.save(); g.beginPath(); g.rect(x + 1, l.y, w - 2, l.h); g.clip(); g.globalAlpha = off ? 0.3 : 1;
-      g.fillStyle = l.color + (cl === sel ? '26' : '12'); g.fillRect(x + 1, y, w - 2, hh);
+      g.fillStyle = l.color + (cl === sel ? '40' : '22'); g.fillRect(x + 1, y, w - 2, hh);
       const pb = seq.pb(cl.pat), base = (cl.start - (cl.off || 0)) * bpb, endB = (cl.start + cl.len) * bpb; let lx = x + 6;
       for (const k of ks) {
         const pts = by[k].sort((a, b) => a.b - b.b), [mn, mx] = k.startsWith('fx.') || k === 'gain' ? [0, 1] : P.range?.[pts[0].path] || (k === 'pan' ? [-1, 1] : k === 'key' ? [-12, 12] : [0, 1]), col = mvColor(k), Y = (v) => y + hh - 1 - (hh - 3) * clamp((+v - mn) / (mx - mn || 1), 0, 1);
@@ -560,20 +567,20 @@ export function buildSong(S, { COLORS, NAMES }) {
           g.strokeStyle = col; g.lineWidth = 1.5; g.stroke();
           if (k.startsWith('fx.')) { g.lineTo(x1, y + hh); g.lineTo(X(pts[0].b), y + hh); g.closePath(); g.fillStyle = col + '2e'; g.fill(); }
         }
-        if (w > 130) { g.font = '9.5px "IBM Plex Mono", monospace'; g.textBaseline = 'top'; const t = mvName(k), tw = g.measureText(t).width; if (lx + tw < x + w - 4) { g.fillStyle = '#0b0d12b0'; g.fillRect(lx - 2, y + 1, tw + 4, 11); g.fillStyle = col; g.fillText(t, lx, y + 2); lx += tw + 10; } }
+        if (w > 130) { g.font = '9.5px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; g.textBaseline = 'top'; const t = mvName(k), tw = g.measureText(t).width; if (lx + tw < x + w - 4) { g.fillStyle = '#12130fb0'; g.fillRect(lx - 2, y + 1, tw + 4, 11); g.fillStyle = col; g.fillText(t, lx, y + 2); lx += tw + 10; } }
       }
       g.restore();
     }
   }
   function drawEditor() {
     if (!EW || edBody.hidden) return;
-    const p = ppb(), B = seq.beats, col = ed.part === 'm' ? '#a3a6ad' : COLORS[ed.part], step = stepLen();
+    const p = ppb(), B = seq.beats, col = ed.part === 'm' ? '#c9c6bd' : COLORS[ed.part], step = stepLen();
     // ruler
-    erg.clearRect(0, 0, ERW, 18); erg.font = '10px "IBM Plex Mono", monospace'; erg.textBaseline = 'middle';
-    for (let b = 0; b < B; b++) { const x = KEYW + b * p; erg.fillStyle = b % bpb ? '#ffffff22' : '#ffffff55'; erg.fillRect(x, b % bpb ? 11 : 4, 1, 14); if (b % bpb === 0) { erg.fillStyle = '#6f747f'; erg.fillText(String(b / bpb + 1), x + 3, 8); } }
-    erg.fillStyle = '#6f747f'; erg.fillText(isTake(seq.cur) ? `T${seq.cur.slice(1)}` : `${seq.cur}`, 6, 9);
-    const lb = seq.loopBeat(); if (lb !== null) { erg.fillStyle = seq.rec ? '#df8a74' : '#ece8dc'; erg.fillRect(KEYW + lb * p, 0, 1.5, 18); }
-    if (ed.step && ed.part !== 'm') { erg.fillStyle = '#e6b450'; erg.fillRect(KEYW + ed.cursor * p, 0, Math.max(2, step * p), 3); }
+    erg.clearRect(0, 0, ERW, 18); erg.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; erg.textBaseline = 'middle';
+    for (let b = 0; b < B; b++) { const x = KEYW + b * p; erg.fillStyle = b % bpb ? '#ffffff22' : '#ffffff55'; erg.fillRect(x, b % bpb ? 11 : 4, 1, 14); if (b % bpb === 0) { erg.fillStyle = '#9b9a91'; erg.fillText(String(b / bpb + 1), x + 3, 8); } }
+    erg.fillStyle = '#9b9a91'; erg.fillText(isTake(seq.cur) ? `T${seq.cur.slice(1)}` : `${seq.cur}`, 6, 9);
+    const lb = seq.loopBeat(); if (lb !== null) { erg.fillStyle = seq.rec ? '#d94e28' : '#f7f5ee'; erg.fillRect(KEYW + lb * p, 0, 1.5, 18); }
+    if (ed.step && ed.part !== 'm') { erg.fillStyle = '#e8a838'; erg.fillRect(KEYW + ed.cursor * p, 0, Math.max(2, step * p), 3); }
     eg.clearRect(0, 0, EW, EH);
     if (ed.part === 'm') {
       for (let b = 0; b <= B; b += 0.25) { eg.fillStyle = b % bpb === 0 ? '#ffffff22' : b % 1 === 0 ? '#ffffff10' : '#ffffff05'; eg.fillRect(KEYW + b * p, 0, 1, EH); }
@@ -581,14 +588,14 @@ export function buildSong(S, { COLORS, NAMES }) {
       const by = {}; for (const e of seq.vars[seq.cur]) if (e.k === 'm') (by[e.path] ??= []).push(e);
       for (const [path, pts] of Object.entries(by)) {
         const [mn, mx] = P.range?.[path] || [0, 1], me = path === ed.path; pts.sort((a, b) => a.b - b.b);
-        eg.strokeStyle = me ? '#e6b450' : '#ffffff30'; eg.lineWidth = me ? 1.5 : 1; eg.beginPath();
+        eg.strokeStyle = me ? '#e8a838' : '#ffffff30'; eg.lineWidth = me ? 1.5 : 1; eg.beginPath();
         pts.forEach((e, i) => { const x = KEYW + e.b * p, y = EH - 4 - (EH - 8) * clamp((e.v - mn) / (mx - mn || 1), 0, 1); i ? eg.lineTo(x, y) : eg.moveTo(x, y); }); eg.stroke();
-        if (me) { eg.fillStyle = '#e6b450'; for (const e of pts) eg.fillRect(KEYW + e.b * p - 1, EH - 4 - (EH - 8) * clamp((e.v - mn) / (mx - mn || 1), 0, 1) - 1, 2, 2); }
+        if (me) { eg.fillStyle = '#e8a838'; for (const e of pts) eg.fillRect(KEYW + e.b * p - 1, EH - 4 - (EH - 8) * clamp((e.v - mn) / (mx - mn || 1), 0, 1) - 1, 2, 2); }
       }
       const [mn, mx, lab] = P.range?.[ed.path] || [0, 1, ed.path];
-      eg.fillStyle = '#6f747f'; eg.font = '10px "IBM Plex Mono", monospace'; eg.textBaseline = 'top'; eg.fillText(String(+mx.toFixed(2)), 4, 4); eg.textBaseline = 'bottom'; eg.fillText(String(+mn.toFixed(2)), 4, EH - 3);
-      if (!by[ed.path]) { eg.fillStyle = '#a3a6ad'; eg.textBaseline = 'middle'; eg.fillText(`draw ${String(lab).toLowerCase()} here · ⌥-drag erases`, KEYW + 12, EH / 2); }
-      if (lb !== null) { eg.fillStyle = '#ece8dc'; eg.fillRect(KEYW + lb * p, 0, 1, EH); }
+      eg.fillStyle = '#9b9a91'; eg.font = '10px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; eg.textBaseline = 'top'; eg.fillText(String(+mx.toFixed(2)), 4, 4); eg.textBaseline = 'bottom'; eg.fillText(String(+mn.toFixed(2)), 4, EH - 3);
+      if (!by[ed.path]) { eg.fillStyle = '#c9c6bd'; eg.textBaseline = 'middle'; eg.fillText(`draw ${String(lab).toLowerCase()} here · ⌥-drag erases`, KEYW + 12, EH / 2); }
+      if (lb !== null) { eg.fillStyle = '#f7f5ee'; eg.fillRect(KEYW + lb * p, 0, 1, EH); }
       return;
     }
     const top = escroll.scrollTop, vis = escroll.clientHeight;
@@ -597,8 +604,8 @@ export function buildSong(S, { COLORS, NAMES }) {
       const black = [1, 3, 6, 8, 10].includes(n % 12);
       eg.fillStyle = black ? '#ffffff03' : '#ffffff07'; eg.fillRect(KEYW, y, EW - KEYW, RH);
       if (n % 12 === 0) { eg.fillStyle = '#ffffff16'; eg.fillRect(KEYW, y + RH - 1, EW - KEYW, 1); }
-      eg.fillStyle = black ? '#1a1e28' : '#d9d5c9'; eg.fillRect(0, y, black ? 24 : KEYW - 2, RH - 1);
-      if (n % 12 === 0) { eg.fillStyle = '#6f747f'; eg.font = '8px "IBM Plex Mono", monospace'; eg.textBaseline = 'middle'; eg.fillText(nn(n), 25, y + RH / 2); }
+      eg.fillStyle = black ? '#2a2a28' : '#ece9e1'; eg.fillRect(0, y, black ? 24 : KEYW - 2, RH - 1);
+      if (n % 12 === 0) { eg.fillStyle = '#9b9a91'; eg.font = '8px "DIN Alternate", Barlow, "Arial Narrow", sans-serif'; eg.textBaseline = 'middle'; eg.fillText(nn(n), 25, y + RH / 2); }
     }
     for (let b = 0; b <= B + 1e-9; b += step) { eg.fillStyle = Math.abs(b % bpb) < 1e-6 ? '#ffffff2a' : Math.abs(b % 1) < 1e-6 ? '#ffffff12' : '#ffffff06'; eg.fillRect(KEYW + b * p, top, 1, vis); }
     for (const e of seq.vars[seq.cur]) {
@@ -608,8 +615,8 @@ export function buildSong(S, { COLORS, NAMES }) {
       eg.globalAlpha = 0.45 + 0.55 * e.vel; eg.fillStyle = col; eg.fillRect(x, y + 1, w, RH - 2); eg.globalAlpha = 1;
       if (e === ed.sel) { eg.strokeStyle = '#fff'; eg.lineWidth = 1; eg.strokeRect(x + 0.5, y + 1.5, w - 1, RH - 3); }
     }
-    if (lb !== null) { eg.fillStyle = '#ece8dc'; eg.fillRect(KEYW + lb * p, top, 1, vis); }
-    if (ed.step) { eg.fillStyle = '#e6b45022'; eg.fillRect(KEYW + ed.cursor * p, top, Math.max(2, step * p), vis); }
+    if (lb !== null) { eg.fillStyle = '#f7f5ee'; eg.fillRect(KEYW + lb * p, top, 1, vis); }
+    if (ed.step) { eg.fillStyle = '#e8a83822'; eg.fillRect(KEYW + ed.cursor * p, top, Math.max(2, step * p), vis); }
   }
   // open the roll near the notes
   let centred = false;

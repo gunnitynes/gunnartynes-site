@@ -11,15 +11,15 @@
     // phones get the pocket version, made for touch and motion (?desktop=1 keeps the full studio)
     (() => { const q = new URLSearchParams(location.search); if (q.has('desktop')) return; if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600) location.replace('phone.html' + location.search.replace(/([?&])room=[^&]*&?/, '$1')); })();
   </script>
-  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap">
   <link rel="stylesheet" href="css/studio.css">
   <link rel="stylesheet" href="css/look.css">
+  <link rel="stylesheet" href="css/lab.css">
 </head>
 <body>
   <header id="bar">
     <div class="bar-a">
-    <a class="home" href="/" title="gunnartynes.com">gunnar tynes</a>
-    <button type="button" id="song" class="songpick" aria-expanded="false" title="Songs and versions"><span>…</span><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+    
     <nav id="rooms" aria-label="Rooms">
       <button type="button" data-room="song" title="The whole piece on a timeline: arrange, record, edit">Arrangement</button>
       <button type="button" data-room="stems" title="Every stem on a table: drag them towards the edges, drop them in the pools">Stems</button>
@@ -32,6 +32,7 @@
     </nav>
     </div>
     <div class="bar-b">
+    <button type="button" id="song" class="songpick" aria-expanded="false" title="Songs and versions"><span>…</span><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
     <div class="transport">
       <button type="button" id="t-rew" aria-label="Back to the start" title="Back to the start (Home)"><svg viewBox="0 0 20 20"><path d="M5 4v12" stroke="currentColor" stroke-width="1.8"/><path d="M16 4 8 10l8 6z"/></svg></button>
       <button type="button" id="t-play" aria-label="Play" title="Play or stop (Space)"><svg class="i-play" viewBox="0 0 20 20"><path d="M6 4v12l10-6z"/></svg><svg class="i-stop" viewBox="0 0 20 20"><path d="M5 5h10v10H5z"/></svg></button>
@@ -45,10 +46,8 @@
       <button type="button" class="bandsw" id="band-sw" title="Switch all the stems on or off (B)"><i></i>Stems</button>
       <div class="lvls"><div id="band-knob"></div><div id="inst-knob"></div></div>
       <span class="sp"></span>
-      <span class="playing" id="dock-playing"></span>
-      <button type="button" id="deck-open" aria-expanded="false" aria-controls="deck" title="The keyboard and the patterns (the computer's own keys always play)"><svg viewBox="0 0 10 6"><path d="M1 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Keys and patterns</button>
+      <canvas id="vu" width="148" height="76" title="How loud the whole thing is"></canvas>
     </div>
-    <div class="mastermeter" title="Master level"><i id="master-meter"></i></div>
   </header>
 
   <main>
@@ -64,11 +63,15 @@
 
   <footer id="dock">
     <div id="deck" hidden></div>
+    <div id="foot"><a class="home" href="/" title="Back to gunnartynes.com">Gunnar Tynes</a><span id="foot-say" aria-hidden="true"></span>
+      <span class="playing" id="dock-playing"></span>
+      <button type="button" id="deck-open" aria-expanded="false" aria-controls="deck" title="The keyboard and the patterns (the computer's own keys always play)"><svg viewBox="0 0 10 6"><path d="M1 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Keys and patterns</button>
+    </div>
   </footer>
 
   <button type="button" id="t-keep" class="keep-float" hidden title="Keep what is changing now (an answer, a mutation, the endless version) in the arrangement (Q)"><i>◆</i><span>Keep</span><kbd>Q</kbd></button>
   <div id="gate">
-    <div class="gate-in">
+    <div class="gate-in"><div class="gate-pic"></div>
       <p class="eyebrow">Playground</p>
       <h1 id="gate-title">…</h1>
       <p class="meta" id="gate-meta"></p>
