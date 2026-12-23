@@ -24,7 +24,7 @@ export function buildMore(S, { button, names }) {
   E.addEventListener('change', () => endB.sync());
 
   // key
-  const keySel = h('select', { title: 'The whole song, or one stem', onchange: () => showKey() }, h('option', { value: '' }, 'Whole song'), ...song.stems.filter((s) => s.cells.some(Boolean) || s.voice).map((s) => h('option', { value: s.id }, s.name)));
+  const keySel = h('select', { title: 'The whole song, or one stem', onchange: () => showKey() }, h('option', { value: '' }, 'Whole song'), ...song.stems.filter((s) => (s.cells.some(Boolean) || s.voice) && !s.chair).map((s) => h('option', { value: s.id }, s.name)));
   const keyPath = () => (keySel.value ? `band.${keySel.value}.key` : 'song.key');
   const keyOut = h('span', { class: 'more-key' });
   const step = (d) => { const p = keyPath(); P.set(p, Math.max(-12, Math.min(12, (P.get(p) || 0) + d))); };

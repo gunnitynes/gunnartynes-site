@@ -26,6 +26,9 @@ import { pieceStore, pieceSound } from './pieces.js';
 import { Work, loadParams, carry, saveFile, fileField } from './project.js';
 import { openAtlas } from './atlas.js';
 import { openBar } from '../lib/start.js';
+import { Tune, pitchOf, rootFor, stemPc, asWritten, NOTE as PC } from './tune.js';
+import { Guests, addChairs, seated } from './guests.js';
+import { Shape } from './shape.js';
 import { readVisit, visitBar, songList, plainUrl } from './share.js';
 
 const params = new URLSearchParams(location.search);
@@ -44,9 +47,10 @@ async function boot() {
   const songId = params.get('song') || (await api.get('/api/songs'))[0]?.id;
   const song = await api.get(`/api/songs/${songId}`);
   addVoiceStem(song);   // "You": a stem that is empty until you record into it
+  addChairs(song);      // and three for guests from the other songs (guests.js)
   document.title = `${song.title} · Playground · Gunnar Tynes`;
   $('#song span').textContent = song.title; $('#gate-title').textContent = song.title;
-  $('#gate-meta').textContent = `${song.artist} · ${song.stems.length - 1} stems · ${song.bpm} bpm`;
+  $('#gate-meta').textContent = `${song.artist} · ${seated(song).length - 1} stems · ${song.bpm} bpm`;
 
   const engine = new AudioEngine(); await engine.ready;
   await engine.ctx.audioWorklet.addModule(new URL('./dsp.js', import.meta.url));
@@ -69,6 +73,7 @@ async function boot() {
   engine.bus.connect(S.bandGate).connect(S.strips.band.input);
   S.seq = new Sequencer(S);
   S.params.recorder = (path, v) => S.seq.moveIn(path, v);
+  S.tune = new Tune(S); S.guests = new Guests(S); S.shape = new Shape(S);
   S.voice = new Voice(S); S.mutate = new Mutator(S); S.flash = S.say = flash;
   // Keep: in the header whenever something is passing (a mutation, an answer, the endless version) — or press Q
   const keepB = $('#t-keep');
@@ -77,7 +82,7 @@ async function boot() {
   S.mutate.addEventListener('change', showKeep); S.seq.addEventListener('change', showKeep); showKeep();
   // add-ons (the More panel): they only add, nothing above depends on them
   S.answer = new Answer(S); S.endless = new Endless(S); S.conduct = new Conduct(S);
-  const featP = loadFeatures(S);
+  const featP = loadFeatures(S); featP.then(() => S.tune.ready());
   S.heard = [];
   let retuneT = 0;
   S.noteSeen = (note, on) => { if (!on) return; S.heard = [note, ...S.heard.filter((n) => n !== note)].slice(0, 6); if (S.params.get('fx.res.follow') && !retuneT) retuneT = setTimeout(() => { retuneT = 0; S.tex.retune(); }, 60); };
@@ -96,9 +101,10 @@ async function boot() {
   // key: the whole song, and each stem on top (the player shifts the warped copies)
   S.params.define('song.key', 0, (v) => player.setKey(v));
   for (const st of song.stems) S.params.define(`band.${st.id}.key`, 0, (v) => player.setKey(v, st.id));
+  if (kept?.guests) { await featP; await S.guests.restore(kept.guests); }
   let had = false; try { had = restore(kept); } catch (e) { console.error(e); work.aside(kept); }
   S.slotsChanged?.();
-  S.voice.ensureTrack(); S.mutate.drift(true); S.voice.restore();
+  S.voice.ensureTrack(); S.guests.ensureTracks(); S.mutate.drift(true); S.voice.restore();
   S.versions = new Versions(S, visit ? { pre: 'visit:' } : {});
   featP.then(() => {
     buildMore(S, { button: $('#t-more'), names: NAMES });
@@ -199,7 +205,7 @@ function deckFold() {
 // ------------------------------------------------------------------------------------------------ small controls
 function sourcePicker(onPick) {
   const { song } = S;
-  const stemSel = h('select', { 'aria-label': 'Which musician', title: 'Which musician' }, ...song.stems.map((s) => h('option', { value: s.id }, s.name)));
+  const stemSel = h('select', { 'aria-label': 'Which musician', title: 'Which musician' }, ...song.stems.filter((s) => !s.chair).map((s) => h('option', { value: s.id }, s.name)));
   const partSel = h('select', { 'aria-label': 'Which part of the song', title: 'Which part of the song' });
   const parts = (stem) => {
     const out = [['loud', 'loudest 8 bars']];
@@ -237,7 +243,8 @@ function buildArrange() {
     let drag = false; const at = (e) => { const r = bar.getBoundingClientRect(); P.set(`band.${id}.gain`, +Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)).toFixed(3)); };
     bar.addEventListener('pointerdown', (e) => { drag = true; bar.setPointerCapture(e.pointerId); at(e); }); bar.addEventListener('pointermove', (e) => drag && at(e)); bar.addEventListener('pointerup', () => { drag = false; });
     const ms = (k, l, t) => { const b = h('button', { type: 'button', class: `ms ${k}`, title: t, onclick: () => P.set(`band.${id}.${k}`, !P.get(`band.${id}.${k}`)) }, l); const show = () => b.setAttribute('aria-pressed', !!P.get(`band.${id}.${k}`)); P.on(({ path }) => path === `band.${id}.${k}` && show()); show(); return b; };
-    mixer.append(h('div', { class: 'strip' }, h('span', { class: 'nm', title: st.name }, st.name), ms('mute', 'M', 'Mute'), ms('solo', 'S', 'Solo'), h('div', { class: 'gw' }, bar, meter)));
+    const row = h('div', { class: 'strip' }, h('span', { class: 'nm', title: st.name }, st.name), ms('mute', 'M', 'Mute'), ms('solo', 'S', 'Solo'), h('div', { class: 'gw' }, bar, meter)); mixer.append(row);
+    if (st.chair) { const s = () => { row.hidden = !st.from; row.firstChild.textContent = row.firstChild.title = st.name; bar.title = `${st.name} level · drag`; }; S.guests.addEventListener('change', s); s(); }
   }
   const jam = () => S.seq.setMode('jam'), cb = song.barsPerCell, bpb = song.beatsPerBar;
   // Re-arrange is played live. Its own Record button writes what each stem played, bar by bar, into the
@@ -293,24 +300,24 @@ function buildArrange() {
   S.showSnaps = showSnaps;
   const snapsRow = h('div', { class: 'snaps' }, h('span', { class: 'cap' }, 'Snapshots'), ...snapBtns, toArrB);
   showSnaps();
+  const songNote = h('div', { class: 'arr-song' }, h('span', {}, 'This is the Arrangement. Click any block to play the stems live from here.')); snapsRow.append(songNote);
   const recB = h('button', { type: 'button', class: 'rec big', title: 'Play live and write it into the Arrangement when you stop' }, h('i'), 'Record into the Arrangement');
   const recInfo = h('span', { class: 'cap recinfo' });
   const tools = h('div', { class: 'bar2' }, recB, recInfo,
     h('button', { type: 'button', class: 'pill', title: 'Let every stem play the song as written', onclick: () => { jam(); session.dispatch({ t: 'tracks/set', p: Object.fromEntries(session.state.order.map((id) => [id, { mode: 'follow' }])) }); } }, 'Everyone follows the song'),
     h('button', { type: 'button', class: 'pill', title: 'Keep every stem on the four bars playing now', onclick: () => { jam(); const c = Math.floor(Math.max(0, player.barNow()) / cb) % song.numCells; session.dispatch({ t: 'tracks/set', p: Object.fromEntries(session.state.order.map((id) => [id, { mode: 'loop', cell: c }])) }); } }, 'Hold this moment'),
     h('span', { class: 'sp' }), h('span', { class: 'legend' }, h('i', { class: 'lf' }), 'plays the song', h('i', { class: 'lh' }), 'looping this block', h('i', { class: 'lp' }), 'playhead'));
-  const songNote = h('div', { class: 'arr-song' }, h('span', {}, 'The Arrangement is playing. Click a block, or press Record, to play the stems live here.'));
-  room.append(snapsRow, tools, h('div', { class: 'arr' }, mixer, box, songNote));
+  room.append(snapsRow, tools, h('div', { class: 'arr' }, mixer, box));
   const g = cv.getContext('2d'); let W = 0, H = 0;
   new ResizeObserver(() => { const r = box.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; g.setTransform(d, 0, 0, d, 0, 0); }).observe(box);
-  const top = 22, geom = () => ({ cols: song.numCells, cw: W / song.numCells, rh: (H - top) / song.stems.length });
+  const top = 22, geom = () => ({ cols: song.numCells, cw: W / song.numCells, rh: (H - top) / seated(song).length });
   S.arrTop = top;
   /** Leaving the Arrangement for live play: the live stems start where the Arrangement playhead was. */
   const goLive = () => { if (S.seq.mode !== 'song') return; const bar = Math.floor(S.seq.tl(S.seq.nowBeat()) / bpb) % song.numBars, was = player.playing; jam(); session.dispatch({ t: 'seek', bar }); if (was && !player.playing) player.play(); };
   cv.addEventListener('pointerdown', (e) => {
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, { cw, rh } = geom(), c = Math.floor(x / cw);
     if (y < top) { goLive(); session.dispatch({ t: 'seek', bar: c * cb }); return; }
-    const st = song.stems[Math.floor((y - top) / rh)]; if (!st || !st.cells[c]) return;
+    const st = seated(song)[Math.floor((y - top) / rh)]; if (!st || !st.cells[c]) return;
     if (S.seq.mode === 'song' && S.seq.rec) { writeHold(st, c); return; }   // the Arrangement's own Record also takes clicks
     goLive();
     const tr = session.state.tracks[st.id];
@@ -384,7 +391,7 @@ function buildArrange() {
     for (const s of song.sections) { g.fillStyle = '#ffffff22'; g.fillRect(s.startCell * cw, top, 1, H - top); g.fillStyle = '#a3a6ad'; if (s.startCell % 4) g.fillText(s.name, s.startCell * cw + 2, 10); }
     // no single song playhead: every stem shows where it is, which (looping) may be anywhere in the song
     const bn = Math.max(0, player.beatNow()), B = Math.floor(bn / bpb), frac = (bn / bpb) - B, live = player.playing || S.seq.mode === 'song';
-    song.stems.forEach((st, r) => {
+    seated(song).forEach((st, r) => {
       const tr = session.state.tracks[st.id], y = top + r * rh;
       const w = live ? player.resolve(tr, B) : null;
       for (let c = 0; c < cols; c++) {
@@ -403,7 +410,7 @@ function buildArrange() {
 const YAXES = { spray: ['Spray', 'cloud.spread', (y) => +(0.5 * y ** 1.5).toFixed(4)], size: ['Grain size', 'cloud.size', (y) => +y.toFixed(4)], pitch: ['Pitch', 'cloud.pitch', (y) => Math.round(-24 + y * 48)], density: ['Density', 'cloud.density', (y) => +y.toFixed(4)] };
 function buildCloud() {
   const P = S.params, room = $('#room-cloud'), voice = new CloudVoice(S, S.strips.cloud.input);
-  S.slots[0] = { name: 'Cloud', voice };
+  S.slots[0] = { name: 'Cloud', voice, pcOff: () => { const pc = S.cloudSrc?.rec ? null : stemPc(S.feat, S.cloudSrc, S.song.barsPerCell); return pc === null ? null : pc + (P.get('cloud.pitch') || 0); } };
   const send = (k) => (v) => voice.set({ [k]: v });
   P.define('cloud.pos', 0.3, send('pos')); P.define('cloud.size', 0.35, (v) => voice.set({ size: 10 + 990 * v ** 2 }));
   P.define('cloud.density', 0.4, (v) => voice.set({ density: 1 + 119 * v ** 1.6 })); P.define('cloud.spread', 0.08, send('spread'));
@@ -421,7 +428,7 @@ function buildCloud() {
   const lift = () => { touching = false; if (voice.held) { voice.noteOff('touch'); voice.held = false; S.seq.noteIn(0, 60, 0, false); } };
   waveBox.addEventListener('pointerup', lift); waveBox.addEventListener('pointercancel', lift);
   const status = h('span', { class: 'src-name' });
-  const picker = sourcePicker(async (stemId, a, b) => { const fresh = !S.cloudSrc || S.cloudSrc.stemId !== stemId || S.cloudSrc.a !== a; S.cloudSrc = { stemId, a, b }; status.textContent = '…'; const src = await loadSource(S, stemId, a, b); voice.setSource(src); wave.setSource(src); if (fresh || !S.cloudPicked) P.set('cloud.pos', +(loudestWindow(src, 0.1) + 0.05).toFixed(4), { by: 'load' }); status.textContent = `${Math.round(src.dur)} s`; picker.classList.remove('off'); });
+  const picker = sourcePicker(async (stemId, a, b) => { const fresh = !S.cloudSrc || S.cloudSrc.stemId !== stemId || S.cloudSrc.a !== a; S.cloudSrc = { stemId, a, b }; status.textContent = '…'; const src = await loadSource(S, stemId, a, b); voice.setSource(src); wave.setSource(src); if (fresh || !S.cloudPicked) P.set('cloud.pos', +(loudestWindow(src, 0.1) + 0.05).toFixed(4), { by: 'load' }); status.textContent = `${Math.round(src.dur)} s`; picker.classList.remove('off'); S.tuned?.(); });
   // or grains from a sound you record
   const useRec = (src, fresh = true) => { S.cloudSrc = { rec: src.rec }; voice.setSource(src); wave.setSource(src); if (fresh) P.set('cloud.pos', +(loudestWindow(src, 0.1) + 0.02).toFixed(4), { by: 'load' }); status.textContent = `your recording · ${src.dur.toFixed(1)} s`; picker.classList.add('off'); };
   const micB = recButton(S, { onDone: (src) => useRec(src), say: flash });
@@ -481,20 +488,26 @@ function makeForge(n) {
   const P = S.params, k = `f${n}`, out = S.ctx.createGain(); out.connect(S.addStrip(n).input);
   S.params.set(`mix.${k}.mute`, false, { by: 'load' });
   const voices = { sampler: new SamplerVoice(S, out), strings: new StringsVoice(S, out), grains: new CloudVoice(S, out) };
-  P.define(`${k}.tune`, 0, (v) => { voices.sampler.root = voices.grains.root = 60 - v; voices.strings.tune = v; });   // set on a phone
+  // in tune: the slice's own pitch is found, so that a C on the keys sounds as a C
+  let pitch = null; const semis = () => P.get(`${k}.tune`) || 0, setRoot = () => { const t = semis(); voices.sampler.root = voices.grains.root = (P.get(`${k}.fit`) === false ? 60 : rootFor(pitch)) - t; voices.strings.tune = t; S.tuned?.(); };
   const slot = { name: NAMES[n], voices, get voice() { return voices[P.get(`${k}.engine`)]; } };
   S.slots[n] = slot;
+  Object.assign(slot, { pitchNow: () => pitch, home: () => (P.get(`${k}.engine`) === 'strings' ? 60 : Math.round(voices.sampler.root + semis())), pcOff: () => (P.get(`${k}.engine`) === 'strings' ? semis() : pitch === null ? null : (P.get(`${k}.fit`) ? 0 : pitch - 60) + semis()) });
+  P.define(`${k}.fit`, true, setRoot);
+  P.define(`${k}.tune`, 0, setRoot);   // set on a phone
   const waveBox = h('div', { class: 'wave' }), wave = new Wave(waveBox, { select: true });
-  const hint = h('div', { class: 'wave-hint small' }, 'drag across the sound to choose the slice it plays'); waveBox.append(hint);
+  const hint = h('div', { class: 'wave-hint small' }, 'drag to choose the slice'); waveBox.append(hint);
   const status = h('span', { class: 'src-name' });
   let src = null, engineBox = null;
   const reslice = () => {
     if (!src) return; const [a, b] = P.get(`${k}.sel`).split(':').map(Number); wave.sel = [a, b];
     const sl = sliceOf(src, a, b); voices.sampler.setSlice(sl); voices.strings.setSlice(sl); voices.grains.setSource(sl);
-    status.textContent = `${((b - a) * src.dur).toFixed(2)} s slice`;
+    pitch = pitchOf(sl); setRoot(); fitB.disabled = pitch === null;
+    status.textContent = `${((b - a) * src.dur).toFixed(2)} s${pitch === null ? '' : ` · ${PC[((Math.round(pitch) % 12) + 12) % 12]}`}`; status.title = pitch === null ? 'The slice has no clear pitch' : 'How long the slice is, and the note it was recorded at';
   };
-  wave.onPick = (a, b) => { slot.picked = true; hint.remove(); P.set(`${k}.sel`, `${a.toFixed(4)}:${b.toFixed(4)}`); S.selectSlot(n); const id = `aud${n}`; slot.voice.noteOn(id, 60, 0.8); setTimeout(() => slot.voice.noteOff(id), 600); };
+  wave.onPick = (a, b) => { slot.picked = true; hint.remove(); P.set(`${k}.sel`, `${a.toFixed(4)}:${b.toFixed(4)}`); S.selectSlot(n); const id = `aud${n}`; slot.voice.noteOn(id, slot.home(), 0.8); setTimeout(() => slot.voice.noteOff(id), 600); };
   const useRec = (s0, fresh = true) => { slot.src = { rec: s0.rec }; src = s0; wave.setSource(s0); picker.classList.add('off'); if (fresh) { const x = loudestWindow(s0, 0.08); P.set(`${k}.sel`, `${x.toFixed(4)}:${Math.min(1, x + Math.max(0.08, Math.min(0.5, 0.6 / s0.dur))).toFixed(4)}`, { by: 'load' }); } reslice(); };
+  const fitB = sw(P, `${k}.fit`, 'In tune', 'The keys play their true notes, whatever pitch the slice was recorded at'); fitB.classList.add('fitb');
   const micB = recButton(S, { onDone: (s0) => { useRec(s0); S.selectSlot(n); }, say: flash, cls: 'small' });
   const picker = sourcePicker(async (stemId, a, b) => { picker.classList.remove('off'); const same = slot.src && slot.src.stemId === stemId && slot.src.a === a; slot.src = { stemId, a, b }; status.textContent = '…'; src = await loadSource(S, stemId, a, b); wave.setSource(src);
     if (!same || !slot.picked) { const x = loudestWindow(src, 0.06); P.set(`${k}.sel`, `${x.toFixed(4)}:${(x + 0.06).toFixed(4)}`, { by: 'load' }); } reslice(); });
@@ -526,15 +539,15 @@ function makeForge(n) {
   const rm = h('button', { type: 'button', class: 'pill rm', title: `Remove ${NAMES[n]}`, onclick: () => S.removeInstrument() }, '×');
   const el = h('section', { class: 'card', style: { '--c': COLORS[n] }, onpointerdown: (e) => { if (!e.target.closest('select,button,.knob,.wave')) S.selectSlot(n); } },
     h('header', {}, h('button', { type: 'button', class: 'slotname', title: `Play ${NAMES[n]} from the keys (${n + 1})`, onclick: () => S.selectSlot(n) }, h('i'), NAMES[n]), h('span', { class: 'sp' }), seg(P, `${k}.engine`, ENGINES, 'What the slice becomes'), rm),
-    h('div', { class: 'srcrow' }, picker, micB, status), waveBox, engineBox);
+    h('div', { class: 'srcrow' }, picker, micB, status, fitB), waveBox, engineBox);
   slot.card = el;
-  const def = S.song.stems[(n * 5) % S.song.stems.length];
+  const own = S.song.stems.filter((s) => !s.chair), def = own[(n * 5) % own.length];
   return { el, wave, slot, out, rm, init: () => { if (slot.src?.rec) { sourceOf(S, slot.src, loadSource).then((s0) => useRec(s0, false)).catch(() => { slot.src = null; picker.set(def.id, ...loudestCells(def, 1)); }); return; } const c = slot.src || { stemId: def.id, ...(([a, b]) => ({ a, b }))(loudestCells(def, 1)) }; picker.set(c.stemId, c.a, c.b); } };
 }
 
 // ------------------------------------------------------------------------------------------------ deck: instruments, keys, sequencer
 function buildDeck() {
-  const { seq } = S;
+  const { seq, params: P } = S;
   let slot = 0;
   const chipBox = h('div', { class: 'chips' });
   let chips = [];
@@ -543,15 +556,25 @@ function buildDeck() {
     chips = NAMES.slice(0, n()).map((nm, i) => h('button', { type: 'button', class: 'chip', style: { '--c': COLORS[i] }, title: `Play ${nm} from the keys (${i + 1})`, onclick: () => S.selectSlot(i) }, h('i'), n() > 4 ? short(nm) : nm));
     chipBox.replaceChildren(...chips); chipBox.classList.toggle('many', n() > 4); chips.forEach((c, k) => c.setAttribute('aria-pressed', k === slot));
   };
-  S.selectSlot = (i) => { slot = i; $('#dock-playing').replaceChildren(h('i'), NAMES[i]); chips.forEach((c, k) => c.setAttribute('aria-pressed', k === i)); document.body.style.setProperty('--play', COLORS[i]); S.forges?.forEach((f, k) => f.slot.card?.classList.toggle('playing', k + 1 === i)); };
+  S.selectSlot = (i) => { slot = i; $('#dock-playing').replaceChildren(h('i'), NAMES[i]); chips.forEach((c, k) => c.setAttribute('aria-pressed', k === i)); document.body.style.setProperty('--play', COLORS[i]); S.tuned?.(); S.forges?.forEach((f, k) => f.slot.card?.classList.toggle('playing', k + 1 === i)); };
   const keysEl = h('div', { class: 'keybed' });
-  const keys = new Keys(keysEl, (note, vel, on) => { const s = S.slots[slot]; if (!s) return; const id = `k${slot}:${note}`; if (on) s.voice.noteOn(id, note, vel); else s.voice.noteOff(id); S.stepNote?.(note, vel, on); seq.noteIn(slot, note, vel, on); });
+  // the keys know the song: marked are those in its scale, brighter those the band is playing now. "Only what fits" moves the rest to the nearest one
+  P.define('keys.snap', false);
+  const sent = new Map();   // key → [slot, note] it was turned into: its end belongs to that note, whatever has changed since
+  const keys = new Keys(keysEl, (key, vel, on) => {
+    if (!on) { const x = sent.get(key); sent.delete(key); if (!x) return; S.slots[x[0]]?.voice.noteOff(`k${x[0]}:${x[1]}`); S.stepNote?.(x[1], vel, false); seq.noteIn(x[0], x[1], vel, false); return; }
+    const s = S.slots[slot]; if (!s) return; const note = P.get('keys.snap') ? S.tune.snap(slot, key) : key; if ([...sent.values()].some((x) => x[0] === slot && x[1] === note)) return;   // two keys on one note: once is enough
+    sent.set(key, [slot, note]); s.voice.noteOn(`k${slot}:${note}`, note, vel); S.stepNote?.(note, vel, true); seq.noteIn(slot, note, vel, true);
+  });
+  const songKey = h('span', { class: 'songkey', title: 'The key the song is in here' }), snapB = sw(P, 'keys.snap', 'Only what fits', 'Every key you press goes to the nearest note of the song’s scale');
+  S.tuned = () => { const t = S.tune.here; songKey.textContent = t ? t.name : ''; keys.mark(t && S.tune.offset(slot) !== null ? (n) => (S.tune.fits(slot, n, 'now') ? 'now' : S.tune.fits(slot, n) ? 'fit' : '') : null); };
+  S.tune.addEventListener('change', () => S.tuned()); P.on(({ path }) => (path === 'cloud.pitch' || /^f\d\.engine$/.test(path)) && S.tuned());
   S.slotNow = () => slot;
   S.keys = keys;
   S.flashNote = (sl, note, at, dur) => { if (sl !== slot) return; setTimeout(() => keys.flash(note, dur * 1000), Math.max(0, (at - S.ctx.currentTime) * 1000)); };
   const octl = h('span', { class: 'octl' });
-  const showOct = () => { octl.textContent = `C${Math.floor(keys.base / 12)}–C${Math.floor(keys.base / 12) + 2}`; };
-  const sh = keys.shift.bind(keys); keys.shift = (d) => { sh(d); showOct(); };
+  const showOct = () => { octl.textContent = `C${Math.floor(keys.base / 12) - 1}–C${Math.floor(keys.base / 12) + 1}`; };
+  const sh = keys.shift.bind(keys); keys.shift = (d) => { sh(d); showOct(); S.tuned(); };
   const midi = h('button', { type: 'button', class: 'pill', title: 'Play with a MIDI keyboard', onclick: async () => { try { const names = await keys.midi(); midi.textContent = names.length ? `MIDI · ${names[0]}` : 'No MIDI found'; } catch { midi.textContent = 'No MIDI here'; } } }, 'MIDI');
   const oct = h('div', { class: 'seg oct' }, h('button', { type: 'button', title: 'Octave down (Z)', onclick: () => keys.shift(-12) }, '−'), octl, h('button', { type: 'button', title: 'Octave up (X)', onclick: () => keys.shift(12) }, '+'));
   const vars = PATS.map((v) => h('button', { type: 'button', title: `Pattern ${v}`, onclick: () => { seq.cur = v; seq.emit(); } }, v));
@@ -587,7 +610,7 @@ function buildDeck() {
   };
   seq.addEventListener('change', sync); sync();
   $('#deck').append(
-    h('div', { class: 'deck-l' }, h('span', { class: 'cap' }, 'The keys play'), chipBox, h('div', { class: 'row' }, oct, midi)),
+    h('div', { class: 'deck-l' }, h('span', { class: 'cap' }, 'The keys play'), chipBox, h('div', { class: 'row' }, oct, midi), h('div', { class: 'row' }, snapB, songKey)),
     keysEl,
     h('div', { class: 'deck-r' }, h('div', { class: 'row' }, patRec, recTarget, h('span', { class: 'sp' }), chain, toArr, editB, clear), h('div', { class: 'row' }, h('span', { class: 'cap' }, 'Pattern'), h('div', { class: 'seg vars' }, ...vars, addPat), h('span', { class: 'sp' }), barsSel, quant), h('div', { class: 'seqbox' }, lanes, tl)));
   tl.addEventListener('dblclick', () => { showRoom('song'); S.openEditor?.(slot); });
@@ -617,7 +640,7 @@ function showRoom(id) {
   document.querySelectorAll('.room').forEach((r) => { r.hidden = r.id !== `room-${id}`; });
   document.querySelectorAll('#rooms button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.room === id));
   const u = new URL(location.href); u.searchParams.set('room', id); history.replaceState(null, '', u);
-  if (id === 'cloud') S.selectSlot(0);
+  if (id === 'cloud') S.selectSlot(0); else if (id === 'forge' && !S.slotNow()) S.selectSlot(1);
   requestAnimationFrame(() => S.rooms[id]?.show?.());
 }
 const mbuf = new Float32Array(2048);
@@ -631,19 +654,19 @@ function frame() {
   S.voiceLevel?.();
   $('#master-meter').style.transform = `scaleX(${Math.min(1, S.masterLevel)})`;
   if (S.room === 'arrange') for (const [id, m] of S.meters) { const ch = S.engine.channels.get(id); m.style.transform = `scaleX(${ch ? Math.min(1, ch.readLevel() * 3) : 0})`; }
-  S.growHolds?.();
+  S.growHolds?.(); S.tune.tick();
   S.rooms[S.room]?.draw(); S.rooms.deck.draw(); if (S.room !== 'stems') S.rooms.stems?.bg?.();
   requestAnimationFrame(frame);
 }
 
 // ------------------------------------------------------------------------------------------------ keeping your work
 const KEY = () => `playground.studio.${S.song.id}`;
-S.projectData = () => ({ v: 2, song: S.song.id, params: S.params.dump(), seq: S.seq.dump(), cloud: S.cloudSrc, forges: S.forges.map((f) => f.slot.src || null), band: S.session.state, morph: S.morph, mixMem: S.mixMem, snaps: S.snaps, ...S.carried, table: S.tableDump?.() });
-const OWN = ['v', 'song', 'params', 'seq', 'cloud', 'forges', 'band', 'morph', 'mixMem', 'snaps', 'table'];
+S.projectData = () => ({ v: 2, song: S.song.id, params: S.params.dump(), seq: S.seq.dump(), cloud: S.cloudSrc, forges: S.forges.map((f) => f.slot.src || null), band: S.session.state, morph: S.morph, mixMem: S.mixMem, snaps: S.snaps, ...S.carried, table: S.tableDump?.(), guests: S.guests.dump(), tuned: 1 });
+const OWN = ['v', 'song', 'params', 'seq', 'cloud', 'forges', 'band', 'morph', 'mixMem', 'snaps', 'table', 'guests', 'tuned'];
 function applyProject(d) {
   if (!d || (d.v !== 1 && d.v !== 2)) return false;
   S.carried = carry(d, OWN); if (d.table) S.tablePos = d.table;
-  loadParams(S.params, d.params); S.seq.load(d.seq);
+  loadParams(S.params, d.params); S.seq.load(d.seq); asWritten(S, d, S.forges.length);
   if (d.cloud) S.cloudSrc = d.cloud;
   d.forges?.forEach((src, i) => { if (src) S.forges[i].slot.src = src; });
   if (d.morph) S.morph = d.morph; if (d.mixMem) S.mixMem = d.mixMem;
@@ -652,11 +675,12 @@ function applyProject(d) {
   return true;
 }
 /** Put a whole project in place while the studio runs (Versions): the arrangement, patterns, every setting. */
-S.applyLive = (d) => {
-  S.params.load(d.params); S.seq.load(d.seq);
+S.applyLive = async (d) => {
+  if (JSON.stringify(d.guests || {}) !== JSON.stringify(S.guests.dump() || {})) await S.guests.restore(d.guests);
+  S.params.load(d.params); asWritten(S, d, S.forges.length); S.seq.load(d.seq);
   if (d.band?.songId === S.song.id) S.session.dispatch({ t: 'state/load', state: d.band }, { log: false });
   const want = S.seq.wantMode, jt = S.seq.jamTracks; S.seq.mode = 'jam'; if (want === 'song') { S.seq.setMode('song'); if (jt) S.seq.jamTracks = jt; }
-  S.voice.ensureTrack(); S.voice.restore(); S.seq.changed();
+  S.voice.ensureTrack(); S.guests.ensureTracks(); S.voice.restore(); S.seq.changed();
 };
 function restore(d) {
   if (!applyProject(d)) return false;

@@ -194,7 +194,7 @@ export class Player extends EventTarget {
         const ended = v.end <= T + 1e-3;
         if (!ended && want && !want.fx && !v.fx && v.url === want.url && B - v.base === want.bar) continue; // just the next bar — let it ring
         contiguous = ended && !v.warped && this.alphaFor(id) === 1 && want && !want.fx && !v.fx && want.bar === 0   // (a warped copy does not end where the next one begins: those meet in a short fade)
-           && want.cell === v.cell + 1 && Math.abs(v.end - T) < 2e-3;
+           && want.cell === v.cell + 1 && Math.abs(v.end - T) < 2e-3 && !this.catalog.get(id)?.cut;
         if (!ended) this.kill(v, T);
         else if (!contiguous && !v.fx) this.close(v);   // its file ends here but the next one is not its continuation: no hard edge
         this.voices.delete(id);

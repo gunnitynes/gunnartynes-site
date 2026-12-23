@@ -5,7 +5,7 @@ import { buzz } from './phone-kit.js';
 
 /** current(): the stem in use now · pick(stem): make it, resolves when it can be heard · hear(): play it once. */
 export function pickStem(S, { title, color = '#e6b450', current, pick, surprise, hear }) {
-  const cb = S.song.stems.filter((s) => s.cells.some(Boolean) && !s.voice), N = S.song.numCells;
+  const cb = S.song.stems.filter((s) => s.cells.some(Boolean) && !s.voice && !s.chair), N = S.song.numCells;
   const bars = (st) => { const cv = h('canvas', { width: N * 4, height: 36 }), g = cv.getContext('2d'); g.fillStyle = st.color || '#ece8dc'; const top = Math.max(...st.cells.map((c) => (c ? c.rms : -99))); st.cells.forEach((c, i) => { const v = c && c.rms > -60 ? Math.max(0.1, Math.min(1, 1 + (c.rms - top) / 24)) : 0; if (v) g.fillRect(i * 4, 36 - v * 34, 3, v * 34); }); return cv; };
   const close = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 220); };
   const show = () => list.forEach(([st, b]) => b.setAttribute('aria-pressed', st.id === current()));

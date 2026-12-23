@@ -46,10 +46,12 @@ export class CellLoader {
         .finally(() => { this.pending.delete(job.url); this.active--; this.pump(); });
     }
   }
-  async fetchCell(url) {
+  /** seconds: how long the cell is (a guest's cells come from a song of another tempo). maker: makes the cells that no file holds (guests.js). */
+  async fetchCell(url, seconds = this.light) {
+    if (this.maker?.is(url)) return this.maker.make(url);
     const bytes = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`); return r.arrayBuffer(); };
     if (this.light && /\.flac(\?|$)/.test(url)) {
-      try { const ab = await bytes(url.replace('.flac', '.m4a')), e = edges(ab), b = cutLight(this.ctx, await this.ctx.decodeAudioData(ab), this.light, e); this.lit = true; return b; }
+      try { const ab = await bytes(url.replace('.flac', '.m4a')), e = edges(ab), b = cutLight(this.ctx, await this.ctx.decodeAudioData(ab), seconds, e); this.lit = true; return b; }
       catch (e) { this.misses = (this.misses || 0) + 1; if (this.misses > 3 && !this.lit) this.light = 0; console.warn('no light cell, taking the full one', e.message); }   // a browser that can't: lossless from here
     }
     return this.ctx.decodeAudioData(await bytes(url));

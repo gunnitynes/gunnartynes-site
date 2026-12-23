@@ -6,6 +6,7 @@ import { h, $ } from '../lib/util.js';
 import { encodeWav } from '../lib/wav.js';
 import { clamp, buzz, surface, gestures, NAMES } from './phone-kit.js';
 import { buildTimeline } from './phone-time.js';
+import { shapeField, shapeButtons } from './shape.js';
 import { keepSound } from './voice.js';
 import { pieceStore, pieceSound } from './pieces.js';
 import { stay } from './project.js';
@@ -103,15 +104,17 @@ export function buildTape(S, U) {
 
   // ---- the two views
   P.define('pocket.tape', 'time'); const TL = buildTimeline(S, U, { openPiece: (id) => { const c = pieces.find((x) => x.id === id); if (c) { cur = c; shelfShow(); show(); view('pieces'); } } });
-  const tabs = [['time', 'Timeline'], ['pieces', 'Pieces']].map(([k, l]) => h('button', { type: 'button', onclick: () => { view(k); buzz(6); } }, l)), view = (k) => { P.set('pocket.tape', k, { by: 'ui' }); sync(); };
+  const VS = ['time', 'shape', 'pieces'], tabs = [['time', 'Timeline'], ['shape', 'Shape'], ['pieces', 'Pieces']].map(([k, l]) => h('button', { type: 'button', onclick: () => { view(k); buzz(6); } }, l)), view = (k) => { P.set('pocket.tape', k, { by: 'ui' }); sync(); };
   const recA = h('button', { type: 'button', class: 'chip sm recaudio' }, h('i'), h('span', {}, 'Mic'));
   recA.onclick = async () => { if (V.recording) { recA.disabled = true; const r = await V.stop(); recA.disabled = false; toast(r ? `Recorded ${r.bars} bar${r.bars > 1 ? 's' : ''} from the microphone · ↶ undoes` : 'Nothing was heard, so nothing was kept'); buzz(20); return; } try { await V.start(); toast('Recording the microphone from the next bar'); buzz(15); } catch (err) { toast(err.message); } };
   const showRec = () => { recA.classList.toggle('on', V.recording); recA.lastChild.textContent = V.recording ? `Stop · ${V.bars + 1}` : 'Mic'; }; V.addEventListener('change', showRec); showRec();
-  const V1 = h('div', { class: 'tview' }), V2 = h('div', { class: 'tview' }), sync = () => { const k = P.get('pocket.tape'); V1.hidden = k !== 'time'; V2.hidden = k === 'time'; tabs.forEach((x, n) => x.setAttribute('aria-pressed', ['time', 'pieces'][n] === k)); }; P.on(({ path }) => path === 'pocket.tape' && sync());
+  const V1 = h('div', { class: 'tview' }), V2 = h('div', { class: 'tview' }), V3 = h('div', { class: 'tview shview' }), sync = () => { const k = P.get('pocket.tape'); V1.hidden = k !== 'time'; V2.hidden = k !== 'pieces'; V3.hidden = k !== 'shape'; tabs.forEach((x, n) => x.setAttribute('aria-pressed', VS[n] === k)); };
+  // Shape: the whole song across, how full it is upwards
+  const shEl = h('div', { class: 'shapebox', 'aria-label': 'Draw how the song should rise and fall' }), shF = shapeField(S, shEl, { xOf: (b) => (b / q.arr.bars) * shEl.clientWidth, barOf: (x) => (x / shEl.clientWidth) * q.arr.bars, top: 22, say: 'DRAW THE RISE AND FALL' }); V3.append(shEl, shapeButtons(S, 'chip')); P.on(({ path }) => path === 'pocket.tape' && sync());
   const empty = h('p', { class: 'tape-empty' }, 'Play something, then keep it: swipe across what you just heard, or press 1, 2, 4 or 8 bars.');
   const edit = h('div', { class: 'edit' }, ed, h('div', { class: 'tools' }, ...toolB), h('div', { class: 'row eds' }, listenB, undoB, half, dbl, fine, mix, clean), h('div', { class: 'dests' }, onTape, toCloud, toSound, share));
   V1.append(TL.el, TL.row); V2.append(h('div', { class: 'caprow' }, strip, h('div', { class: 'keepbs' }, h('small', { class: 'keepl' }, 'Keep the last'), ...keepBs)), shelf, empty, edit);
-  room.append(h('div', { class: 'head row' }, h('h2', {}, 'Tape'), h('div', { class: 'seg' }, ...tabs), h('span', { class: 'sp' }), recA), V1, V2); sync();
+  room.append(h('div', { class: 'head row' }, h('h2', {}, 'Tape'), h('div', { class: 'seg' }, ...tabs), h('span', { class: 'sp' }), recA), V1, V3, V2); sync();
   const show = () => { edit.hidden = !cur; empty.hidden = !!cur; if (cur) { fine.textContent = `÷${cur.src || cur.steps.length}`; } }; show(); void ready;
 
   // ---- drawing
@@ -132,6 +135,6 @@ export function buildTape(S, U) {
     if (ph >= 0 && ctx.currentTime >= playing.t) { const k = Math.floor(ph); g.fillStyle = '#fff'; g.fillRect((k % per) * w + (ph - k) * w, Math.floor(k / per) * hh, 1.5, hh); }
     if (drag) { g.strokeStyle = '#e6b450'; g.lineWidth = 2; g.beginPath(); g.roundRect(drag.x - w / 2, drag.y - hh / 2 - 6, w, hh, 5); g.stroke(); }
   }
-  S.rooms.tape = { draw: () => { if (V.recording) recA.style.setProperty('--lv', Math.min(1, V.level() * 1.4).toFixed(2)); if (P.get('pocket.tape') === 'time') TL.draw(); else { drawPast(); drawEd(); } }, hide: () => { if (!player.playing) stop(); }, shake: () => { if (cur && P.get('pocket.tape') !== 'time') mix.click(); } };
+  S.rooms.tape = { draw: () => { if (V.recording) recA.style.setProperty('--lv', Math.min(1, V.level() * 1.4).toFixed(2)); const vk = P.get('pocket.tape'); if (vk === 'time') TL.draw(); else if (vk === 'shape') shF.draw(); else { drawPast(); drawEd(); } }, hide: () => { if (!player.playing) stop(); }, shake: () => { if (cur && P.get('pocket.tape') === 'pieces') mix.click(); else if (P.get('pocket.tape') === 'shape' && S.shape.drawn) S.shape.again(); } };
   S.tapeRoom = { last, keep, get pieces() { return pieces; }, get cur() { return cur; }, render, bufOf, play, stop, lines, past };
 }

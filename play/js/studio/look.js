@@ -68,6 +68,7 @@ export function paintTable(o) {
     const fs = clamp(8.4 * d.z * Math.max(1, R / 25), 7, desk ? 13.5 : 11);
     g.fillStyle = '#0d0f12'; g.beginPath(); g.arc(x, y, r - 1, 0, 7); g.fill(); if (!off && !wait) { g.save(); g.beginPath(); g.arc(x, y, r - 1, 0, 7); g.clip(); const hh = r * 2 * (0.06 + d.lv * 0.94); g.globalAlpha = 0.34; g.fillStyle = col; g.fillRect(x - r, y + r - hh, r * 2, hh); g.globalAlpha = 0.9; g.fillRect(x - r, y + r - hh, r * 2, 1); g.restore(); }
     g.globalAlpha = off ? 0.22 : wait ? 0.4 : 1; g.strokeStyle = so ? '#fff' : wait || off ? ink : col; g.lineWidth = so || d.held ? 2 : 1; if (off) g.setLineDash([2, 3]); g.beginPath(); g.arc(x, y, r - 1, 0, 7); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    if (d.st.from) { g.beginPath(); g.arc(x, y, r + 3, 0, 7); g.stroke(); }   // a guest: two rings
     g.fillStyle = off || wait ? '#b9bab8' : '#fff'; g.globalAlpha = off ? 0.4 : wait ? 0.75 : 1; d.name.forEach((w, i) => g.fillText(fit(w, fs, r * 1.74), x, y + (i - (d.name.length - 1) / 2) * fs * 1.15));
     g.globalAlpha = 1;
     // what it is taking on: a short bar on the side it takes it from

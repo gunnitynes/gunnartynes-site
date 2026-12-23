@@ -10,7 +10,7 @@ import { recButton } from './voice.js';
 import { pickStem } from './phone-pick.js';
 import { loudestCells } from './core.js';
 
-const SCALES = { 'minor pent.': [0, 3, 5, 7, 10], 'major pent.': [0, 2, 4, 7, 9], minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10] };
+const SCALES = { 'the song': null, 'minor pent.': [0, 3, 5, 7, 10], 'major pent.': [0, 2, 4, 7, 9], minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10] };
 const sec = (v) => (v < 0.9995 ? `${Math.round(v * 1000)} ms` : `${v.toFixed(1)} s`), pct = (v) => Math.round(v * 100);
 /** The eight things each kind of sound is made of: [param, name, how to say it]. */
 const ARMS = {
@@ -31,7 +31,8 @@ const st = (v) => `${v > 0 ? '+' : ''}${v}`, tone = (v) => (v ? `${st(Math.round
 const REST = (n) => (n ? [[`f${n}.level`, 'Level', pct], [`f${n}.tune`, 'Pitch', (v) => `${st(v)} st`, -24, 24, 1], [`mix.f${n}.low`, 'Low', tone, -1, 1], [`mix.f${n}.high`, 'High', tone, -1, 1]] : [['cloud.level', 'Level', pct], ['cloud.pitch', 'Pitch', (v) => `${st(v)} st`, -24, 24, 1], ['mix.cloud.low', 'Low', tone, -1, 1], ['mix.cloud.high', 'High', tone, -1, 1]]);
 export function buildPlay(S, U) {
   const room = $('#p-play'), P = S.params, { toast, tiltSet, askSensors, Motion } = U;
-  P.define('pocket.slot', 1); P.define('pocket.root', 9); P.define('pocket.scale', 'minor pent.'); P.define('pocket.oct', 0); P.define('pocket.view', 'source');
+  P.define('pocket.slot', 1); P.define('pocket.root', 9); P.define('pocket.scale', 'the song');   // the notes that fit the song where it is now
+  P.define('pocket.oct', 0); P.define('pocket.view', 'source');
   const slot = () => Math.min(P.get('pocket.slot') || 0, S.sounds.length), sound = () => S.sounds[slot() - 1], kind = () => (slot() ? P.get(`f${slot()}.engine`) : 'cloud'), arms = () => ARMS[kind()](`f${slot()}`);
 
   // ---- who, what kind, where from
@@ -44,7 +45,7 @@ export function buildPlay(S, U) {
   const stemOf = (id) => S.song.stems.find((x) => x.id === id), ref = () => (slot() ? sound().slot.src : S.cloudSrc);
   const useStem = async (t, a) => { if (slot()) await sound().use(t.id, a); else { const [x, y] = a === undefined ? loudestCells(t, 2) : [a, a + 2]; await S.setCloudSource(t.id, x, Math.min(y, t.cells.length)); P.set('cloud.va', 0, { by: 'ui' }); P.set('cloud.vb', 1, { by: 'ui' }); } show(); };
   const choose = () => pickStem(S, { title: `${slot() ? NAMES[slot()] : 'Cloud'}: made from`, color: COLORS[slot()], current: () => ref()?.stemId, pick: (t) => useStem(t), hear: () => audition(),
-    surprise: async () => { if (slot()) await sound().surprise(); else { const ss = S.song.stems.filter((x) => x.cells.filter(Boolean).length > 2); await useStem(ss[Math.floor(Math.random() * ss.length)]); } show(); } });
+    surprise: async () => { if (slot()) await sound().surprise(); else { const ss = S.song.stems.filter((x) => !x.chair && x.cells.filter(Boolean).length > 2); await useStem(ss[Math.floor(Math.random() * ss.length)]); } show(); } });
   srcName.onclick = () => { buzz(6); choose(); };
 
   // ---- where in the song: the stem's own line, four bars to a step
@@ -63,7 +64,7 @@ export function buildPlay(S, U) {
   let pendingSel = null, selT = 0; const flushSel = () => { if (!pendingSel || !slot()) return; selT = performance.now(); P.set(`f${slot()}.sel`, pendingSel); pendingSel = null; };
   const shownSel = () => (pendingSel ? pendingSel.split(':').map(Number) : sel());
   let grab = null;
-  const audition = () => { flushSel(); const v = S.slots[slot()]?.voice; if (!v) return; const id = 'aud' + Math.random(); v.noteOn(id, 60, 0.8); setTimeout(() => v.noteOff(id), 420); };
+  const audition = () => { flushSel(); const v = S.slots[slot()]?.voice; if (!v) return; const id = 'aud' + Math.random(); v.noteOn(id, S.slots[slot()].home?.() ?? 60, 0.8); setTimeout(() => v.noteOff(id), 420); };
   gestures(strip, {
     down: (p) => { const [a, b] = sel(), x = p.x / Z.W, t = Math.min(24 / Z.W, Math.max(9 / Z.W, (b - a) * 0.3)), da = Math.abs(x - a), db = Math.abs(x - b); if (Math.min(da, db) < t) { grab = { end: da <= db ? 'a' : 'b' }; return; } grab = x >= a - 0.03 && x <= b + 0.03 ? { off: x - a, w: b - a } : { off: (b - a) / 2, w: b - a }; if (x < a - 0.03 || x > b + 0.03) setSel(x - grab.off, x - grab.off + grab.w); },
     move: (p) => { if (!grab) return; const x = clamp(p.x / Z.W, 0, 1); if (grab.end) { const [a, b] = shownSel(); if (grab.end === 'a') setSel(Math.min(x, b - 0.002), b); else setSel(a, Math.max(x, a + 0.002)); } else setSel(x - grab.off, x - grab.off + grab.w); }, up: () => { grab = null; audition(); },
@@ -78,11 +79,18 @@ export function buildPlay(S, U) {
 
   // ---- the pads
   const grid = h('div', { class: 'pads' }); let pads = [], COLS = 4, ROWS = 3;
-  const notes = () => { const sc = SCALES[P.get('pocket.scale')], root = 48 + P.get('pocket.root') + 12 * P.get('pocket.oct'); return Array.from({ length: COLS * ROWS }, (_, i) => root + 12 * Math.floor(i / sc.length) + sc[i % sc.length]); };
+  const own = () => P.get('pocket.scale') === 'the song' && S.tune.here, off0 = () => Math.round(S.tune.offset(slot()) ?? 0), rootPc = () => (own() ? own().root : P.get('pocket.root'));
+  const notes = () => {
+    const t = own(); if (t) { const o = off0(), base = 48 + 12 * P.get('pocket.oct'), out = [], pcs = t.five.map((n) => (((n - o) % 12) + 12) % 12), r = (((t.root - o) % 12) + 12) % 12; for (let n = base + (pcs.includes(r) ? r : Math.min(...pcs)); out.length < COLS * ROWS; n++) if (pcs.includes(n % 12)) out.push(n); return out; }
+    const sc = SCALES[P.get('pocket.scale')] || SCALES['minor pent.'], root = 48 + P.get('pocket.root') + 12 * P.get('pocket.oct'); return Array.from({ length: COLS * ROWS }, (_, i) => root + 12 * Math.floor(i / sc.length) + sc[i % sc.length]); };
+  const name = (n) => { const m = n + (own() ? off0() : 0); return `${(own()?.names || NOTE)[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`; }, isRoot = (n) => (((n + (own() ? off0() : 0)) % 12) + 12) % 12 === rootPc();
+  /** The song has moved to another scale (or the sound to another pitch): the pads follow, where they are. A held one keeps its note until it is let go. */
+  const retune = () => { if (P.get('pocket.scale') !== 'the song' || !pads.length) return; const ns = notes(); for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const p = pads[(ROWS - 1 - r) * COLS + c], n = ns[r * COLS + c]; if (+p.dataset.n === n && p.dataset.o === String(off0()) && p.firstChild.textContent === name(n)) continue; p.dataset.n = n; p.dataset.o = off0(); p.firstChild.textContent = name(n); p.classList.toggle('root', isRoot(n)); } show(); };
+  S.tune.addEventListener('change', retune); S.padsTuned = retune;
   const build = () => {
     const land = document.body.classList.contains('land'); COLS = land ? 8 : 4; ROWS = 3; grid.style.gridTemplateColumns = `repeat(${COLS},1fr)`;
     const ns = notes(); grid.replaceChildren(); pads = [];
-    for (let r = ROWS - 1; r >= 0; r--) for (let c = 0; c < COLS; c++) { const n = ns[r * COLS + c], p = h('div', { class: 'pad' + (n % 12 === P.get('pocket.root') ? ' root' : '') }, h('span', {}, `${NOTE[n % 12]}${Math.floor(n / 12) - 1}`)); p.dataset.n = n; pads.push(p); grid.append(p); }
+    for (let r = ROWS - 1; r >= 0; r--) for (let c = 0; c < COLS; c++) { const n = ns[r * COLS + c], p = h('div', { class: 'pad' + (isRoot(n) ? ' root' : '') }, h('span', {}, name(n))); p.dataset.n = n; p.dataset.o = off0(); pads.push(p); grid.append(p); }
   };
   const on = (pid, el, vel) => { const s = S.slots[slot()]; if (!s || !el) return; const n = +el.dataset.n; s.voice.noteOn(`pd${pid}`, n, vel); S.seq.noteIn(slot(), n, vel, true); S.noteSeen?.(n, true); el.classList.add('on'); held.set(pid, { el, n, slot: slot() }); wob = 1; lastPad = el; };
   const off = (pid) => { const x = held.get(pid); if (!x) return; S.slots[x.slot]?.voice.noteOff(`pd${pid}`); S.seq.noteIn(x.slot, x.n, 0, false); held.delete(pid); if (![...held.values()].some((y) => y.el === x.el)) x.el.classList.remove('on'); };
@@ -105,20 +113,21 @@ export function buildPlay(S, U) {
   let knock = false; const knockB = h('button', { type: 'button', class: 'sw', title: 'Knock on the phone, or on the table it lies on: the last note plays' }, h('i'), 'Knock');
   knockB.onclick = async () => { if (!knock && !Motion.got) { await askSensors(); Motion.set(true); await new Promise((r) => setTimeout(r, 350)); } if (!knock && !Motion.got) { toast('Knock needs the phone’s motion sensors'); return; } knock = !knock; knockB.setAttribute('aria-pressed', knock); if (knock) toast('Knock on the phone'); };
   const keyB = h('button', { type: 'button', class: 'chip', onclick: () => P.set('pocket.root', (P.get('pocket.root') + 7) % 12, { by: 'ui' }) }), scaleB = h('button', { type: 'button', class: 'chip', onclick: () => { const k = Object.keys(SCALES); P.set('pocket.scale', k[(k.indexOf(P.get('pocket.scale')) + 1) % k.length], { by: 'ui' }); } }), octB = h('button', { type: 'button', class: 'chip', onclick: () => P.set('pocket.oct', P.get('pocket.oct') >= 1 ? -1 : P.get('pocket.oct') + 1, { by: 'ui' }) });
+  const fitB = h('button', { type: 'button', class: 'chip tog', title: 'The pads play their true notes, whatever pitch the slice was recorded at', onclick: () => { P.set(`f${slot()}.fit`, !P.get(`f${slot()}.fit`)); build(); show(); buzz(6); } }, 'In tune');
   const revB = h('button', { type: 'button', class: 'chip tog', onclick: () => { P.set(`f${slot()}.s.reverse`, !P.get(`f${slot()}.s.reverse`)); show(); buzz(6); } }, 'Rev'), holdB = h('button', { type: 'button', class: 'chip tog', onclick: () => { P.set(`f${slot()}.s.loop`, !P.get(`f${slot()}.s.loop`)); show(); buzz(6); } }, 'Hold');
 
   const show = () => {
     const s = slot(); chips.forEach((c, i) => c.setAttribute('aria-pressed', i === s)); room.style.setProperty('--c', COLORS[s]); engines.hidden = !s; breathB.hidden = !s; remB.hidden = s < 3 || s !== S.sounds.length; line.hidden = !stemOf(ref()?.stemId); revB.hidden = holdB.hidden = kind() !== 'sampler';
     srcName.replaceChildren(h('span', {}, s ? sound().srcName : S.cloudSrc?.rec ? 'your recording' : stemOf(S.cloudSrc?.stemId)?.name || '…'), h('i', {}, '▾'));
     if (s) { engines.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === kind())); revB.setAttribute('aria-pressed', !!P.get(`f${s}.s.reverse`)); holdB.setAttribute('aria-pressed', !!P.get(`f${s}.s.loop`)); }
-    keyB.textContent = NOTE[P.get('pocket.root')]; scaleB.textContent = P.get('pocket.scale'); showAuto(); octB.textContent = `oct ${P.get('pocket.oct') > 0 ? '+' : ''}${P.get('pocket.oct')}`; zk = '';
+    const t = own(); keyB.hidden = !!t; keyB.textContent = NOTE[P.get('pocket.root')]; scaleB.textContent = t ? `the song · ${t.name}` : P.get('pocket.scale'); fitB.hidden = !s || kind() === 'strings' || S.slots[s].pitchNow() === null; fitB.setAttribute('aria-pressed', !!s && P.get(`f${s}.fit`)); showAuto(); octB.textContent = `oct ${P.get('pocket.oct') > 0 ? '+' : ''}${P.get('pocket.oct')}`; zk = '';
   };
-  P.on(({ path }) => { if (path === 'pocket.view') { showView(); return; } if (/^pocket\./.test(path) || /\.engine$/.test(path)) { pendingSel = null; if (path === 'pocket.slot' && breath) breathOff(); for (const id of [...held.keys()]) off(id); if (path !== 'pocket.slot') build(); show(); } });
+  P.on(({ path }) => { if (path === 'pocket.view') { showView(); return; } if (/^pocket\./.test(path) || /\.engine$/.test(path)) { pendingSel = null; if (path === 'pocket.slot' && breath) breathOff(); for (const id of [...held.keys()]) off(id); build(); show(); } });
   // ---- the windows
   const remB = h('button', { type: 'button', class: 'chip', title: 'Remove this instrument', onclick: () => S.removeSound() }, 'Remove');
   const VIEWS = [['source', 'Source'], ['field', 'Field'], ['controls', 'Controls']], tabs = h('div', { class: 'seg views' }, ...VIEWS.map(([k, l]) => { const b = h('button', { type: 'button', onclick: () => { P.set('pocket.view', k, { by: 'ui' }); buzz(6); } }, l); b.dataset.v = k; return b; }));
   const V = {
-    source: h('div', { class: 'deck' }, h('div', { class: 'row ins-src' }, srcName, engines), line, strip, h('div', { class: 'row ins-row' }, micB, h('span', { class: 'sp' }), holdB, revB, remB)),
+    source: h('div', { class: 'deck' }, h('div', { class: 'row ins-src' }, srcName, engines), line, strip, h('div', { class: 'row ins-row' }, micB, h('span', { class: 'sp' }), fitB, holdB, revB, remB)),
     field: h('div', { class: 'deck' }, field, h('div', { class: 'row ins-row' }, autoB, speedB, h('button', { type: 'button', class: 'chip tog', title: 'Four new sounds in the corners (or shake the phone)', onclick: () => { field.shuffle(); buzz(12); } }, 'Corners'), h('span', { class: 'sp' }), breathB, knockB)),
     controls: h('div', { class: 'deck' }, tiles),
   };

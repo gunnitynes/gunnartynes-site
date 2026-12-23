@@ -91,6 +91,9 @@ export class Keys {
     if (on) { if (this.down.has(note)) return; this.down.add(note); } else { if (!this.down.has(note)) return; this.down.delete(note); }
     this.onNote(note, vel, on); this.paint();
   }
+  /** f(note) → '' | 'fit' | 'now': how each key goes with the song. */
+  mark(f) { this.marks = f; this.dots(); }
+  dots() { this.el.querySelectorAll('.k').forEach((k) => { const m = this.marks?.(+k.dataset.n) || ''; k.classList.toggle('fit', m !== ''); k.classList.toggle('now', m === 'now'); }); }
   flash(note, ms) { this.lit.set(note, performance.now() + ms); this.paint(); setTimeout(() => this.paint(), ms + 20); }
   render() {
     const n = 25, keys = []; const black = [1, 3, 6, 8, 10];
@@ -101,7 +104,7 @@ export class Keys {
     wrap.addEventListener('pointermove', (e) => { if (held === null) return; const k = document.elementFromPoint(e.clientX, e.clientY)?.closest('.k'); if (k && +k.dataset.n !== held) { this.press(held, 0, false); held = +k.dataset.n; this.press(held, 0.8, true); } });
     const up = () => { if (held !== null) { this.press(held, 0, false); held = null; } };
     wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
-    this.el.replaceChildren(wrap); this.paint();
+    this.el.replaceChildren(wrap); this.paint(); this.dots();
   }
   paint() { const now = performance.now(); this.el.querySelectorAll('.k').forEach((k) => { const n = +k.dataset.n; k.classList.toggle('on', this.down.has(n) || (this.lit.get(n) || 0) > now); }); }
 }

@@ -125,9 +125,10 @@ export function buildMixRoom(S, { recBtn }) {
     const id = st.id, k = `band.${id}`;
     const v = vfader(P, `${k}.gain`, { fmt: (x) => Math.round(x * 100), label: `${st.name} level` }); S.bandMeters ??= []; S.bandMeters.push([id, v.meter]);
     queueMicrotask(() => { P.range[`${k}.pan`][2] = `${st.name} pan`; P.range[`${k}.rev`][2] = `${st.name} space`; });
-    band.append(h('div', { class: 'mu' }, h('span', { class: 'mu-n', title: st.name }, st.name),
+    const mu = h('div', { class: 'mu' }, h('span', { class: 'mu-n', title: st.name }, st.name),
       knob(P, `${k}.pan`, 'Pan', { min: -1, max: 1, bipolar: true, fmt: (x) => (Math.abs(x) < 0.02 ? 'C' : `${x < 0 ? 'L' : 'R'}${Math.round(Math.abs(x) * 100)}`) }),
-      knob(P, `${k}.rev`, 'Space'), v, h('div', { class: 'ch-ms' }, msBtn(P, `${k}.mute`, 'M', 'mute', 'Mute'), msBtn(P, `${k}.solo`, 'S', 'solo', 'Solo'))));
+      knob(P, `${k}.rev`, 'Space'), v, h('div', { class: 'ch-ms' }, msBtn(P, `${k}.mute`, 'M', 'mute', 'Mute'), msBtn(P, `${k}.solo`, 'S', 'solo', 'Solo'))); band.append(mu);
+    if (st.chair) { const s = () => { mu.hidden = !st.from; mu.firstChild.textContent = mu.firstChild.title = st.name; }; S.guests.addEventListener('change', s); s(); }
   }
 
   // mix memories: four snapshots of every level, pan, EQ and send; recalling one glides there

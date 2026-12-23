@@ -226,7 +226,7 @@ export function buildTexturesRoom(S, { seg, sw, recBtn }) {
   const enviz = surface(); let enph = 0;
   const ensMod = mod('Ensemble · chorus and vibrato', 'fx.ens.mix', ['fx.ens.mix', 'fx.ens.rate', 'fx.ens.depth', 'fx.ens.spread'], enviz.box,
     row(knob(P, 'fx.ens.mix', 'Amount'), knob(P, 'fx.ens.rate', 'Speed', { fmt: (v) => `${(0.08 + 6 * v * v).toFixed(1)} Hz` }), knob(P, 'fx.ens.depth', 'Depth'), knob(P, 'fx.ens.spread', 'Spread')),
-    h('div', { class: 'subcap' }, sw(P, 'fx.ens.vib', 'Vibrato', 'Only the drifting voices: everything wavers in pitch'), h('span', { class: 'cap' }, 'three voices, each drifting on its own')));
+    h('div', { class: 'subcap' }, sw(P, 'fx.ens.vib', 'Vibrato', 'Only the drifting voices: everything wavers in pitch'), h('span', { class: 'cap' }, 'three drifting voices')));
   draws.push(() => {
     const { g, w, h: hh } = enviz; if (!w) return; g.clearRect(0, 0, w, hh);
     const rate = 0.08 + 6 * P.get('fx.ens.rate') ** 2, dep = P.get('fx.ens.depth'), sp = P.get('fx.ens.spread'), amt = P.get('fx.ens.mix');

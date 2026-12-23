@@ -5,6 +5,7 @@
 import { h } from '../lib/util.js';
 import { clamp, buzz, surface, gestures, COLORS, NAMES } from './phone-kit.js';
 import { srcBar, shiftSrc } from './core.js';
+import { allRest } from './guests.js';
 
 export function buildTimeline(S, U, { openPiece }) {
   const q = S.seq, { song, params: P, player } = S, { bpb, srcAt } = U, cb = song.barsPerCell, LW = 58, TOP = 24;
@@ -61,7 +62,7 @@ export function buildTimeline(S, U, { openPiece }) {
       const r = rowOf(cl); if (r < 0) continue; const x = X(cl.start), w = Math.max(2, cl.len * k), y = TOP + r * rh + 2, hh = rh - 4; if (x > W || x + w < LW) continue; const col = cl.src !== undefined && r === 1 ? song.stems.find((s) => 'stem:' + s.id === cl.lane)?.color || LANES[1][2] : LANES[r][2], on = cl === sel;
       g.globalAlpha = off(r) ? 0.3 : 1; g.fillStyle = col + (on ? '55' : '26'); g.beginPath(); g.roundRect(x + 0.5, y, w - 1, hh, 4); g.fill(); g.fillStyle = col; g.fillRect(x + 0.5, y + 2, 2, hh - 4);
       g.save(); g.beginPath(); g.rect(Math.max(LW, x), y, w - 1, hh); g.clip();
-      if (cl.src !== undefined) { const st = Math.max(1, Math.floor(1.5 / k)); for (let i = 0; i < cl.len; i += st) { const v = cl.mute?.length >= song.stems.length ? 0 : level(cl, i), bh = v * (hh - 6); g.fillStyle = col + '8c'; g.fillRect(x + i * k + 1, y + hh - 2 - bh, Math.max(0.8, k * st - 1.2), bh); } }
+      if (cl.src !== undefined) { const st = Math.max(1, Math.floor(1.5 / k)); for (let i = 0; i < cl.len; i += st) { const v = allRest(song, cl) ? 0 : level(cl, i), bh = v * (hh - 6); g.fillStyle = col + '8c'; g.fillRect(x + i * k + 1, y + hh - 2 - bh, Math.max(0.8, k * st - 1.2), bh); } }
       else if (cl.pat != null && q.vars[cl.pat]) { const lane = cl.lane, part = cl.part ?? cl.lane, pb = q.pb(cl.pat) / bpb(), ev = q.vars[cl.pat].filter((e) => (lane === 'm' ? e.k === 'm' : e.k === 'n' && e.slot === part)); for (let n = -(cl.off || 0); n < cl.len; n += pb) if (n + pb > 0) events(ev, x + n * k, y, hh, col, lane === 'm', Math.min(pb, cl.len - n) * k); }
       const f = cl.fx || {}, tag = cl.src !== undefined ? `${f.r ? '◂ ' : ''}${f.s === 0.5 ? '½ ' : ''}${f.u ? `×${f.u} ` : ''}` + (r === 1 ? song.stems.find((s) => 'stem:' + s.id === cl.lane)?.name || '' : cl.name || '') : cl.tr ? `${cl.tr > 0 ? '+' : ''}${cl.tr}` : ''; if (tag && w > 22) { g.font = '9px "IBM Plex Mono", monospace'; g.fillStyle = '#fff'; g.fillText(tag, Math.max(x + 6, LW + 4), y + 8); }
       g.restore(); if (on) { g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x + 0.5, y, w - 1, hh, 4); g.stroke(); g.fillStyle = '#fff'; for (const u of [x + 4, x + w - 7]) { g.beginPath(); g.roundRect(u, y + hh / 2 - 8, 3, 16, 1.5); g.fill(); } } g.globalAlpha = 1;

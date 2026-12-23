@@ -27,6 +27,9 @@ import { COLORS, NAMES, morphPad, tileField } from './phone-kit.js';
 import { ARMS as PROC, defineField, fresh, standing } from './process-field.js';
 import { Versions, ago, putAside } from './versions.js';
 import { openBar } from '../lib/start.js';
+import { Tune, pitchOf, rootFor, stemPc, asWritten } from './tune.js';
+import { Guests, addChairs, seated } from './guests.js';
+import { Shape } from './shape.js';
 import { readVisit, visitBar, songList, sendForm, plainUrl } from './share.js';
 import { Work, loadParams, carry, saveFile, fileField, lastSaved } from './project.js';
 
@@ -45,9 +48,10 @@ async function boot() {
   const songId = query.get('song') || (await api.get('/api/songs'))[0]?.id;
   const song = await api.get(`/api/songs/${songId}`);
   addVoiceStem(song);   // "You": an empty stem until you record into it
+  addChairs(song);      // and three for guests from the other songs (guests.js)
   document.title = `${song.title} · Playground`;
   $('#title').textContent = song.title; $('#gate-title').textContent = song.title;
-  $('#gate-meta').textContent = `${song.artist} · ${song.stems.length - 1} stems · ${song.bpm} bpm`;
+  $('#gate-meta').textContent = `${song.artist} · ${seated(song).length - 1} stems · ${song.bpm} bpm`;
 
   const engine = new AudioEngine({ latency: 'balanced' }); await engine.ready;   // a little more time to make the sound: no gaps when a lot happens
   await engine.ctx.audioWorklet.addModule(new URL('./dsp.js', import.meta.url));
@@ -90,18 +94,20 @@ async function boot() {
 
   S.seq = new Sequencer(S);
   P.recorder = (path, v) => S.seq.moveIn(path, v);
+  S.tune = new Tune(S); S.guests = new Guests(S); S.shape = new Shape(S);
   S.voice = new Voice(S); S.walk = new Walk(S); S.surround = new Surround(S);
   // add-ons from the menu: the band answers you, the endless version, the Atlas
   S.mutate = new Mutator(S); S.answer = new Answer(S); S.endless = new Endless(S); S.say = (m) => toast(m);
-  const featP = loadFeatures(S);
+  const featP = loadFeatures(S); featP.then(() => S.tune.ready());
   S.heard = []; let retuneT = 0;
   S.noteSeen = (note, on) => { if (!on) return; S.heard = [note, ...S.heard.filter((n) => n !== note)].slice(0, 6); if (P.get('fx.res.follow') && !retuneT) retuneT = setTimeout(() => { retuneT = 0; tex.retune(); }, 60); };
 
   buildCloud(); buildSound(1, 'sampler'); buildSound(2, 'strings'); for (let n = 3; n <= MAX_SOUNDS && kept?.forges?.[n - 1]; n++) buildSound(n, 'sampler');
   const U = { toast, tiltSet, askSensors, Motion, srcAt, barNow, nextBar, bpb }; S.look = new Look(S); S.edge = new EdgeFx(S);
   buildTop(); buildStems(S, U); buildCloudPage(S, U); buildPlay(S, U); buildProcess(); buildTape(S, U); buildMove(); buildTabs();
+  if (kept?.guests) { await featP; await S.guests.restore(kept.guests); }
   try { restore(kept); } catch (e) { console.error(e); work.aside(kept); }
-  S.voice.ensureTrack(); S.voice.restore();
+  S.voice.ensureTrack(); S.guests.ensureTracks(); S.voice.restore();
   P.set('song.bpm', S.keptBpm || song.bpm, { by: 'load' });   // a walking tempo is not kept: the pocket starts at the song's, or at the one a file from the computer brought
   const q = S.seq;
   if (!q.arr.bars) q.fillFromSong();
@@ -190,7 +196,7 @@ function defineXY(P) {
 }
 function buildCloud() {
   const P = S.params, voice = new CloudVoice(S, S.strips.cloud.input);
-  S.slots[0] = { name: 'Cloud', voice };
+  S.slots[0] = { name: 'Cloud', voice, pcOff: () => { const pc = S.cloudSrc?.rec ? null : stemPc(S.feat, S.cloudSrc, S.song.barsPerCell); return pc === null ? null : pc + (P.get('cloud.pitch') || 0); } };
   const send = (k) => (v) => voice.set({ [k]: v });
   P.define('cloud.pos', 0.3, send('pos')); P.define('cloud.size', 0.35, (v) => voice.set({ size: 10 + 990 * v ** 2 }));
   P.define('cloud.density', 0.4, (v) => voice.set({ density: 1 + 119 * v ** 1.6 })); P.define('cloud.spread', 0.08, send('spread'));
@@ -205,7 +211,7 @@ function buildCloud() {
   S.useCloudSource = (src, ref, fresh = true) => {
     S.cloudSrc = ref; S.cloud.src = src; voice.setSource(src); S.cloud.peaks = peaks(src);
     if (fresh) P.set('cloud.pos', +(loudestWindow(src, 0.1) + (ref.rec ? 0.02 : 0.05)).toFixed(4), { by: 'load' });
-    S.cloud.changed?.();
+    S.cloud.changed?.(); S.padsTuned?.();
   };
   S.setCloudSource = async (stemId, a, b) => { const ref = { stemId, a, b }; S.useCloudSource(await loadSource(S, stemId, a, b), ref); };
   const st0 = S.song.stems.find((s) => /piano/i.test(s.name)) || S.song.stems[0];
@@ -223,10 +229,13 @@ function buildSound(n, engine) {
   const voices = { sampler: new SamplerVoice(S, out), strings: new StringsVoice(S, out), grains: new CloudVoice(S, out) };
   const slot = { name: NAMES[n], voices, get voice() { return voices[P.get(`${k}.engine`)]; } };
   S.slots[n] = slot; P.set(`mix.${k}.mute`, false, { by: 'load' });
-  P.define(`${k}.tune`, 0, (v) => { voices.sampler.root = voices.grains.root = 60 - v; voices.strings.tune = v; });
+  // in tune: the slice's own pitch is found, so that a C on the pads sounds as a C
+  let pitch = null; const semis = () => P.get(`${k}.tune`) || 0, setRoot = () => { const t = semis(); voices.sampler.root = voices.grains.root = (P.get(`${k}.fit`) === false ? 60 : rootFor(pitch)) - t; voices.strings.tune = t; };
+  Object.assign(slot, { pitchNow: () => pitch, home: () => (P.get(`${k}.engine`) === 'strings' ? 60 : Math.round(voices.sampler.root + semis())), pcOff: () => (P.get(`${k}.engine`) === 'strings' ? semis() : pitch === null ? null : (P.get(`${k}.fit`) ? 0 : pitch - 60) + semis()) });
+  P.define(`${k}.fit`, true, setRoot); P.define(`${k}.tune`, 0, setRoot);
   Object.assign(P.range ??= {}, { [`${k}.tune`]: [-24, 24, 'Pitch'] });
   let src = null;
-  const reslice = () => { if (!src) return; let [a, b] = P.get(`${k}.sel`).split(':').map(Number); if (!isFinite(a) || !isFinite(b)) [a, b] = [0.2, 0.3]; const sl = sliceOf(src, a, b); voices.sampler.setSlice(sl); voices.strings.setSlice(sl); voices.grains.setSource(sl); };
+  const reslice = () => { if (!src) return; let [a, b] = P.get(`${k}.sel`).split(':').map(Number); if (!isFinite(a) || !isFinite(b)) [a, b] = [0.2, 0.3]; const sl = sliceOf(src, a, b); voices.sampler.setSlice(sl); voices.strings.setSlice(sl); voices.grains.setSource(sl); pitch = pitchOf(sl); setRoot(); S.padsTuned?.(); };
   P.define(`${k}.sel`, '0.2:0.3', reslice);
   const COMP = { sampler: 1, strings: 5, grains: 4.5 }, lvl = () => out.gain.setTargetAtTime((P.get(`${k}.level`) ?? 0.8) * COMP[P.get(`${k}.engine`)], S.ctx.currentTime, 0.03);
   P.define(`${k}.engine`, engine, () => { for (const v of Object.values(voices)) v.panic(); lvl(); });
@@ -244,7 +253,7 @@ function buildSound(n, engine) {
   P.define(`${k}.g.density`, 0.55, gp('density', (v) => 2 + 100 * v * v)); P.define(`${k}.g.jitter`, 0.05, gp('jitter', (v) => v * 7));
   P.define(`${k}.g.attack`, 0.35, gp('attack', (v) => 0.005 + v * v * 4)); P.define(`${k}.g.release`, 0.5, gp('release', (v) => 0.05 + v * v * 9));
   let asked = 0; const load = async (stemId, a, b, fresh) => { const t = ++asked, s0 = await loadSource(S, stemId, a, b); if (t !== asked) return; slot.src = { stemId, a, b }; src = s0; if (fresh) { const x = loudestWindow(src, 0.06); P.set(`${k}.sel`, `${x.toFixed(4)}:${(x + 0.06).toFixed(4)}`, { by: 'load' }); } reslice(); S.soundChanged?.(); };
-  const def = S.song.stems[(n * 5) % S.song.stems.length];
+  const pool = S.song.stems.filter((s) => !s.chair), def = pool[(n * 5) % pool.length];
   const sound = {
     n, k, slot, breath, get src() { return src; },
     init: () => {
@@ -258,7 +267,7 @@ function buildSound(n, engine) {
     drop() { for (const v of Object.values(voices)) v.panic?.(); for (const v of [voices.strings, voices.grains]) v.node.disconnect(); out.disconnect(); breath.disconnect(); },
     /** A new sound: a random stem, a random loud-ish moment of it, a short slice of that. */
     async surprise() {
-      const st = S.song.stems.filter((x) => x.cells.filter(Boolean).length > 3)[Math.floor(Math.random() * S.song.stems.length)] || def;
+      const st = pool.filter((x) => x.cells.filter(Boolean).length > 3)[Math.floor(Math.random() * pool.length)] || def;
       const live = st.cells.map((c, i) => (c && c.rms > -40 ? i : -1)).filter((i) => i >= 0), c = live.length ? live[Math.floor(Math.random() * live.length)] : loudestCells(st, 1)[0];
       await load(st.id, c, c + 1, false);
       const x = clamp(loudestWindow(src, 0.06) + (Math.random() - 0.5) * 0.3, 0, 0.9); P.set(`${k}.sel`, `${x.toFixed(4)}:${(x + 0.04 + Math.random() * 0.08).toFixed(4)}`);
@@ -299,11 +308,11 @@ function buildTop() {
 // The pages carry as little text as they can; how each one works is here, one tap away.
 const HELP = {
   atlas: ['Every dot is one bar of one instrument. Left to right is dark to bright, low to high is still to busy, and the size is how loud it is.', 'Touch a dot to hear it, in time with the song. Sweep across to play a path, or use several fingers. A name under the map takes that family off it.', 'Envelope: how the sound comes and goes; drag the points. Bar: how much of the bar goes round, backwards or not, and Hold keeps it going after you let go. Sound: how many dots at once, pitch, tone, space, echo.', 'With “Draw onto the tape” on, the path is written on the timeline, a bar at a time.'],
-  stems: ['Every disc is an instrument. In the middle the song is as it is. Each edge is an effect: the nearer a disc lies to it, the more it takes on, and between two edges it takes on both. The line on top says what the disc in your hand is getting.', 'Tap an edge to choose its effect. Slide the handle along it to change the effect’s character.', 'Pinch a disc: bigger is louder. Tap it: off and on. Hold it: alone. Two fingers on the bare table gather, spread or turn everyone.', 'Drop one into a pool and it is held, reversed, halved, stuttered or sent wandering for as long as it lies there.', 'Orbit: a disc keeps making the movement you made with it, in time. Roll: tilt the phone and they roll. Shake: they scatter. Line up puts everything back.'],
+  stems: ['Every disc is an instrument. In the middle the song is as it is. Each edge is an effect: the nearer a disc lies to it, the more it takes on, and between two edges it takes on both. The line on top says what the disc in your hand is getting.', 'Tap an edge to choose its effect. Slide the handle along it to change the effect’s character.', 'Pinch a disc: bigger is louder. Tap it: off and on. Hold it: alone. Two fingers on the bare table gather, spread or turn everyone.', 'Drop one into a pool and it is held, reversed, halved, stuttered or sent wandering for as long as it lies there.', 'Guests: ask someone from another song to play along. They come in this song’s tempo and key, and play the parts of theirs that fit.', 'Orbit: a disc keeps making the movement you made with it, in time. Roll: tilt the phone and they roll. Shake: they scatter. Line up puts everything back.'],
   cloud: ['One finger on the wave plays it: across is where in the sound, up and down is what the ↕ button says.', 'The strip under it is the whole sound. Drag its two handles, or what lies between them, to choose the buffer; pinching the wave does the same. “8 bars” makes the sound longer or shorter.', 'Eight characters, far apart: tap one and the cloud glides there. Controls has all sixteen settings: put a finger on one and slide. Two taps put it back. The name on top chooses another stem.', 'Harmony sends grains a fifth or an octave away; Rhythm locks them to the beat.', 'A to D keep a cloud and glide back to it. With motion on, tilt moves through the sound, a shake picks another character.'],
   play: ['Cloud, 1 and 2 are your instruments; + makes another. The pads at the bottom always play the one you are on, in all three windows.', 'Source: tap the name to choose which stem it is made from. The line of bars is that stem through the song: slide along it for another place. The wave is the slice itself: drag it, drag its ends, or pinch.', 'Field: four sounds in its corners, your finger between them. Hold a corner to keep the sound as it is there; Corners (or a shake) makes four others. Auto moves the point by itself, round the last movement you made; the button next to it is how long once round takes.', 'Controls: put a finger anywhere on one and slide, across or up and down. Two taps put it back.', 'Breath: hold a pad and blow into the microphone. Knock: knock on the phone and the last note plays. While a pad is held, tilt bends its tone and adds echo. On its side, the pads fill the screen.'],
   process: ['The whole song. In the middle of the field it is as it is; each corner is a treatment of it, and the nearer the point, the more of it. “As it is” takes everything away again.', 'Hold a corner to keep what you hear there; Corners (or a shake) makes four others. Auto moves the point by itself, round the last movement you made.', 'Controls: what the treatments are made of. Put a finger on one and slide; two taps put it back.', 'Look: the song takes the colour of what the camera sees. Light moves the point across, colour up. The picture stays on the phone.', 'Hold Throw to send everything into the echo, Repeat to go round the last moment, Freeze to hold what sounds now. Gate and Crush switch on and off.', 'With motion on: tilt moves the point. On any page: lay the phone face down and everything freezes.'],
-  tape: ['Timeline is the tape itself. Press ● anywhere and what you do is written here, where the playhead is: notes join those already there, moves replace only their own kind, pools write what each stem played.', 'Drag on the numbers to move the playhead. Pinch to zoom, drag a lane to look around. Tap a lane’s name to switch it off and on.', 'Tap a part, then drag it, drag its ends, or use the row below: split, again, loop, backwards, delete. ↶ undoes.', 'Pieces: the phone always listens to itself. The strip is the last half minute: swipe across a part to keep it, or press 1, 2, 4 or 8 for the last bars. Paint tools over its slices; ½ and ×2 change its length, ÷ how fine it is cut, Mix finds a new order. → Timeline puts it on the tape.', 'Mic records the microphone onto the timeline.'],
+  tape: ['Timeline is the tape itself. Press ● anywhere and what you do is written here, where the playhead is: notes join those already there, moves replace only their own kind, pools write what each stem played.', 'Drag on the numbers to move the playhead. Pinch to zoom, drag a lane to look around. Tap a lane’s name to switch it off and on.', 'Tap a part, then drag it, drag its ends, or use the row below: split, again, loop, backwards, delete. ↶ undoes.', 'Shape: draw a line and the song is arranged to follow it: high is everyone, low is hardly anyone. Draw over a part of it to change only that. The result is ordinary pieces on the timeline.', 'Pieces: the phone always listens to itself. The strip is the last half minute: swipe across a part to keep it, or press 1, 2, 4 or 8 for the last bars. Paint tools over its slices; ½ and ×2 change its length, ÷ how fine it is cut, Mix finds a new order. → Timeline puts it on the tape.', 'Mic records the microphone onto the timeline.'],
   move: ['Walk: press it and walk. Your pace becomes the tempo; the stems stretch to it and keep their pitch. Stand still and they sink back while the Cloud holds a drone. No sensors? Tap your steps on the pad.', 'Turn: headphones on, stand up. The stems are in a circle around you; turn and the band turns. The one you face comes forward; keep facing it and you hear it almost alone. Or drag the circle.'],
 };
 function openMenu() {
@@ -317,7 +326,7 @@ function openMenu() {
   const songs = h('div', { class: 'msongs' }); songList(S, 'phone.html').then((l) => { if (l.querySelectorAll('.sl').length > 1) songs.replaceChildren(l); });
   inn.replaceChildren(
     h('div', { class: 'mhead' }, h('h3', {}, S.song.title), h('button', { type: 'button', class: 'mclose', 'aria-label': 'Close', onclick: closeMenu }, '×')),
-    h('p', { class: 'mmeta' }, `${S.song.artist} · ${S.song.stems.length - 1} stems · ${S.song.bpm} bpm`),
+    h('p', { class: 'mmeta' }, `${S.song.artist} · ${seated(S.song).length - 1} stems · ${S.song.bpm} bpm`),
     h('details', { class: 'mhow' }, h('summary', {}, `How ${titles[page]} works`), h('ul', { class: 'help' }, ...(HELP[page === 'stems' && S.atlasOn ? 'atlas' : page] || []).map((t) => h('li', {}, t)))),
     songs,
     group('Send your version', h('p', { class: 'mkept' }, 'A link that opens the song as you have it now, for anyone to hear and go on from.'), sendForm(S, toast)),
@@ -534,16 +543,17 @@ function frame(now) {
   S.surround?.frame(Math.min(0.1, Math.max(0, (now - lastF) / 1000) || 0)); lastF = now;
   const q = S.seq, raw = Math.max(0, q.tl(q.nowBeat())), bar = Math.floor(raw / bpb());
   $('#pos').textContent = `${String(bar + 1).padStart(3, '0')}.${Math.floor(raw % bpb()) + 1}`;
-  try { for (const [k, r] of Object.entries(S.rooms)) if (k !== S.page) r.bg?.(); S.rooms[S.page]?.draw?.(); } catch (e) { if (frame.err !== e.message) { frame.err = e.message; console.error('draw', e); } }
+  S.tune.tick(); try { for (const [k, r] of Object.entries(S.rooms)) if (k !== S.page) r.bg?.(); S.rooms[S.page]?.draw?.(); } catch (e) { if (frame.err !== e.message) { frame.err = e.message; console.error('draw', e); } }
   requestAnimationFrame(frame);
 }
 const KEY = () => `playground.pocket.${S.song.id}`;
-const OWN = ['v', 'song', 'params', 'seq', 'cloud', 'forges', 'band', 'mem', 'table', 'bpm'];
-S.projectData = () => ({ v: 2, song: S.song.id, params: S.params.dump(), seq: S.seq.dump(), cloud: S.cloudSrc, forges: [...S.sounds.map((s) => s.slot.src || null), ...(S.moreForges || [])], band: S.session.state, mem: S.mem, table: S.tableDump?.(), ...(S.keptBpm ? { bpm: S.keptBpm } : {}), ...S.carried });
+const OWN = ['v', 'song', 'params', 'seq', 'cloud', 'forges', 'band', 'mem', 'table', 'bpm', 'guests', 'tuned'];
+S.projectData = () => ({ v: 2, song: S.song.id, params: S.params.dump(), seq: S.seq.dump(), cloud: S.cloudSrc, forges: [...S.sounds.map((s) => s.slot.src || null), ...(S.moreForges || [])], band: S.session.state, mem: S.mem, table: S.tableDump?.(), guests: S.guests.dump(), tuned: 1, ...(S.keptBpm ? { bpm: S.keptBpm } : {}), ...S.carried });
 function restore(d) {
   if (!d || (d.v !== 1 && d.v !== 2)) return;
   S.carried = carry(d, OWN); S.keptBpm = d.bpm || 0; S.moreForges = (d.forges || []).slice(S.sounds.length);
-  loadParams(S.params, d.params); S.seq.load(d.seq);
+  loadParams(S.params, d.params); S.seq.load(d.seq); asWritten(S, d, S.sounds.length);
+  if (!d.tuned && S.params.get('pocket.root') === 9 && S.params.get('pocket.scale') === 'minor pent.') S.params.set('pocket.scale', 'the song', { by: 'load' });   // it was only ever the first setting
   if (d.cloud) S.cloudSrc = d.cloud; if (d.mem) { S.mem = d.mem; S.memRows?.forEach((m) => m.show()); } if (d.table) S.tablePos = d.table;
   d.forges?.forEach((src, i) => { if (src && S.sounds[i]) S.sounds[i].slot.src = src; });
   if (d.band?.songId === S.song.id) S.session.dispatch({ t: 'state/load', state: d.band }, { log: false });

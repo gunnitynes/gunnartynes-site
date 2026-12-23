@@ -7,6 +7,7 @@
 import { h, $ } from '../lib/util.js';
 import { clamp, buzz, surface, POOLS, songBar, MotionLoop } from './phone-kit.js';
 import { FX } from './phone-fx.js';
+import { guestSheet, seated } from './guests.js';
 import { paintTable, cornerHit, along as alongEdge, signSvg } from './look.js';
 
 const ORDER = ['rhythm', 'bass', 'keys', 'guitar', 'synth', 'strings', 'voice', 'other'];
@@ -35,8 +36,9 @@ export function buildStems(S, U, { room: el = null } = {}) {
   P.on(({ path, by }) => { if (by === 'user' || !/^band\..+\.gain$/.test(path)) return; const d = discs.find((x) => path === `band.${x.st.id}.gain`); if (d && !d.pinch) d.z = zOf(P.get(path)); });
   /** As large as the discs may be and still lie, all rows of them, inside the middle of the table, where nothing touches them. */
   const perRow = (r) => Math.max(3, Math.floor((T.W * 0.58) / (r * 2 + 2)));
+  const here = () => seated(song).filter((st) => !st.voice || st.cells.some(Boolean));
   function fitR() {
-    PH = desk && T.H < 360 ? 64 : 84; const n = song.stems.filter((st) => !st.voice || st.cells.some(Boolean)).length; let r = clamp(T.W / 15, 20, desk ? 40 : 30);
+    PH = desk && T.H < 360 ? 64 : 84; const n = here().length; let r = clamp(T.W / 15, 20, desk ? 52 : 30);
     for (; r > 13; r--) { const rows = Math.ceil(n / perRow(r)); if ((rows - 1) * (r * 2 + 4) <= TH() * 0.56 && rows * (r * 2 + 4) <= TH() - E * 2 + 4) break; }
     return r;
   }
@@ -47,9 +49,9 @@ export function buildStems(S, U, { room: el = null } = {}) {
     list.forEach((d, i) => { const r = Math.floor(i / per), n = Math.min(per, list.length - r * per), c = i % per; d.hx = T.W / 2 + (c - (n - 1) / 2) * (R * 2 + 3); d.hy = TH() / 2 + (r - (rows - 1) / 2) * gap; });
   }
   function populate() {
-    const want = song.stems.filter((st) => !st.voice || st.cells.some(Boolean)), saved = S.tablePos || {};
+    const want = here(), saved = S.tablePos || {};
     R = fitR();
-    for (const st of want) if (!discs.some((d) => d.st === st)) discs.push({ st, x: 0, y: 0, vx: 0, vy: 0, pool: -1, held: 0, z: zOf(P.get(`band.${st.id}.gain`) ?? 0.85), name: words(st.name), fresh: true, lv: 0, ml: new MotionLoop(S) });
+    for (const st of want) if (!discs.some((d) => d.st === st)) discs.push({ st, x: 0, y: 0, vx: 0, vy: 0, pool: -1, held: 0, z: zOf(P.get(`band.${st.id}.gain`) ?? 0.85), name: words(st.name), who: st.from + st.name, fresh: true, lv: 0, ml: new MotionLoop(S) });
     for (const d of discs.filter((x) => !want.includes(x.st))) setPool(d, -1);
     discs = discs.filter((d) => want.includes(d.st)); home();
     for (const d of discs) if (d.fresh) { d.fresh = false; const s = saved[d.st.id]; d.x = s ? s[0] * T.W : d.hx; d.y = s ? s[1] * T.H : d.hy; if (s?.length > 2) place(d, s.slice(2, 6), s[6], Math.abs(s[7] / (T.W / T.H) - 1) < 0.12); setPool(d, poolOf(d), true); }
@@ -70,6 +72,8 @@ export function buildStems(S, U, { room: el = null } = {}) {
     d.x = n[0] ? inv(n[0], T.W * 0.2) : n[1] ? T.W - inv(n[1], T.W * 0.2) : clamp(d.x, T.W * 0.2 + 1, T.W * 0.8 - 1);
     d.y = n[2] ? inv(n[2], th * 0.2) : n[3] ? th - inv(n[3], th * 0.2) : clamp(d.y, th * 0.2 + 1, th * 0.8 - 1);
   }
+  // someone came to sit in, or left: a chair taken by someone else is a new disc
+  S.guests.addEventListener('change', () => { if (!T.W) return; for (const d of discs) if (d.st.chair && d.who !== d.st.from + d.st.name) setPool(d, -1); discs = discs.filter((d) => !d.st.chair || d.who === d.st.from + d.st.name); const had = new Set(discs); populate(); for (const d of discs) if (!had.has(d)) { d.x = T.W / 2; d.y = R; d.line = performance.now(); d.to = null; } else if (!handled && d.pool < 0 && !d.ml.pts) { d.line = performance.now(); d.to = null; } });
   let lastW = 0, lastH = 0, seenR = 0, handled = !!Object.keys(S.tablePos || {}).length;   // until someone moves a disc, a new size lays them out afresh
   T.on = () => { if (discs.length && lastW && (Math.abs(lastW - T.W) > 1 || Math.abs(lastH - T.H) > 1)) { for (const d of discs) { d.x *= T.W / lastW; d.y *= T.H / lastH; } const same = Math.abs((T.W / T.H) / (lastW / lastH) - 1) < 0.12; R = fitR(); home(); if (handled) for (const d of discs) if (d.nb && !d.held) place(d, d.nb, d.pool, same); if (!handled) for (const d of discs) if (d.pool < 0) { d.x = d.hx; d.y = d.hy; } untangle(); seenR = R; stir = performance.now() + 500; } lastW = T.W; lastH = T.H; if (!discs.length) populate(); };
   S.tableDump = () => (T.W && discs.length && handled ? Object.fromEntries(discs.map((d) => [d.st.id, [+(d.x / T.W).toFixed(3), +(d.y / T.H).toFixed(3), ...near(d).map((v) => +v.toFixed(2)), d.pool, +(T.W / T.H).toFixed(2)]])) : S.tablePos);
@@ -213,11 +217,12 @@ export function buildStems(S, U, { room: el = null } = {}) {
   rollB.onclick = async () => { if (!Motion.got) { await askSensors(); Motion.set(true); await new Promise((r) => setTimeout(r, 350)); } if (!Motion.got) { toast('Rolling needs the phone’s motion sensors'); return; } if (!Motion.on) Motion.set(true); Motion.b0 = null; if (!roll) { hold(); done(); handled = true; } roll = !roll; grav = [0, 0]; rollB.setAttribute('aria-pressed', roll); buzz(12); if (roll) toast('Tilt: they roll · throw one into a pool'); };
   const lineB = h('button', { type: 'button', class: 'chip', title: 'Everyone back to the middle: the song as it is', onclick: () => { hold(); done(); roll = false; rollB.setAttribute('aria-pressed', false); home(); for (const d of discs) { d.ml.clear(); d.z = 1; P.set(`band.${d.st.id}.gain`, 0.85); setPool(d, -1, true); d.to = null; d.own = true; d.line = performance.now(); d.vx = d.vy = 0; } for (const st of song.stems) { P.set(`band.${st.id}.mute`, false); P.set(`band.${st.id}.solo`, false); } buzz(15); } }, 'Line up');
   const orbitB = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', title: 'A disc you let go of keeps making the movement you made with it', onclick: () => { orbit = !orbit; orbitB.setAttribute('aria-pressed', orbit); buzz(10); if (orbit) toast('Move a disc and let go: it keeps going'); } }, 'Orbit');
+  let sheet = null; const guestB = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', title: 'Ask someone from another song to play along, in this song’s tempo and key', onclick: () => { buzz(6); if (sheet) { sheet.remove(); sheet = null; guestB.setAttribute('aria-pressed', 'false'); return; } hold(); done(); sheet = guestSheet(S, { say: toast, onClose: () => { sheet = null; guestB.setAttribute('aria-pressed', 'false'); } }); box.append(sheet); guestB.setAttribute('aria-pressed', 'true'); } }, 'Guests');
   const undoB = h('button', { type: 'button', class: 'chip', title: 'Undo (⌘Z)', onclick: () => q.undo() }, 'Undo'); { const s = () => { undoB.disabled = !q.undos.length; }; q.addEventListener('change', s); s(); }
-  if (desk) room.append(h('div', { class: 'bar2 stems-bar' }, h('span', { class: 'cap' }, 'Drag a stem to an edge or into a pool · wheel: level · click: off and on · hold: alone · click a corner: change that edge’s effect'), h('span', { class: 'sp' }), undoB, orbitB, lineB), map, box);
+  if (desk) room.append(h('div', { class: 'bar2 stems-bar' }, h('span', { class: 'cap' }, 'Drag a stem to an edge or into a pool · wheel: level · click: off and on · hold: alone · click a corner: change that edge’s effect'), h('span', { class: 'sp' }), undoB, guestB, orbitB, lineB), map, box);
   else {
     // two ways into the same stems: the table, and the Atlas (every bar of them on one map)
-    const tools = h('div', { class: 'row tools2' }, orbitB, rollB, lineB), at = h('div', { class: 'atlasroom', hidden: true }), one = h('button', { type: 'button', class: 'two', onclick: () => S.showAtlas(false) }, 'Stems'), two = h('button', { type: 'button', class: 'two', onclick: () => S.showAtlas(true) }, 'Atlas');
+    const tools = h('div', { class: 'row tools2' }, guestB, orbitB, rollB, lineB), at = h('div', { class: 'atlasroom', hidden: true }), one = h('button', { type: 'button', class: 'two', onclick: () => S.showAtlas(false) }, 'Stems'), two = h('button', { type: 'button', class: 'two', onclick: () => S.showAtlas(true) }, 'Atlas');
     S.showAtlas = (on) => { S.atlasOn = on; for (const x of [tools, map, box]) x.hidden = on; at.hidden = !on; one.setAttribute('aria-pressed', !on); two.setAttribute('aria-pressed', on); if (on) S.openAtlasIn?.(at); else S.atlasEl?.leave(); }; S.showAtlas(false);
     room.append(h('div', { class: 'head row twos' }, one, two, h('span', { class: 'sp' }), tools), map, box, at);
   }
