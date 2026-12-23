@@ -789,11 +789,12 @@ function drawTile(e,alpha,grow,outline){
 function drawYearsV(curY){
   const z=cam.z,x1=sx(VGUT)-16*z,top=barH()+10;let fs=clamp((x1-sx(0))*.46,15,60);
   g.textBaseline='top';g.textAlign='right';
+  yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):0,bt=i===yearBlocks.length-1?H+1:sy(b.bottom+G2);if(i%2&&bt>0&&t<H){g.fillStyle=K.cream;g.fillRect(0,t,W,bt-t)}});
+  drawBack(Math.max(x1,9));
   yearBlocks.forEach((b,i)=>{
     const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):Math.min(barH(),sy(b.top)),bt=i===yearBlocks.length-1?H+1:sy(b.bottom+G2);
     if(bt<0||t>H)return;
     const c=LOOK.yearInk(b.year),on=b.year===curY,x2=Math.max(x1,9);
-    if(i%2){g.fillStyle=K.cream;g.fillRect(0,t,W,bt-t)}
     g.fillStyle=c;g.fillRect(0,t+1,x2,bt-t-2);
     /* the year stays pinned while you are inside it, then the next one pushes it away */
     const y=Math.min(Math.max(sy(b.top),top),sy(b.bottom)-fs*.86);
@@ -802,6 +803,27 @@ function drawYearsV(curY){
     if(x1>30)g.fillText(String(b.year),x2-Math.max(7,14*z),y);
   });
   g.textAlign='left';
+}
+/* ---------- the vertical timeline looks into depth (trial: ?back=shelves | fan | off) ----------
+   Everything runs back to one point in the middle of the screen, so while the years scroll past it their lines turn. */
+const BACK=((location.search.match(/[?&]back=(shelves|fan|off)\b/)||[])[1])||'shelves';
+const back={mx:0,my:0,x:0,y:0};
+function tickBack(dt){
+  if(orient!=='v'||mode==='talk'||REDUCED)return false;
+  const k=1-Math.exp(-dt/.45);back.x+=(back.mx-back.x)*k;back.y+=(back.my-back.y)*k;
+  return Math.abs(back.mx-back.x)>.004||Math.abs(back.my-back.y)>.004;
+}
+function drawBack(x0){
+  if(BACK==='off')return;
+  const top=barH(),mid=(top+H)/2,w=W-x0,vy=mid+(H-top)*.05*back.y;
+  const edge=[];yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2;edge.push([i?sy(b.top-G2):Math.min(top,sy(b.top)),i===yearBlocks.length-1?H+1:sy(b.bottom+G2)])});
+  if(BACK==='fan'){
+    const vx=x0+w*(1.12+.06*back.x);
+    edge.forEach(([t,b],i)=>{g.fillStyle=i%2?K.cream:'#d3d0c5';g.beginPath();g.moveTo(x0,t);g.lineTo(vx,vy);g.lineTo(x0,b);g.closePath();g.fill()});return;
+  }
+  const vx=x0+w*(.5+.06*back.x);
+  const d=.17;edge.forEach(([t,b],i)=>{if(i===edge.length-1||b<top-H||b>H*2)return;const yb=b+(vy-b)*d,xl=x0+(vx-x0)*d,xr=W+(vx-W)*d;
+      g.fillStyle=b>vy?'#d2cfc4':'#bfbcb1';g.beginPath();g.moveTo(x0,b);g.lineTo(W,b);g.lineTo(xr,yb);g.lineTo(xl,yb);g.closePath();g.fill()});
 }
 const vFocusY=()=>(barH()+H-96)/2;
 function drawAxis(curY){
@@ -909,8 +931,6 @@ if(MESH&&!REDUCED&&matchMedia('(hover: none)').matches&&window.DeviceOrientation
    size. How high it stands over the horizon depends on where in the career the screen is: highest in the middle, and
    towards the first and the last years, and on the way in close, it goes down behind the ground. The rays leave from the sun, or, once its centre
    is down, from the place on the horizon where it set. The pointer leans the view slightly. */
-/* trial: ?rays=plain | fade | floor | tiles */
-const RAYS=((location.search.match(/[?&]rays=(plain|fade|floor|tiles)\b/)||[])[1])||'floor',GROUND=RAYS==='floor'||RAYS==='tiles';
 const SUN_DEPTH=.45,sunR=()=>clamp(H*.072,22,70);
 let sunFit=null;
 function voidTarget(){
@@ -929,7 +949,7 @@ function tickMesh(dt){
   mesh.lx+=(mesh.mx-mesh.lx)*kl;mesh.ly+=(mesh.my-mesh.ly)*kl;
   mesh.px+=(mesh.tx-mesh.px)*k;mesh.py+=(mesh.ty-mesh.py)*k;
   if(mesh.vx==null){mesh.vx=tx;mesh.sy=ty;mesh.hy=th}
-  mesh.vx+=(tx-mesh.vx)*kv;mesh.sy+=(ty-mesh.sy)*kv;mesh.hy+=(th-mesh.hy)*kv;mesh.vy=GROUND?mesh.hy:Math.min(mesh.sy,mesh.hy);
+  mesh.vx+=(tx-mesh.vx)*kv;mesh.sy+=(ty-mesh.sy)*kv;mesh.hy+=(th-mesh.hy)*kv;mesh.vy=Math.min(mesh.sy,mesh.hy);
   if(Math.abs(tx-mesh.vx)>.5||Math.abs(ty-mesh.sy)>.5||Math.abs(th-mesh.hy)>.5||Math.abs(mesh.tx-mesh.px)>.003||Math.abs(mesh.ty-mesh.py)>.003||(!REDUCED&&(Math.abs(mesh.mx-mesh.lx)>.004||Math.abs(mesh.my-mesh.ly)>.004)))busy=true;
   /* an open release stands clean: the lines fade away while it is open */
   const sft=sel?0:1,ks=REDUCED?1:1-Math.exp(-dt/.22);
@@ -991,7 +1011,7 @@ function voidRender(c,list,now,vis,floor,noLight){
   const wedge=(P,p,k)=>{const{x,y,s}=p,ax=x+(vx-x)*k,ay=y+(vy-y)*k,h=s/2;if(Math.abs(ax-x)<h&&Math.abs(ay-y)<h)return;
     const m=Math.atan2(y-ay,x-ax);let lo=9,hi=-9,A,B;
     for(const[cx,cy]of[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]]){let d=Math.atan2(cy-ay,cx-ax)-m;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(d<lo){lo=d;A=[cx,cy]}if(d>hi){hi=d;B=[cx,cy]}}
-    P.moveTo(ax,ay);P.lineTo(A[0],A[1]);P.lineTo(B[0],B[1]);P.closePath();};
+    P.moveTo(ax,ay);P.lineTo(A[0],A[1]);P.lineTo(B[0],B[1]);P.closePath()};
   let any=0;
   for(const p of list){
     const {e,x,s}=p;if(s<.5||x+s<-W*.5||x-s>W*1.5)continue;
@@ -1003,23 +1023,7 @@ function voidRender(c,list,now,vis,floor,noLight){
   const sun=()=>{const r=sunR()*Math.min(1,any);mesh.sun=r;if(mesh.away)return;c.save();if(floor){c.beginPath();c.rect(0,0,W,mesh.hy);c.clip()}c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,mesh.sy+Math.sin(t)*q)}c.closePath();c.fill();c.restore()};
   if(floor&&!noLight)voidLight(c,sunR(),Math.min(1,any));
   if(floor)voidShadows(c,list,now,vis);
-  const yrs=[...by.values()].sort((a,b)=>b.d-a.d);
-  if(GROUND&&floor){
-    /* every year's strip of ground runs on under its covers, back to the horizon */
-    const z=cam.z,y0=sy(2)+3+clamp(COLW*z*.4,10,46)*1.75,al=Math.min(1,any);c.save();c.globalAlpha=al;c.beginPath();c.rect(0,mesh.hy,W,H);c.clip();
-    for(const y in yearX){const o=yearX[y];if(!o.n||!by.has(+y))continue;c.fillStyle=y%2?'#f4f1e7':'#c4c0b4';c.beginPath();c.moveTo(vx,mesh.hy);c.lineTo(sx(o.x),y0);c.lineTo(sx(o.x+o.w-GAP),y0);c.closePath();c.fill();
-      /* paving: rows evenly deep, so they crowd together towards the horizon */
-      if(RAYS==='tiles'){c.fillStyle=y%2?'#c4c0b4':'#f4f1e7';c.beginPath();const a=sx(o.x)-vx,b=sx(o.x+o.w-GAP)-vx,d=y0-mesh.hy;
-        for(let i=0;i<12;i++){const m=1/(1+(i+.5)*.22),n=1/(1+(i+1)*.22);c.moveTo(vx+a*m,mesh.hy+d*m);c.lineTo(vx+b*m,mesh.hy+d*m);c.lineTo(vx+b*n,mesh.hy+d*n);c.lineTo(vx+a*n,mesh.hy+d*n);c.closePath()}c.fill()}}
-    /* the year of the cover under the pointer lights up */
-    c.fillStyle=K.amber;for(const[p,k]of hot){const o=yearX[p.e.year];if(!o)continue;c.globalAlpha=al*Math.min(1,k);c.beginPath();c.moveTo(vx,mesh.hy);c.lineTo(sx(o.x),y0);c.lineTo(sx(o.x+o.w-GAP),y0);c.closePath();c.fill()}
-    hot.length=0;c.restore();
-  }else if(RAYS==='plain')yrs.forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P)});
-  else{
-    const R1=Math.max(260,W*.5),ramp=st=>{const q=c.createRadialGradient(vx,vy,0,vx,vy,R1);st.forEach((v,i)=>q.addColorStop(i/(st.length-1),v));return q};
-    const gA=ramp(['#e9e4d7','#cfcbc0','#aeaa9e']),cA=ramp(['#fffdf4','#f7f5ee','#efebdf']);
-    yrs.forEach(o=>{c.fillStyle=o.y%2?cA:gA;c.fill(o.P);});
-  }
+  [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P)});
   c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}
   sun();
 }
@@ -1748,7 +1752,7 @@ function frame(now){
   }
   const cineOn=tickCine(now)||tickHelix(now)||tickHV(dt);
   const breathing=tickAura(dt);
-  const meshing=tickMesh(dt)||tickFx(dt);
+  const meshing=[tickMesh(dt),tickBack(dt),tickFx(dt)].some(Boolean);
   const moving=step(dt);
   if(mode==='talk')talkTick(now);
   const lensBusy=mode==='browse'&&view.name==='line'&&view.mix===0&&updateLens(dt);
@@ -2041,7 +2045,7 @@ cv.addEventListener('pointermove',ev=>{
     flick.x=lerp(flick.x,-dx/cam.tz/(ms/1000),.35);flick.y=lerp(flick.y,-dy/cam.tz/(ms/1000),.35);
     if(moved>6){lens.on=false;$('#tip').style.display='none'}
     cam.tx-=dx/cam.tz;cam.ty-=dy/cam.tz;clampCam();cam.x=cam.tx;cam.y=cam.ty;dirty=true;return}
-  if(ev.pointerType==='mouse'){if(Math.hypot((ev.clientX-LOOK.x)-lift.ax,ev.clientY-lift.ay)>4){lift.fast=performance.now();lift.ax=(ev.clientX-LOOK.x);lift.ay=ev.clientY}lens.x=(ev.clientX-LOOK.x);lens.y=ev.clientY;lens.on=true;mesh.mx=clamp(lens.x/W*2-1,-1,1);mesh.my=clamp(lens.y/H*2-1,-1,1)}
+  if(ev.pointerType==='mouse'){if(Math.hypot((ev.clientX-LOOK.x)-lift.ax,ev.clientY-lift.ay)>4){lift.fast=performance.now();lift.ax=(ev.clientX-LOOK.x);lift.ay=ev.clientY}lens.x=(ev.clientX-LOOK.x);lens.y=ev.clientY;lens.on=true;mesh.mx=clamp(lens.x/W*2-1,-1,1);mesh.my=clamp(lens.y/H*2-1,-1,1);back.mx=mesh.mx;back.my=mesh.my;if(orient==='v'&&BACK!=='off')dirty=true}
   const h=hit((ev.clientX-LOOK.x),ev.clientY);
   if(h!==hover){hover=h;dirty=true;cv.classList.toggle('over',!!h);if(h&&ev.pointerType==='mouse')preload(h)}
   const hot=!!h&&ev.pointerType==='mouse'&&!TOUCH&&W>700&&!sel&&orient!=='x'&&!zoomedOut()&&!!biteOf(h)&&onMark(h,(ev.clientX-LOOK.x),ev.clientY);if(hot!==markHot){markHot=hot;dirty=true}
@@ -2662,7 +2666,7 @@ function drawDisc(m){
   const tile=disc.tile*R,N=items.length;
   /* the void lets go of the covers as they leave for the groove, and takes them back on the way home */
   if(MESH&&orient==='h'&&m<1&&!PH.on){const vd=[];items.forEach(e=>{if(!matches(e))return;const p=discPos(e,phi),k=clamp((em*1.35)-(e.seq/N)*.35,0,1),q=k*k*(3-2*k);
-    if(q<1)vd.push({e,x:lerp(sx(e.cx),p.x,q),y:lerp(sy(e.cy),p.y,q),s:lerp(T*cam.z,p.s,q),u:sstep(0,.7,q),a:1})});drawVoid(vd,performance.now(),1-solid*.5,true);g.save();g.globalAlpha=1-solid;drawAxis(null);g.restore()}
+    if(q<1)vd.push({e,x:lerp(sx(e.cx),p.x,q),y:lerp(sy(e.cy),p.y,q),s:lerp(T*cam.z,p.s,q),u:sstep(0,.7,q),a:1})});drawVoid(vd,performance.now(),1-solid*.5,true)}
   items.forEach(e=>{
     if(e===cur&&m===1)return;
     const p=discPos(e,phi),a=matches(e)?1:.1;
