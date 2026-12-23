@@ -31,13 +31,53 @@ LOOK.lay=lay;
 /* Opening a page: the spines slide to where they now belong, and take the page along. */
 LOOK.open=(id,quiet)=>{
   if(id===LOOK.at)return;const list=all(),was=list.map(a=>a.getBoundingClientRect().left),x0=LOOK.x;LOOK.at=id;lay();
-  if(quiet||still||!wide.matches)return;const o={duration:320,easing:'cubic-bezier(.2,.8,.2,1)'};
+  if(quiet||still||!wide.matches)return;const o={duration:DUR,easing:EASE};
   list.forEach((a,i)=>{const d=was[i]-a.getBoundingClientRect().left;if(Math.abs(d)>1)a.animate([{transform:`translateX(${d}px)`},{transform:'none'}],o)});
   if(document.body&&html.classList.contains('stage')&&x0!==LOOK.x)document.body.animate([{transform:`translateX(${x0-LOOK.x}px)`},{transform:'translateX(0)'}],o);
 };
+/* ---------------------------------------------------------------- from page to page
+   A page is a sheet fixed to its spine. Opening one further along the shelf, its spine comes across and pulls the sheet out over the
+   page before; going back, the sheet and its spine slide away again and the page beneath is there. On a phone the sheets move the same
+   way, in the order of the tabs. The browser takes a picture of both pages (a view transition); this only says how the pictures move. */
+const DUR=480,EASE='cubic-bezier(.25,.8,.25,1)',at2=id=>all().findIndex(a=>a.dataset.id===id);
+LOOK.arrived=!!document.referrer&&document.referrer.startsWith(location.origin+'/')&&!(performance.getEntriesByType('navigation')[0]||{}).type?.startsWith('re');
+function plan(from,to){
+  const n=all().length,w=SW(),a=at2(from),b=at2(to),dir=b>a?'on':b<a?'back':'same',W=innerWidth;
+  const clip=k=>wide.matches?`inset(0 ${(n-k-1)*w}px 0 ${(k+1)*w}px)`:'none';
+  return{dir,a,b,d:wide.matches?W-n*w:W,clip:clip(Math.max(a,b))};
+}
+/* the spines that will travel lean the way they are going as soon as they are pressed, while the next page is fetched */
+LOOK.lean=id=>{const a=at2(LOOK.at),b=at2(id);all().forEach((s,i)=>{s.classList.toggle('on-go',i>a&&i<=b);s.classList.toggle('back-go',i>b&&i<=a)});clearTimeout(LOOK.lt);LOOK.lt=setTimeout(unlean,4000)};
+const unlean=()=>S.forEach(s=>s.classList.remove('on-go','back-go'));
+const byPath=p=>p==='/'?'line':(p.match(/^\/(live|play|about|booking)\//)||[])[1]||null;
+addEventListener('pageswap',ev=>{const vt=ev.viewTransition;if(vt){vt.ready.catch(()=>{});vt.finished.catch(()=>{})}try{sessionStorage.setItem('look.from',JSON.stringify({at:LOOK.at,t:Date.now(),sun:!!document.getElementById('sun')}))}catch(e){}});
+addEventListener('pagereveal',ev=>{
+  unlean();const vt=ev.viewTransition;if(!vt)return;
+  let from=null;try{const s=JSON.parse(sessionStorage.getItem('look.from'));if(s&&Date.now()-s.t<20000)from=s;}catch(e){}
+  if(!from){let p='/';try{p=new URL(navigation.activation.from.url).pathname}catch(e){}from={at:byPath(p)}}
+  const p=plan(from.at,LOOK.at);html.dataset.vt=p.dir;html.style.setProperty('--vd',p.d+'px');html.style.setProperty('--vc',p.clip);
+  const end=()=>{delete html.dataset.vt};vt.finished.then(end,end);if(vt.ready)vt.ready.catch(()=>{});
+});
+addEventListener('pageshow',unlean);
+html.classList.toggle('arrived',LOOK.arrived);
+/* hold the first picture until the page is whole, so that a sheet never comes out half printed */
+if(LOOK.arrived){const l=document.createElement('link');l.rel='expect';l.href='#end';l.setAttribute('blocking','render');document.head.append(l)}
+/* fetch a page when the mouse rests on its spine */
+if(window.top===window&&window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')){const s=document.createElement('script');s.type='speculationrules';
+  s.textContent=JSON.stringify({prefetch:[{where:{selector_matches:'#shelf a:not([aria-current])'},eagerness:'moderate'}]});document.head.append(s)}
+/* the same movement for a page laid on top of this one (Live, while music plays) */
+LOOK.sheet=(el,id,out)=>{
+  const p=plan(LOOK.at,id),done=()=>{html.classList.remove('sheet');el.style.clipPath='';el.style.transform=''};if(still||p.dir==='same')return Promise.resolve(done());
+  const o={duration:DUR,easing:EASE,fill:'both'},s=p.dir==='on'?1:-1;html.classList.add('sheet');
+  el.style.clipPath=wide.matches?p.clip:`inset(0 0 ${nav.offsetHeight}px 0)`;
+  const k=[{transform:`translateX(${p.d*s}px)`},{transform:'none'}],move=[el.animate(out?k.slice().reverse():k,o)];
+  if(wide.matches)all().forEach((a,i)=>{if(s>0?i>p.a&&i<=p.b:i>p.b&&i<=p.a){const q=[{transform:'none'},{transform:`translateX(${-p.d*s}px)`}];move.push(a.animate(out?q.reverse():q,o))}});
+  return Promise.all(move.map(m=>m.finished)).then(()=>{if(out)el.style.visibility='hidden';move.forEach(m=>m.cancel());done()},done);
+};
 nav.addEventListener('click',ev=>{const a=ev.target.closest('.spine');if(!a||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button)return;
   if(a.dataset.id===LOOK.at&&!LOOK.onpick){ev.preventDefault();return}
-  if(LOOK.onpick&&LOOK.onpick(a.dataset.id,a.href))ev.preventDefault()});
+  if(LOOK.onpick&&LOOK.onpick(a.dataset.id,a.href)){ev.preventDefault();return}
+  LOOK.lean(a.dataset.id)});
 addEventListener('resize',lay);if(wide.addEventListener)wide.addEventListener('change',lay);
 LOOK.at=html.dataset.page||null;lay();
 /* requests may be closed in the admin: then there is no Booking spine */

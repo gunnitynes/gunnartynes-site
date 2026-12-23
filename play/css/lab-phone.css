@@ -26,7 +26,10 @@ html[data-look] #pages .sw[aria-pressed=true]{background:var(--ink);color:var(--
 html[data-look] #pages :is(.recaudio,.rec,.atlas-draw).on{background:var(--red);color:var(--cream);border-color:var(--red)}
 html[data-look] #pages .keepb{background:var(--amber)}
 /* pads: the instrument's own paper */
-html[data-look] .pad{border:0;background:var(--c);opacity:1}html[data-look] .pad span,html[data-look] .pad.on span{font:700 13px var(--sans);color:var(--ink);background:var(--cream);padding:1px 6px}html[data-look] .pad.root{background:var(--ink)}html[data-look] .pad.on{background:var(--cream);box-shadow:inset 0 0 0 5px var(--c);transform:none}html[data-look] .pad.root.on{box-shadow:inset 0 0 0 5px var(--ink)}
+html[data-look] .pad{border:0;background:var(--c);opacity:1}
+/* the note's name is printed straight on the pad */
+html[data-look] .pad span{font:700 14px var(--sans);color:var(--pt,var(--cream));background:none;padding:0}html[data-look] .pad.root{background:var(--ink)}html[data-look] .pad.root span{color:var(--cream)}
+html[data-look] .pad.on{background:var(--cream);box-shadow:inset 0 0 0 5px var(--c);transform:none}html[data-look] .pad.root.on{box-shadow:inset 0 0 0 5px var(--ink)}html[data-look] .pad.on span{color:var(--ink)}
 /* bezels, thinner than on the computer */
 html[data-look] :is(.table,.surface,.tape,.morph,.overview,.slice,.stemline,.songmap,.tline,.shapebox,.past,.editor,.piece,.atlas-map,.atlas-env,.cam){box-shadow:0 0 0 4px var(--olive)!important;margin:4px;border:0!important;background:var(--glass)!important}
 html[data-look] .dock{background:var(--putty);border-top:1.5px solid var(--ink);box-shadow:none}
@@ -43,5 +46,5 @@ html[data-look] :is(.sheet-in h3,.atlas-t,.pickb span,.msw b,.sl b,.tape-empty,#
 @media (max-height:700px){html[data-look] .pads{min-height:0}html[data-look] #p-play{gap:7px}}
 @media (max-width:380px){html[data-look] .fxb b{font-size:12px}html[data-look] #pages .fxb{padding:0 7px;text-align:left}}
 @media (max-height:720px){html[data-look] #p-play .deck .slice{min-height:44px}html[data-look] #p-play .stemline{height:34px}}
-@media (max-height:720px){html[data-look] .pad{padding:4px 6px;min-height:0}html[data-look] #p-play .pads{grid-auto-rows:minmax(0,1fr);height:112px;overflow:hidden}html[data-look] .pad span,html[data-look] .pad.on span{font-size:12px;line-height:1.3}}
+@media (max-height:720px){html[data-look] .pad{padding:4px 6px;min-height:0}html[data-look] #p-play .pads{grid-auto-rows:minmax(0,1fr);height:112px;overflow:hidden}html[data-look] .pad span{font-size:13px;line-height:1.3}}
 html[data-look] #tabs button{font-size:9px}

@@ -70,10 +70,10 @@ function page(e, i) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Jost:wght@500;700;800&display=swap">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <link rel="stylesheet" href="/r/release.css">
-<link rel="stylesheet" href="/look.css">
+<link rel="stylesheet" href="/look.css?v=2">
+<script src="/look.js?v=2"></script>
 </head>
 <body>
-<script src="/look.js"></script>
 <header id="bar">
   <h1><a href="/?start" title="Back to the start">gunnar tynes</a></h1>
   <nav aria-label="Pages"><a class="quiet" href="/?view=timeline">Timeline</a><a class="quiet" href="/?view=record">Record</a><a class="quiet" href="/live/">Live</a><a class="quiet" href="/play/">Play</a>${ARCH.length ? '<a class="quiet" href="/archive/">Archive</a>' : ''}<a class="quiet" href="/about/">About</a></nav>
@@ -99,7 +99,7 @@ function page(e, i) {
   ${next ? `<a href="/r/${next.id}/" rel="next"><small>${next.year} →</small>${H(next.title)}</a>` : '<span></span>'}
 </nav>
 <script src="/r/release.js" defer></script>
-</body>
+<i id="end" hidden></i></body>
 </html>
 `;
 }
@@ -171,10 +171,10 @@ const listHead = (path, title, desc) => `<!doctype html>
 .list .foot{margin:48px 0 0;font-size:13.5px;color:var(--faint)}.list .foot a{color:var(--dim)}
 @media (max-width:760px){.list section{scroll-margin-top:110px}.rec li,.gig li{grid-template-columns:5.4em minmax(0,1fr)}.rec .r,.rec .f,.gig .v,.gig .n{grid-column:2}}
 </style>
-<link rel="stylesheet" href="/look.css">
+<link rel="stylesheet" href="/look.css?v=2">
+<script src="/look.js?v=2"></script>
 </head>
 <body>
-<script src="/look.js"></script>
 <header id="bar">
   <h1><a href="/?start" title="Back to the start">gunnar tynes</a></h1>
   <nav aria-label="Pages"><a class="quiet" href="/?view=timeline">Timeline</a><a class="quiet" href="/?view=record">Record</a><a class="quiet" href="/live/">Live</a><a class="quiet" href="/play/">Play</a>${ARCH.length ? '<a class="quiet" href="/archive/">Archive</a>' : ''}<a class="quiet" href="/about/">About</a></nav>
@@ -199,7 +199,7 @@ function recordPage() {
 ${Object.keys(by).map(y => `  <section id="y${y}"><h3>${y} <small>${by[y].length} release${by[y].length > 1 ? 's' : ''}</small></h3><ol>${by[y].map(row).join('')}</ol></section>`).join('\n')}
   <p class="foot">Built from the catalogue data on ${new Date().toISOString().slice(0, 10)}. A plain-text summary is at <a href="/llms.txt">/llms.txt</a>.</p>
 </main>
-</body>
+<i id="end" hidden></i></body>
 </html>
 `;
 }
@@ -221,7 +221,7 @@ function showsPage() {
 ${Object.keys(by).map(y => `  <section id="y${y}"><h3>${y} <small>${by[y].length} concert${by[y].length > 1 ? 's' : ''}</small></h3><ol>${by[y].map(row).join('')}</ol></section>`).join('\n')}
   <p class="foot">Built from the concert data on ${new Date().toISOString().slice(0, 10)}. A plain-text summary is at <a href="/llms.txt">/llms.txt</a>.</p>
 </main>
-</body>
+<i id="end" hidden></i></body>
 </html>
 `;
 }

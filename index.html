@@ -339,8 +339,8 @@ kbd{font:inherit;color:var(--paper);border:1px solid var(--rule);padding:0 5px;b
   background:radial-gradient(120% 90% at 50% 30%,#181c27 0%,#11141b 62%);transition:opacity .8s ease,visibility 0s linear .8s,transform 1s cubic-bezier(.2,.7,.2,1)}
 #welcome.out{opacity:0;visibility:hidden;transform:scale(1.03);pointer-events:none}
 img.wallHero{position:fixed;z-index:30;transform-origin:0 0;object-fit:cover;pointer-events:none;will-change:transform}
-#liveFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:var(--ground);opacity:0;transition:opacity .6s ease}
-#liveFrame.on{opacity:1}
+#liveFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:var(--ground);visibility:hidden}
+#liveFrame.on{visibility:visible}
 /* with the wall behind it, the front door is see-through; the doors sit on frosted glass */
 body.wall #welcome{background:none}
 body.wall>*{transition:opacity .8s}
@@ -413,10 +413,10 @@ body.wall #welcome .eyebrow,body.wall #welcome .book{text-shadow:0 0 12px #0b0d1
 @media (max-height:640px){#welcome h2{font-size:clamp(44px,8vw,84px)}#welcome .lede{margin-top:12px;font-size:15px}#welcome .doors{margin-top:22px}#welcome .door{padding-top:12px;padding-bottom:12px}#welcome .door .t{font-size:27px}}
 @media (prefers-reduced-motion:reduce){#welcome .rise{animation:none;opacity:1;transform:none}#welcome .strip,#welcome .disc,#welcome .stems i{animation:none}#welcome{transition:none}}
 </style>
-<link rel="stylesheet" href="/look.css">
+<link rel="stylesheet" href="/look.css?v=2">
+<script src="/look-map.js"></script><script src="/look.js?v=2"></script>
 </head>
 <body>
-<script src="/look-map.js"></script><script src="/look.js"></script>
 <!-- The whole catalogue as plain text, for search engines and screen readers; the timeline above draws the same releases. -->
 <section class="vh" id="readable" aria-label="Every release, as a list">
   <h2>Gunnar Tynes</h2>
@@ -885,8 +885,8 @@ function drawAura(){
    Cost: the lines are drawn into their own half-resolution layer, and only redrawn when something they depend on
    has moved; otherwise the finished layer is simply laid under the covers. Zooming close fades them out smoothly. */
 const MESH=!/[?&]nomesh\b/.test(location.search)&&!/[?&]fx=(threads|glow|reflect|strings|grid|echo|onestring|lyre|staff)\b/.test(location.search);
-const mesh={tx:0,ty:0,px:0,py:0,until:0,hot:new Set(),vx:null,vy:null,exit:null,tilt:null,sf:1,zf:1};
-const VOID_SET=1400,VOID_FLY=1.35,VOID_EXIT=1050;
+const mesh={tx:0,ty:0,px:0,py:0,until:0,hot:new Set(),vx:null,vy:null,sun:0,away:false,tilt:null,sf:1,zf:1};
+const VOID_SET=1400,VOID_FLY=1.35;
 /* phones: the tilt of the phone leans the vanishing point, measured from however the phone is being held */
 function meshTilt(ev){
   if(ev.beta==null||ev.gamma==null)return;
@@ -914,7 +914,7 @@ function voidTarget(){
 }
 function tickMesh(dt){
   if(!MESH||orient!=='h'||mode!=='browse'||view.name!=='line'||view.mix>0)return false;
-  let busy=!!mesh.exit||performance.now()<mesh.until;
+  let busy=performance.now()<mesh.until;
   const [tx,ty]=voidTarget(),snap=REDUCED||mesh.vx==null;
   const k=snap?1:1-Math.exp(-dt/.9),kv=snap?1:1-Math.exp(-dt/1.1);
   mesh.px+=(mesh.tx-mesh.px)*k;mesh.py+=(mesh.ty-mesh.py)*k;
@@ -967,7 +967,7 @@ function voidRender(c,list,now,vis){
   }
   [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P)});
   c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}
-  if(any>.02){const r=clamp(H*.072,22,70)*Math.min(1,any);c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,vy+Math.sin(t)*q)}c.closePath();c.fill()}
+  if(any>.02){const r=clamp(H*.072,22,70)*Math.min(1,any);mesh.sun=r;if(mesh.away)return;c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,vy+Math.sin(t)*q)}c.closePath();c.fill()}
 }
 /* for passing moments (flights, leaving): always drawn fresh */
 function drawVoid(list,now,vis){
@@ -1218,38 +1218,6 @@ function drawFx3(now,vis){
   }
   g.restore();
 }
-/* Leaving for another page: every cover is drawn down its own lines into the void, nearest the point first, then the page changes. */
-function voidLeave(href){
-  if(!MESH||REDUCED||orient!=='h'||mode!=='browse'||view.name!=='line'||view.mix>0||mesh.vx==null)return false;
-  select(null);hover=null;lens.on=false;$('#tip').style.display='none';hidePeek();
-  const far=Math.hypot(W,H);
-  items.forEach(e=>{const x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0);e._xd=Math.hypot(x-mesh.vx,y-mesh.vy)/far});
-  mesh.exit={t0:performance.now(),href};dirty=true;
-  setTimeout(()=>{location.href=href},VOID_EXIT+260);
-  return true;
-}
-function drawLeave(now){
-  const el=now-mesh.exit.t0,vx=mesh.vx,vy=mesh.vy,list=[],tiles=[];
-  g.save();g.globalAlpha=1-sstep(0,.5,el/VOID_EXIT);drawAxis(null);g.restore();
-  for(const e of items){
-    if(!matches(e))continue;
-    const x0=sx(e.cx)+(e._dx||0),y0=sy(e.cy)+(e._dy||0),s0=T*cam.z*(e._g||1);
-    const p=clamp((el-e._xd*VOID_EXIT*.45)/(VOID_EXIT*.55),0,1),k=p*p*p;
-    const f=1-k*.94,x=vx+(x0-vx)*f,y=vy+(y0-vy)*f,s=s0*f*(1-k*.6);
-    list.push({e,x,y,s,a:1+1.2*Math.sin(Math.PI*Math.min(1,p*1.15))});
-    tiles.push({e,x,y,s,al:1-sstep(.7,1,p)});
-  }
-  drawVoid(list,now,Math.max(sstep(H*.3,H*.14,T*cam.z),.6));
-  tiles.forEach(t=>{if(t.al>.01&&t.s>.5)drawTileAt(t.e,t.x,t.y,t.s,0,t.al,false)});
-}
-if(MESH){
-  document.querySelectorAll('a[href="live/"],a[href="play/"]').forEach(l=>l.addEventListener('click',ev=>{
-    if(ev.defaultPrevented||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button)return;
-    if(l.getAttribute('href')==='live/'&&nowPlaying())return;
-    if(voidLeave(l.href))ev.preventDefault();
-  }));
-  addEventListener('pageshow',()=>{if(mesh.exit){mesh.exit=null;dirty=true}});
-}
 /* ---------- the halo behind the horizontal timeline (see bgfx.js; ?nobg turns it off) ----------
    It is made ready early, while the welcome is still up, and on the horizontal timeline it is already drawn behind
    the welcome wall, so it is simply there when the wall opens. Until its picture has arrived nothing changes.
@@ -1302,7 +1270,6 @@ function drawScene(){
   if(morph.t0!==null){drawMorph(now);return}
   if(hx){drawHelix();return}
   if(orient==='x'){drawHV();return}
-  if(mesh.exit){drawLeave(now);return}
   drawAxis(sel?sel.year:null);
   drawMesh(now);
   drawFx(now);
@@ -2844,7 +2811,7 @@ function openLive(){
   const f=document.createElement('iframe');f.id='liveFrame';f.title='Live';f.src='live/?embed';f.allow='autoplay; fullscreen';
   document.documentElement.appendChild(f);liveOv.fr=f;liveOv.on=true;liveOv.shown=false;
   hidePeek();$('#tip').style.display='none';
-  f.addEventListener('load',()=>{requestAnimationFrame(()=>{f.classList.add('on');setTimeout(()=>{liveOv.shown=true},700)});liveSend()},{once:true});
+  f.addEventListener('load',()=>{requestAnimationFrame(()=>{f.classList.add('on');LOOK.sheet(f,'live').then(()=>{liveOv.shown=true})});liveSend()},{once:true});
   history.pushState({gtLive:1},'');return true;
 }
 function closeLive(go){
@@ -2852,7 +2819,7 @@ function closeLive(go){
   const w=$('#welcome');if(!w.hidden)enterFrom(go==='disc'?'disc':'line');
   if(go==='disc'&&view.name!=='disc')setView('disc');else if(go==='line'&&view.name!=='line')setView('line');
   if(go==='start')openWelcome();
-  dirty=true;if(f){f.classList.remove('on');setTimeout(()=>f.remove(),650)}
+  dirty=true;if(f)LOOK.sheet(f,'live',true).then(()=>f.remove())
 }
 function liveShuffle(){
   /* every release with a preview, in a shuffled order, none twice until all have played */
@@ -2872,6 +2839,7 @@ addEventListener('message',ev=>{
   if(d.cmd==='hello'){liveOv.last='';liveSend()}
   else if(d.cmd==='toggle'){const a=audio.el;if(a&&!a.paused&&!audio.fading.has(a)){a.pause();liveSend()}else if(a){a.play().then(liveSend).catch(()=>{})}else liveShuffle()}
   else if(d.cmd==='next')liveShuffle();
+  else if(d.cmd==='leave'){LOOK.at='live';LOOK.lay();location.href=d.href}   /* what lies on top is Live, so leave as Live would */
   else if(d.cmd==='go'){history.back()}   /* leaving goes through Back, so the history stays tidy */
   if(d.cmd==='go')liveOv.go=d.view;
 });
@@ -2967,23 +2935,31 @@ if(!rItem&&(wantStart||(!wantedView&&!seenWelcome)||/[?&]wall\b/.test(location.s
 }else if(rItem){
   setTimeout(()=>{const e=items.find(x=>x.id===rItem.id);if(e){camBefore=null;select(e)}},120);
 }else{
-  if(!startDisc)startIntro();
+  if(!startDisc&&!LOOK.arrived)startIntro();   /* coming from another page the covers are simply there, under the sheet that slides away */
 }
 syncLayout();
 /* Opening on the record always starts at the beginning of the career. */
 if(startDisc&&!wantStart&&(wantedView||seenWelcome)){setTimeout(()=>{focus=null;setView('disc')},REDUCED?0:500)}
 placePeek();
 LOOK.open($('#welcome').hidden?'line':null,true);
+/* From the timeline to Live the sun travels too: it leaves the years and settles on the map as the red dot at home. */
+function sunLeave(href){
+  if(!document.startViewTransition||REDUCED||orient!=='h'||view.name!=='line'||view.mix>0||sel||mesh.vx==null||!mesh.sun||T*cam.z>H*.14||intro.t0!==null)return false;
+  const r=mesh.sun,d=document.createElement('i');d.id='sun';d.style.cssText=`left:${mesh.vx-r}px;top:${mesh.vy-r}px;width:${2*r}px;height:${2*r}px`;document.body.append(d);
+  mesh.away=true;vlay.key='';dirty=true;LOOK.lean('live');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{location.href=href}));return true;
+}
+addEventListener('pageshow',()=>{const d=$('#sun');if(d)d.remove();if(mesh.away){mesh.away=false;vlay.key='';dirty=true}});
 /* the spines: Timeline and Record open here, Live and Play leave the way their links always did */
 LOOK.onpick=(id,href)=>{
   const w=$('#welcome'),front=!w.hidden&&!w.classList.contains('out');
   if(id==='line'){if(front)enterFrom('line');else if(view.name!=='line')setView('line');else if(fullOn()){select(null);zoomOut()}else select(null);return true}
   if(id==='live'&&nowPlaying()){openLive();return true}
   stopAudio(.2);if(front){wallOut();return false}
-  return (id==='live'||id==='play')&&voidLeave(href);
+  return id==='live'&&sunLeave(href);
 };
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 20px Jost'),document.fonts.load('700 20px Barlow')]).then(()=>dirty=true,()=>{});
 requestAnimationFrame(frame);
 </script>
-</body>
+<i id="end" hidden></i></body>
 </html>

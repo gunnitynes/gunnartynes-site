@@ -638,7 +638,7 @@ function buildDeck() {
 
 // ------------------------------------------------------------------------------------------------ rooms, frame
 let SPINES = [];
-const FOOT = { song: 'Drag a pattern onto a lane · double-click a lane to add one · ⌥-drag copies · drag in Shape to draw how the song rises and falls', arrange: 'This is the Arrangement: click any block and that stem holds it, live', mix: 'Every fader, knob and mute you move while recording is kept', textures: 'Drag the ball: filter, tape, resonators and shimmer in one gesture', atlas: 'Every dot is a bar of the song: touch it, or sweep a path', cloud: 'Press the paper and drag: the grains come from under your hand', forge: 'Drag across the paper to choose the slice an instrument is made of', stems: '' };
+const FOOT = { song: 'Drag a pattern onto a lane · double-click a lane to add one · ⌥-drag copies · drag in Shape to draw how the song rises and falls', arrange: 'This is the Arrangement: click any block and that stem holds it, live', mix: 'Every fader, knob and mute you move while recording is kept', textures: 'Drag the ball: filter, tape, resonators and shimmer in one gesture', atlas: 'Every dot is a bar of the song: move over it to hear it, click with Hold on to keep it', cloud: 'Press the paper and drag: the grains come from under your hand', forge: 'Drag across the paper to choose the slice an instrument is made of', stems: '' };
 /** An instrument's own editor: Instruments with that one chosen, or Cloud. */
 S.editInstrument = (i) => { S.selectSlot(i); showRoom(i ? 'forge' : 'cloud'); if (i) requestAnimationFrame(() => S.slots[i]?.card?.scrollIntoView({ block: 'nearest', inline: 'nearest' })); };
 function showRoom(id) {

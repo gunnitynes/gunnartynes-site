@@ -127,9 +127,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   #bar{gap:6px 14px;padding-bottom:6px}#views{gap:6px 9px}#right{gap:12px}.pin{--pw:112px}#tag{display:none}
   #cap em{font-size:25px}#cap b{font-size:14px}#years{height:40px}
 }
-</style><link rel="stylesheet" href="/look.css">
+</style><link rel="stylesheet" href="/look.css?v=2">
+<script src="/look.js?v=2"></script>
 </head><body>
-<script src="/look.js"></script>
 <canvas id="map" aria-label="World map of concerts"></canvas>
 <header id="bar">
   <h1><a href="../?start" style="color:inherit;text-decoration:none" title="Back to the start">gunnar tynes</a></h1>
@@ -1118,6 +1118,12 @@ function resize(){DPR=Math.min(2,devicePixelRatio||1);W=document.body.clientWidt
 addEventListener('resize',()=>{resize();syncChrome()});
 try{if(localStorage.getItem('gt.live.releases')==='0')Rel.on=false}catch(e){}document.getElementById('relBtn').setAttribute('aria-pressed',Rel.on);
 window.__live={Rel,storyDay,setInfo,syncChrome,showCaption,redraw:()=>{dirty=true},radio:Radio,get TOURS(){return ()=>TOURS},runZoom,journey,segAt,followBase,closePlan,closeness,zoomFor,legSeconds,followZoom,closeCity,focusCity,Pins,Back,headPoint,photoMode,setSpeed,setSlow,Leg,openPhotos,photosOf,P,cam,S:()=>S,CITIES:()=>CITIES,TOURS:()=>TOURS,play,setPos,openCity,SX,SY};
+/* the sun of the timeline lands on the dot at home (see sunLeave in index.html) */
+addEventListener('pagereveal',ev=>{
+  let old=false;try{old=JSON.parse(sessionStorage.getItem('look.from')).sun}catch(e){}if(!ev.viewTransition||!old||!atEnd())return;
+  const c=CITIES.find(c=>c.name==='Reykjavík');if(!c)return;const r=c.r||(W>700?9:7.2),d=document.createElement('i');d.id='sun';
+  d.style.cssText=`left:${SX(c.x)-r}px;top:${SY(c.y)-r}px;width:${2*r}px;height:${2*r}px`;document.body.append(d);const off=()=>d.remove();ev.viewTransition.finished.then(off,off);
+});
 syncMenus();syncSpeed();syncChrome();resize();fitWorld();cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz;showCaption();
 if(document.fonts)document.fonts.ready.then(()=>dirty=true);
 requestAnimationFrame(frame);
@@ -1144,8 +1150,8 @@ requestAnimationFrame(frame);
   go(document.querySelector('#bar h1 a'),'start');
   document.querySelector('#bar a[href="../play/"]').target='_top';   /* Play replaces the whole page, not just this layer */
   /* the spines: Timeline goes back to the page underneath, as it was left (across, down or Record), the others replace the whole page */
-  LOOK.onpick=(id,href)=>{if(id==='line')send('go',{view:'stay'});else if(id!=='live')window.top.location.href=href;return true};
+  LOOK.onpick=(id,href)=>{if(id==='line')send('go',{view:'stay'});else if(id!=='live'){LOOK.lean(id);send('leave',{href})}return true};
   send('hello');
 })();
 </script>
-</body></html>
+<i id="end" hidden></i></body></html>

@@ -76,6 +76,7 @@ input[type=date]{color-scheme:dark}
 .done p{color:var(--dim);max-width:32em}.done .ref{font:500 13px var(--mono);color:var(--p);letter-spacing:.06em}
 .closed{padding:18px;border:1px dashed #ffffff30;color:var(--dim);margin-bottom:28px}
 .rise{opacity:0;transform:translateY(12px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}@keyframes rise{to{opacity:1;transform:none}}
+html.arrived .rise{animation:none;opacity:1;transform:none}   /* coming from another page it is already whole */
 /* works of the chosen kind, under the choice */
 .ex{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.7,.2,1)}.ex.on{grid-template-rows:1fr}.ex>div{overflow:hidden;min-width:0}
 .ex h3{margin:26px 0 4px;font:500 10.5px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
@@ -99,10 +100,10 @@ input[type=date]{color-scheme:dark}
 }
 @media (prefers-reduced-motion:reduce){.rise{animation:none;opacity:1;transform:none}.step,.more,.ex{transition:none}.ex li{animation:none}}
 </style>
-<link rel="stylesheet" href="/look.css">
+<link rel="stylesheet" href="/look.css?v=2">
+<script src="/look.js?v=2"></script>
 </head>
 <body>
-<script src="/look.js"></script>
 <header id="bar">
   <h1><a href="../?start" title="Back to the start">gunnar tynes</a></h1>
   <nav id="views" aria-label="Pages">
@@ -313,5 +314,5 @@ form.addEventListener('submit',async ev=>{
 $('#again').onclick=()=>{form.reset();form.hidden=false;$('#done').hidden=true;sync();examples();scrollTo({top:0,behavior:'smooth'})};
 window.__book={payload,check,summary,END};
 </script>
-</body>
+<i id="end" hidden></i></body>
 </html>

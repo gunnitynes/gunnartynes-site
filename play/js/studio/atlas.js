@@ -1,6 +1,6 @@
 // The Atlas: every bar of every stem as one dot on a map of how it sounds — darker to brighter across, still to
 // busy upwards, in its musician's colour, as big as it is loud. Touch a dot and you hear that bar (in time with
-// the band, looping while you hold); sweep across the map and you play a path through the song's sounds. With
+// the band, looping while you hold; a mouse only has to rest on it); sweep across the map and you play a path through the song's sounds. With
 // "Draw onto the tape" on, the path is written on the musicians' lanes in the Arrangement, a bar at a time.
 // The bars the band is playing right now glow where they sit on the map. How a dot sounds is yours to shape: an
 // envelope, how much of the bar, how many dots at once, pitch, tone, sends (atlas-voice.js makes the sound).
@@ -22,7 +22,7 @@ export function openAtlas(S, { say = () => {}, room = null } = {}) {
   const byKey = new Map(pts.map((pt) => [pt.st.id + ':' + pt.b, pt]));
 
   const cv = h('canvas'), g = cv.getContext('2d'), stat = h('canvas'), sg = stat.getContext('2d');
-  const now = h('span', { class: 'atlas-now' }, 'Touch a dot to hear it · sweep to play a path');
+  const now = h('span', { class: 'atlas-now' }, S.phone ? 'Touch a dot to hear it · sweep to play a path' : 'Move over the dots to play them');
   const drawB = h('button', { type: 'button', class: 'atlas-draw', title: 'Write the path you play onto the musicians’ lanes in the Arrangement, a bar at a time' }, h('i'), S.phone ? 'Draw onto the tape' : 'Draw onto the arrangement');
   const close = h('button', { type: 'button', class: 'atlas-x', 'aria-label': 'Close the Atlas' }, '×');
   const out = new Set();   // families taken off the map
@@ -46,20 +46,31 @@ export function openAtlas(S, { say = () => {}, room = null } = {}) {
   }
 
   // ---- fingers: each one holds the dots nearest to it (as many as Dots says); with Hold on they go on after it lifts
-  const fingers = new Map(); let kept = [], gesture = [];
+  const fingers = new Map(); let kept = [], gesture = [], over = [], quiet = null;   // over: under a mouse that is not pressed
   const nearest = (mx, my) => { const n = P.get('atlas.voices') || 1, lim = (30 + (n - 1) * 12) ** 2; return pts.filter((pt) => !out.has(pt.st.group)).map((pt) => [(X(pt) - mx) ** 2 + (Y(pt) - my) ** 2, pt]).filter(([d]) => d < lim).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, pt]) => pt); };
-  const want = () => [...new Set([...kept, ...[...fingers.values()].flat()])];
+  const held = () => [...new Set([...kept, ...[...fingers.values()].flat()])], want = () => [...new Set([...held(), ...over])];
   const tell = () => { const w = want(); if (w.length) now.textContent = w.length === 1 ? `${w[0].st.name} · bar ${w[0].b + 1} of the song` : `${w.length} dots · ${[...new Set(w.map((x) => x.st.name))].join(', ')}`; };
   const at = (e) => { const r = cv.getBoundingClientRect(), n = nearest(e.clientX - r.left, e.clientY - r.top), was = fingers.get(e.pointerId); if (!n.length && was?.length) return; fingers.set(e.pointerId, n); V.hold(want()); tell(); };
+  // a mouse plays what it moves over, without a click. Between dots the last one goes on; leaving the map lets it go.
+  const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  const pass = (e) => {
+    if (e.pointerType !== 'mouse' || e.buttons || fingers.size) return; const r = cv.getBoundingClientRect(), n = nearest(e.clientX - r.left, e.clientY - r.top); if (!n.length) return;
+    if (quiet) { if (n[0] === quiet) return; quiet = null; }   // it was just switched off by a click: silent until the mouse moves on
+    if (same(n, over)) return; over = n; V.hold(want()); tell();
+  };
+  const away = () => { quiet = null; if (!over.length) return; over = []; V.hold(want()); };
+  cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !fingers.has(e.pointerId)) away(); });
   cv.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch { /* fine */ } if (!fingers.size) gesture = [];
-    if (kept.length && !fingers.size) { const r = cv.getBoundingClientRect(), n = nearest(e.clientX - r.left, e.clientY - r.top), same = !n.length || kept.includes(n[0]); kept = []; if (same) { V.hold([]); return; } }   // touching what is held, or nothing, lets it go
+    e.preventDefault(); const was = over; over = []; try { cv.setPointerCapture(e.pointerId); } catch { /* fine */ } if (!fingers.size) gesture = [];
+    if (kept.length && !fingers.size) { const r = cv.getBoundingClientRect(), n = nearest(e.clientX - r.left, e.clientY - r.top), same = !n.length || kept.includes(n[0]); kept = []; if (same) { quiet = n[0] || was[0] || null; V.hold([]); return; } }   // touching what is held, or nothing, lets it go
     at(e);
   });
-  cv.addEventListener('pointermove', (e) => { if (fingers.has(e.pointerId)) at(e); });
+  cv.addEventListener('pointermove', (e) => { if (fingers.has(e.pointerId)) at(e); else pass(e); });
   const lift = (e) => {
-    if (e && !fingers.has(e.pointerId)) return; const w = want(); if (e) fingers.delete(e.pointerId); else { fingers.clear(); kept = []; }
-    if (e && !fingers.size && P.get('atlas.hold')) kept = w; V.hold(want()); if (fingers.size) return;
+    if (e && !fingers.has(e.pointerId)) return; const w = held(); if (e) fingers.delete(e.pointerId); else { fingers.clear(); kept = []; over = []; quiet = null; }
+    if (e && !fingers.size && P.get('atlas.hold')) kept = w;
+    if (e?.type === 'pointerup' && e.pointerType === 'mouse') { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (x >= 0 && y >= 0 && x < r.width && y < r.height) over = nearest(x, y); }   // the button is up, the mouse is still there
+    V.hold(want()); if (fingers.size) return;
     // drawn bars were written silent while you heard them here; now they sound from the arrangement, backwards or in slices if you played them so
     if (gesture.length) { for (const cl of gesture) { const f = V.clipFx(); if (f) cl.fx = f; else delete cl.fx; } q.changed(); say(`${gesture.length} bar${gesture.length > 1 ? 's' : ''} drawn ${S.phone ? 'onto the tape' : 'onto the arrangement'} · Undo takes ${gesture.length > 1 ? 'them' : 'it'} back`); gesture = []; }
   };
@@ -93,7 +104,7 @@ export function openAtlas(S, { say = () => {}, room = null } = {}) {
   let drawing = false;
   drawB.onclick = () => { drawing = !drawing; drawB.classList.toggle('on', drawing); if (drawing) { if (q.mode !== 'song') q.setMode('song'); if (!p.playing) p.play(); } };
   const offBar = p.on('bar', ({ bar }) => {
-    const w = want(); if (!drawing || !w.length || q.mode !== 'song') return;
+    const w = held(); if (!drawing || !w.length || q.mode !== 'song') return;
     const bpb = song.beatsPerBar, T = Math.floor(q.tl((bar + 1) * bpb) / bpb);
     if (!gesture.length) q.snapshot();
     for (const pt of w) { if (w.findIndex((x) => x.st === pt.st) !== w.indexOf(pt)) continue; gesture.push(q.place({ lane: 'stem:' + pt.st.id, start: T, len: 1, src: pt.b, fx: { g: 0 }, name: 'atlas' })); }   // (one bar per musician at a time)
