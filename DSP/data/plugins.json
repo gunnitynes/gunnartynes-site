@@ -137,7 +137,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/APOPHASIS-macOS-VST3.zip"
     }
    ],
-   "body": "APOPHASIS listens to you, swallows what you play, and breathes. What comes out on each breath is your own recording, without the strikes, at its own pitch. The breaths are never quite the same length. It catches its breath when you strike a note, and sighs when you stop.\n\n### VIA\n* **To the right**: It breathes out what you have played.\n* **To the left**: It breathes in. The past is drawn in backwards, and your own sound is pulled in and darkened with it.\n* **Further than 100 %**: It purrs.\n* **In the middle**: It lies still. Nothing changes at all.\n\n### Controls\n* **SETTLE**: How long one breath takes.\n* **HAZE**: How much of the note turns to air.\n* **TILT**: How big it is, from large and heavy to small and light.\n* **FOCUS**: How bright a full breath gets.\n* **GATHER**: One alone, or up to five breathing together.\n* **RECALL**: Breathe what you just played, or what you played up to 8 seconds ago.\n* **SENSE**: How much it minds you.\n* **HOLD**: It keeps what it has, and goes on breathing it for as long as you like.",
+   "body": "APOPHASIS listens to you, swallows what you play, and breathes. What comes out on each breath is your own recording, without the strikes, at its own pitch. The breaths are never quite the same length. It catches its breath when you strike a note, and sighs when you stop.\n\n### VIA\n* **To the right**: It breathes out what you have played.\n* **To the left**: It breathes in. The past is drawn in backwards, and your own sound is pulled in and darkened with it.\n* **Further than 100 %**: It purrs.\n* **In the middle**: It lies still. Nothing changes at all.\n\n### Controls\n* **SETTLE**: How long one breath takes.\n* **HAZE**: How far the notes dissolve into each other, from clear to a soft cloud.\n* **TILT**: How big it is, from large and heavy to small and light.\n* **FOCUS**: How bright a full breath gets.\n* **GATHER**: One alone, or up to five breathing together.\n* **RECALL**: Breathe what you just played, or what you played up to 8 seconds ago.\n* **SENSE**: How much it minds you.\n* **HOLD**: It keeps what it has, and goes on breathing it for as long as you like.",
    "demo": {
     "takes": [
      {
@@ -147,10 +147,10 @@
       "note": "Electric piano. Something has swallowed the chords and breathes them back out, in its own time."
      },
      {
-      "name": "The Air In The Strings",
+      "name": "A Cloud Of Strings",
       "src": "audio/takes/experiment-03-2.m4a",
       "dry": "audio/takes/dry-guitar2.m4a",
-      "note": "Guitar. The notes come back as breath, more air than string."
+      "note": "Guitar. The notes dissolve into each other and come back as a slow cloud."
      },
      {
       "name": "Pulled In Backwards",
