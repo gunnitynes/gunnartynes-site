@@ -12,7 +12,7 @@
    "tags": [
     "Spectral"
    ],
-   "tagline": "Destructive interference as an effect: you hear only where cancellation fails.",
+   "tagline": "A second choir, made of your own notes, that only sings where you are silent.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -30,26 +30,26 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/ANTIPHON-macOS-VST3.zip"
     }
    ],
-   "body": "ANTIPHON is a stereo processor built on a single equation: **out = direct − shadow**.\n\nThe input is duplicated into a direct path and a shadow path, and the shadow is subtracted from the direct signal. Two identical copies null to silence, so the output consists only of the differences introduced into the shadow. Every control alters the shadow in a different way, and that deviation becomes the sound.\n\n### Shadow processing\n* **Filtering**: Produces the complementary response. A low-passed shadow leaves only the high band audible.\n* **SHEAR (delay)**: Offsets the shadow in time, producing comb filtering.\n* **RESIDUE (saturation)**: Isolates the harmonics added by distortion, with the original fundamental cancelled.\n* **SKEW, SCATTER, DRIFT (phase)**: Rotate phase without changing magnitude, so the residual is a hollow, phase-derived colour that no EQ can reproduce.\n* **MEMORY (spectral lag)**: Delays the shadow's spectrum, so onsets pass through while sustained material cancels.\n\n### The null surface\nThe main display is a spectral surface divided by a central null line. Drawing above the line lets a band leak through in phase; drawing below it returns the band with inverted polarity.\n\n* **VEIL**: The depth of subtraction, with optional tempo-synced pulsing or transient following.\n* **LIFT**: Make-up gain, since the residual of a near-complete null is often very quiet.",
+   "body": "ANTIPHON is named after the old way of singing with two choirs, one answering the other from across the church. You are the first choir. The second one is made from your own playing.\n\nIt keeps the last notes you played and holds them with eight voices, using the recording itself rather than a synthetic copy. Then it listens. Wherever in the range you are playing, the choir goes silent; wherever you leave space, it sings. Stop, and the whole choir is there. Play again and it steps aside, one part of the range at a time.\n\nShort sounds without a pitch, like drums, are not held. They are thrown back into the next rest.\n\n### The sheet\nThe main display is the line between the two choirs, drawn across the range.\n\n* **On the line**: strict answering. The choir sings only where you do not.\n* **Above it (open)**: that part of the range sings along with you.\n* **Below it (turned)**: that part sings only while you are playing.\n\n### Controls\n* **MEMORY and BLUR**: How far back the choir listens, and how softly its voices melt together.\n* **SKEW**: How many of the eight voices sing an octave lower or higher.\n* **SHEAR**: How long the answer waits, free or in time with the song.\n* **RESIDUE**: Gives the choir a rougher throat.\n* **REGEN**: Lets the choir hear itself, so old notes stay around.",
    "demo": {
     "takes": [
      {
-      "name": "Paper Curtain",
+      "name": "Answer From The Gallery",
       "src": "audio/takes/experiment-01-1.m4a",
-      "dry": "audio/takes/dry-thumb.m4a",
-      "note": "Thumb piano. The cancelled copy drifts slowly, so the holes in the sound keep moving."
+      "dry": "audio/takes/dry-voice.m4a",
+      "note": "Sung notes. Each time the singer stops, a choir made of the same recording is already there, and it goes quiet again when they start."
      },
      {
-      "name": "Hollow Drummer",
+      "name": "The Drummer Next Door",
       "src": "audio/takes/experiment-01-2.m4a",
-      "dry": "audio/takes/dry-drums.m4a",
-      "note": "Drums. Only what changes quickest gets past the cancellation, chopped in sixteenths."
+      "dry": "audio/takes/dry-drums2.m4a",
+      "note": "Drums. A second drummer throws the last hits back, but only into the gaps."
      },
      {
-      "name": "Left Behind",
+      "name": "What The Piano Left Out",
       "src": "audio/takes/experiment-01-3.m4a",
       "dry": "audio/takes/dry-felt.m4a",
-      "note": "Felt piano. The shadow remembers for a long time, so old notes cancel new ones."
+      "note": "Felt piano. Low held voices grow in the parts of the keyboard that are not being played."
      }
     ]
    },
@@ -65,7 +65,7 @@
    "tags": [
     "Delay"
    ],
-   "tagline": "Dynamics mapped to distance, distance mapped to time: the loudest notes arrive last.",
+   "tagline": "Every note goes into orbit around you: near and bright, then far and dark.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -83,26 +83,26 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/APHELION-macOS-VST3.zip"
     }
    ],
-   "body": "APHELION treats playing dynamics as physical distance. Each attack is detected, measured and launched as a sound source travelling to a distance set by its intensity. Everything you hear afterwards is derived from that distance using the physics of sound in air.\n\n### Propagation model\n* **Arrival time**: The delay equals the travel time at 343 m/s.\n* **Attenuation and air absorption**: Level falls with distance and high frequencies are absorbed.\n* **Source width and diffusion**: Distant sources narrow to a point and feed more of the diffuse field.\n* **Doppler shift**: Applied only while a source is moving. A receding source goes flat, an approaching one sharp.\n\nBecause delay time is derived from dynamics, the performance re-orders itself. A crescendo returns as a deceleration, and a soft note played after a loud one can arrive first. These events are counted as OVERTAKES and drawn in THE ARRIVAL, a picture with a ribbon from each strike to its arrival.\n\n### Controls\n* **THE FIELD**: HORIZON sets the maximum distance (3 m to 3 km); GRADIENT sets how strongly intensity maps to distance.\n* **THE AIR**: Absorption, ground reflection, wind, and DRIFT, the only parameter that affects tuning.\n* **THE VALLEY**: The diffuse reverberant field, fed more strongly by distant sources.\n* **SUMMON**: A momentary control that recalls every source still in flight, returning it up to an octave higher.",
+   "body": "APHELION takes every note you play and sends it into orbit. The note is recorded, launched, and then circles you, coming close and bright, moving away until it is small and dark, and coming round again.\n\nHow hard you play decides how far it goes. A soft note stays in a small, quick orbit. A hard one is thrown far out, arrives late and takes a long time to return. So one phrase comes back in an order you did not play, and each note keeps its own time.\n\nWhat circles is your own recording. Notes that ring are held; short sounds are struck again every time they pass.\n\n### What distance does\n* **Time**: Sound needs time to travel, so a far note is a late note.\n* **Tone**: The air takes the brightness first, then the level.\n* **Place**: Each note moves from one side to the other as it goes round.\n* **Pitch**: Slightly sharp on the way in, slightly flat on the way out.\n\n### Controls\n* **THE FIELD**: HORIZON is the farthest orbit, from 3 m to 3 km. FAN is how wide the notes swing.\n* **THE AIR**: How much the air takes away, the echo from the ground, the wind, and DRIFT, which lets the orbits slowly grow or shrink.\n* **THE VALLEY**: The space the far notes fade into.\n* **TRAIL and BODIES**: How long a note stays up, and how many can be up at once.\n* **SUMMON**: Calls every note home at the same moment.",
    "demo": {
     "takes": [
      {
       "name": "A Voice From The Far Shore",
       "src": "audio/takes/experiment-02-1.m4a",
       "dry": "audio/takes/dry-voice.m4a",
-      "note": "Sung notes. The loud ones are heard from almost a kilometre away."
+      "note": "Sung notes. Every note goes into orbit and swings back past you, near and bright, then far and dark."
      },
      {
-      "name": "The Whole Field At Once",
+      "name": "Every Chord A Planet",
       "src": "audio/takes/experiment-02-2.m4a",
       "dry": "audio/takes/dry-grand.m4a",
-      "note": "Grand piano. Soft notes stay near; the big chord at 0:08 arrives late and from far off."
+      "note": "Grand piano. The harder a chord is struck, the wider its circle, so they come round at different times."
      },
      {
       "name": "Falling Hail",
       "src": "audio/takes/experiment-02-3.m4a",
-      "dry": "audio/takes/dry-thumb2.m4a",
-      "note": "Thumb piano, each note thrown to its own distance."
+      "dry": "audio/takes/dry-thumb.m4a",
+      "note": "Thumb piano. Small quick orbits turn a simple pattern into a cloud of its own notes."
      }
     ]
    },
@@ -119,7 +119,7 @@
     "Spectral",
     "Acoustic"
    ],
-   "tagline": "An adaptive EQ driven by the instrument's own recent past: repetition cancels itself.",
+   "tagline": "Bowed strings that sing the notes you just played, or only the ones you left out.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -137,26 +137,26 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/APOPHASIS-macOS-VST3.zip"
     }
    ],
-   "body": "APOPHASIS filters the instrument through its own playing from a few seconds earlier.\n\nAll input is written to a spectral buffer. A second read head scans that buffer at a point in the past, and the spectrum it finds becomes an EQ curve applied to the live signal. A single bipolar control, **VIA**, determines how that curve is used.\n\n### The VIA control\n* **Zero**: A flat curve. The input passes unchanged apart from latency.\n* **Positive**: The past acts as a boost, forcing new material to speak through the harmony of what came before.\n* **Negative**: The past acts as a notch, subtracting anything already played from what is being played now.\n\nThe negative range is the signature. A chord repeated in the same position returns roughly 16 dB quieter, while a different chord passes untouched. Repetition cancels; new material comes through.\n\nNo resynthesis takes place. The output is always the recorded signal through a time-varying EQ, so the instrument retains its identity, and the past is never played back as audio.\n\n### Controls\n* **RECALL**: Look-back time, 0 to 8 seconds. At zero the instrument filters itself: negative VIA strips the tone and leaves the transients; positive VIA sharpens the partials.\n* **FOCUS and DEPTH**: Filter resolution in Hz, and the maximum curve excursion.\n* **TRACE, SNAP, HOLD**: Read-head speed, re-cueing on note onsets, and freezing the buffer. HOLD combined with TRACE turns a captured passage into a looping sequence of filters, playable at any speed in either direction.\n* **GRAIN**: Analysis window (TIGHT, NATURAL, DEEP), with latencies of approximately 43, 85 and 171 ms.",
+   "body": "APOPHASIS is a small string section that listens to what you have just played. One control, **VIA**, decides what it does with it.\n\n* **To the right**: The strings carry your notes on. A chord you played a moment ago is still being bowed while you play the next one.\n* **To the left**: The notes you played are carved out of the sound, and the strings sing the ones that belong to the chord but were never played.\n* **In the middle**: Nothing changes at all.\n\nThe strings are bowed by your own sound, so they grow and fade with your playing and stay underneath it. There is no added delay on the live sound.\n\n### Controls\n* **RECALL**: How far back the strings are listening, from now to 8 seconds ago.\n* **GATHER**: How long a chord stays in their memory.\n* **HAZE**: From one clean string to a loose, breathing section.\n* **FOCUS and DEPTH**: How narrow the notes are, and how strongly they sing or are taken away.\n* **SETTLE**: How quickly the strings move to the next chord. Slow settings slide.\n* **HOLD**: Keeps the chord they are playing for as long as you like.",
    "demo": {
     "takes": [
      {
-      "name": "Never The Same Chord",
+      "name": "The Strings Were Listening",
       "src": "audio/takes/experiment-03-1.m4a",
       "dry": "audio/takes/dry-rhodes.m4a",
-      "note": "Electric piano. Whatever was heard just before is taken out of what comes next."
+      "note": "Electric piano. Bowed strings pick up the notes that were just played and carry them on."
      },
      {
-      "name": "The Room Learns You",
+      "name": "Everything But The Chord",
       "src": "audio/takes/experiment-03-2.m4a",
-      "dry": "audio/takes/dry-strings.m4a",
-      "note": "String machine, printed with the shape of its own past."
+      "dry": "audio/takes/dry-guitar.m4a",
+      "note": "Guitar. The notes it plays are taken away, and strings sing the ones it left out."
      },
      {
-      "name": "Memory Runs The Kit",
+      "name": "A Section Behind The Piano",
       "src": "audio/takes/experiment-03-3.m4a",
-      "dry": "audio/takes/dry-drums2.m4a",
-      "note": "Drums filtered by a memory that plays backwards."
+      "dry": "audio/takes/dry-felt2.m4a",
+      "note": "Felt piano with a slow string section one step behind, playing from memory."
      }
     ]
    },
@@ -173,7 +173,7 @@
     "Delay",
     "Reverb"
    ],
-   "tagline": "A delay whose echoes diffuse on every pass until they become reverberation.",
+   "tagline": "An echo made of jelly: solid it repeats, softer it wobbles, warm it pours.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -191,26 +191,26 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/DEBORAH-macOS-VST3.zip"
     }
    ],
-   "body": "DEBORAH is a delay in which each repeat is more diffuse than the last, until the echoes merge into a reverb. There is no mode switch: the transition is continuous.\n\nThe design draws on the Deborah number, which describes whether a material behaves as a solid or a fluid depending on the timescale of observation. Here it governs the spacing of the read taps around the loop. Closely spaced taps produce a clean delay; widely spaced taps smear each echo before it returns, producing reverberation. The region in between yields a distinctive viscous texture.\n\nThe architecture is based on diffusion rather than allpass networks or resonators, avoiding their characteristic metallic ringing. Echoes remain on the beat however diffuse they become, and the diffusion introduces no pitch modulation.\n\n### Controls\n* **RELAXATION**: The central parameter, 0.5 ms to 20 s. It sets the point at which discrete echoes become a wash.\n* **CIRCUIT and LAPS**: Delay time (free or tempo-synced) and the length of the regeneration.\n* **SET**: Closes the input and sustains the contents of the loop.\n* **THE MACHINE**: CHARGE adds saturation; GRADE is a single wear control combining hiss, wow, flutter and head bump.\n* **REACH**: Moves the diffuse field earlier or later without moving any delay line, and therefore without pitch artefacts.\n* **THE LISTENER**: Performance-driven modulation. Four detectors (LEVEL, ATTACK, BRIGHT, BUSY) can be routed to destinations, none of which can detune the signal.",
+   "body": "DEBORAH is an echo made of a material, and you choose how firm it is. The name comes from a real number that says whether something behaves as a solid or a liquid, which depends on how long you watch it.\n\n* **Solid**: Every note comes back in one piece, exactly as you played it.\n* **Jelly**: Every note lands and shakes until it has settled.\n* **Liquid**: Notes are poured out slowly, longer than you played them, and bend downwards under their own weight.\n\nIt is always your own recording that is stretched and bent, and every note lands on its own.\n\n### Controls\n* **RELAXATION**: The main one, from rock to water.\n* **CIRCUIT and LAPS**: The time between the repeats, free or in time with the song, and how many there are.\n* **AGITATION and WOBBLE**: How much the jelly shakes, and how fast.\n* **CREEP**: How far a poured note sinks.\n* **SET**: Turns the material solid, with everything that is in it.\n* **THE MACHINE**: Warmth from CHARGE, wear from GRADE.\n* **THE LISTENER**: Lets your playing move the controls: how loud, how sharp, how bright and how busy you play.",
    "demo": {
     "takes": [
      {
       "name": "Ice Into River",
       "src": "audio/takes/experiment-04-1.m4a",
       "dry": "audio/takes/dry-guitar.m4a",
-      "note": "Guitar. The first repeat is a clear echo; by the fourth it has melted."
+      "note": "Guitar. The echo starts out solid; as the material warms up it stretches, sags and runs."
      },
      {
-      "name": "Cold Slap",
+      "name": "Jelly On A Spring",
       "src": "audio/takes/experiment-04-2.m4a",
-      "dry": "audio/takes/dry-drums.m4a",
-      "note": "Drums with stiff, short repeats that only just hold their shape."
+      "dry": "audio/takes/dry-thumb.m4a",
+      "note": "Thumb piano. Every repeat lands and shakes until it has settled."
      },
      {
       "name": "Warm Tar",
       "src": "audio/takes/experiment-04-3.m4a",
       "dry": "audio/takes/dry-felt.m4a",
-      "note": "Felt piano. The echoes never quite form; they flow."
+      "note": "Felt piano. Each note is poured out long, and bends down under its own weight."
      }
     ]
    },
