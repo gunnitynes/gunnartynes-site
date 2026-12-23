@@ -6,23 +6,22 @@
 <title>Plugins</title>
 <meta name="description" content="Audio effects and instruments built in C++ and JUCE.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#07070f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307070f'/%3E%3Cpath d='M9 22.5A9 9 0 1 1 23 22.5' fill='none' stroke='%23ffffff22' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M9 22.5A9 9 0 0 1 19.5 8.2' fill='none' stroke='%2300c4a8' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='19.5' cy='8.2' r='2.4' fill='%2300c4a8'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1c1c1b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d94e28'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%231c1c1b'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f7f5ee'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=demo3">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=lab4">
 </head>
 <body>
 <header class="band">
-  <span class="dot" aria-hidden="true"></span>
-  <span class="mark"><a href="https://www.gunnartynes.com/" id="markHome">Gunnar Tynes</a> — <a href="#/" id="mark">Plugins</a></span>
+  <span class="mark"><span class="lamp" aria-hidden="true"></span><a href="https://www.gunnartynes.com/" id="markHome">Gunnar Tynes</a> <a href="#/" id="mark">Plugins</a></span>
   <span class="spacer"></span>
-  <span class="label count" id="count"></span>
+  <span class="count" id="count"></span>
   <div class="find" id="find">
     <input id="q" type="search" placeholder="Search…" aria-label="Search plugins" autocomplete="off">
     <button id="findBtn" aria-label="Search" title="Search">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
     </button>
   </div>
 </header>
@@ -32,8 +31,8 @@
 <div class="lightbox" id="lightbox" role="dialog" aria-label="Screenshot, full size"><img alt=""></div>
 
 <footer>
-  <span class="label" id="foot"></span>
-  <span class="label">C++ · JUCE · AU · VST3</span>
+  <span id="foot"></span>
+  <span>C++ · JUCE · VST3 · macOS</span>
 </footer>
 
 <script src="js/md.js"></script>
@@ -85,28 +84,27 @@
   function showGrid() {
     const s = DATA.site || {};
     document.title = s.title || 'Plugins';
-    app.innerHTML = `<section class="grid" id="grid"></section>`;
+    paintGround('');
+    app.innerHTML = `<section class="wall" id="grid"></section>`;
     fillGrid();
     requestAnimationFrame(() => window.scrollTo(0, gridScroll));
   }
   function fillGrid() {
     const grid = document.getElementById('grid');
     const shown = list.filter(matches);
-    grid.innerHTML = shown.length ? shown.map(p => {
-      const i = list.indexOf(p) + 1, img = p.images[0];
-      return `<a class="card fade" href="#/${p.id}" style="animation-delay:${Math.min(shown.indexOf(p), 12) * 30}ms">
-        <div class="shot">
-          ${img ? `<img src="${esc(img.thumb || img.src)}" alt="${esc(p.name)} interface" loading="lazy" decoding="async" onload="this.classList.add('in')">` : ''}
-          ${p.kind && p.kind !== 'Effect' ? `<span class="badge">${esc(p.kind)}</span>` : ''}
-        </div>
-        <div class="meta">
-          <span class="name">${esc(p.name)}</span>
-          ${subOf(p) ? `<span class="sub">${esc(subOf(p))}</span>` : ''}
-          <span class="tag">${esc(p.tagline)}</span>
-        </div>
-      </a>`;
-    }).join('') : '<p class="empty">Nothing matches that search.</p>';
-    grid.querySelectorAll('img').forEach(im => { if (im.complete) im.classList.add('in'); });
+    grid.innerHTML = shown.length ? shown.map((p, i) => `<a class="card" href="#/${p.id}">
+        ${plate(p, i > 11)}
+        <span class="tag">${p.kind && p.kind !== 'Effect' ? `<span class="kind">${esc(p.kind)}</span>` : ''}${esc(p.tagline)}</span>
+      </a>`).join('') : '<p class="empty">Nothing matches that search.</p>';
+  }
+  // every plugin's own title plate; one without a picture gets its name on plain enamel
+  function plate(p, lazy) {
+    return `<span class="plate">${p.poster ? `<img src="${esc(p.poster)}" alt="${esc(p.name)}" width="672" height="848" decoding="async"${lazy ? ' loading="lazy"' : ''}>` : `<span class="title">${esc(p.name)}</span>`}</span>`;
+  }
+  const GROUNDS = { red: ['#d94e28', '#f7f5ee'], amber: ['#e8a838', '#1c1c1b'], blue: ['#2b5b84', '#f7f5ee'], olive: ['#4a4e48', '#f7f5ee'] };
+  function paintGround(name) {
+    const g = GROUNDS[name] || ['#1c1c1b', '#f7f5ee'], st = document.documentElement.style;
+    st.setProperty('--ground', g[0]); st.setProperty('--on', g[1]);
   }
 
   // The name is taken from the subtitle; hide the subtitle when it only repeats the name.
@@ -121,46 +119,80 @@
     if (m) return `<div class="video"><iframe src="https://player.vimeo.com/video/${m[1]}" allow="fullscreen; picture-in-picture" allowfullscreen title="Video"></iframe></div>`;
     return `<div class="video"><video src="${esc(url)}" controls playsinline preload="metadata"></video></div>`;
   }
+  // How to get the plugin onto a Mac, beside the download itself.
+  function installPanel(p) {
+    const zip = (p.links || []).find(l => /\.zip(\?|$)/.test(l.url)), rest = (p.links || []).filter(l => l !== zip);
+    const others = rest.length ? `<div class="links">${rest.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>` : '';
+    if (!zip) return others ? `<section class="panel install"><h2>Links</h2>${others}</section>` : '';
+    const slug = (zip.url.match(/([^/]+)-macOS-VST3\.zip/) || [])[1], bundle = p.vst3 || slug;
+    const line = t => `<div class="line"><code>${esc(t)}</code><button type="button" data-copy="${esc(t)}">Copy</button></div>`;
+    const oneLine = slug ? `
+        <h3>The quick way</h3>
+        <ol class="steps">
+          <li>Open <b>Terminal</b>: press ⌘ and the space bar, type “Terminal”, press Return.</li>
+          <li>Copy this line, paste it there and press Return.${line('curl -fsSL https://gunnartynes.com/DSP/install.sh | sh -s -- ' + slug)}</li>
+          <li>When it says “Done”, restart your music program. ${esc(p.name)} is among the VST3 plugins.</li>
+        </ol>` : '';
+    return `<section class="panel install" id="install"><h2>Download &amp; install</h2>
+        ${oneLine}
+        <h3>${slug ? 'Or download it yourself' : 'Download'}</h3>
+        <a class="get" id="get" href="${esc(zip.url)}"><span>Download VST3</span><small>ZIP · macOS</small></a>
+        <details id="byHand"${slug ? '' : ' open'}><summary>What to do with the file</summary>
+        <ol class="steps">
+          <li>Double-click the ZIP to open it.</li>
+          <li>In Finder choose <b>Go › Go to Folder…</b>, paste this and press Return.${line('~/Library/Audio/Plug-Ins/VST3')}Drag the plugin into that folder.</li>
+          <li>Open your music program. macOS will say it cannot check the plugin, because it is not registered with Apple. Choose <b>Done</b>, not Move to Bin.</li>
+          <li>Open <b>System Settings › Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b> beside the plugin’s name.</li>
+          <li>Restart your music program, or have it look for new plugins.</li>
+        </ol>
+        <p class="fine">If no such button appears, paste this into Terminal instead of steps 3 and 4:</p>
+        ${line('xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/' + (bundle || '').replace(/ /g, '\\ ') + '.vst3')}
+        </details>
+        <p class="fine">For macOS 11 or later, on Apple silicon and Intel.</p>
+        ${others}
+      </section>`;
+  }
+  const KNOB = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="#1c1c1b" d="${Array.from({ length: 97 }, (_, i) => { const t = 2 * Math.PI * i / 96, r = 49 * (1 - .055 * (.5 + .5 * Math.cos(t * 16))); return (i ? 'L' : 'M') + (Math.sin(t) * r).toFixed(1) + ' ' + (-Math.cos(t) * r).toFixed(1); }).join('')}Z"/><circle class="cap" r="34" fill="#d94e28"/><path class="go" fill="#f7f5ee" d="M-10-17 20 0-10 17Z"/><path class="pause" fill="#f7f5ee" d="M-14-15h10v30h-10zM4-15h10v30h-10z"/></svg>`;
+
   function showDetail(p) {
     if (!app.querySelector('.detail')) gridScroll = window.scrollY;
     const i = list.indexOf(p);
     const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
     document.title = p.name + (subOf(p) ? ' — ' + subOf(p) : '');
-    const facts = [['Type', p.kind], ['Status', p.status], ['Version', p.version], ['Formats', p.formats]].filter(f => f[1]);
-    const img = p.images[0];
+    paintGround(p.ground || 'olive');
+    const facts = [['Type', p.kind], ['Status', p.status], ['Version', p.version]].filter(f => f[1]);
+    const img = p.images[0], takes = takesOf(p), hasDry = takes.some(t => t.dry);
     app.innerHTML = `
-      <article class="detail fade">
-        <div class="crumbs">
-          <button class="back" id="back">← All plugins</button>
-          <span class="spacer"></span>
-          <span class="label">${String(i + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}</span>
-        </div>
-        ${img ? `<div class="stage" id="stage"><img id="hero" src="${esc(img.src)}" alt="${esc(p.name)} interface"><span class="zoom">Click to enlarge</span></div>` : ''}
-        ${p.images.length > 1 ? `<div class="thumbs">${p.images.map((im, k) => `<button data-k="${k}" aria-current="${k === 0}" aria-label="Screenshot ${k + 1}"><img src="${esc(im.thumb || im.src)}" alt=""></button>`).join('')}</div>` : ''}
-        ${videoEmbed(p.video)}
-        <div class="cols">
-          <aside class="aside">
-            <div class="label">${esc(p.kind || '')}</div>
+      <div class="crumbs"><button id="back">◀ All plugins</button><span class="spacer"></span><span class="n">${i + 1} / ${list.length}</span></div>
+      <article class="detail">
+        ${plate(p)}
+        <div class="stack">
+          <section class="panel about">
             <h1>${esc(p.name)}</h1>
-            ${subOf(p) ? `<div class="sub">${esc(subOf(p))}</div>` : ''}
             <p class="lede">${esc(p.tagline)}</p>
             <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
-            ${(p.links || []).length ? `<div class="links">${p.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<span>↗</span></a>`).join('')}</div>` : ''}
-            ${p.demo && p.demo.src ? `<section class="demo" id="demo" aria-label="${p.demo.midi ? 'MIDI preview' : 'Drum preview'}">
-              <div class="demo-head"><span class="label">${p.demo.midi ? 'Playing a MIDI file' : 'Drum loop · 100 % wet'}</span><span class="label demo-time" id="demoTime">0:00</span></div>
-              <div class="demo-row">
-                <button class="demo-play" id="demoPlay" aria-label="Play" disabled><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></g></svg></button>
-                <canvas class="demo-wave" id="demoWave" aria-label="Waveform: click to move the playhead"></canvas>
-              </div>
-              <div class="demo-ab" role="group" aria-label="Listen to" id="demoAB"></div>
-              <p class="demo-note" id="demoNote"></p>
-            </section>` : ''}
-          </aside>
-          <div class="prose">${window.renderMarkdown(p.body)}</div>
+          </section>
+          ${takes.length ? `<section class="panel demo" id="demo" aria-label="Listen">
+            <h2>Listen</h2>
+            <div class="deck">
+              <button class="play" id="demoPlay" aria-label="Play">${KNOB}</button>
+              <div class="glass"><canvas id="demoWave" aria-label="Waveform: click to move the playhead"></canvas><span class="read" id="demoRead" aria-live="off"></span><span class="time" id="demoTime"></span></div>
+              <canvas class="meter" id="demoMeter" aria-hidden="true"></canvas>
+            </div>
+            <div class="takes" role="group" aria-label="Presets">${takes.map((t, k) => `<button data-i="${k}" aria-pressed="${k === 0}"><i></i>${esc(t.name)}</button>`).join('')}</div>
+            <div class="said"><p id="demoNote"></p>${hasDry ? `<button class="dry" id="demoDry" role="switch" aria-checked="false" aria-label="Hear it without the plugin"><span>Plugin</span><i></i><span>Dry</span></button>` : ''}</div>
+          </section>` : ''}
         </div>
-        <nav class="pager">
-          <a href="#/${prev.id}"><span class="label">← Previous</span><span class="n">${esc(prev.name)}</span></a>
-          <a class="next" href="#/${next.id}"><span class="label">Next →</span><span class="n">${esc(next.name)}</span></a>
+        ${img ? `<div class="wide"><button class="stage" id="stage" aria-label="Enlarge the picture"><img id="hero" src="${esc(img.src)}" alt="${esc(p.name)} on screen"></button></div>` : ''}
+        ${p.images.length > 1 ? `<div class="thumbs wide">${p.images.map((im, k) => `<button data-k="${k}" aria-current="${k === 0}" aria-label="Picture ${k + 1}"><img src="${esc(im.thumb || im.src)}" alt=""></button>`).join('')}</div>` : ''}
+        ${p.video ? `<div class="wide">${videoEmbed(p.video)}</div>` : ''}
+        <div class="lower wide">
+          ${installPanel(p)}
+          <section class="panel"><h2>About</h2><div class="prose">${window.renderMarkdown(p.body)}</div></section>
+        </div>
+        <nav class="pager wide">
+          <a class="prev" href="#/${prev.id}">${prev.poster ? `<img src="${esc(prev.poster)}" alt="" loading="lazy">` : ''}<span>${esc(prev.name)}</span></a>
+          <a class="next" href="#/${next.id}"><span>${esc(next.name)}</span>${next.poster ? `<img src="${esc(next.poster)}" alt="" loading="lazy">` : ''}</a>
         </nav>
       </article>`;
     window.scrollTo(0, 0);
@@ -172,124 +204,127 @@
     }));
     const stage = document.getElementById('stage');
     if (stage) stage.onclick = () => { lb.querySelector('img').src = hero.src; lb.classList.add('open'); };
-    if (p.demo && p.demo.src) {
-      const tracks = [{ label: 'VAR 1', src: p.demo.src, note: p.demo.note }];
-      if (p.demo.extreme) tracks.push({ label: 'VAR 2', src: p.demo.extreme.src, note: p.demo.extreme.note });
-      if (p.demo.var3) tracks.push({ label: 'VAR 3', src: p.demo.var3.src, note: p.demo.var3.note });
-      const orig = (DATA.site || {}).demoOriginal;
-      if (!p.demo.midi && orig) tracks.push({ label: 'Original', src: orig, note: 'The drum loop as it went in.', dry: true });
-      mountDemo(tracks);
-    }
+    const get = document.getElementById('get'); if (get) get.addEventListener('click', () => { document.getElementById('byHand').open = true; });
+    app.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const g = getSelection(); g.removeAllRanges(); g.addRange(r); b.textContent = 'Press ⌘C'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+    });
+    if (takes.length) mountDemo(takes);
   }
 
-  // ---------------- drum preview: one transport, A/B between processed and original ----------------
-  // Both versions are decoded and started together, so switching is a 30 ms crossfade at the same
-  // moment in the loop rather than a jump.
+  // ---------------- listening: each take is one preset; DRY is the same music without the plugin ----------------
+  function takesOf(p) {
+    const d = p.demo; if (!d) return [];
+    if (d.takes && d.takes.length) return d.takes;
+    return d.src ? [{ name: 'Demo', src: d.src, note: d.note }] : [];
+  }
   let ctx = null, player = null;
   function stopDemo() { if (player) { player.stop(); player = null; } }
   window.addEventListener('hashchange', stopDemo);
-  function fmt(t) { t = Math.max(0, t); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); }
-  function mountDemo(tracks) {
+  const fmt = t => { t = Math.max(0, t); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); };
+  function mountDemo(takes) {
     stopDemo();
-    const root = document.getElementById('demo'), btn = document.getElementById('demoPlay');
-    const cv = document.getElementById('demoWave'), timeEl = document.getElementById('demoTime');
-    const ab = document.getElementById('demoAB'), noteEl = document.getElementById('demoNote');
-    ab.innerHTML = tracks.map((t, i) => `<button data-i="${i}" aria-pressed="${i === 0}">${esc(t.label)}</button>`).join('');
-    const tabs = [...ab.querySelectorAll('button')];
-    ab.hidden = tracks.length < 2;
-    let bufs = null, peaks = null, sources = [], gains = [], playing = false, startAt = 0, offset = 0, sel = 0, raf = 0;
-    const me = { stop() { halt(); cancelAnimationFrame(raf); window.removeEventListener('resize', draw); } };
+    const $ = id => document.getElementById(id), root = $('demo'), btn = $('demoPlay'), cv = $('demoWave'), mt = $('demoMeter'), timeEl = $('demoTime'), readEl = $('demoRead'), noteEl = $('demoNote'), dryEl = $('demoDry');
+    const tabs = [...root.querySelectorAll('.takes button')], AC = window.AudioContext || window.webkitAudioContext, kept = new Map();
+    let sel = 0, dry = false, playing = false, wanted = false, startAt = 0, offset = 0, live = null, raf = 0, needle = 0, alive = true;
+    const me = { stop() { alive = false; halt(); cancelAnimationFrame(raf); window.removeEventListener('resize', draw); } };
     player = me;
-    const AC = window.AudioContext || window.webkitAudioContext;
     const getCtx = () => (ctx = ctx || new AC());
-    // decode in order, so the first version is ready as soon as it can be
-    Promise.all(tracks.map(t => fetch(t.src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
-      .then(ab => new Promise((ok, no) => getCtx().decodeAudioData(ab, ok, no)))))
-      .then(b => { if (player !== me) return; bufs = b; peaks = b.map(makePeaks); btn.disabled = false; draw(); })
-      .catch(() => { root.classList.add('failed'); timeEl.textContent = 'unavailable'; });
-    const dur = () => bufs ? Math.max(...bufs.map(b => b.duration)) : 0;
-    function makePeaks(buf) {
-      const n = 600, ch = [...Array(buf.numberOfChannels)].map((_, i) => buf.getChannelData(i));
-      const step = Math.floor(buf.length / n), out = new Float32Array(n);
-      for (let i = 0; i < n; i++) {
-        let m = 0;
-        for (let c of ch) for (let j = i * step, e = j + step; j < e; j += 4) { const v = Math.abs(c[j]); if (v > m) m = v; }
-        out[i] = m;
+    // a sound is fetched once, when it is first needed
+    function load(src) {
+      if (!src) return Promise.resolve(null);
+      if (!kept.has(src)) {
+        const e = { buf: null, peaks: null }; kept.set(src, e);
+        e.ready = fetch(src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(ab => new Promise((ok, no) => getCtx().decodeAudioData(ab, ok, no)))
+          .then(b => { e.buf = b; e.peaks = makePeaks(b); return e; }).catch(err => { kept.delete(src); throw err; });
       }
+      return kept.get(src).ready;
+    }
+    const got = src => (src && kept.get(src) && kept.get(src).buf) ? kept.get(src) : null;
+    const pair = i => Promise.all([load(takes[i].src), load(takes[i].dry)]);
+    function makePeaks(buf) {
+      const n = 480, ch = [...Array(buf.numberOfChannels)].map((_, i) => buf.getChannelData(i)), step = Math.floor(buf.length / n), out = new Float32Array(n);
+      for (let i = 0; i < n; i++) { let m = 0; for (const c of ch) for (let j = i * step, e = j + step; j < e; j += 4) { const v = Math.abs(c[j]); if (v > m) m = v; } out[i] = m; }
       return out;
     }
-    const pos = () => playing ? Math.min(dur(), offset + ctx.currentTime - startAt) : offset;
+    const now = () => { const t = takes[sel]; return dry && t.dry ? got(t.dry) : got(t.src); };
+    const dur = () => { const e = got(takes[sel].src); return e ? e.buf.duration : 0; };
+    const pos = () => playing ? Math.min(dur(), offset + Math.max(0, ctx.currentTime - startAt)) : offset;
+    function sheet(c) { const d = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h]; }
     function draw() {
-      if (!peaks) return;
-      const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
-      if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
-      const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-      const span = dur(), at = pos() / span * w, mid = h / 2;
-      const lane = (pk, len, col) => {
-        g.fillStyle = col;
-        const cols = Math.floor(w / 2), sc = len / span;
+      const [g, w, h] = sheet(cv), e = now(), at = dur() ? pos() / dur() * w : 0, mid = h / 2, len = e ? e.buf.duration / (dur() || 1) : 1;
+      g.fillStyle = '#e8a838'; g.globalAlpha = .16; for (let x = 0; x < w; x += w / 8) g.fillRect(x, 0, 1, h); g.fillRect(0, mid, w, 1); g.globalAlpha = 1;
+      if (e) {
+        const cols = Math.floor(w / 5);           // cut-paper bars, each a little crooked
         for (let x = 0; x < cols; x++) {
-          const k = Math.floor(x / cols * pk.length / sc); if (k >= pk.length) break;
-          const a = Math.max(1, pk[k] * (h / 2 - 2));
-          g.fillRect(x * 2, mid - a, 1.2, a * 2);
+          const a0 = Math.floor(x / cols * 480 / len), a1 = Math.min(480, Math.max(a0 + 1, Math.floor((x + 1) / cols * 480 / len))); if (a0 >= 480) break;
+          let m = 0; for (let k = a0; k < a1; k++) m = Math.max(m, e.peaks[k]);
+          const a = Math.max(1.5, Math.pow(m, .8) * (mid - 6)), j = ((x * 37) % 7 - 3) * .4;
+          g.fillStyle = x * 5 < at ? (dry ? '#f7f5ee' : '#e8a838') : (dry ? '#6d6c66' : '#7a5a24');
+          g.beginPath(); g.moveTo(x * 5, mid - a + j); g.lineTo(x * 5 + 3.4, mid - a - j); g.lineTo(x * 5 + 3.4, mid + a + j); g.lineTo(x * 5, mid + a - j); g.fill();
         }
-      };
-      const css = getComputedStyle(document.documentElement);
-      const accent = css.getPropertyValue('--accent').trim() || '#00c4a8';
-      const col = i => tracks[i].dry ? '#a0a0c0' : accent;
-      // the version you hear is drawn on top; the one before it shows faintly behind
-      const behind = sel === 0 ? (tracks.length > 1 ? tracks.length - 1 : -1) : 0;
-      if (behind >= 0) { g.save(); g.globalAlpha = .22; lane(peaks[behind], bufs[behind].duration, col(behind)); g.restore(); }
-      g.save(); g.globalAlpha = .9; lane(peaks[sel], bufs[sel].duration, col(sel)); g.restore();
-      g.fillStyle = 'rgba(7,7,15,.55)'; g.fillRect(at, 0, w - at, h);
-      g.fillStyle = '#e8e8f4'; g.fillRect(at, 0, 1, h);
-      timeEl.textContent = fmt(pos()) + ' / ' + fmt(span);
-    }
-    function tick() { draw(); if (playing) { if (pos() >= dur() - 0.01) { halt(); offset = 0; draw(); } else raf = requestAnimationFrame(tick); } }
-    function halt() {
-      if (playing) offset = pos();
-      sources.forEach(s => { try { s.stop(); } catch (e) {} });
-      sources = []; gains = []; playing = false; root.classList.remove('playing'); btn.setAttribute('aria-label', 'Play');
-    }
-    function start() {
-      const c = getCtx(); if (c.state === 'suspended') c.resume();
-      const t0 = c.currentTime + 0.03;
-      bufs.forEach((b, i) => {
-        const s = c.createBufferSource(), gn = c.createGain(); s.buffer = b;
-        gn.gain.setValueAtTime(0, c.currentTime); gn.gain.linearRampToValueAtTime(i === sel ? 1 : 0, t0 + 0.015);
-        s.connect(gn).connect(c.destination);
-        if (offset < b.duration) s.start(t0, offset);
-        sources.push(s); gains.push(gn);
-      });
-      startAt = t0; playing = true; root.classList.add('playing'); btn.setAttribute('aria-label', 'Pause');
-      cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
-    }
-    function pause() {
-      // a short fade, then stop: pausing never cuts the waveform mid-cycle
-      const c = ctx, now = c.currentTime;
-      gains.forEach(gn => { gn.gain.cancelScheduledValues(now); gn.gain.setValueAtTime(gn.gain.value, now); gn.gain.linearRampToValueAtTime(0, now + 0.02); });
-      const old = sources; offset = pos(); playing = false; sources = []; gains = [];
-      setTimeout(() => old.forEach(s => { try { s.stop(); } catch (e) {} }), 40);
-      root.classList.remove('playing'); btn.setAttribute('aria-label', 'Play'); draw();
-    }
-    btn.onclick = () => { if (!bufs) return; playing ? pause() : start(); };
-    function choose(i) {
-      sel = i; tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-      noteEl.textContent = tracks[i].note || ''; noteEl.hidden = !tracks[i].note;
-      if (playing && ctx) {
-        const now = ctx.currentTime;
-        gains.forEach((gn, k) => { gn.gain.cancelScheduledValues(now); gn.gain.setValueAtTime(gn.gain.value, now); gn.gain.linearRampToValueAtTime(k === i ? 1 : 0, now + 0.03); });
+        g.fillStyle = '#d94e28'; g.fillRect(at - 1, 0, 2, h);
       }
-      draw();
+      timeEl.textContent = dur() ? fmt(pos()) + ' / ' + fmt(dur()) : (root.classList.contains('failed') ? 'Could not load the sound' : '');
+      reading(); meter();
+    }
+    // what a listening plugin wrote on its display at this moment of the recording
+    let shown = '';
+    function reading() {
+      const t = takes[sel], at = pos() + .03, last = a => (a || []).filter(x => x[0] <= at).pop(); let h = '';
+      if (t.chords) { const c = last(t.chords), q = last(t.patterns); if (c && (playing || offset > 0)) h = `<b>${esc(c[1])}</b><i>${esc(c[2])}</i>${q && q[1] ? `<small>${esc(q[1])}</small>` : ''}`; }
+      if (h !== shown) { readEl.innerHTML = shown = h; }
+    }
+    // a moving-coil meter, with the weight of a real needle
+    const bits = new Float32Array(1024);
+    function meter() {
+      if (!mt.clientWidth) return;
+      let lvl = 0; if (playing && live) { live.an.getFloatTimeDomainData(bits); let s = 0; for (const v of bits) s += v * v; lvl = Math.min(1, Math.sqrt(s / 1024) * 3.6); lvl = Math.pow(lvl, .6); }
+      needle += (lvl - needle) * (lvl > needle ? .22 : .1);
+      const [g, w, h] = sheet(mt), cx = w / 2, cy = h * .98, R = h * .74, A = -.72, B = .72, at = (t, r) => [cx + Math.sin(t) * r, cy - Math.cos(t) * r];
+      g.fillStyle = '#1c1c1b'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, 8) : g.rect(0, 0, w, h); g.fill();
+      g.fillStyle = '#f7f5ee'; g.fillRect(6, 6, w - 12, h - 26);
+      g.lineWidth = 2; g.strokeStyle = '#1c1c1b'; g.beginPath(); g.arc(cx, cy, R, A - Math.PI / 2, .3 - Math.PI / 2); g.stroke();
+      g.lineWidth = 6; g.strokeStyle = '#d94e28'; g.beginPath(); g.arc(cx, cy, R + 2, .3 - Math.PI / 2, B - Math.PI / 2); g.stroke();
+      g.lineWidth = 1.5; g.strokeStyle = '#1c1c1b'; for (let i = 0; i < 9; i++) { const t = A + (B - A) * i / 8, a = at(t, R), b = at(t, R + 7); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+      g.save(); g.beginPath(); g.rect(6, 6, w - 12, h - 26); g.clip(); g.lineWidth = 2; const t = A + (B - A) * needle, e = at(t, R + 5); g.beginPath(); g.moveTo(cx, cy); g.lineTo(...e); g.stroke(); g.restore();
+      g.fillStyle = '#c9c6bd'; g.beginPath(); g.arc(cx, h - 11, 4.5, 0, 7); g.fill();
+    }
+    function tick() { if (!alive) return; draw(); if (playing && pos() >= dur() - .02) { halt(); offset = 0; draw(); } if (playing || needle > .004) raf = requestAnimationFrame(tick); }
+    function halt() { if (!live) return; const o = live, t = ctx.currentTime; live = null; if (playing) offset = Math.min(dur(), offset + Math.max(0, t - startAt)); playing = false; o.out.gain.cancelScheduledValues(t); o.out.gain.setValueAtTime(o.out.gain.value, t); o.out.gain.linearRampToValueAtTime(0, t + .025); setTimeout(() => { o.src.forEach(s => { try { s.stop(); } catch (e) {} }); o.out.disconnect(); }, 60); root.classList.remove('playing'); btn.setAttribute('aria-label', 'Play'); }
+    // the preset and the dry music start together, so the switch changes only the plugin
+    function start() {
+      const c = getCtx(), t = takes[sel], a = got(t.src), b = got(t.dry), t0 = c.currentTime + .04, out = c.createGain(), an = c.createAnalyser(); an.fftSize = 1024;
+      if (offset >= a.buf.duration - .05) offset = 0;
+      out.gain.setValueAtTime(0, c.currentTime); out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(1, t0 + .02); out.connect(an); an.connect(c.destination);
+      const one = (e, on) => { if (!e) return null; const s = c.createBufferSource(), v = c.createGain(); s.buffer = e.buf; v.gain.value = on ? 1 : 0; s.connect(v).connect(out); if (offset < e.buf.duration) s.start(t0, offset); return [s, v]; };
+      const isDry = dry && b, W = one(a, !isDry), D = one(b, isDry);
+      live = { out, an, wet: W[1], dry: D && D[1], src: [W[0], ...(D ? [D[0]] : [])] };
+      startAt = t0; playing = true; root.classList.add('playing'); btn.setAttribute('aria-label', 'Pause'); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    }
+    function play() {
+      const c = getCtx(); if (c.state === 'suspended') c.resume(); wanted = true; const k = sel;
+      pair(k).then(() => { if (alive && wanted && sel === k && !playing) { root.classList.remove('failed'); start(); takes.forEach((_, i) => pair(i).catch(() => {})); } })
+        .catch(() => { if (alive) { wanted = false; root.classList.add('failed'); draw(); } });
+    }
+    btn.onclick = () => { if (playing) { wanted = false; halt(); draw(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); } else play(); };
+    function choose(i) {
+      const same = takes[i].dry && takes[i].dry === takes[sel].dry, was = playing || wanted; const keep = same ? pos() : 0;
+      if (i !== sel) { halt(); offset = keep; }
+      sel = i; tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); noteEl.textContent = takes[i].note || '';
+      if (dryEl) dryEl.style.visibility = takes[i].dry ? '' : 'hidden';
+      draw(); if (was && !playing) play(); else pair(i).then(() => alive && draw()).catch(() => { if (alive) { root.classList.add('failed'); draw(); } });
     }
     tabs.forEach((b, i) => b.onclick = () => choose(i));
-    choose(0);
-    cv.onclick = e => {
-      if (!bufs) return;
-      const r = cv.getBoundingClientRect(), t = (e.clientX - r.left) / r.width * dur();
-      const was = playing; if (was) { pause(); offset = t; setTimeout(start, 45); } else { offset = t; draw(); }
+    if (dryEl) dryEl.onclick = () => {
+      dry = !dry; dryEl.setAttribute('aria-checked', dry);
+      if (live && live.dry) { const t = ctx.currentTime; [[live.wet, !dry], [live.dry, dry]].forEach(([v, on]) => { v.gain.cancelScheduledValues(t); v.gain.setValueAtTime(v.gain.value, t); v.gain.linearRampToValueAtTime(on ? 1 : 0, t + .03); }); }
+      draw();
     };
+    cv.onclick = e => { if (!dur()) return; const r = cv.getBoundingClientRect(), t = (e.clientX - r.left) / r.width * dur(), was = playing; halt(); offset = t; draw(); if (was) play(); };
     window.addEventListener('resize', draw);
+    choose(0);
   }
 
   lb.onclick = () => lb.classList.remove('open');
@@ -302,7 +337,7 @@
       return;
     }
     if (!app.querySelector('.detail') || lb.classList.contains('open')) return;
-    const a = e.key === 'ArrowLeft' ? app.querySelector('.pager a') : e.key === 'ArrowRight' ? app.querySelector('.pager a.next') : null;
+    const a = e.key === 'ArrowLeft' ? app.querySelector('.pager .prev') : e.key === 'ArrowRight' ? app.querySelector('.pager a.next') : null;
     if (a) location.hash = a.getAttribute('href');
   });
 })();
