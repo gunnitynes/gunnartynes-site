@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=lab5">
+<link rel="stylesheet" href="css/site.css?v=lab6">
 </head>
 <body>
 <header class="band">
@@ -143,15 +143,15 @@
     const slug = (zip.url.match(/([^/]+)-macOS-VST3\.zip/) || [])[1], bundle = p.vst3 || slug;
     const line = t => `<div class="line"><code>${esc(t)}</code><button type="button" data-copy="${esc(t)}">Copy</button></div>`;
     const oneLine = slug ? `
-        <h3>The quick way</h3>
+        <div><h3>The quick way</h3>
         <ol class="steps">
           <li>Open <b>Terminal</b>: press ⌘ and the space bar, type “Terminal”, press Return.</li>
           <li>Copy this line, paste it there and press Return.${line('curl -fsSL https://gunnartynes.com/DSP/install.sh | sh -s -- ' + slug)}</li>
           <li>When it says “Done”, restart your music program. ${esc(p.name)} is among the VST3 plugins.</li>
-        </ol>` : '';
+        </ol></div>` : '';
     return `<section class="panel install" id="install"><h2>Download &amp; install</h2>
-        ${oneLine}
-        <h3>${slug ? 'Or download it yourself' : 'Download'}</h3>
+        <div class="ways">${oneLine}
+        <div><h3>${slug ? 'Or download it yourself' : 'Download'}</h3>
         <a class="get" id="get" href="${esc(zip.url)}"><span>Download VST3</span><small>ZIP · macOS</small></a>
         <details id="byHand"${slug ? '' : ' open'}><summary>What to do with the file</summary>
         <ol class="steps">
@@ -165,7 +165,7 @@
         ${line('xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/' + (bundle || '').replace(/ /g, '\\ ') + '.vst3')}
         </details>
         <p class="fine">For macOS 11 or later, on Apple silicon and Intel.</p>
-        ${others}
+        ${others}</div></div>
       </section>`;
   }
   const KNOB = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="#1c1c1b" d="${Array.from({ length: 97 }, (_, i) => { const t = 2 * Math.PI * i / 96, r = 49 * (1 - .055 * (.5 + .5 * Math.cos(t * 16))); return (i ? 'L' : 'M') + (Math.sin(t) * r).toFixed(1) + ' ' + (-Math.cos(t) * r).toFixed(1); }).join('')}Z"/><circle class="cap" r="34" fill="#d94e28"/><path class="go" fill="#f7f5ee" d="M-10-17 20 0-10 17Z"/><path class="pause" fill="#f7f5ee" d="M-14-15h10v30h-10zM4-15h10v30h-10z"/></svg>`;
@@ -199,10 +199,8 @@
           <div class="takes" role="group" aria-label="Presets">${takes.map((t, k) => `<button data-i="${k}" aria-pressed="${k === 0}"><i></i>${esc(t.name)}</button>`).join('')}</div>
           <div class="said"><p id="demoNote"></p>${hasDry ? `<button class="dry" id="demoDry" role="switch" aria-checked="false" aria-label="Hear it without the plugin"><span>Plugin</span><i></i><span>Dry</span></button>` : ''}</div>
         </section>` : ''}
-        <div class="lower">
-          ${installPanel(p)}
-          <section class="panel"><h2>About</h2><div class="prose">${window.renderMarkdown(p.body)}</div></section>
-        </div>
+        <section class="panel"><h2>About</h2><div class="prose">${window.renderMarkdown(p.body)}</div></section>
+        ${installPanel(p)}
         <nav class="pager">
           <a class="prev" href="#/${prev.id}">${prev.poster ? `<img src="${esc(prev.poster)}" alt="" loading="lazy">` : ''}<span>${esc(prev.name)}</span></a>
           <a class="next" href="#/${next.id}"><span>${esc(next.name)}</span>${next.poster ? `<img src="${esc(next.poster)}" alt="" loading="lazy">` : ''}</a>
