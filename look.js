@@ -159,19 +159,19 @@ const PIC={
     /* the light falls on the years it passes over */
     const lx=(Math.cos(a)>0?S:M)[0],ink=[28,28,27],hi=[232,168,56],up=Math.min(1,Math.abs(Math.cos(a))*3);
     n.forEach((k,i)=>{const c=x0+(i+.5)*q,f=Math.max(0,1-Math.abs(c-lx)/(q*1.6))*up,to=e>.5?ink:hi,z=[247,245,238].map((v,j)=>Math.round((v+(to[j]-v)*f)*(1-(1-e)*.16*(1-f))));g.fillStyle=`rgb(${z})`;for(let j=0;j<k;j++)g.fillRect(x0+i*q+.6,b-(j+1)*q+.6,q-1.2,q-1.2)});poly(g,C.ink,0,b+1,w,b+1,w,h,0,h)},
-  /* the towns of the concerts, and the long way between them */
-  live(g,w,h,t,o){g.fillStyle=C.blue;g.fillRect(0,0,w,h);const M=window.LOOKMAP;if(!M)return;const[a,b,lt,lb]=o.box||[-128,152,74,-2],k=o.home?Math.min(w/46,h/((lt-lb)*1.22)):Math.max(w/(b-a),h/((lt-lb)*1.22)),cx=(a+b)/2,cy=(lt+lb)/2,X=v=>w/2+(v-cx)*k,Y=v=>h/2-(v-cy)*k*1.22;
+  /* the towns of the concerts, and the long way between them: Europe close up, from Iceland down to the Mediterranean */
+  live(g,w,h,t,o){g.fillStyle=C.blue;g.fillRect(0,0,w,h);const M=window.LOOKMAP;if(!M)return;const near=!o.box&&!o.home,st=near?1.5:1.22,[a,b,lt,lb]=o.box||(near?[-27,33,67.5,40.5]:[-128,152,74,-2]),k=o.home?Math.min(w/46,h/((lt-lb)*st)):Math.max(w/(b-a),h/((lt-lb)*st)),cx=(a+b)/2,cy=(lt+lb)/2,X=v=>w/2+(v-cx)*k,Y=v=>h/2-(v-cy)*k*st;
     /* the map itself is drawn once */
     const key=[w,h,g.canvas.width].join(),out=g;let m=o.map;if(!m||m.key!==key){m=o.map=document.createElement('canvas');m.key=key;m.width=out.canvas.width;m.height=out.canvas.height;g=m.getContext('2d');g.setTransform(m.width/w,0,0,m.height/h,0,0);g.fillStyle=C.blue;g.fillRect(0,0,w,h);
-    g.fillStyle=C.putty;g.beginPath();for(const r of M.land){for(let i=0;i<r.length;i+=2)i?g.lineTo(X(r[i]),Y(r[i+1])):g.moveTo(X(r[0]),Y(r[1]));g.closePath()}g.fill();
-    g.fillStyle=C.red;for(const[x,y,n]of M.towns){const r=(o.dot||1)*(1.3+Math.sqrt(n)*.42);g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill()}
+    g.fillStyle=C.putty;g.beginPath();for(const r of near&&M.europe||M.land){for(let i=0;i<r.length;i+=2)i?g.lineTo(X(r[i]),Y(r[i+1])):g.moveTo(X(r[0]),Y(r[1]));g.closePath()}g.fill();
+    g.fillStyle=C.red;for(const[x,y,n]of M.towns){const r=(o.dot||1)*(near?Math.min(1,.35+w/400):1)*(1.3+Math.sqrt(n)*.42);g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill()}
     g=out}g.drawImage(m,0,0,w,h);
     if(o.home){const p=[X(-21.9),Y(64.1)],q=[X(13.4),Y(52.5)];g.strokeStyle=C.amber;g.lineWidth=5;g.beginPath();g.moveTo(...p);g.quadraticCurveTo((p[0]+q[0])/2,Math.min(p[1],q[1])-h*.16,...q);g.stroke();dot(g,C.ink,...p,11);dot(g,C.amber,...p,5);dot(g,C.ink,...q,11);dot(g,C.amber,...q,5);return}
     /* a tour that never ends: the towns in the picture, one after the other, and from the last on to the first. The line behind it is let in as it goes. */
-    const R=o.way&&o.way.key===key?o.way:o.way=M.route.filter(p=>X(p[0])>8&&X(p[0])<w-8&&Y(p[1])>8&&Y(p[1])<h-8).filter((p,i,l)=>{const q=l[(i+1)%l.length];return p[0]!==q[0]||p[1]!==q[1]});R.key=key;const L=R.length;if(L<2)return;
-    const s=still?6.5:t/2.4%L,i=Math.floor(s),f=Math.min(1,(s-i)*1.3),P=i+f*f*f*(f*(f*6-15)+10),T=P-2.6;g.lineWidth=2.5;g.strokeStyle=C.amber;g.lineCap='round';
+    const e=w<200?4:8,R=o.way&&o.way.key===key?o.way:o.way=M.route.filter(p=>X(p[0])>e&&X(p[0])<w-e&&Y(p[1])>e&&Y(p[1])<h-e).filter((p,i,l)=>{const q=l[(i+1)%l.length];return p[0]!==q[0]||p[1]!==q[1]});R.key=key;const L=R.length;if(L<2)return;
+    const s=still?6.5:t/2.4%L,i=Math.floor(s),f=Math.min(1,(s-i)*1.3),P=i+f*f*f*(f*(f*6-15)+10),T=P-2.6;g.lineWidth=w<200?1.8:2.5;g.strokeStyle=C.amber;g.lineCap='round';
     const at=v=>{const j=Math.floor(v),u=v-j,A=R[(j%L+L)%L],B=R[((j+1)%L+L)%L],x1=X(A[0]),y1=Y(A[1]),x2=X(B[0]),y2=Y(B[1]),mx=(x1+x2)/2,my=(y1+y2)/2-Math.hypot(x2-x1,y2-y1)*.2,m=1-u;return[m*m*x1+2*m*u*mx+u*u*x2,m*m*y1+2*m*u*my+u*u*y2]};
-    const K=52;let z=at(T);for(let q=1;q<=K;q++){const y=at(T+(P-T)*q/K);g.globalAlpha=Math.min(1,q/K*2.2);g.beginPath();g.moveTo(...z);g.lineTo(...y);g.stroke();z=y}g.globalAlpha=1;dot(g,C.ink,...z,7);dot(g,C.amber,...z,4)},
+    const K=52;let z=at(T);for(let q=1;q<=K;q++){const y=at(T+(P-T)*q/K);g.globalAlpha=Math.min(1,q/K*2.2);g.beginPath();g.moveTo(...z);g.lineTo(...y);g.stroke();z=y}g.globalAlpha=1;const v=w<200?.75:1;dot(g,C.ink,...z,7*v);dot(g,C.amber,...z,4*v)},
   /* two dance along the keys */
   play(g,w,h,t,o){g.fillStyle=C.olive;g.fillRect(0,0,w,h);const s=Math.min(w/190,h/178),cx=w/2,fl=h*.78,a=still?-.35:-t/9*Math.PI*2;
     dot(g,C.amber,cx+4*s,fl-66*s,68*s);
