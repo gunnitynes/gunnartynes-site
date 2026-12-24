@@ -337,6 +337,9 @@ kbd{font:inherit;color:var(--paper);border:1px solid var(--rule);padding:0 5px;b
 #welcome{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));
   background:radial-gradient(120% 90% at 50% 30%,#181c27 0%,#11141b 62%);transition:opacity .8s ease,visibility 0s linear .8s,transform 1s cubic-bezier(.2,.7,.2,1)}
 #welcome.out{opacity:0;visibility:hidden;transform:scale(1.03);pointer-events:none}
+body.wiping>#bar,body.wiping>#welcome{transition:none!important}
+body.wiping #welcome.out{opacity:1;visibility:visible;transform:none}
+#wipe{position:fixed;left:0;top:0;bottom:0;z-index:40;background:#d94e28;border:solid #1c1c1b;border-width:0 2px;box-sizing:border-box;pointer-events:none;will-change:transform}
 img.wallHero{position:fixed;z-index:30;transform-origin:0 0;object-fit:cover;pointer-events:none;will-change:transform}
 #liveFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:var(--ground);visibility:hidden}
 #liveFrame.on{visibility:visible}
@@ -413,7 +416,7 @@ body.wall #welcome .eyebrow,body.wall #welcome .book{text-shadow:0 0 12px #0b0d1
 @media (prefers-reduced-motion:reduce){#welcome .rise{animation:none;opacity:1;transform:none}#welcome .strip,#welcome .disc,#welcome .stems i{animation:none}#welcome{transition:none}}
 </style>
 <link rel="stylesheet" href="/look.css?v=7">
-<script src="/look-map.js"></script><script src="/look.js?v=6"></script>
+<script src="/look-map.js"></script><script src="/look.js?v=7"></script>
 </head>
 <body>
 <!-- The whole catalogue as plain text, for search engines and screen readers; the timeline above draws the same releases. -->
@@ -998,27 +1001,34 @@ function tickWheel(){
 }
 /* The timeline opens with a sunrise: while the camera pulls back the sun comes up at the left and climbs its arch to its place
    in the middle, and the rays on the ground turn with it. k: 0 = below the horizon, 1 = in its place. */
-const morning={k:1,t0:null,live:false};
+const morning={k:1,t0:null,live:false,at:null};
+/* coming in from the front page the bar wipes first, and the sun comes up behind it */
+const sunriseIn=ms=>{if(REDUCED||orient!=='h')return;morning.live=true;morning.k=0;morning.t0=null;morning.at=performance.now()+ms};
 function tickMorning(now,dt){
   const opening=orient==='h'&&mode==='browse'&&view.name==='line'&&(cine.t0!==null||intro.t0!==null);
   if(REDUCED||orient!=='h'){morning.k=1;morning.live=false;return false}
   if(opening&&!morning.live&&morning.t0===null){morning.live=true;morning.k=0}
   if(!opening&&!morning.live){morning.t0=null;return false}
   if(!morning.live)return false;
-  const from=cine.t0!==null?cine.t0+cine.hold+1000:intro.t0!==null?intro.t0+150:0;
-  if(morning.t0===null){if(now<from)return true;morning.t0=now}
+  const from=morning.at!==null?morning.at:cine.t0!==null?cine.t0+cine.hold+1000:intro.t0!==null?intro.t0+150:0;
+  if(morning.t0===null){if(now<from)return true;morning.t0=now;morning.at=null}
   /* someone who starts to zoom at once does not wait for it */
-  morning.k=Math.min(1,morning.k+dt/2.6*(cine.t0===null&&wheel.p>.02?4:1));if(morning.k>=1)morning.live=false;return true;
+  morning.k=Math.min(1,morning.k+dt/3.2*(cine.t0===null&&wheel.p>.02?4:1));if(morning.k>=1)morning.live=false;return true;
 }
-const ARCH=.36;   /* how far out to the side the sun sets and the moon rises, in screen widths */
+/* Sun and moon travel the very same arch: up at the left, over the middle, down at the right.
+   q: -1 = just under the horizon on the left, 0 = the top, 1 = just under it on the right. */
+const ARCH=.36;   /* how far out to the side it meets the horizon, in screen widths */
+function orbit(q,hy){const R=sunR(),top=clamp(hy-barH()-R*1.5,R*.9,R*2),a=clamp(q,-1,1)*Math.PI/2;return[W*ARCH*Math.sin(a),hy+R*1.05-(top+R*1.05)*Math.cos(a)]}
 function voidTarget(){
-  const F=sunHome(),R=sunR(),a=wheel.p*Math.PI,dim=morning.k>=1||wheel.p>1.5?0:Math.pow(1-morning.k,1.8),
-    up=wheel.p>1.5?sunNow()*lerp(-1.05,-.56,sstep(1.64,2,wheel.p)):sunNow()*(.34-1.39*Math.min(1,lateness()/ARC+dim)-Math.max(0,lateness()/ARC-1)*1.39);
+  const F=sunHome(),R=sunR(),p=wheel.p,dim=morning.k>=1||p>1.5?0:Math.pow(1-morning.k,1.7),q=p/ARC-dim;
   /* never above the foot of the wall; with the foot out of sight, never out of sight itself */
   const hy=Math.max(barH()+H*.1,Math.min(H*.35+R*.7+(F.y-cam.y)*skyZ(F)+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6));
-  /* the second sun comes up at the left and stays there, beside a release that fills the middle */
-  const p=wheel.p,side=p>1.5?-1+.12*sstep(1.5,2,p):Math.sin(a);   /* it only peeks over the horizon */
-  return[W/2+skyX()*lerp(1,.3,sstep(1.5,1.62,p))+W*ARCH*(side-Math.sin(ARC*Math.PI*dim)),hy-up,hy];
+  const way=skyX()*lerp(1,.3,sstep(1.5,1.62,p));
+  /* the second sun comes up at the left and stays there, beside a release that fills the middle: it only peeks over the horizon */
+  if(p>1.5)return[W/2+way-W*ARCH*(1-.12*sstep(1.5,2,p)),hy-sunNow()*lerp(-1.05,-.56,sstep(1.64,2,p)),hy];
+  const[x,y]=orbit(q,hy);
+  /* out of sight it goes back under the ground to where it will come up again */
+  return[W/2+way+(q>1?W*ARCH*Math.cos(Math.PI*(p-ARC)/(1.5-ARC)):x),y+(q>1?R*1.5*(q-1):0),hy];
 }
 /* After the sun is down the light goes: first an afterglow along the horizon, then night over the sky, the ground and the
    rays. mesh.night is how dark it is; it follows the wheel (and is 0 in the other views). */
@@ -1048,7 +1058,7 @@ const MOONLIT={sky:[178,202,224],ground:[126,150,174],cream:[98,118,139],nickel:
   /* it swells as it climbs and shrinks as it goes down. q: 0 at the horizon, 1 at the top */
   moonFull=()=>sunR()*.74,moonSize=q=>moonFull()*lerp(.9,1.2,q),moonR=()=>moonSize(moon.q);
 /* k: 0 = just under the horizon, 1 = at the top; side: -1 coming up on the left, 1 going down on the right */
-function moonAt(k,side){const a=(1-k)*Math.PI/2,f=moonFull(),r=moonSize(Math.cos(a)),top=clamp(mesh.hy-barH()-f*2,f*1.4,f*3);return[W/2+skyX()+side*W*ARCH*Math.sin(a),mesh.hy+r*1.05-(top+r*1.05)*Math.cos(a)]}
+function moonAt(k,side){const[x,y]=orbit(side*(1-k),mesh.hy);return[W/2+skyX()+x,y]}
 function tickMoon(dt){
   const on=orient==='h'&&mode==='browse'&&view.name==='line'&&!(view.mix>0)&&mesh.vx!=null,ease=t=>REDUCED?1:1-Math.exp(-dt/t);
   if(!on&&!moon.on)return false;
@@ -1231,8 +1241,8 @@ function voidRender(c,list,now,vis,floor,noLight,rays=1){
   }
   /* the day: the sun comes up over the horizon as the covers arrive, and goes down when they leave */
   const day=sum/Math.max(1,list.length);if(day<=.004)return;
-  rays*=shine;
-  const sun=()=>{const r=sunNow(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(mesh.vx,y0,r,0,7);c.fill();c.restore()};
+  rays*=shine*(noLight||morning.k>=1?1:sstep(.04,.45,morning.k));   /* no sun yet, no rays */
+  const sun=()=>{const r=sunNow(),up=lerp(-r*1.05,mesh.hy-mesh.sy,morning.live?1:sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(mesh.vx,y0,r,0,7);c.fill();c.restore()};
   if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));dawnSky(c);voidBeams(c,sunNow(),sstep(.3,1,day)*(1-sstep(.05,.7,mesh.night))*(1+dawn()))}
   if(floor)voidShadows(c,list,now,vis*rays,vx);
   if(!noLight)drawMoon(c);
@@ -1723,7 +1733,7 @@ function drawMorph(now){
     if(MESH&&e._vm0!==morph.t0){e._vm0=morph.t0;const f0=morph.t0+e._md*morph.spread;voidTimes(e,f0,f0+morph.dur)}
     list.push({e,x:lerp(m.x,x1,k)-dy/L*arc,y:lerp(m.y,y1,k)+dx/L*arc,s:lerp(m.s,e1,k)*(1-.22*b),r:b*.32*morph.dir,b,u:orient==='h'?null:sstep(0,.75,t)})}
   if(orient==='h')drawVoid(list,now,1);else if(!wall.phase)drawVoid(list,now,1);
-  if(orient!=='x'){g.save();g.globalAlpha=sstep(.5,1,el/total);drawAxis(null);g.restore()}
+  if(orient!=='x'){g.save();g.globalAlpha=wall.phase?sstep(.22,.7,el/total):sstep(.5,1,el/total);drawAxis(null);g.restore()}
   list.sort((a,b)=>a.b-b.b).forEach(p=>drawTileAt(p.e,p.x,p.y,p.s,p.r,1,false));
   if(done){morph.t0=null;morph.dur=1000;morph.spread=900;dirty=true;items.forEach(e=>{e._m=null})}
 }
@@ -1760,15 +1770,33 @@ function wallPos(cl){
 }
 function wallShow(){wallBuild();wall.phase='show';wall.ready=false;wall.wait0=performance.now();wall.t0=performance.now();wall.last=wall.t0;wall.fade=1;wall.hot=null;document.body.classList.add('wall');dirty=true}
 function wallOut(){if(wall.phase!=='show')return;wall.phase='out';wall.out0=performance.now()}
+/* the red bar's way across the screen: how long it takes, and when (0..1) it has come how far (0..1) */
+const WIPE=1000,WIPE_EASE=[.5,.06,.24,1],WIPE_AT=d=>{const[a,b,c,e]=WIPE_EASE,B=(t,p,q)=>3*(1-t)*(1-t)*t*p+3*(1-t)*t*t*q+t*t*t;let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(B(m,b,e)<d)lo=m;else hi=m}return B(lo,a,c)};
+const WIPE_O={duration:WIPE,easing:`cubic-bezier(${WIPE_EASE})`,fill:'both'};
+let wiping=null;
+function wipeFront(run){
+  const w=$('#welcome'),bar=$('#bar'),o=WIPE_O,side=matchMedia('(min-width:901px) and (min-height:501px)').matches,bw=W,thick=side?document.querySelector('#shelf .spine').offsetWidth:26;
+  if(wiping)wiping();document.body.classList.add('wiping');
+  /* on a computer the bar is Timeline's own spine, on its way to its place at the left; on a phone the tabs lie along the bottom, so a bar comes by */
+  let i=null;if(!side){i=document.createElement('i');i.id='wipe';i.style.width=thick+'px';document.body.appendChild(i);run.push(i.animate([{transform:`translateX(${bw}px)`},{transform:`translateX(${-thick-2}px)`}],o))}
+  const past=side?thick:thick+2;
+  run.push(w.animate([{clipPath:'inset(0 0px 0 0)'},{clipPath:`inset(0 ${bw+past}px 0 0)`}],o));
+  if(bar)run.push(bar.animate([{clipPath:`inset(0 0 0 ${bw}px)`},{clipPath:`inset(0 0 0 ${-past}px)`}],o));
+  const end=wiping=()=>{if(wiping!==end)return;wiping=null;if(w.classList.contains('out'))w.hidden=true;run.forEach(a=>a.cancel());if(i)i.remove();document.body.classList.remove('wiping')};
+  /* bar, menu, header and page are moved by one clock, frame by frame, so that nothing shows on the wrong side of the bar */
+  run.forEach(a=>a.pause());let t0=0,seen=0;const go=()=>{if(wiping!==end)return;const now=performance.now();
+    /* the clock starts with the first frame that is really shown, for the covers too */
+    if(!t0&&seen++){t0=now-16;if(wall.phase==='fly'&&morph.t0!==null)morph.t0=t0}const t=t0?now-t0:0;if(t>=WIPE)return end();run.forEach(a=>{a.currentTime=t});requestAnimationFrame(go)};go();setTimeout(end,WIPE+1500);
+}
 function wallFly(){
   if(wall.phase!=='show')return false;
   const sorted=wall.cells.filter(c=>c.first);
   items.forEach(e=>{e._m=null});
   for(const c of sorted){const p=wallPos(c);c.e._m={x:p.x,y:clamp(p.y,-p.s,H+p.s),s:p.s};c.e._dx=c.e._dy=0;c.e._g=1;c.e._iy=0}
   items.forEach(e=>{if(!e._m)e._m={x:W/2,y:H/2,s:0}});
-  /* the oldest leave first, so the career assembles on the timeline from its beginning */
-  const n=items.length;items.forEach(e=>e._md=e.seq/Math.max(1,n-1));if(wall.pick)wall.pick._md=0;
-  morph.dur=1500;morph.spread=1300;morph.dir=1;morph.t0=performance.now()+(REDUCED?0:60);
+  /* the red bar sweeps them off: each cover leaves for its place as the bar passes it */
+  items.forEach(e=>e._md=WIPE_AT(clamp(1-e._m.x/W,0,1)));if(wall.pick)wall.pick._md=0;tickWheel();sunriseIn(WIPE*.6);
+  morph.dur=1300;morph.spread=WIPE;morph.dir=1;morph.t0=performance.now()+(REDUCED?0:60);
   intro.t0=null;cine.t0=null;wall.phase='fly';wall.out0=performance.now();dirty=true;return true;
 }
 function drawWall(now){
@@ -3216,7 +3244,7 @@ let seenWelcome=false;try{seenWelcome=sessionStorage.getItem('gt.welcomed')==='1
   const fr=films.filter((e,i)=>i%2===0).slice(0,10);if($('#wFilm'))$('#wFilm').innerHTML=[...fr,...fr].map(e=>`<img src="${esc(e.cover)}" alt="" decoding="async">`).join('');
 })();
 function openWelcome(){
-  LOOK.open(null);
+  if(wiping)wiping();LOOK.open(null);
   const w=$('#welcome');select(null);stopAudio(.4);hover=null;$('#tip').style.display='none';hideEnterHint();
   w.hidden=false;w.classList.remove('out');if(WALL)wallShow();
   /* replay the entrance */
@@ -3237,8 +3265,9 @@ function enterFrom(go){
   if(go==='live'){if(openLive())return;wallOut();LOOK.go('live','/live/');return}
   if(go==='play'){stopAudio(.2);wallOut();LOOK.go('play','/play/');return}
   try{sessionStorage.setItem('gt.welcomed','1')}catch(e){}
-  LOOK.open('line');
-  const w=$('#welcome');w.classList.add('out');setTimeout(()=>{if(w.classList.contains('out'))w.hidden=true},REDUCED?0:900);
+  const wipe=go==='line'&&!REDUCED&&!wall.direct&&!$('#welcome').hidden;
+  const run=[];LOOK.open('line',false,wipe?{o:WIPE_O,run}:null);
+  const w=$('#welcome');w.classList.add('out');if(wipe)wipeFront(run);else setTimeout(()=>{if(w.classList.contains('out'))w.hidden=true},REDUCED?0:900);
   if(go==='disc'){wallOut();focus=null;if(view.name!=='disc')setView('disc');else{disc.target=disc.stops[0];discTouch()}return}
   if(view.name!=='line')setView('line');
   if(orient==='v'){cam.ty=wall.pick?wall.pick.cy:-1e9;clampCam();cam.y=cam.ty}else fitAll(true);

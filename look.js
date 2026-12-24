@@ -29,11 +29,11 @@ function lay(){
 }
 LOOK.lay=lay;
 /* Opening a page: the spines slide to where they now belong, and take the page along. */
-LOOK.open=(id,quiet)=>{
+LOOK.open=(id,quiet,how)=>{
   if(id===LOOK.at)return;const list=all(),was=list.map(a=>a.getBoundingClientRect().left),x0=LOOK.x;LOOK.at=id;lay();
-  if(quiet||still||!wide.matches)return;const o={duration:dur(),easing:EASE};
-  list.forEach((a,i)=>{const d=was[i]-a.getBoundingClientRect().left;if(Math.abs(d)>1)a.animate([{transform:`translateX(${d}px)`},{transform:'none'}],o)});
-  if(document.body&&html.classList.contains('stage')&&x0!==LOOK.x)document.body.animate([{transform:`translateX(${x0-LOOK.x}px)`},{transform:'translateX(0)'}],o);
+  if(quiet||still||!wide.matches)return;const o=how?how.o:{duration:dur(),easing:EASE},keep=a=>{if(how)how.run.push(a)};   /* how: whoever asked keeps the movements in step with something else */
+  list.forEach((a,i)=>{const d=was[i]-a.getBoundingClientRect().left;if(Math.abs(d)>1)keep(a.animate([{transform:`translateX(${d}px)`},{transform:'none'}],o))});
+  if(document.body&&html.classList.contains('stage')&&x0!==LOOK.x)keep(document.body.animate([{transform:`translateX(${x0-LOOK.x}px)`},{transform:'translateX(0)'}],o));
 };
 /* ---------------------------------------------------------------- from page to page
    A page is a sheet fixed to its spine. Opening one further along the shelf, its spine comes across and pulls the sheet out over the
@@ -130,29 +130,53 @@ if(window.BOOKING)noBook();else{const s=document.createElement('script');s.src='
 /* ---------------------------------------------------------------- pictures cut from paper */
 const poly=(g,c,...p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()};
 const dot=(g,c,x,y,r)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));g.lineTo(x+Math.cos(t)*q,y+Math.sin(t)*q)}g.closePath();g.fill()};
-function dancer(g,c,x,y,s,m,skirt){g.save();g.translate(x,y);g.scale(s*m,s);
-  dot(g,c,6,-92,9.5);poly(g,c,0,-84,9,-83,16,-76,11,-44,-8,-46,-7,-76);
-  if(skirt)poly(g,c,-9,-50,12,-48,30,-14,6,-20,-32,-8);else poly(g,c,-9,-50,12,-48,14,-30,-10,-30);
-  poly(g,c,-8,-34,3,-32,-8,0,-28,2,-28,-3,-17,-5);poly(g,c,3,-34,13,-34,27,-14,20,4,32,4,32,0,28,-1,36,-15);
-  poly(g,c,12,-78,17,-72,40,-88,56,-84,57,-89,40,-95);poly(g,c,-7,-76,-5,-66,-26,-58,-34,-74,-39,-72,-29,-50,-4,-58);g.restore()}
+/* One of two who waltz round each other. The figure is worked out in the round (f: towards the partner, l: along the circle, y: up) and
+   seen from the front, so it turns as a body does. a: where on the circle it is; three strides to a turn, and a foot that is down stays down. */
+function waltz(a,who){
+  const R=27,ca=Math.cos(a),sa=Math.sin(a),beat=a*3+(who?Math.PI*3:0),bob=1.6*Math.cos(beat*2),
+    P=(f,l,y)=>{const r=R-f;return[r*ca+l*sa,-y+(r*sa-l*ca)*.1,r*sa-l*ca]},
+    foot=k=>{const c=((-beat/(2*Math.PI)+k*.5)%1+1)%1,S=R*Math.PI/6*1;let l,y=0;if(c<.5)l=S*(1-4*c);else{const v=(c-.5)*2,e=v*v*(3-2*v);l=-S+2*S*e;y=11*Math.sin(Math.PI*v)}return{f:k?5:-3,l,y}},
+    F=[foot(0),foot(1)],hip=46+bob,neck=80+bob,sway=2.5*Math.sin(beat),lean=-6;
+  const limb=(g,c,p,q,u,v)=>{const x=q[0]-p[0],y=q[1]-p[1],m=Math.hypot(x,y)||1,X=-y/m,Y=x/m;g.fillStyle=c;g.beginPath();g.arc(p[0],p[1],u,0,7);g.fill();g.beginPath();g.arc(q[0],q[1],v,0,7);g.fill();poly(g,c,p[0]+X*u,p[1]+Y*u,q[0]+X*v,q[1]+Y*v,q[0]-X*v,q[1]-Y*v,p[0]-X*u,p[1]-Y*u)};
+  const H=P(lean*.4,sway*.3,hip),N=P(lean,sway,neck),D=P(lean-1,sway*1.3,neck+14);
+  return{who,z:R*sa,feet:F.map(q=>{const p=P(q.f,q.l,q.y);return[p[0],p[1],p[2],q.y]}),draw(g,c){
+    const arm=(b,h,far)=>{const A=P(lean+1,sway+b*7,neck-5),B=P(...h[0]),C2=P(...h[1]);limb(g,c,A,B,3.6,3);limb(g,c,B,C2,3,2.3);dot(g,c,C2[0],C2[1],3)};
+    F.forEach((q,k)=>{const A=P(0,(k?2:-2)+sway*.3,hip),kf=(q.f+0)/2+5+q.y*.45,K=P(kf,q.l*.5+(k?1:-1),(hip+q.y)/2+1),E=P(q.f,q.l,q.y+3);limb(g,c,A,K,5.6,4);limb(g,c,K,E,4,2.4);limb(g,c,E,P(q.f+8,q.l,q.y+1.6-q.y*.25),2.4,1.7)});
+    /* the free arm trails out behind; the other holds the partner's hand, high in the middle */
+    arm(-1,[[-15,-9-sway,neck-17],[-29,-4-sway*2,neck-3+4*Math.sin(beat)]]);
+    const ux=N[0]-H[0],uy=N[1]-H[1];poly(g,c,N[0]-9,N[1]+1,N[0]-4,N[1]-3,N[0]+4,N[1]-3,N[0]+9,N[1]+1,H[0]+7,H[1]-6,H[0]+8.5,H[1]+4,H[0]-8.5,H[1]+4,H[0]-7,H[1]-6);
+    if(!who){/* the skirt swings out against the turn */const w1=25,dr=P(-3,-9-sway*1.4,hip-27),y=dr[1],q=k=>2.2*Math.sin(beat*2+k*2.1);g.fillStyle=c;g.beginPath();g.moveTo(H[0]-7,H[1]-6);g.lineTo(H[0]+7,H[1]-6);g.quadraticCurveTo(H[0]+10,H[1]+8,dr[0]+w1,y+q(0));for(let k=1;k<=4;k++)g.quadraticCurveTo(dr[0]+w1-(k-.5)*w1/2,y+5+q(k),dr[0]+w1-k*w1/2,y+(k<4?1.5:0)+q(k)*.6);g.quadraticCurveTo(H[0]-10,H[1]+8,H[0]-7,H[1]-6);g.closePath();g.fill()}
+    arm(1,[[R*.42,7,neck+1],[R,who?-1:1,neck+9+2*Math.sin(beat)]]);
+    limb(g,c,N,D,3.4,3.4);dot(g,c,D[0],D[1],9.3)}}}
 const PIC={
-  /* the number of releases in each year, with a sun that walks over them */
-  line(g,w,h,t,o){g.fillStyle=C.red;g.fillRect(0,0,w,h);const n=o.counts||[],N=n.length||1,mx=Math.max(4,...n),b=h*.86,q=Math.min((w*.92)/N,(b-h*.12)/mx),x0=(w-q*N)/2,u=still?.62:(t/16)%1,sx=x0+u*q*N,yr=Math.min(N-1,Math.floor(u*N));
-    dot(g,C.amber,sx,h*.4,h*.27);
-    n.forEach((k,i)=>{for(let j=0;j<k;j++){g.fillStyle=i===yr?C.ink:C.cream;g.fillRect(x0+i*q+.6,b-(j+1)*q+.6,q-1.2,q-1.2)}});poly(g,C.ink,0,b+1,w,b+1,w,h,0,h)},
+  /* the number of releases in each year; sun and moon go round and round behind them, always opposite each other */
+  line(g,w,h,t,o){const n=o.counts||[],N=n.length||1,mx=Math.max(4,...n),b=h*.86,q=Math.min((w*.92)/N,(b-h*.12)/mx),x0=(w-q*N)/2,R=h*.25,a=still?-.55:t/20*Math.PI*2-1.2,
+      day=.5+.5*Math.max(-1,Math.min(1,Math.cos(a)*2.2)),e=day*day*(3-2*day),mix=(p,r)=>`rgb(${p.map((v,i)=>Math.round(r[i]+(v-r[i])*e))})`,at=k=>[w/2+Math.sin(k)*w*.42,b+R*.3-Math.cos(k)*(b+R*.3-h*.4)];
+    g.fillStyle=mix([217,78,40],[27,40,56]);g.fillRect(0,0,w,h);
+    const S=at(a),M=at(a+Math.PI);dot(g,C.amber,...S,R);dot(g,C.cream,...M,R*.8);for(const[u,v,r]of[[-.3,-.3,.27],[.24,-.44,.13],[.36,.06,.21],[-.18,.34,.17],[-.56,.14,.1]])dot(g,C.nickel,M[0]+u*R*.8,M[1]+v*R*.8,r*R*.8);
+    /* the light falls on the years it passes over */
+    const lx=(Math.cos(a)>0?S:M)[0],ink=[28,28,27],hi=[232,168,56],up=Math.min(1,Math.abs(Math.cos(a))*3);
+    n.forEach((k,i)=>{const c=x0+(i+.5)*q,f=Math.max(0,1-Math.abs(c-lx)/(q*1.6))*up,to=e>.5?ink:hi,z=[247,245,238].map((v,j)=>Math.round((v+(to[j]-v)*f)*(1-(1-e)*.16*(1-f))));g.fillStyle=`rgb(${z})`;for(let j=0;j<k;j++)g.fillRect(x0+i*q+.6,b-(j+1)*q+.6,q-1.2,q-1.2)});poly(g,C.ink,0,b+1,w,b+1,w,h,0,h)},
   /* the towns of the concerts, and the long way between them */
   live(g,w,h,t,o){g.fillStyle=C.blue;g.fillRect(0,0,w,h);const M=window.LOOKMAP;if(!M)return;const[a,b,lt,lb]=o.box||[-128,152,74,-2],k=o.home?Math.min(w/46,h/((lt-lb)*1.22)):Math.max(w/(b-a),h/((lt-lb)*1.22)),cx=(a+b)/2,cy=(lt+lb)/2,X=v=>w/2+(v-cx)*k,Y=v=>h/2-(v-cy)*k*1.22;
+    /* the map itself is drawn once */
+    const key=[w,h,g.canvas.width].join(),out=g;let m=o.map;if(!m||m.key!==key){m=o.map=document.createElement('canvas');m.key=key;m.width=out.canvas.width;m.height=out.canvas.height;g=m.getContext('2d');g.setTransform(m.width/w,0,0,m.height/h,0,0);g.fillStyle=C.blue;g.fillRect(0,0,w,h);
     g.fillStyle=C.putty;g.beginPath();for(const r of M.land){for(let i=0;i<r.length;i+=2)i?g.lineTo(X(r[i]),Y(r[i+1])):g.moveTo(X(r[0]),Y(r[1]));g.closePath()}g.fill();
     g.fillStyle=C.red;for(const[x,y,n]of M.towns){const r=(o.dot||1)*(1.3+Math.sqrt(n)*.42);g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill()}
+    g=out}g.drawImage(m,0,0,w,h);
     if(o.home){const p=[X(-21.9),Y(64.1)],q=[X(13.4),Y(52.5)];g.strokeStyle=C.amber;g.lineWidth=5;g.beginPath();g.moveTo(...p);g.quadraticCurveTo((p[0]+q[0])/2,Math.min(p[1],q[1])-h*.16,...q);g.stroke();dot(g,C.ink,...p,11);dot(g,C.amber,...p,5);dot(g,C.ink,...q,11);dot(g,C.amber,...q,5);return}
-    const R=M.route,s=still?6.5:t/2.6%(R.length-1),i=Math.floor(s),f=Math.min(1,(s-i)*1.5),e=f<.5?2*f*f:1-2*(1-f)*(1-f);g.lineWidth=2.5;g.strokeStyle=C.amber;g.lineJoin='round';
-    const leg=(j,e)=>{const A=R[j],B=R[j+1];if(Math.abs(A[0]-B[0])>180)return[X(B[0]),Y(B[1])];const x1=X(A[0]),y1=Y(A[1]),x2=X(B[0]),y2=Y(B[1]),mx=(x1+x2)/2,my=(y1+y2)/2-Math.hypot(x2-x1,y2-y1)*.2;let x=x1,y=y1;g.beginPath();g.moveTo(x1,y1);for(let q=1;q<=16;q++){const v=q/16*e,m=1-v;x=m*m*x1+2*m*v*mx+v*v*x2;y=m*m*y1+2*m*v*my+v*v*y2;g.lineTo(x,y)}g.stroke();return[x,y]};
-    for(let j=Math.max(0,i-3);j<i;j++)leg(j,1);const p=leg(i,e);dot(g,C.ink,...p,7);dot(g,C.amber,...p,4)},
+    /* a tour that never ends: the towns in the picture, one after the other, and from the last on to the first. The line behind it is let in as it goes. */
+    const R=o.way&&o.way.key===key?o.way:o.way=M.route.filter(p=>X(p[0])>8&&X(p[0])<w-8&&Y(p[1])>8&&Y(p[1])<h-8).filter((p,i,l)=>{const q=l[(i+1)%l.length];return p[0]!==q[0]||p[1]!==q[1]});R.key=key;const L=R.length;if(L<2)return;
+    const s=still?6.5:t/2.4%L,i=Math.floor(s),f=Math.min(1,(s-i)*1.3),P=i+f*f*f*(f*(f*6-15)+10),T=P-2.6;g.lineWidth=2.5;g.strokeStyle=C.amber;g.lineCap='round';
+    const at=v=>{const j=Math.floor(v),u=v-j,A=R[(j%L+L)%L],B=R[((j+1)%L+L)%L],x1=X(A[0]),y1=Y(A[1]),x2=X(B[0]),y2=Y(B[1]),mx=(x1+x2)/2,my=(y1+y2)/2-Math.hypot(x2-x1,y2-y1)*.2,m=1-u;return[m*m*x1+2*m*u*mx+u*u*x2,m*m*y1+2*m*u*my+u*u*y2]};
+    const K=52;let z=at(T);for(let q=1;q<=K;q++){const y=at(T+(P-T)*q/K);g.globalAlpha=Math.min(1,q/K*2.2);g.beginPath();g.moveTo(...z);g.lineTo(...y);g.stroke();z=y}g.globalAlpha=1;dot(g,C.ink,...z,7);dot(g,C.amber,...z,4)},
   /* two dance along the keys */
-  play(g,w,h,t,o){g.fillStyle=C.olive;g.fillRect(0,0,w,h);const s=Math.min(w/190,h/178),cx=w/2,fl=h*.78,step=still?0:Math.floor(t/1.1)%2,lift=j=>(j===step?-5*s:0);
-    dot(g,C.amber,cx+10*s,fl-66*s,68*s);poly(g,C.ink,0,fl+2,w,fl-3*s,w,h,0,h);
-    for(let i=0;i*17*s<w+20;i++){poly(g,C.cream,i*17*s+2,fl+9*s,i*17*s+15*s,fl+8*s,i*17*s+14*s,h,i*17*s+1,h);if(i%7!==2&&i%7!==6)poly(g,C.ink,i*17*s+11*s,fl+6*s,i*17*s+21*s,fl+6*s,i*17*s+20*s,fl+(h-fl)*.62,i*17*s+12*s,fl+(h-fl)*.62)}
-    dancer(g,C.red,cx-34*s,fl+lift(0),s*1.05,1,true);dancer(g,C.cream,cx+54*s,fl+lift(1),s*1.08,-1,false)},
+  play(g,w,h,t,o){g.fillStyle=C.olive;g.fillRect(0,0,w,h);const s=Math.min(w/190,h/178),cx=w/2,fl=h*.78,a=still?-.35:-t/9*Math.PI*2;
+    dot(g,C.amber,cx+4*s,fl-66*s,68*s);poly(g,C.ink,0,fl+2,w,fl-3*s,w,h,0,h);
+    const two=[waltz(a,0),waltz(a+Math.PI,1)],B=1.13,feet=two.flatMap(d=>d.feet.map(q=>[q[0]*B,0,0,q[3]]));
+    /* the keys give way under the feet */
+    for(let i=0;i*17*s<w+20;i++){const X0=i*17*s,mid=(X0+8*s-cx)/s,p=Math.max(0,...feet.map(q=>Math.max(0,1-Math.abs(q[0]-mid)/12)*Math.max(0,1-q[3]/5)))*4*s;poly(g,C.cream,X0+2,fl+9*s+p,X0+15*s,fl+8*s+p,X0+14*s,h,X0+1,h);if(i%7!==2&&i%7!==6)poly(g,C.ink,X0+11*s,fl+6*s,X0+21*s,fl+6*s,X0+20*s,fl+(h-fl)*.62,X0+12*s,fl+(h-fl)*.62)}
+    g.save();g.translate(cx,fl);g.scale(s*B,s*B);two.sort((p,q)=>p.z-q.z).forEach((d,i)=>d.draw(g,d.who?C.cream:C.red));g.restore()},
   record(g,w,h,t,o){g.fillStyle=C.amber;g.fillRect(0,0,w,h);const r=Math.min(w,h)*.42,x=w/2,y=h/2;dot(g,C.ink,x,y,r);g.strokeStyle='#3a3a37';g.lineWidth=1.5;for(let i=0;i<5;i++){g.beginPath();g.arc(x,y,r*(.5+i*.1),0,7);g.stroke()}dot(g,C.red,x,y,r*.36);const a=still?.6:t*.9;poly(g,C.cream,x,y,x+Math.cos(a)*r*.36,y+Math.sin(a)*r*.36,x+Math.cos(a+.7)*r*.36,y+Math.sin(a+.7)*r*.36);dot(g,C.amber,x,y,r*.05)},
   /* a letter on its way */
   booking(g,w,h,t,o){g.fillStyle=C.amber;g.fillRect(0,0,w,h);const s=Math.min(w/300,h/190),cx=w/2,cy=h*.53;dot(g,C.red,cx+74*s,cy-34*s,58*s);poly(g,C.ink,0,h*.86,w,h*.82,w,h,0,h);
@@ -163,7 +187,7 @@ LOOK.picture=(cv,name,o={})=>{
   const g=cv.getContext('2d');let last=0,seen=true;
   const paint=t=>{const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const pw=Math.round(w*d),ph=Math.round(h*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}g.setTransform(d,0,0,d,0,0);PIC[name](g,w,h,t,o)};
   if(window.IntersectionObserver)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting}).observe(cv);
-  const tick=now=>{if(seen&&now-last>40&&cv.clientWidth&&!(cv.closest('.out'))){last=now;paint(now/1000)}requestAnimationFrame(tick)};
+  const tick=now=>{if(seen&&now-last>12&&cv.clientWidth&&!(cv.closest('.out'))){last=now;paint(now/1000)}requestAnimationFrame(tick)};
   paint(4);if(!still&&!o.still)requestAnimationFrame(tick);else addEventListener('resize',()=>paint(4));return()=>paint(4)};
 const go=()=>document.querySelectorAll('canvas[data-pic]').forEach(cv=>LOOK.picture(cv,cv.dataset.pic,{still:cv.dataset.still!=null,...(cv.dataset.box?{box:cv.dataset.box.split(',').map(Number)}:{}),home:cv.dataset.home!=null}));
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go();
