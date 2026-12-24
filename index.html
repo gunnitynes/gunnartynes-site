@@ -2478,13 +2478,23 @@ const AUTOPLAY_SECONDS=20,SILENT_SECONDS=3,XF_IN=.9,XF_OUT=1.7;
 const RIN=.27,PIVOT=1.35,BETA=-Math.PI/4,ARM=1.18;
 /* On a phone the record opens as a close-up of the groove under the needle, filling the screen, big enough to read and tap.
    A switch shows the whole record instead, as on a computer. */
-const PH={on:false,top:0,h:0,w:1,nx:0,ny:0,Rb:1000,tp:80,modeP:store.get('gt.recview','close'),modeD:store.get('gt.recview.desk','whole')};
+const PH={on:false,q:0,dive:false,top:0,h:0,w:1,nx:0,ny:0,Rb:1000,tp:80,modeP:store.get('gt.recview','close'),modeD:store.get('gt.recview.desk','whole')};
 /* phones open on the close-up, computers on the whole record; each remembers its own choice */
 const recMode=()=>W<=700?PH.modeP:PH.modeD;
 const phoneDisc=()=>recMode()==='close';
 function setRecMode(m){
   if(W<=700){PH.modeP=m;store.set('gt.recview',m)}else{PH.modeD=m;store.set('gt.recview.desk',m)}
-  disc.vinyl=null;disc.cxLive=null;disc.vel=0;discMetrics(0);recViewBtn();syncMenu();syncLayout();dirty=true;
+  /* on the open record the change is a move of the camera, see drawDive; anywhere else it is simply set */
+  if(!REDUCED&&view.name==='disc'&&view.mix===1){if(!PH.dive){PH.dive=true;PH.q=m==='close'?0:1}hover=null;cv.classList.remove('over')}
+  disc.cxLive=null;disc.vel=0;discMetrics(0);recViewBtn();syncMenu();if(!PH.dive)syncLayout();dirty=true;
+}
+const diveEase=()=>{const q=PH.q;return q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2};
+function tickDive(dt){
+  const to=PH.on?1:0;if(!PH.dive){PH.q=to;return false}
+  const a=PH.q;PH.q=to>a?Math.min(1,a+dt/1.05):Math.max(0,a-dt/1.05);
+  if((a<.5)!==(PH.q<.5))syncLayout();
+  if(PH.q===to){PH.dive=false;$('#now').style.opacity='';discMetrics(0);recViewBtn();syncLayout()}
+  dirty=true;return true;
 }
 function discLayout(){
   /* A slot before each new year works like the gap between tracks. Solve the tile size so the groove ends at the label. */
@@ -2555,7 +2565,14 @@ function discRest(now){
 function discTouch(){disc.touched=performance.now();if(!disc.seen){disc.seen=true;$('#hint').classList.add('off')}}
 function discMetrics(dt){
   PH.on=phoneDisc();
-  if(PH.on){
+  let A=null,B=null;if(PH.on||PH.dive)B=closeMetrics();if(!PH.on||PH.dive)A=wholeMetrics(dt);
+  const e=diveEase(),t=!PH.dive?(PH.on?B:A):PH.q<.5?A:B,n=$('#now'),pb=$('#discPlay');
+  n.style.width=t.n[0]+'px';n.style.left=t.n[1]+'px';n.style.top=t.n[2]+'px';
+  /* the name fades out where it was and in where it will be; the play button travels */
+  if(PH.dive)n.style.opacity=PH.q<.5?1-sstep(.02,.3,PH.q):sstep(.7,.98,PH.q);
+  pb.style.left=(PH.dive?lerp(A.b[0],B.b[0],e):t.b[0])+'px';pb.style.top=(PH.dive?lerp(A.b[1],B.b[1],e):t.b[1])+'px';pb.hidden=view.mix<1;
+}
+function closeMetrics(){
     /* the close-up fills the screen; the name of what is under the needle sits at the foot, with the play button */
     const head=$('#bar').offsetHeight,nowH=W<=700?116:112,pw=sel&&W>700?400:0;
     PH.w=W-pw;PH.top=head;PH.h=Math.max(200,H-head-nowH);PH.nx=PH.w/2;
@@ -2563,25 +2580,25 @@ function discMetrics(dt){
     /* the needle rides lower near the rim and higher near the label, so the record always fills the screen */
     {const ra=discR(disc.s),rim=(1-ra)*PH.Rb,lab=(ra-RIN)*PH.Rb,m=PH.tp*1.1;
      const lo=PH.top+PH.h-rim-m,hi=PH.top+lab+m,k=clamp((disc.R0-ra)/(disc.R0-RIN),0,1);PH.ny=lo>hi?lerp(lo,hi,k):clamp(PH.top+PH.h*.5,lo,hi)}
-    const n=$('#now');n.style.width=(PH.w-32-60)+'px';n.style.left=(W<=700?16:24)+'px';n.style.top=(PH.top+PH.h+8)+'px';
-    const pb=$('#discPlay');pb.style.left=(PH.w-(W<=700?16:24)-22)+'px';pb.style.top=(PH.top+PH.h+8+30)+'px';pb.hidden=view.mix<1;
-    return;
-  }
+    return{n:[PH.w-32-60,W<=700?16:24,PH.top+PH.h+8],b:[PH.w-(W<=700?16:24)-22,PH.top+PH.h+8+30]};
+}
+function wholeMetrics(dt){
   const head=$('#bar').offsetHeight,capH=W<=700?78:92,pw=sel&&W>700?400:0;
   const D=Math.max(180,Math.min(W-pw-24,H-head-capH-(W<=700?22:44)));
   disc.R=D/2;
   const tx=(W-pw)/2;
   disc.cxLive=disc.cxLive==null||!dt?tx:disc.cxLive+(tx-disc.cxLive)*(1-Math.exp(-dt/.16));
   disc.cx=disc.cxLive;disc.cy=head+Math.max(0,H-head-D-capH-12)*.3+D/2+(W<=700?6:12);
-  const pb=$('#discPlay');pb.style.left=disc.cx+'px';pb.style.top=disc.cy+'px';pb.hidden=view.mix<1;
-  const n=$('#now');n.style.width=Math.min(D,560)+'px';n.style.left=(disc.cx-Math.min(D,560)/2)+'px';n.style.top=(disc.cy+disc.R+5)+'px';
+  return{n:[Math.min(D,560),disc.cx-Math.min(D,560)/2,disc.cy+disc.R+5],b:[disc.cx,disc.cy]};
 }
 function tickDisc(dt,now){
   let busy=false;
   if(view.mix!==view.to){
     const st=REDUCED?1:dt/.95;view.mix=view.to>view.mix?Math.min(view.to,view.mix+st):Math.max(view.to,view.mix-st);busy=true;
   }
+  if(view.name!=='disc'||view.mix<1){if(PH.dive){PH.dive=false;$('#now').style.opacity=''}}
   if(view.name!=='disc')return busy;
+  if(tickDive(dt))busy=true;
   discMetrics(dt);
   const first=disc.stops[0],lastS=disc.stops[disc.stops.length-1];
   if(disc.drag){busy=true;if(now-disc.lastT>70)disc.vel*=Math.exp(-dt/.07)}
@@ -2647,11 +2664,11 @@ function drawLabel(e,alpha,rl){
 /* the switch between the close-up and the whole record, on phones only */
 function recViewBtn(){
   const m=recMode(),b=$('#recView'),show=view.name==='disc'&&view.mix===1&&mode==='browse'&&!(sel&&W<=700);
-  document.body.classList.toggle('recclose',m==='close');
+  document.body.classList.toggle('recclose',PH.dive?PH.q>=.5:m==='close');
   const top=($('#bar').offsetHeight+10)+'px';if(b.style.top!==top)b.style.top=top;
   if(b.hidden===!show&&b.dataset.m===m)return;
   b.hidden=!show;b.dataset.m=m;b.textContent=m==='close'?'Whole record':'Close-up';
-  if(show)syncLayout();
+  if(show&&!PH.dive)syncLayout();
 }
 function bandX(){const ra=discR(disc.s);return{phi:discPhi(),rot:Math.PI/2-discAlpha(ra),cx:PH.nx,cy:PH.ny-ra*PH.Rb,ra}}
 /* in the close-up the covers lean in towards the centre of the record, which is above the screen, so they stand upright under the needle */
@@ -2695,6 +2712,52 @@ function drawBand(alpha){
   g.fillStyle=K.red;g.beginPath();g.arc(pivX,pivY,8,0,7);g.fill();g.fillStyle=K.cream;g.beginPath();g.arc(pivX,pivY,2,0,7);g.fill();
   g.lineCap='butt';g.restore();g.globalAlpha=1;
 }
+/* Between the whole record (e=0) and the close-up (e=1) the camera dives towards the needle: the record grows and turns
+   until the needle's place lies at the bottom, and every cover swings upright on the way. Both ends match the still views. */
+function drawDive(e){
+  const X=bandX(),R0=disc.R,phi=X.phi,ra=X.ra,al=discAlpha(ra),R=Math.exp(lerp(Math.log(R0),Math.log(PH.Rb),e)),turn=X.rot*e,cur=items[disc.cur];
+  const n0x=disc.cx+ra*R0*Math.cos(al),n0y=disc.cy+ra*R0*Math.sin(al),nx=lerp(n0x,PH.nx,e),ny=lerp(n0y,PH.ny,e),cx=nx-ra*R*Math.cos(al+turn),cy=ny-ra*R*Math.sin(al+turn);
+  const top=PH.top,bot=lerp(H,top+PH.h,e),near=sstep(.45,1,e),far=1-sstep(0,.55,e);
+  g.fillStyle=K.amber;g.fillRect(0,0,W,H);
+  g.save();g.beginPath();g.rect(0,top,W,bot-top);g.clip();
+  g.fillStyle=K.ink;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+  if(far>0){g.globalAlpha=far;g.drawImage(vinylCanvas(),cx-R,cy-R,R*2,R*2);g.globalAlpha=1}
+  if(near>0){
+    g.lineWidth=1;g.globalAlpha=near;const mx=Math.max(cx,PH.w-cx)+10,my=Math.max(Math.abs(bot-cy),Math.abs(cy)),rmin=Math.max(RIN*R,top-cy),rmax=Math.min(R,Math.hypot(mx,my));
+    for(let q=rmax,i=0;q>rmin;q-=9,i++){g.strokeStyle=i%6?'#262625':'#33332f';g.beginPath();g.arc(cx,cy,q,0,7);g.stroke()}
+    g.globalAlpha=1;
+  }
+  /* the label */
+  const rl=R*RIN*lerp(.86,.9,e);
+  if(cy+rl>0){
+    g.save();g.beginPath();g.arc(cx,cy,rl,0,7);g.clip();g.fillStyle=K.red;g.fillRect(cx-rl,cy-rl,rl*2,rl*2);
+    if(far>0){const ox=disc.cx,oy=disc.cy;disc.cx=cx;disc.cy=cy;drawLabel(cur,far,rl);disc.cx=ox;disc.cy=oy}
+    g.restore();g.globalAlpha=far;g.fillStyle=K.ink;g.beginPath();g.arc(cx,cy,Math.max(2.5,R*.012),0,7);g.fill();g.globalAlpha=1;
+  }
+  const spin=Math.PI/2-Math.PI*e,s=disc.tile*R,at=(a,r)=>{const th=phi-a+turn,q=r*R;return{x:cx+q*Math.cos(th),y:cy+q*Math.sin(th),rot:th+spin}};
+  for(const it of items){
+    if(it===cur)continue;const p=at(it._da,it._dr);if(p.x<-s||p.x>W+s||p.y<-s||p.y>H+s)continue;
+    const ring=Math.abs(it._dr-ra)/(disc.pitch*2*Math.PI);
+    drawTileAt(it,p.x,p.y,s*lerp(1,.93,e),p.rot,matches(it)?lerp(1,ring<.5?1:.55,e):lerp(.1,.12,e),false);
+  }
+  const yv=disc.tile*R0>30?1:near;
+  if(yv>0){g.globalAlpha=yv;g.font=`700 ${lerp(Math.max(9.5,s*.22),Math.round(PH.tp*.17),e)}px ${FIG}`;g.textAlign='center';g.textBaseline='middle';
+    disc.years.forEach(y=>{const p=at(y.a,y.r);if(p.x<-40||p.x>W+40||p.y<-30||p.y>H+30)return;g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=y.year===cur.year?K.amber:K.nickel;g.fillText(String(y.year),0,0);g.restore()});
+    g.textAlign='left';g.globalAlpha=1}
+  /* the release under the needle */
+  const S0=Math.max(disc.tile*R0*1.5,W<=700?34:48),S1=disc.tile*PH.Rb*1.42,S=Math.exp(lerp(Math.log(S0),Math.log(S1),e)),pc=at(cur._da,cur._dr);
+  drawTileAt(cur,pc.x,pc.y,S,pc.rot,1,'c');
+  /* the arm: its pivot, its elbow and its point each go from one drawing to the other */
+  const p0=[disc.cx+PIVOT*R0*Math.cos(BETA),disc.cy+PIVOT*R0*Math.sin(BETA)],an=Math.atan2(n0y-p0[1],n0x-p0[0]),c=Math.cos(an),d=Math.sin(an);
+  const L=(a,b)=>[lerp(a[0],b[0],e),lerp(a[1],b[1],e)],tip1=bandPos(cur,X),t1=[tip1.x,tip1.y-S1/2-3];
+  const pv=L(p0,[PH.w-22,top+16]),el=L([n0x-c*R0*.05,n0y-d*R0*.05],[t1[0]+30,t1[1]-22]),h0=L([n0x-c*R0*.1,n0y-d*R0*.1],[t1[0]+30,t1[1]-22]),h1=L([n0x,n0y],[t1[0]+6,t1[1]-4]);
+  const ln=(col,w,a,b)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()},dot=(col,q)=>{g.fillStyle=col;g.beginPath();g.arc(pv[0],pv[1],q,0,7);g.fill()};
+  g.lineCap='butt';g.globalAlpha=1-e;ln(K.ink,Math.max(7,R0*.03),pv,el);g.globalAlpha=1;
+  ln(K.cream,lerp(Math.max(4,R0*.016),4,e),pv,el);ln(K.red,lerp(Math.max(9,R0*.05),10,e),h0,h1);
+  g.globalAlpha=near;ln(K.cream,2,h1,L([n0x,n0y],t1));
+  g.globalAlpha=1-e;dot(K.ink,Math.max(12,R0*.068));dot(K.cream,Math.max(7,R0*.04));g.globalAlpha=1;dot(K.red,lerp(Math.max(3,R0*.016),8,e));g.globalAlpha=near;dot(K.cream,2);
+  g.globalAlpha=1;g.restore();
+}
 /* on the way to the record and back: the timeline's own ground, light and years fade under the turning vinyl */
 function discGround(al){
   g.globalAlpha=1;g.fillStyle=mesh.night>0?nightly(rgbOf(COL.ground.trim()),NIGHT.sky):COL.ground;g.fillRect(0,0,W,H);
@@ -2704,6 +2767,7 @@ function discGround(al){
 function drawDisc(m){
   discMetrics(0);
   recViewBtn();
+  if(PH.dive&&m>=1){drawDive(diveEase());return}
   if(PH.on){
     const solid=sstep(.45,1,m);
     if(m<1)discGround(1-solid);
