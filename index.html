@@ -795,10 +795,9 @@ function drawTile(e,alpha,grow,outline){
 function drawYearsV(curY){
   const z=cam.z,x1=sx(VGUT)-16*z,top=barH()+10;let fs=clamp((x1-sx(0))*.46,15,60);
   g.textBaseline='top';g.textAlign='right';
-  yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):0,bt=sy(b.bottom+G2);if(i%2&&bt>0&&t<H){g.fillStyle=K.cream;g.fillRect(0,t,W,bt-t)}});
   drawBack(Math.max(x1,9));
   yearBlocks.forEach((b,i)=>{
-    const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):Math.min(barH(),sy(b.top)),bt=sy(b.bottom+G2);
+    const t=i?sy(b.top-SHELF.head):Math.min(barH(),sy(b.top)),bt=sy(b.bottom+SHELF.board);
     if(bt<0||t>H)return;
     const c=LOOK.yearInk(b.year),on=b.year===curY,x2=Math.max(x1,9);
     g.fillStyle=c;g.fillRect(0,t+1,x2,bt-t-2);
@@ -810,9 +809,12 @@ function drawYearsV(curY){
   });
   g.textAlign='left';
 }
-/* ---------- the vertical timeline looks into depth ----------
-   Between the years stand shelves that run back towards one point in the middle of the screen: above it their undersides
-   show, below it their tops, so they open and close as the years scroll past. The pointer leans the view slightly. */
+/* ---------- the vertical timeline is a set of shelves ----------
+   Every year is a compartment of its own, and its covers stand on the board; a year with several rows has a thinner board
+   under each. All of it runs back towards one point in the middle of the screen: above it you see the boards from below,
+   beneath it from above, with the side walls and the back wall between them. Every cover throws a shadow on the wall
+   behind it. So the depth opens and closes as the years scroll past; the pointer leans the view slightly. */
+const SHELF={board:18,thin:9,head:VGAP+VGP-18,depth:.13,wall:'#e9e5da',floor:'#f7f5ee',under:'#b7b3a6',side:'#d3cec1',edge:'#fffdf7',lip:'#a5a194',shade:'#cdc8bb',dim:'#e0dccf'};
 const back={mx:0,my:0,x:0,y:0};
 function tickBack(dt){
   if(orient!=='v'||mode==='talk'||REDUCED)return false;
@@ -820,11 +822,25 @@ function tickBack(dt){
   return Math.abs(back.mx-back.x)>.004||Math.abs(back.my-back.y)>.004;
 }
 function drawBack(x0){
-  const top=barH(),mid=(top+H)/2,w=W-x0,vy=mid+(H-top)*.05*back.y;
-  const edge=[];yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2;edge.push([i?sy(b.top-G2):Math.min(top,sy(b.top)),sy(b.bottom+G2)])});
-  const vx=x0+w*(.5+.06*back.x);
-  const d=.17;edge.forEach(([t,b],i)=>{if(i===edge.length-1||b<top-H||b>H*2)return;const yb=b+(vy-b)*d,xl=x0+(vx-x0)*d,xr=W+(vx-W)*d;
-      g.fillStyle=b>vy?'#d2cfc4':'#bfbcb1';g.beginPath();g.moveTo(x0,b);g.lineTo(W,b);g.lineTo(xr,yb);g.lineTo(xl,yb);g.closePath();g.fill()});
+  const top=barH(),z=cam.z,S=SHELF,d=S.depth,vy=(top+H)/2+(H-top)*.05*back.y,vx=x0+(W-x0)*(.5+.06*back.x);
+  const bx=x=>x+(vx-x)*d,by=y=>y+(vy-y)*d,xl=bx(x0),xr=bx(W),quad=(c,...p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<8;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()};
+  const rows=[];
+  yearBlocks.forEach((b,i)=>{const n=Math.round((b.bottom-b.top+VGP)/VCW);
+    for(let k=0;k<n;k++){const foot=sy(b.top+k*VCW+T),last=k===n-1,h=Math.max(last?3:2,(last?S.board:S.thin)*z);
+      rows.push({w:b.top+k*VCW,t:k?sy(b.top+(k-1)*VCW+T)+Math.max(2,S.thin*z):i?sy(b.top-S.head):Math.min(top,sy(b.top)),b:foot,h})}});
+  for(const{w,t,b}of rows){if(b<top-40||t>H+40)continue;const tb=by(t),bb=by(b);
+    g.save();g.beginPath();g.rect(x0,t,W-x0,b-t);g.clip();
+    g.fillStyle=S.wall;g.fillRect(xl,tb,xr-xl,bb-tb);
+    quad(S.side,x0,t,xl,tb,xl,bb,x0,b);quad(S.side,W,t,xr,tb,xr,bb,W,b);
+    if(tb>t)quad(S.under,x0,t,W,t,xr,tb,xl,tb);
+    if(bb<b)quad(S.floor,x0,b,W,b,xr,bb,xl,bb);
+    /* the shadows: along the board, and up the wall a little to the right of where the cover itself is seen on it */
+    for(const e of items){if(e.wy!==w||!matches(e))continue;const q=T*z*(e._g||1),x=sx(e.cx)+(e._dx||0)-q/2,o=T*z*.1,l=bx(x)+o,v=Math.min(xr,bx(x+q)+o);if(v<=l)continue;
+      if(bb<b)quad(S.dim,x,b,x+q,b,v,bb,l,bb);
+      g.fillStyle=S.shade;const u=Math.max(tb,by(b-q)+o*.7);g.fillRect(l,u,v-l,bb-u)}
+    g.restore()}
+  /* the front edges of the boards, over everything that lies further in */
+  for(const{b,h}of rows){if(b<top-40||b>H+4)continue;g.fillStyle=S.edge;g.fillRect(x0,b,W-x0,h);g.fillStyle=S.lip;g.fillRect(x0,b+h-Math.max(1,h*.16),W-x0,Math.max(1,h*.16))}
 }
 const vFocusY=()=>(barH()+H-96)/2;
 /* zoomed so far out that not even '98 fits, the year slabs stay away; they come in together with their years (0 to 1) */
@@ -1728,7 +1744,7 @@ function updateLens(dt){
       if(mouse?e===hover:d<bd&&matches(e)){bd=d;best=e}
       const tg=REDUCED||sel?1:mouse?(e===hover?1.12:1):1+.12*Math.exp(-(d*d)/(R*R));
       const g0=e._g||1,x0=e._dx||0,y0=e._dy||0;
-      e._g=g0+(tg-g0)*k;e._dx=x0+(0-x0)*k;e._dy=y0+(0-y0)*k;
+      e._g=g0+(tg-g0)*k;e._dx=x0+(0-x0)*k;e._dy=-(e._g-1)*s0/2;   /* it grows from its foot, standing on the board */
       if(Math.abs(e._g-g0)>.0008||Math.abs(e._dx-x0)>.04||Math.abs(e._dy-y0)>.04)busy=true;
     }
     if(!sel)setFocus(best);
@@ -1794,7 +1810,7 @@ function abortCine(){if(cine.t0===null)return;cine.t0=null;cam.tx=cine.to.x;cam.
 function clampCam(){
   /* down: the scroll ends where the last year ends, right above the caption */
   if(orient==='v'&&mode!=='talk'){
-    const z=cam.tz,lo=(H/2-barH()-10)/z,strip=W>700?$('#now').offsetHeight:0,last=yearBlocks[yearBlocks.length-1],end=last?last.bottom+(VGAP+VGP)/2:world.h,hi=Math.max(lo,end-(H/2-strip)/z)+(sel&&W<=700?H*.45/z:0);
+    const z=cam.tz,lo=(H/2-barH()-10)/z,strip=W>700?$('#now').offsetHeight:0,last=yearBlocks[yearBlocks.length-1],end=last?last.bottom+SHELF.board:world.h,hi=Math.max(lo,end-(H/2-strip)/z)+(sel&&W<=700?H*.45/z:0);
     cam.tx=Math.max(world.w/2,sel&&W>700?sel.wx+T-(W/2-panelWidth()-24)/z:0);cam.ty=clamp(cam.ty,lo,hi);return;
   }
   /* across: the wall can be pushed aside until only its last column is left, standing at the left edge of the
