@@ -71,7 +71,7 @@ function page(e, i) {
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <link rel="stylesheet" href="/r/release.css">
 <link rel="stylesheet" href="/look.css?v=7">
-<script src="/look.js?v=7"></script>
+<script src="/look.js?v=8"></script>
 </head>
 <body>
 <header id="bar">
@@ -172,7 +172,7 @@ const listHead = (path, title, desc) => `<!doctype html>
 @media (max-width:760px){.list section{scroll-margin-top:110px}.rec li,.gig li{grid-template-columns:5.4em minmax(0,1fr)}.rec .r,.rec .f,.gig .v,.gig .n{grid-column:2}}
 </style>
 <link rel="stylesheet" href="/look.css?v=7">
-<script src="/look.js?v=7"></script>
+<script src="/look.js?v=8"></script>
 </head>
 <body>
 <header id="bar">

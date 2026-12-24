@@ -139,14 +139,16 @@ function waltz(a,who){
     F=[foot(0),foot(1)],hip=46+bob,neck=80+bob,sway=2.5*Math.sin(beat),lean=-6;
   const limb=(g,c,p,q,u,v)=>{const x=q[0]-p[0],y=q[1]-p[1],m=Math.hypot(x,y)||1,X=-y/m,Y=x/m;g.fillStyle=c;g.beginPath();g.arc(p[0],p[1],u,0,7);g.fill();g.beginPath();g.arc(q[0],q[1],v,0,7);g.fill();poly(g,c,p[0]+X*u,p[1]+Y*u,q[0]+X*v,q[1]+Y*v,q[0]-X*v,q[1]-Y*v,p[0]-X*u,p[1]-Y*u)};
   const H=P(lean*.4,sway*.3,hip),N=P(lean,sway,neck),D=P(lean-1,sway*1.3,neck+14);
-  return{who,z:R*sa,feet:F.map(q=>{const p=P(q.f,q.l,q.y);return[p[0],p[1],p[2],q.y]}),draw(g,c){
-    const arm=(b,h,far)=>{const A=P(lean+1,sway+b*7,neck-5),B=P(...h[0]),C2=P(...h[1]);limb(g,c,A,B,3.6,3);limb(g,c,B,C2,3,2.3);dot(g,c,C2[0],C2[1],3)};
+  const arm=(g,c,b,h)=>{const A=P(lean+1,sway+b*7,neck-5),B=P(...h[0]),C2=P(...h[1]);limb(g,c,A,B,3.6,3);limb(g,c,B,C2,3,2.3);dot(g,c,C2[0],C2[1],3)};
+  return{who,z:R*sa,
+    /* the arm to the partner is drawn apart from the body, see play */
+    hold(g,c){arm(g,c,1,[[R*.42,7,neck+1],[R,who?-1:1,neck+9+2*Math.sin(beat)]])},
+    feet:F.map(q=>{const p=P(q.f,q.l,q.y);return[p[0],p[1],p[2],q.y]}),draw(g,c){
     F.forEach((q,k)=>{const A=P(0,(k?2:-2)+sway*.3,hip),kf=(q.f+0)/2+5+q.y*.45,K=P(kf,q.l*.5+(k?1:-1),(hip+q.y)/2+1),E=P(q.f,q.l,q.y+3);limb(g,c,A,K,5.6,4);limb(g,c,K,E,4,2.4);limb(g,c,E,P(q.f+8,q.l,q.y+1.6-q.y*.25),2.4,1.7)});
     /* the free arm trails out behind; the other holds the partner's hand, high in the middle */
-    arm(-1,[[-15,-9-sway,neck-17],[-29,-4-sway*2,neck-3+4*Math.sin(beat)]]);
+    arm(g,c,-1,[[-15,-9-sway,neck-17],[-29,-4-sway*2,neck-3+4*Math.sin(beat)]]);
     const ux=N[0]-H[0],uy=N[1]-H[1];poly(g,c,N[0]-9,N[1]+1,N[0]-4,N[1]-3,N[0]+4,N[1]-3,N[0]+9,N[1]+1,H[0]+7,H[1]-6,H[0]+8.5,H[1]+4,H[0]-8.5,H[1]+4,H[0]-7,H[1]-6);
     if(!who){/* the skirt swings out against the turn */const w1=25,dr=P(-3,-9-sway*1.4,hip-27),y=dr[1],q=k=>2.2*Math.sin(beat*2+k*2.1);g.fillStyle=c;g.beginPath();g.moveTo(H[0]-7,H[1]-6);g.lineTo(H[0]+7,H[1]-6);g.quadraticCurveTo(H[0]+10,H[1]+8,dr[0]+w1,y+q(0));for(let k=1;k<=4;k++)g.quadraticCurveTo(dr[0]+w1-(k-.5)*w1/2,y+5+q(k),dr[0]+w1-k*w1/2,y+(k<4?1.5:0)+q(k)*.6);g.quadraticCurveTo(H[0]-10,H[1]+8,H[0]-7,H[1]-6);g.closePath();g.fill()}
-    arm(1,[[R*.42,7,neck+1],[R,who?-1:1,neck+9+2*Math.sin(beat)]]);
     limb(g,c,N,D,3.4,3.4);dot(g,c,D[0],D[1],9.3)}}}
 const PIC={
   /* the number of releases in each year; sun and moon go round and round behind them, always opposite each other */
@@ -176,7 +178,8 @@ const PIC={
     const two=[waltz(a,0),waltz(a+Math.PI,1)],B=1.13,feet=two.flatMap(d=>d.feet.map(q=>[q[0]*B,0,0,q[3]]));
     /* the keys give way under the feet */
     for(let i=0;i*17*s<w+20;i++){const X0=i*17*s,mid=(X0+8*s-cx)/s,p=Math.max(0,...feet.map(q=>Math.max(0,1-Math.abs(q[0]-mid)/12)*Math.max(0,1-q[3]/5)))*4*s;poly(g,C.cream,X0+2,fl+9*s+p,X0+15*s,fl+8*s+p,X0+14*s,h,X0+1,h);if(i%7!==2&&i%7!==6)poly(g,C.ink,X0+11*s,fl+6*s,X0+21*s,fl+6*s,X0+20*s,fl+(h-fl)*.62,X0+12*s,fl+(h-fl)*.62)}
-    g.save();g.translate(cx,fl);g.scale(s*B,s*B);two.sort((p,q)=>p.z-q.z).forEach((d,i)=>d.draw(g,d.who?C.cream:C.red));g.restore()},
+    g.save();g.translate(cx,fl);g.scale(s*B,s*B);/* the one behind, the joined arms, the one in front. The arms keep one order, so nothing flips when the two change places */
+    const ink=d=>d.who?C.cream:C.red,[back,front]=two[0].z<two[1].z?two:[two[1],two[0]];back.draw(g,ink(back));two.forEach(d=>d.hold(g,ink(d)));front.draw(g,ink(front));g.restore()},
   record(g,w,h,t,o){g.fillStyle=C.amber;g.fillRect(0,0,w,h);const r=Math.min(w,h)*.42,x=w/2,y=h/2;dot(g,C.ink,x,y,r);g.strokeStyle='#3a3a37';g.lineWidth=1.5;for(let i=0;i<5;i++){g.beginPath();g.arc(x,y,r*(.5+i*.1),0,7);g.stroke()}dot(g,C.red,x,y,r*.36);const a=still?.6:t*.9;poly(g,C.cream,x,y,x+Math.cos(a)*r*.36,y+Math.sin(a)*r*.36,x+Math.cos(a+.7)*r*.36,y+Math.sin(a+.7)*r*.36);dot(g,C.amber,x,y,r*.05)},
   /* a letter on its way */
   booking(g,w,h,t,o){g.fillStyle=C.amber;g.fillRect(0,0,w,h);const s=Math.min(w/300,h/190),cx=w/2,cy=h*.53;dot(g,C.red,cx+74*s,cy-34*s,58*s);poly(g,C.ink,0,h*.86,w,h*.82,w,h,0,h);
