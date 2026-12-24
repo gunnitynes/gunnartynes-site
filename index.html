@@ -1071,7 +1071,9 @@ function voidRender(c,list,now,vis,floor,noLight){
   /* the sun's light falls on the rays nearest to it */
   if(!noLight){const r=sunR(),w=clamp(.25+(.5-(mesh.hy-mesh.sy)/r)*.8,0,1),q=r*lerp(5.5,8,w),a=sstep(0,1,day)*lerp(1,.1,sstep(.2,1,mesh.night)),gr=c.createRadialGradient(vx,vy,0,vx,vy,q),k=mix3([255,196,110],[243,140,62],w);gr.addColorStop(0,`rgba(${k},${.62*a})`);gr.addColorStop(.3,`rgba(${k},${.26*a})`);gr.addColorStop(1,`rgba(${k},0)`);c.fillStyle=gr;c.fillRect(vx-q,vy,q*2,q)}
   c.restore();
-  c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}
+  /* the ray to the cover under the pointer is sunlight: it is gone as soon as the dark begins */
+  const ray=1-sstep(0,.12,mesh.night);
+  if(ray>0){c.globalAlpha=ray;c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}c.globalAlpha=1}
   sun();
 }
 /* for passing moments (flights, leaving): always drawn fresh */
