@@ -679,12 +679,28 @@ let full=null;
 const fullPx=()=>Math.min(W-(W>700?48:28),H-barH()-(W>700?44:150));
 const fullOn=()=>!!full&&orient==='h'&&view.name==='line'&&Math.abs(cam.tz/full.z-1)<.03;
 const zoomedOut=()=>orient==='h'&&T*cam.tz<fullPx()*.45;
+/* A click takes the camera on a flight of its own: off at once, steady all the way and gently in, so that the whole day
+   passes over the sky on the way. The release goes in a straight line from its place to the middle. Anything else that aims
+   the camera ends the flight. */
+let fly=null;
+function daylongFlight(e){
+  if(REDUCED){fly=null;return}
+  const d=Math.abs(Math.log(cam.tz/cam.z));if(d<.7){fly=null;return}
+  fly={t:0,d:clamp(.35+d*.55,.9,2.3),z:cam.z,ax:e?e.cx:cam.tx,ay:e?e.cy:cam.ty,tx:cam.tx,ty:cam.ty,tz:cam.tz};
+  fly.x0=sx(fly.ax);fly.y0=sy(fly.ay);fly.x1=(fly.ax-fly.tx)*fly.tz+W/2;fly.y1=(fly.ay-fly.ty)*fly.tz+H/2;
+}
+function flyStep(dt){
+  const f=fly;if(f.tx!==cam.tx||f.ty!==cam.ty||f.tz!==cam.tz){fly=null;return false}
+  f.t=Math.min(1,f.t+dt/f.d);const t=f.t,s=lerp(t,t*t*(3-2*t),.75),m=1-Math.pow(1-t,2.2);
+  if(t>=1){cam.x=f.tx;cam.y=f.ty;cam.z=f.tz;fly=null;return true}
+  cam.z=Math.exp(lerp(Math.log(f.z),Math.log(f.tz),s));cam.x=f.ax-(lerp(f.x0,f.x1,m)-W/2)/cam.z;cam.y=f.ay-(lerp(f.y0,f.y1,m)-H/2)/cam.z;return true;
+}
 function zoomFull(e,snap){
   const z=fullPx()/T;full={e,z};hover=null;zl=null;flick.x=flick.y=0;abortCine();
-  cam.tx=e.cx;cam.ty=e.cy-(barH()/2)/z;cam.tz=z;cam.tau=.24;clampCam();if(snap){cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz}
+  cam.tx=e.cx;cam.ty=e.cy-(barH()/2)/z;cam.tz=z;cam.tau=.24;clampCam();if(snap){fly=null;cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz}else daylongFlight(e);
   preload(e);items.slice(e.seq+1,e.seq+3).forEach(preload);showPeek(e);dirty=true;
 }
-function zoomOut(){full=null;zl=null;hidePeek();fitAll()}
+function zoomOut(){const e=full&&full.e;full=null;zl=null;hidePeek();fitAll();if(orient==='h'&&view.name==='line')daylongFlight(e)}
 /* Zooming across: the camera holds on to the release under the cursor. While the cover is small its middle sits at the cursor;
    as it grows it settles in the middle of the screen, but only as far as the cursor stays on it. Over empty ground the point itself is held.
    The lock lets go when the mouse moves on, or when anything else aims the camera. */
@@ -714,6 +730,7 @@ function zoomRel(mx,my){
 }
 function step(dt){
   const tau=REDUCED?0.001:cam.tau,k=1-Math.exp(-dt/tau);
+  if(fly&&flyStep(dt))return true;
   if(zlLive()){zlStep(dt,k);return Math.abs(cam.tx-cam.x)*cam.z>.2||Math.abs(cam.ty-cam.y)*cam.z>.2||Math.abs(cam.tz/cam.z-1)>.0008}
   cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;
   cam.z=Math.exp(lerp(Math.log(cam.z),Math.log(cam.tz),k));
@@ -959,26 +976,34 @@ const SKY_FAR=.3,sunR=()=>clamp(H*.072,22,70);
 const skyZ=F=>1/(1/cam.z+(1/SKY_FAR-1)/F.z);
 /* how far to the side the sky stands from the middle of the screen */
 const skyX=()=>{const F=sunHome();return(F.x-cam.x)*skyZ(F)+W*.05*mesh.lx-.12*W*mesh.px};
-/* Sun and moon sit across from each other on one slow wheel behind the horizon. Zooming in turns it half a turn: the sun
-   goes down on the right while the moon comes up on the left. Zooming out turns it back the same way: the moon goes down
-   on the left where it came up, and the sun comes back up on the right.
-   p: 0 = the sun is highest, 1 = the moon is. The sun is gone at ARC, the moon shows from 1 - MOON_ARC, just as the
-   sun slips away; its light on the ground follows a little later. */
-const wheel={p:0},ARC=.36,ARC_COS=1-Math.cos(ARC*Math.PI),MOON_ARC=.66;
+/* Sun and moon sit across from each other on one slow wheel behind the horizon, and the whole way in, from the opening view
+   to the closest there is, is one day: the sun starts to go down with the first touch of the zoom and sets on the right, the
+   moon comes up on the left, crosses the sky and sets on the right, and near the end the sun comes up again on the left, huge.
+   Zooming out plays it backwards.
+   p: 0 = the sun as in the opening view, 1 = the moon at its highest, 2 = the sun is up again. Each sun is out of sight ARC
+   away from its own, the moon MOON_ARC away. DAYWAY: how far in (0..1 of the whole way) and where the wheel is then. */
+const wheel={p:0},ARC=.36,MOON_ARC=.66,DAYWAY=[[0,0],[.1,ARC],[.34,1],[.6,1.64],[1,2]];
 /* 0 = day, 1 = night, wherever the wheel stands */
-const lateness=()=>wheel.p;
+const lateness=()=>1-Math.abs(1-wheel.p);
+/* the second sunrise: how strong it is. It swells fast, and calms a little once it has fully come up */
+const dawn=()=>sstep(1.56,1.8,wheel.p)*(1-.4*sstep(1.9,2,wheel.p));
+const sunNow=()=>sunR()*(1+1.9*sstep(1.6,1.9,wheel.p));
 let sunFit=null;
 function sunHome(){const fk=W+'x'+H+':'+world.w+':'+world.h;if(!sunFit||sunFit.k!==fk)sunFit={k:fk,bar:barH(),...fitMain()};return sunFit}
 /* the wheel is geared straight to the camera's zoom: it stops when the wall stops */
 function tickWheel(){
-  const F=sunHome(),q=clamp(Math.log(cam.z/F.z)/Math.log(Math.max(1.4,H*.2/T/F.z)),0,1),c=Math.pow(Math.min(1,q/.68),1.1),was=wheel.p;
-  wheel.p=c;return was!==c;
+  /* zoomed out past the opening view the sun stands a little higher, so the way back in has no dead stretch */
+  const F=sunHome(),u=Math.min(1,Math.log(cam.z/F.z)/Math.log(Math.max(1.4,H/T*1.1/F.z))),D=DAYWAY,was=wheel.p;let i=1;while(i<D.length-1&&u>D[i][0])i++;
+  wheel.p=u<0?Math.max(-.14,u*2):lerp(D[i-1][1],D[i][1],(u-D[i-1][0])/(D[i][0]-D[i-1][0]));return was!==wheel.p;
 }
 const ARCH=.36;   /* how far out to the side the sun sets and the moon rises, in screen widths */
 function voidTarget(){
-  const F=sunHome(),R=sunR(),a=wheel.p*Math.PI,up=R*(.34-1.39*(1-Math.cos(a))/ARC_COS);
-  const hy=Math.min(H*.35+R*.7+(F.y-cam.y)*skyZ(F)+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6);
-  return[W/2+skyX()+W*ARCH*Math.sin(a),hy-up,hy];
+  const F=sunHome(),R=sunR(),a=wheel.p*Math.PI,up=sunNow()*(.34-1.39*lateness()/ARC);
+  /* never above the foot of the wall; with the foot out of sight, never out of sight itself */
+  const hy=Math.max(barH()+H*.1,Math.min(H*.35+R*.7+(F.y-cam.y)*skyZ(F)+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6));
+  /* the second sun comes up at the left and stays there, beside a release that fills the middle */
+  const p=wheel.p,side=p>1.5?-1+.12*sstep(1.5,2,p):Math.sin(a);
+  return[W/2+skyX()*lerp(1,.3,sstep(1.5,1.62,p))+W*ARCH*side,hy-up,hy];
 }
 /* After the sun is down the light goes: first an afterglow along the horizon, then night over the sky, the ground and the
    rays. mesh.night is how dark it is; it follows the wheel (and is 0 in the other views). */
@@ -992,26 +1017,26 @@ function tickNight(dt){
   const turning=on&&tickWheel();
   /* while the record is showing, the sun already stands where the timeline will be when it comes back */
   if(MESH&&orient==='h'&&view.mix>=1){tickWheel();const[x,y,h]=voidTarget();mesh.vx=x;mesh.sy=y;mesh.hy=mesh.vy=h}
-  const t=on?sstep(.15,.8,lateness()):0,d=t-mesh.night;
+  const t=on?sstep(.1,.8,lateness()):0,d=t-mesh.night;
   if(Math.abs(d)<.002){if(d){mesh.night=t;dirty=true}return turning}
   /* once the timeline stands, the light goes with the wheel; coming from another view it fades in */
   mesh.night+=d*(REDUCED||(on&&moon.on===1)?1:1-Math.exp(-dt/.22));return true;
 }
 /* ---------- the moon ----------
-   It stands across from the sun on the wheel: it comes up on the left as the sun slips away, climbs in one arch to the
-   middle, and goes back down the same way. It hangs in the same sky as the sun, so a pan moves both alike. While it is up it is the light: rays, shadows and the pale edges of the covers
+   It stands across from the sun on the wheel: it comes up on the left as the sun slips away, crosses in one arch and
+   sets on the right. It hangs in the same sky as the sun, so a pan moves both alike. While it is up it is the light: rays, shadows and the pale edges of the covers
    come from where it stands. on: 1 while the timeline is showing. up: how much it lights. shown: it is on its way. */
 const moon={x:0,y:0,up:0,on:0,shown:false};
 const MOONLIT={sky:[178,202,224],ground:[126,150,174],cream:[98,118,139],nickel:[45,58,74]},moonR=()=>sunR()*.74;
-/* k: 0 = just under the horizon on the left, 1 = at the top */
-function moonAt(k){const r=moonR(),a=(1-k)*Math.PI/2,top=clamp(mesh.hy-barH()-r*1.35,r*1.1,r*3);return[W/2+skyX()-W*ARCH*Math.sin(a),mesh.hy+r*1.05-(top+r*1.05)*Math.cos(a)]}
+/* k: 0 = just under the horizon, 1 = at the top; side: -1 coming up on the left, 1 going down on the right */
+function moonAt(k,side){const r=moonR(),a=(1-k)*Math.PI/2,top=clamp(mesh.hy-barH()-r*1.35,r*1.1,r*3);return[W/2+skyX()+side*W*ARCH*Math.sin(a),mesh.hy+r*1.05-(top+r*1.05)*Math.cos(a)]}
 function tickMoon(dt){
   const on=orient==='h'&&mode==='browse'&&view.name==='line'&&!(view.mix>0)&&mesh.vx!=null,ease=t=>REDUCED?1:1-Math.exp(-dt/t);
   if(!on&&!moon.on)return false;
   const w=on?1:0;moon.on+=(w-moon.on)*ease(on?.3:.16);if(Math.abs(w-moon.on)<.003)moon.on=w;
   const l=lateness(),was=moon.up;moon.up=moon.on*sstep(.42,.86,l);
   if(!on)return true;
-  const k=(l-1+MOON_ARC)/MOON_ARC,x=moon.x,y=moon.y;moon.shown=k>0;if(k>0)[moon.x,moon.y]=moonAt(Math.min(1,k));
+  const k=(l-1+MOON_ARC)/MOON_ARC,x=moon.x,y=moon.y;moon.shown=k>0;if(k>0)[moon.x,moon.y]=moonAt(Math.min(1,k),wheel.p>1?1:-1);
   return moon.on!==w||was!==moon.up||Math.abs(x-moon.x)+Math.abs(y-moon.y)>.05;
 }
 const moonY=()=>lerp(mesh.hy+moonR()*1.1,moon.y,moon.on);
@@ -1044,14 +1069,14 @@ function moonPool(c,y0){
 function coverLight(e,gr){
   const s=T*cam.z*gr,x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0)+(e._iy||0),h=s/2;if(x+h<0||x-h>W||y+h<0||y-h>H)return;
   const n=mesh.night,l=lateness(),M=Math.max(W,H),clean=mesh.sf*(1-(e._vh||0))*sstep(H*.5,H*.3,T*cam.z);
-  const edge=(lx,ly,col,a)=>{a*=mesh.sf*Math.exp(-Math.hypot(x-lx,y-ly)/(M*.42));if(a<.02)return;const w=clamp(s*.018,1,5);g.fillStyle=`rgba(${col},${a})`;
+  const edge=(lx,ly,col,a,wide=1)=>{a*=mesh.sf*Math.exp(-Math.hypot(x-lx,y-ly)/(M*.42));if(a<.02)return;a=Math.min(1,a);const w=clamp(s*.018,1,5)*wide;g.fillStyle=`rgba(${col},${a})`;
     if(ly<y-h)g.fillRect(x-h,y-h,s,w);
     if(lx<x-h)g.fillRect(x-h,y-h+w,w,s-w);else if(lx>x+h)g.fillRect(x+h-w,y-h+w,w,s-w)};
   if(clean>.01&&n>.01){
     const near=moon.shown?moon.up*Math.exp(-Math.hypot(x-moon.x,y-moonY())/(M*.3)):0,dusk=4*n*(1-n);
     if(dusk>.02){g.fillStyle=`rgba(206,96,48,${.13*dusk*clean})`;g.fillRect(x-h,y-h,s,s)}
     g.fillStyle=`rgba(10,18,36,${.26*n*(1-.75*near)*clean})`;g.fillRect(x-h,y-h,s,s)}
-  if(l<ARC)edge(mesh.vx,mesh.sy,'255,206,128',.75*sstep(0,.12,l)*(1-sstep(.24,ARC,l)));
+  const up2=dawn();if(l<ARC)edge(mesh.vx,mesh.sy,'255,206,128',Math.max(up2*1.5,.75*sstep(0,.12,l)*(1-sstep(.24,ARC,l))),1+up2*1.6);
   if(moon.up>0)edge(moon.x,moonY(),'226,238,248',.9*moon.up);
 }
 function tickMesh(dt){
@@ -1150,6 +1175,29 @@ function voidBeams(c,r,al){
   c.globalAlpha=1;for(const[q,a]of[[1.85,.2],[1.38,.32]]){c.fillStyle=`rgba(${mix3([255,214,140],[246,150,70],warm)},${a*al})`;c.beginPath();c.arc(vx,y0,r*q,0,7);c.fill()}
   c.restore();
 }
+/* the second sunrise, behind the covers: fire along the horizon under a clearing sky, and gold running out over the ground */
+function dawnSky(c){
+  const a=dawn();if(a<.01)return;const hy=mesh.hy,x=mesh.vx,M=Math.max(W,H);c.save();
+  let gr=c.createLinearGradient(0,Math.min(0,hy-H*.4),0,hy);for(const[q,k,o]of[[0,'98,150,176',.5],[.35,'238,170,104',.75],[.7,'246,122,48',.9],[1,'255,206,96',1]])gr.addColorStop(q,`rgba(${k},${o*a})`);
+  c.fillStyle=gr;c.fillRect(0,0,W,hy);
+  gr=c.createLinearGradient(0,hy,0,H);for(const[q,k,o]of[[0,'255,196,92',1],[.3,'240,134,62',.8],[1,'150,70,44',.55]])gr.addColorStop(q,`rgba(${k},${o*a})`);
+  c.fillStyle=gr;c.fillRect(0,hy,W,Math.max(0,H-hy));
+  gr=c.createRadialGradient(x,hy,0,x,hy,M*.7);gr.addColorStop(0,`rgba(255,244,196,${.95*a})`);gr.addColorStop(.25,`rgba(255,206,104,${.6*a})`);gr.addColorStop(1,'rgba(255,160,64,0)');c.fillStyle=gr;c.fillRect(0,0,W,H);
+  c.restore();
+}
+/* and in front of them: the light floods past the edges of the covers in broad shafts. It draws back from a release that has
+   been opened up to be looked at. */
+const FLOOD=[[.02,.05],[.12,.022],[.2,.07],[.33,.03],[.41,.055],[.52,.02],[.6,.075],[.73,.03],[.82,.05],[.93,.024]],flood={k:1};
+function tickFlood(dt){const t=fullOn()||sel?.45:1,d=t-flood.k;if(Math.abs(d)<.004){flood.k=t;return false}flood.k+=d*(REDUCED?1:1-Math.exp(-dt/.35));return dawn()>0}
+function sunFlood(){
+  const a=dawn()*flood.k*mesh.sf;if(a<.01||mesh.vx==null)return;const x=mesh.vx,y=mesh.sy,M=Math.hypot(W,H),tn=(x/W-.5)*.5+wheel.p*.6;
+  g.save();g.globalCompositeOperation='screen';
+  let gr=g.createRadialGradient(x,y,0,x,y,M*.75);gr.addColorStop(0,`rgba(255,226,150,${.8*a})`);gr.addColorStop(.2,`rgba(255,168,72,${.5*a})`);gr.addColorStop(.5,`rgba(228,92,34,${.26*a})`);gr.addColorStop(1,'rgba(160,50,20,0)');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  gr=g.createRadialGradient(x,y,sunNow()*.9,x,y,M);gr.addColorStop(0,'rgba(255,220,140,0)');gr.addColorStop(.22,`rgba(255,214,130,${.3*a})`);gr.addColorStop(.6,`rgba(255,170,80,${.14*a})`);gr.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=gr;
+  g.beginPath();for(const[q,w]of FLOOD){const m=q*Math.PI*2+tn;g.moveTo(x,y);g.lineTo(x+Math.cos(m-w)*M,y+Math.sin(m-w)*M);g.lineTo(x+Math.cos(m+w)*M,y+Math.sin(m+w)*M);g.closePath()}g.fill();
+  g.restore();
+}
 function voidRender(c,list,now,vis,floor,noLight,rays=1){
   const[vx,shine]=noLight?[mesh.vx,1]:rayLight(),vy=mesh.vy,by=new Map(),hot=[];let sum=0;
   const wedge=(P,p,k)=>{const{x,y,s}=p,ax=x+(vx-x)*k,ay=y+(vy-y)*k,h=s/2;if(Math.abs(ax-x)<h&&Math.abs(ay-y)<h)return;
@@ -1167,8 +1215,8 @@ function voidRender(c,list,now,vis,floor,noLight,rays=1){
   /* the day: the sun comes up over the horizon as the covers arrive, and goes down when they leave */
   const day=sum/Math.max(1,list.length);if(day<=.004)return;
   rays*=shine;
-  const sun=()=>{const r=sunR(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(mesh.vx,y0,r,0,7);c.fill();c.restore()};
-  if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));voidBeams(c,sunR(),sstep(.3,1,day)*(1-sstep(.05,.7,mesh.night)))}
+  const sun=()=>{const r=sunNow(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(mesh.vx,y0,r,0,7);c.fill();c.restore()};
+  if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));dawnSky(c);voidBeams(c,sunNow(),sstep(.3,1,day)*(1-sstep(.05,.7,mesh.night))*(1+dawn()))}
   if(floor)voidShadows(c,list,now,vis*rays,vx);
   if(!noLight)drawMoon(c);
   /* the rays lie on the ground: nothing of them stands above the horizon */
@@ -1178,7 +1226,7 @@ function voidRender(c,list,now,vis,floor,noLight,rays=1){
   if(!noLight){const r=sunR(),w=clamp(.25+(.5-(mesh.hy-mesh.sy)/r)*.8,0,1),q=r*lerp(5.5,8,w),a=sstep(0,1,day)*lerp(1,.1,sstep(.2,1,mesh.night)),sun=mesh.vx,gr=c.createRadialGradient(sun,vy,0,sun,vy,q),k=mix3([255,196,110],[243,140,62],w);gr.addColorStop(0,`rgba(${k},${.62*a})`);gr.addColorStop(.3,`rgba(${k},${.26*a})`);gr.addColorStop(1,`rgba(${k},0)`);c.fillStyle=gr;c.globalAlpha=1;c.fillRect(sun-q,vy,q*2,q)}
   c.restore();
   /* the ray to the cover under the pointer is sunlight: it is gone as soon as the dark begins */
-  const ray=1-sstep(0,.12,mesh.night);
+  const ray=wheel.p>1?0:1-sstep(0,.12,mesh.night);
   if(ray>0){c.globalAlpha=ray;c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}c.globalAlpha=1}
   sun();
 }
@@ -1190,7 +1238,7 @@ function drawVoid(list,now,vis,noLight){
 /* the timeline at rest: redrawn only when something the lines depend on has moved */
 function drawMesh(now){
   if(!MESH||orient!=='h'||mode!=='browse'||!items.length||mesh.vx==null)return;
-  const rays=sstep(H*.42,H*.2,T*cam.z),vis=Math.max(rays,mesh.night)*mesh.sf;if(vis<=.005)return;
+  const rays=sstep(H*.42,H*.2,T*cam.z),vis=Math.max(rays,mesh.night,wheel.p>1?1:0)*mesh.sf;if(vis<=.005)return;
   let h=0;for(const e of items)h=(h*31+((e._g||1)*997+(e._dx||0)*13+(e._dy||0)*7+(e._iy||0)*3+(e._vh||0)*101)|0)|0;
   const live=now<mesh.until||intro.t0!==null;
   const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),mesh.night.toFixed(3),rays.toFixed(3),wheel.p.toFixed(4),moon.shown&&[moon.on.toFixed(3),moon.x.toFixed(1),moon.y.toFixed(1)],W,H,h,query,active.size].join();
@@ -1503,6 +1551,7 @@ function drawScene(){
     drawTile(e,a,gr,e===sel||e===peek.e||(mode==='browse'&&e.id===audio.id));
     if(MESH&&orient==='h'&&a>.5&&wheel.p>0)coverLight(e,gr);
   });
+  if(MESH&&orient==='h')sunFlood();
   drawHoverPlay();
 }
 /* The helix: on the way into the horizontal timeline every cover first hangs on a turning spiral in career order,
@@ -1913,7 +1962,7 @@ function frame(now){
   }
   const cineOn=tickCine(now)||tickHelix(now)||tickHV(dt);
   const breathing=tickAura(dt);
-  const meshing=[tickNight(dt),tickMesh(dt),tickMoon(dt),tickBack(dt),tickFx(dt)].some(Boolean);
+  const meshing=[tickNight(dt),tickFlood(dt),tickMesh(dt),tickMoon(dt),tickBack(dt),tickFx(dt)].some(Boolean);
   const moving=step(dt);
   if(mode==='talk')talkTick(now);
   const lensBusy=mode==='browse'&&view.name==='line'&&view.mix===0&&updateLens(dt);
