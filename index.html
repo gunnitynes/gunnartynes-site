@@ -663,7 +663,8 @@ function resize(){if(wall.phase==='show')setTimeout(wallBuild);DPR=Math.min(2,de
 const barH=()=>$('#bar').offsetHeight;
 function vZoom(){return W>700?Math.max(vFitZ(vCols,W,H),Math.min(vOldZ(W),(W-24)/world.w)):Math.min((W-24)/world.w,170/T)}
 function fitBox(top,bottom,mid){if(orient==='v'&&mode!=='talk'){const z=vZoom();return{z,x:world.w/2,y:(H/2-barH()-10)/z}}const z=Math.min((W*.975)/world.w,(H-top-bottom-30)/world.h),free=mid?Math.max(0,H-top-bottom-30-world.h*z)*.42:0;return{z,x:world.w/2,y:(bottom+30+free-H/2)/z}}
-const fitMain=()=>fitBox($('#bar').offsetHeight+10,matchMedia('(hover: none)').matches?40:14,true);
+/* Across, the years stand a little above the middle, so the sun starts low behind them and the ground has room in front */
+const fitMain=()=>{const f=fitBox($('#bar').offsetHeight+10,matchMedia('(hover: none)').matches?40:14,true);if(orient==='h'){const room=H/2+(-world.h-f.y)*f.z-barH()-14;f.y+=clamp(H*.075,0,Math.max(0,room))/f.z}return f};
 function fitAll(snap){if(orient==='v'&&!snap&&mode!=='talk'){cam.tz=vZoom();clampCam();cam.tau=.3;dirty=true;return}const f=fitMain();cam.tx=f.x;cam.ty=f.y;cam.tz=f.z;cam.tau=.45;if(snap){cam.x=f.x;cam.y=f.y;cam.z=f.z}dirty=true}
 /* Across, with the whole career in view, a click on a release brings that release up until it fills the window.
    The next click on it opens its details; a click beside it, or Escape, goes back to the whole. */
@@ -777,7 +778,7 @@ function drawTileAt(e,cxs,cys,s,rot,alpha,outline){
       if(s>70){g.fillStyle=COL.dim;g.font=`700 ${s*.05}px ${FIG}`;g.fillText(e.screen?(e.film&&e.film.kind||''):e.artist.slice(0,26),x+pad,y+s-pad-s*.14)}
     }
   }
-  if(outline){g.globalAlpha=1;const lw=clamp(s*.028,3,7);g.strokeStyle=outline==='c'?K.cream:K.ink;g.lineWidth=lw;g.strokeRect(x-lw/2,y-lw/2,s+lw,s+lw)}
+  if(outline){g.globalAlpha=1;const lw=clamp(s*.028,3,7);g.strokeStyle=outline==='c'?K.cream:mesh.night>0?nightly(DAY.line,DAY.cream):K.ink;g.lineWidth=lw;g.strokeRect(x-lw/2,y-lw/2,s+lw,s+lw)}
   g.restore();
 }
 function drawTile(e,alpha,grow,outline){
@@ -839,7 +840,7 @@ function drawAxis(curY){
   }
   g.textAlign='left';
   const axisEnd=(mode==='talk'&&!finished&&curY!=null&&yearX[curY])?yearX[curY].x+yearX[curY].w:world.w;
-  g.fillStyle=K.ink;g.fillRect(sx(0),y0,axisEnd*cam.z,2);
+  g.fillStyle=mesh.night>0?nightly(DAY.line,DAY.lineN):K.ink;g.fillRect(sx(0),y0,axisEnd*cam.z,2);
 }
 /* ---------- the breathing light ----------
    While a preview plays, the dark ground takes the colours of that release's cover. The low end of the music
@@ -901,7 +902,7 @@ function drawAura(){
    Cost: the lines are drawn into their own half-resolution layer, and only redrawn when something they depend on
    has moved; otherwise the finished layer is simply laid under the covers. Zooming close fades them out smoothly. */
 const MESH=!/[?&]nomesh\b/.test(location.search)&&!/[?&]fx=(threads|glow|reflect|strings|grid|echo|onestring|lyre|staff)\b/.test(location.search);
-const mesh={tx:0,ty:0,px:0,py:0,until:0,hot:new Set(),vx:null,vy:null,sun:0,away:false,tilt:null,sf:1,zf:1,mx:0,my:0,lx:0,ly:0,hy:0,sy:0};
+const mesh={tx:0,ty:0,px:0,py:0,until:0,hot:new Set(),vx:null,vy:null,sun:0,away:false,tilt:null,sf:1,zf:1,mx:0,my:0,lx:0,ly:0,hy:0,sy:0,dark:0,night:0};
 const VOID_SET=1400,VOID_FLY=1.35;
 /* phones: the tilt of the phone leans the vanishing point, measured from however the phone is being held */
 function meshTilt(ev){
@@ -933,9 +934,23 @@ function voidTarget(){
   const F=sunFit,soft=(d,m)=>m*Math.tanh(d/m),R=sunR();
   const dx=soft((sx(F.x)-W/2)*SUN_DEPTH,W*.42),dy0=(sy(F.y)-H/2)*SUN_DEPTH,dy=soft(dy0,dy0<0?Math.max(20,H*.35-F.bar-R-8):H*.4);
   const p=clamp(wx(W/2)/(world.w/2)-1,-1,1),q=clamp(Math.log(cam.z/F.z)/Math.log(Math.max(1.4,H*.2/T/F.z)),0,1);
-  const up=R*(.5-1.2*(1-(1-p*p)*(1-Math.pow(q,1.4))));
+  const set=1-(1-p*p)*(1-Math.pow(q,1.15)),up=R*(.34-3.4*set);mesh.dark=sstep(.2,.78,set);
   const hy=Math.min(H*.35+R*.7+dy+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6);
   return[W/2+dx+W*.05*mesh.lx-.12*W*mesh.px,hy-up,hy];
+}
+/* After the sun is down the light goes: first an afterglow along the horizon, then night over the sky, the ground and the
+   rays. mesh.dark is how late it is where the camera stands, mesh.night the same, eased (and 0 in the other views). */
+const NIGHT={sky:[17,25,36],ground:[24,33,45],cream:[43,55,70],nickel:[31,41,54]};
+/* on the way there: the sky cools to blue while the ground keeps the last warmth, instead of everything passing through gray */
+const DUSK=new Map([[NIGHT.sky,[112,142,156]],[NIGHT.ground,[164,132,104]],[NIGHT.cream,[232,190,148]],[NIGHT.nickel,[146,116,94]]]);
+const rgbOf=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),DAY={ground:rgbOf('#e2ded2'),cream:rgbOf(K.cream),nickel:rgbOf(K.nickel),line:rgbOf(K.ink),lineN:rgbOf(K.nickel)};
+const nightly=(day,dark)=>{const n=mesh.night,m=DUSK.get(dark);return`rgb(${!m?mix3(day,dark,n):n<.42?mix3(day,m,sstep(0,.42,n)):mix3(m,dark,sstep(.42,1,n))})`};
+function tickNight(dt){
+  /* while the record is showing, the sun already stands where the timeline will be when it comes back */
+  if(MESH&&orient==='h'&&view.mix>=1){const[x,y,h]=voidTarget();mesh.vx=x;mesh.sy=y;mesh.hy=mesh.vy=h}
+  const on=MESH&&orient==='h'&&mode==='browse'&&view.name==='line'&&!(view.mix>0)&&intro.t0===null&&morph.t0===null,t=on?mesh.dark:0,d=t-mesh.night;
+  if(Math.abs(d)<.002){if(d){mesh.night=t;dirty=true}return false}
+  mesh.night+=d*(REDUCED?1:1-Math.exp(-dt/.22));return true;
 }
 function tickMesh(dt){
   if(!MESH||orient!=='h'||mode!=='browse'||view.name!=='line'||view.mix>0)return false;
@@ -984,14 +999,17 @@ const mix3=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t))).join();
 function voidLight(c,r,al){
   const vx=mesh.vx,vy=mesh.vy,hy=mesh.hy,warm=clamp(.25+(.5-(hy-mesh.sy)/r)*.8,0,1),M=Math.hypot(W,H);
   c.save();c.globalAlpha=al;
-  c.fillStyle='#e2ded2';c.fillRect(0,hy,W,H-hy+1);
+  const n=mesh.night,lit=1-sstep(.25,.95,n),dusk=4*n*(1-n);
+  c.fillStyle=nightly(DAY.ground,NIGHT.ground);c.fillRect(0,hy,W,H-hy+1);
   /* the air around the sun, above the horizon */
-  const col=mix3([255,250,232],[240,164,84],warm),R=M*lerp(.34,.5,warm);
-  let gr=c.createRadialGradient(vx,vy,r*.6,vx,vy,R);gr.addColorStop(0,`rgba(${col},${lerp(.95,.54,warm)})`);gr.addColorStop(.35,`rgba(${col},${lerp(.45,.23,warm)})`);gr.addColorStop(1,`rgba(${col},0)`);
+  const col=mix3(mix3([255,250,232],[240,164,84],warm).split(',').map(Number),[226,98,48],sstep(.1,.7,n)),R=M*lerp(.34,.5,warm)*lerp(1,.8,n),A=lerp(.12,1,lit);
+  let gr=c.createRadialGradient(vx,vy,r*.6,vx,vy,R);gr.addColorStop(0,`rgba(${col},${lerp(.95,.54,warm)*A})`);gr.addColorStop(.35,`rgba(${col},${lerp(.45,.23,warm)*A})`);gr.addColorStop(1,`rgba(${col},0)`);
   c.fillStyle=gr;c.fillRect(0,0,W,hy);
+  /* the afterglow: a low band of ember along the whole horizon */
+  if(dusk>.01||n>.5){const gh=H*lerp(.32,.2,n),a=Math.max(dusk*.78,.2*n);gr=c.createLinearGradient(0,hy-gh,0,hy);gr.addColorStop(0,'rgba(214,92,46,0)');gr.addColorStop(.6,`rgba(214,92,46,${a*.32})`);gr.addColorStop(1,`rgba(232,128,62,${a})`);c.fillStyle=gr;c.fillRect(0,hy-gh,W,gh)}
   /* the same light lying on the ground, flattened */
   c.beginPath();c.rect(0,hy,W,H-hy+1);c.clip();c.translate(vx,hy);c.scale(1,.55);
-  gr=c.createRadialGradient(0,0,0,0,0,R*1.15);gr.addColorStop(0,`rgba(${col},${lerp(.8,.46,warm)})`);gr.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gr;c.fillRect(-W*2,0,W*4,H*2.2);
+  gr=c.createRadialGradient(0,0,0,0,0,R*1.15);gr.addColorStop(0,`rgba(${col},${lerp(.8,.46,warm)*A*.9})`);gr.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gr;c.fillRect(-W*2,0,W*4,H*2.2);
   c.restore();
 }
 function voidShadows(c,list,now,vis){
@@ -1000,7 +1018,7 @@ function voidShadows(c,list,now,vis){
   const P=new Path2D();
   for(const y in n){const o=yearX[y];if(!o)continue;const L=.058*n[y]/Math.max(1,Math.round(o.w/COLW));if(L<.01)continue;
     const a=sx(o.x),b=sx(o.x+o.w-GAP),h=H*.55*L,q=x=>x+(x-vx)*h/dy;P.moveTo(a,y0);P.lineTo(b,y0);P.lineTo(q(b),y0+h);P.lineTo(q(a),y0+h);P.closePath()}
-  c.fillStyle='#8f8a7a42';c.fill(P);
+  c.fillStyle=`rgba(${mix3([143,138,122],[8,12,18],mesh.night)},${.26*(1-mesh.night*.6)})`;c.fill(P);
 }
 /* A wide wedge opens into shafts of the other tone, so no white or gray area grows into one slab. The shafts are uneven, a
    little different for every year, and widen from nothing as the wedge grows, so nothing jumps while zooming.
@@ -1014,7 +1032,7 @@ function voidShafts(c,o,vx,vy){
     P.moveTo(vx,vy);P.lineTo(vx+Math.cos(m-h)*L,vy+Math.sin(m-h)*L);P.lineTo(vx+Math.cos(m+h)*L,vy+Math.sin(m+h)*L);P.closePath();
     if(n<16){cut(lo,m-h,w*(m-h-lo)/(hi-lo),n*2);cut(m+h,hi,w*(hi-m-h)/(hi-lo),n*2+1)}};
   cut(o.lo,o.hi,px,1);
-  c.save();c.clip(o.P);c.fillStyle=o.y%2?K.nickel:K.cream;c.fill(P);c.restore();
+  c.save();c.clip(o.P);c.fillStyle=o.y%2?nightly(DAY.nickel,NIGHT.nickel):nightly(DAY.cream,NIGHT.cream);c.fill(P);c.restore();
 }
 /* faint beams in the air, uneven and pale; they turn slightly as the map or the pointer moves */
 const BEAM=[[.09,.075],[.2,.02],[.36,.05],[.42,.016],[.61,.095],[.74,.022],[.9,.055]];
@@ -1040,18 +1058,18 @@ function voidRender(c,list,now,vis,floor,noLight){
     const k=clamp(Math.min(1,p.a!=null?p.a:voidStrength(e,now))*(p.u!=null?1-voidEase(Math.min(1,p.u)):1)*vis,0,1);sum+=k;if(k<.02||s<.5||x+s<-off||x-s>W+off)continue;any=Math.max(any,k);
     let o=by.get(e.year);if(!o)by.set(e.year,o={P:new Path2D(),d:0,y:e.year,lo:9,hi:-9,near:1e9,k:1});o.d=Math.max(o.d,Math.abs(x-vx));o.k=Math.min(o.k,k);wedge(o.P,p,k);
     for(const[cx,cy]of[[x-s/2,y-s/2],[x+s/2,y-s/2],[x+s/2,y+s/2],[x-s/2,y+s/2]]){const a=Math.atan2(Math.max(0,cy-vy),cx-vx);o.lo=Math.min(o.lo,a);o.hi=Math.max(o.hi,a)}o.near=Math.min(o.near,Math.hypot(x-vx,y-vy));
-    if(e._vh>.02)hot.push([p,k*e._vh]);
+    if(e._vh>.02&&!noLight)hot.push([p,k*e._vh]);
   }
   /* the day: the sun comes up over the horizon as the covers arrive, and goes down when they leave */
   const day=sum/Math.max(1,list.length);if(day<=.004)return;
   const sun=()=>{const r=sunR(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(mesh.away||up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(vx,y0,r,0,7);c.fill();c.restore()};
-  if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));voidBeams(c,sunR(),sstep(.3,1,day))}
+  if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));voidBeams(c,sunR(),sstep(.3,1,day)*(1-sstep(.05,.7,mesh.night)))}
   if(floor)voidShadows(c,list,now,vis);
   /* the rays lie on the ground: nothing of them stands above the horizon */
   c.save();c.beginPath();c.rect(0,mesh.hy,W,Math.max(0,H-mesh.hy));c.clip();
-  [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P);voidShafts(c,o,vx,vy)});
+  [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?nightly(DAY.cream,NIGHT.cream):nightly(DAY.nickel,NIGHT.nickel);c.fill(o.P);voidShafts(c,o,vx,vy)});
   /* the sun's light falls on the rays nearest to it */
-  if(!noLight){const r=sunR(),w=clamp(.25+(.5-(mesh.hy-mesh.sy)/r)*.8,0,1),q=r*lerp(5.5,8,w),a=sstep(0,1,day),gr=c.createRadialGradient(vx,vy,0,vx,vy,q),k=mix3([255,196,110],[243,140,62],w);gr.addColorStop(0,`rgba(${k},${.62*a})`);gr.addColorStop(.3,`rgba(${k},${.26*a})`);gr.addColorStop(1,`rgba(${k},0)`);c.fillStyle=gr;c.fillRect(vx-q,vy,q*2,q)}
+  if(!noLight){const r=sunR(),w=clamp(.25+(.5-(mesh.hy-mesh.sy)/r)*.8,0,1),q=r*lerp(5.5,8,w),a=sstep(0,1,day)*lerp(1,.1,sstep(.2,1,mesh.night)),gr=c.createRadialGradient(vx,vy,0,vx,vy,q),k=mix3([255,196,110],[243,140,62],w);gr.addColorStop(0,`rgba(${k},${.62*a})`);gr.addColorStop(.3,`rgba(${k},${.26*a})`);gr.addColorStop(1,`rgba(${k},0)`);c.fillStyle=gr;c.fillRect(vx-q,vy,q*2,q)}
   c.restore();
   c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}
   sun();
@@ -1067,7 +1085,7 @@ function drawMesh(now){
   const vis=sstep(H*.42,H*.2,T*cam.z)*mesh.sf;if(vis<=.005)return;
   let h=0;for(const e of items)h=(h*31+((e._g||1)*997+(e._dx||0)*13+(e._dy||0)*7+(e._iy||0)*3+(e._vh||0)*101)|0)|0;
   const live=now<mesh.until||intro.t0!==null;
-  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),W,H,h,query,active.size].join();
+  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),mesh.night.toFixed(3),W,H,h,query,active.size].join();
   if(key&&key===vlay.key){voidPaint(vis);return}
   const list=[];
   for(const e of items){if(!matches(e))continue;
@@ -1342,7 +1360,7 @@ function draw(){
   if(wall.phase)drawWall(performance.now());
 }
 function drawScene(){
-  if(bgf.clear)g.clearRect(0,0,W,H);else{g.fillStyle=COL.ground;g.fillRect(0,0,W,H)}
+  if(bgf.clear)g.clearRect(0,0,W,H);else{g.fillStyle=mesh.night>0?nightly(rgbOf(COL.ground.trim()),NIGHT.sky):COL.ground;g.fillRect(0,0,W,H)}
   drawAura();
   if(mode==='talk'){
     drawAxis(talk.cur?talk.cur.year:null);
@@ -1781,7 +1799,7 @@ function frame(now){
   }
   const cineOn=tickCine(now)||tickHelix(now)||tickHV(dt);
   const breathing=tickAura(dt);
-  const meshing=[tickMesh(dt),tickBack(dt),tickFx(dt)].some(Boolean);
+  const meshing=[tickMesh(dt),tickNight(dt),tickBack(dt),tickFx(dt)].some(Boolean);
   const moving=step(dt);
   if(mode==='talk')talkTick(now);
   const lensBusy=mode==='browse'&&view.name==='line'&&view.mix===0&&updateLens(dt);
@@ -2672,7 +2690,7 @@ function drawBand(alpha){
 }
 /* on the way to the record and back: the timeline's own ground, light and years fade under the turning vinyl */
 function discGround(al){
-  g.globalAlpha=1;g.fillStyle=COL.ground;g.fillRect(0,0,W,H);
+  g.globalAlpha=1;g.fillStyle=mesh.night>0?nightly(rgbOf(COL.ground.trim()),NIGHT.sky):COL.ground;g.fillRect(0,0,W,H);
   if(MESH&&orient==='h'&&mesh.vx!=null)voidLight(g,sunR(),al*mesh.sf*sstep(H*.42,H*.2,T*cam.z));
   g.save();g.globalAlpha=al;drawAxis(null);g.restore();g.globalAlpha=1;
 }
