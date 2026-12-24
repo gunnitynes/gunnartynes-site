@@ -1002,27 +1002,56 @@ function voidShadows(c,list,now,vis){
     const a=sx(o.x),b=sx(o.x+o.w-GAP),h=H*.55*L,q=x=>x+(x-vx)*h/dy;P.moveTo(a,y0);P.lineTo(b,y0);P.lineTo(q(b),y0+h);P.lineTo(q(a),y0+h);P.closePath()}
   c.fillStyle='#8f8a7a42';c.fill(P);
 }
+/* A wide wedge opens into shafts of the other tone, so no white or gray area grows into one slab. The shafts are uneven, a
+   little different for every year, and widen from nothing as the wedge grows, so nothing jumps while zooming.
+   Each: where across the gap it stands, how much of the gap it fills. */
+const SHAFT=[[.5,.34],[.42,.2],[.56,.46],[.47,.27],[.6,.17],[.4,.4],[.53,.24]];
+function voidShafts(c,o,vx,vy){
+  const a=o.hi-o.lo,px=a*Math.min(o.near,H*.8),G=clamp(Math.min(W,H)*.11,46,104);if(px<G*.8||o.k<.6)return;
+  const P=new Path2D(),L=Math.hypot(W,H)*2.5,set=sstep(.6,1,o.k);
+  /* halve the wedge until every part is narrow enough; the last halving fades in */
+  const cut=(lo,hi,w,n)=>{const f=sstep(G*.8,G*2,w);if(f<=0)return;const[at,wd]=SHAFT[(o.y*3+n*5)%SHAFT.length],m=lerp(lo,hi,at),h=(hi-lo)*wd*.5*f*set/(1+Math.max(0,w/G-3)*.35);
+    P.moveTo(vx,vy);P.lineTo(vx+Math.cos(m-h)*L,vy+Math.sin(m-h)*L);P.lineTo(vx+Math.cos(m+h)*L,vy+Math.sin(m+h)*L);P.closePath();
+    if(n<16){cut(lo,m-h,w*(m-h-lo)/(hi-lo),n*2);cut(m+h,hi,w*(hi-m-h)/(hi-lo),n*2+1)}};
+  cut(o.lo,o.hi,px,1);
+  c.save();c.clip(o.P);c.fillStyle=o.y%2?K.nickel:K.cream;c.fill(P);c.restore();
+}
+/* faint beams in the air, uneven and pale; they turn slightly as the map or the pointer moves */
+const BEAM=[[.09,.075],[.2,.02],[.36,.05],[.42,.016],[.61,.095],[.74,.022],[.9,.055]];
+function voidBeams(c,r,al){
+  const vx=mesh.vx,hy=mesh.hy,y0=mesh.sy,warm=clamp(.25+(.5-(hy-y0)/r)*.8,0,1),R=Math.max(W,H)*.62,tn=(mesh.vx/W-.5)*.16+mesh.lx*.05;
+  c.save();c.beginPath();c.rect(0,0,W,hy);c.clip();
+  const col=mix3([255,253,242],[255,226,178],warm),gr=c.createRadialGradient(vx,y0,r,vx,y0,R);
+  gr.addColorStop(0,`rgba(${col},${.42*al})`);gr.addColorStop(.4,`rgba(${col},${.17*al})`);gr.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gr;
+  for(const[k,w]of[[1,1],[.45,2.1]]){c.globalAlpha=k;c.beginPath();BEAM.forEach(([a,b],i)=>{const m=Math.PI*(1+a)+tn*(k<1?-1.4:1)+(k<1?.13:0),h=b*w;c.moveTo(vx,y0);c.lineTo(vx+Math.cos(m-h)*R,y0+Math.sin(m-h)*R);c.lineTo(vx+Math.cos(m+h)*R,y0+Math.sin(m+h)*R);c.closePath()});c.fill()}
+  /* two halos close to the sun */
+  c.globalAlpha=1;for(const[q,a]of[[1.85,.2],[1.38,.32]]){c.fillStyle=`rgba(${mix3([255,214,140],[246,150,70],warm)},${a*al})`;c.beginPath();c.arc(vx,y0,r*q,0,7);c.fill()}
+  c.restore();
+}
 function voidRender(c,list,now,vis,floor,noLight){
   const vx=mesh.vx,vy=mesh.vy,by=new Map(),hot=[];let sum=0;
   const wedge=(P,p,k)=>{const{x,y,s}=p,ax=x+(vx-x)*k,ay=y+(vy-y)*k,h=s/2;if(Math.abs(ax-x)<h&&Math.abs(ay-y)<h)return;
     const m=Math.atan2(y-ay,x-ax);let lo=9,hi=-9,A,B;
     for(const[cx,cy]of[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]]){let d=Math.atan2(cy-ay,cx-ax)-m;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(d<lo){lo=d;A=[cx,cy]}if(d>hi){hi=d;B=[cx,cy]}}
     P.moveTo(ax,ay);P.lineTo(A[0],A[1]);P.lineTo(B[0],B[1]);P.closePath()};
-  let any=0;
+  let any=0;const off=Math.max(W*.5,H*1.6);
   for(const p of list){
-    const {e,x,s}=p;
-    const k=clamp(Math.min(1,p.a!=null?p.a:voidStrength(e,now))*(p.u!=null?1-voidEase(Math.min(1,p.u)):1)*vis,0,1);sum+=k;if(k<.02||s<.5||x+s<-W*.5||x-s>W*1.5)continue;any=Math.max(any,k);
-    let o=by.get(e.year);if(!o)by.set(e.year,o={P:new Path2D(),d:0,y:e.year});o.d=Math.max(o.d,Math.abs(x-vx));wedge(o.P,p,k);
+    const {e,x,y,s}=p;
+    const k=clamp(Math.min(1,p.a!=null?p.a:voidStrength(e,now))*(p.u!=null?1-voidEase(Math.min(1,p.u)):1)*vis,0,1);sum+=k;if(k<.02||s<.5||x+s<-off||x-s>W+off)continue;any=Math.max(any,k);
+    let o=by.get(e.year);if(!o)by.set(e.year,o={P:new Path2D(),d:0,y:e.year,lo:9,hi:-9,near:1e9,k:1});o.d=Math.max(o.d,Math.abs(x-vx));o.k=Math.min(o.k,k);wedge(o.P,p,k);
+    for(const[cx,cy]of[[x-s/2,y-s/2],[x+s/2,y-s/2],[x+s/2,y+s/2],[x-s/2,y+s/2]]){const a=Math.atan2(Math.max(0,cy-vy),cx-vx);o.lo=Math.min(o.lo,a);o.hi=Math.max(o.hi,a)}o.near=Math.min(o.near,Math.hypot(x-vx,y-vy));
     if(e._vh>.02)hot.push([p,k*e._vh]);
   }
   /* the day: the sun comes up over the horizon as the covers arrive, and goes down when they leave */
   const day=sum/Math.max(1,list.length);if(day<=.004)return;
-  const sun=()=>{const r=sunR(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(mesh.away||up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,y0+Math.sin(t)*q)}c.closePath();c.fill();c.restore()};
-  if(!noLight)voidLight(c,sunR(),sstep(0,.6,day));
+  const sun=()=>{const r=sunR(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(mesh.away||up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(vx,y0,r,0,7);c.fill();c.restore()};
+  if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));voidBeams(c,sunR(),sstep(.3,1,day))}
   if(floor)voidShadows(c,list,now,vis);
   /* the rays lie on the ground: nothing of them stands above the horizon */
   c.save();c.beginPath();c.rect(0,mesh.hy,W,Math.max(0,H-mesh.hy));c.clip();
-  [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P)});
+  [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P);voidShafts(c,o,vx,vy)});
+  /* the sun's light falls on the rays nearest to it */
+  if(!noLight){const r=sunR(),w=clamp(.25+(.5-(mesh.hy-mesh.sy)/r)*.8,0,1),q=r*lerp(5.5,8,w),a=sstep(0,1,day),gr=c.createRadialGradient(vx,vy,0,vx,vy,q),k=mix3([255,196,110],[243,140,62],w);gr.addColorStop(0,`rgba(${k},${.62*a})`);gr.addColorStop(.3,`rgba(${k},${.26*a})`);gr.addColorStop(1,`rgba(${k},0)`);c.fillStyle=gr;c.fillRect(vx-q,vy,q*2,q)}
   c.restore();
   c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}
   sun();
@@ -3010,7 +3039,7 @@ LOOK.open($('#welcome').hidden?'line':null,true);
 /* From the timeline to Live the sun travels too: it leaves the years and settles on the map as the red dot at home. */
 function sunLeave(href){
   if(!document.startViewTransition||REDUCED||orient!=='h'||view.name!=='line'||view.mix>0||sel||mesh.vx==null||!mesh.sun||T*cam.z>H*.14||intro.t0!==null)return false;
-  const r=mesh.sun,d=document.createElement('i'),cut=clamp((mesh.sy+r-mesh.hy)/(2*r),0,1);d.id='sun';try{sessionStorage.setItem('look.cut',cut.toFixed(3))}catch(e){}d.style.cssText=`left:${mesh.vx-r}px;top:${mesh.sy-r}px;width:${2*r}px;height:${2*r}px;clip-path:inset(0 0 ${cut*2*r}px 0)`;document.body.append(d);
+  const r=mesh.sun,d=document.createElement('i'),cut=clamp((mesh.sy+r-mesh.hy)/(2*r),0,1);d.id='sun';try{sessionStorage.setItem('look.cut',cut.toFixed(3))}catch(e){}d.style.cssText=`background:linear-gradient(#ee7430,var(--red) 55%,#cf3f1f);left:${mesh.vx-r}px;top:${mesh.sy-r}px;width:${2*r}px;height:${2*r}px;clip-path:inset(0 0 ${cut*2*r}px 0)`;document.body.append(d);
   mesh.away=true;vlay.key='';dirty=true;LOOK.lean('live');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{location.href=href}));return true;
 }
