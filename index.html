@@ -804,9 +804,9 @@ function drawYearsV(curY){
   });
   g.textAlign='left';
 }
-/* ---------- the vertical timeline looks into depth (trial: ?back=shelves | fan | off) ----------
-   Everything runs back to one point in the middle of the screen, so while the years scroll past it their lines turn. */
-const BACK=((location.search.match(/[?&]back=(shelves|fan|off)\b/)||[])[1])||'shelves';
+/* ---------- the vertical timeline looks into depth ----------
+   Between the years stand shelves that run back towards one point in the middle of the screen: above it their undersides
+   show, below it their tops, so they open and close as the years scroll past. The pointer leans the view slightly. */
 const back={mx:0,my:0,x:0,y:0};
 function tickBack(dt){
   if(orient!=='v'||mode==='talk'||REDUCED)return false;
@@ -814,13 +814,8 @@ function tickBack(dt){
   return Math.abs(back.mx-back.x)>.004||Math.abs(back.my-back.y)>.004;
 }
 function drawBack(x0){
-  if(BACK==='off')return;
   const top=barH(),mid=(top+H)/2,w=W-x0,vy=mid+(H-top)*.05*back.y;
   const edge=[];yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2;edge.push([i?sy(b.top-G2):Math.min(top,sy(b.top)),i===yearBlocks.length-1?H+1:sy(b.bottom+G2)])});
-  if(BACK==='fan'){
-    const vx=x0+w*(1.12+.06*back.x);
-    edge.forEach(([t,b],i)=>{g.fillStyle=i%2?K.cream:'#d3d0c5';g.beginPath();g.moveTo(x0,t);g.lineTo(vx,vy);g.lineTo(x0,b);g.closePath();g.fill()});return;
-  }
   const vx=x0+w*(.5+.06*back.x);
   const d=.17;edge.forEach(([t,b],i)=>{if(i===edge.length-1||b<top-H||b>H*2)return;const yb=b+(vy-b)*d,xl=x0+(vx-x0)*d,xr=W+(vx-W)*d;
       g.fillStyle=b>vy?'#d2cfc4':'#bfbcb1';g.beginPath();g.moveTo(x0,b);g.lineTo(W,b);g.lineTo(xr,yb);g.lineTo(xl,yb);g.closePath();g.fill()});
@@ -2045,7 +2040,7 @@ cv.addEventListener('pointermove',ev=>{
     flick.x=lerp(flick.x,-dx/cam.tz/(ms/1000),.35);flick.y=lerp(flick.y,-dy/cam.tz/(ms/1000),.35);
     if(moved>6){lens.on=false;$('#tip').style.display='none'}
     cam.tx-=dx/cam.tz;cam.ty-=dy/cam.tz;clampCam();cam.x=cam.tx;cam.y=cam.ty;dirty=true;return}
-  if(ev.pointerType==='mouse'){if(Math.hypot((ev.clientX-LOOK.x)-lift.ax,ev.clientY-lift.ay)>4){lift.fast=performance.now();lift.ax=(ev.clientX-LOOK.x);lift.ay=ev.clientY}lens.x=(ev.clientX-LOOK.x);lens.y=ev.clientY;lens.on=true;mesh.mx=clamp(lens.x/W*2-1,-1,1);mesh.my=clamp(lens.y/H*2-1,-1,1);back.mx=mesh.mx;back.my=mesh.my;if(orient==='v'&&BACK!=='off')dirty=true}
+  if(ev.pointerType==='mouse'){if(Math.hypot((ev.clientX-LOOK.x)-lift.ax,ev.clientY-lift.ay)>4){lift.fast=performance.now();lift.ax=(ev.clientX-LOOK.x);lift.ay=ev.clientY}lens.x=(ev.clientX-LOOK.x);lens.y=ev.clientY;lens.on=true;mesh.mx=clamp(lens.x/W*2-1,-1,1);mesh.my=clamp(lens.y/H*2-1,-1,1);back.mx=mesh.mx;back.my=mesh.my;if(orient==='v')dirty=true}
   const h=hit((ev.clientX-LOOK.x),ev.clientY);
   if(h!==hover){hover=h;dirty=true;cv.classList.toggle('over',!!h);if(h&&ev.pointerType==='mouse')preload(h)}
   const hot=!!h&&ev.pointerType==='mouse'&&!TOUCH&&W>700&&!sel&&orient!=='x'&&!zoomedOut()&&!!biteOf(h)&&onMark(h,(ev.clientX-LOOK.x),ev.clientY);if(hot!==markHot){markHot=hot;dirty=true}
