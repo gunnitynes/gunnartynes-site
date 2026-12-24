@@ -866,25 +866,29 @@ function drawBack(x0){
 }
 const vFocusY=()=>(barH()+H-96)/2;
 /* zoomed so far out that not even '98 fits, the year slabs stay away; they come in together with their years (0 to 1) */
-function slabIn(z,cw=(COLW-GAP)*z){const f=g.font;g.font=`700 ${clamp(COLW*z*.4,10,46)}px ${FIG}`;const lw=g.measureText("'00").width;g.font=f;return sstep(lw,lw+3,cw)}
+const slabFs=z=>clamp(COLW*z*.46,11,50);
+function slabIn(z,cw=(COLW-GAP)*z){const f=g.font;g.font=`700 ${slabFs(z)}px ${FIG}`;const lw=g.measureText('00').width;g.font=f;return sstep(lw,lw+3,cw)}
+/* the years lie on the ground in front of the covers and widen towards the viewer, away from the point where all lines meet.
+   A third as steep as the ground itself, so that each stays under its own column. h: how deep a slab is. */
+const yearLie=z=>{const y0=sy(2)+3,vx=mesh.vx==null?W/2:mesh.vx,dy=Math.max(90,y0-(mesh.vy==null?H*.35:mesh.vy));return{y0,h:slabFs(z)*1.45,at:(x,d)=>x+(x-vx)*Math.min(.3,d/dy*.3),lean:x=>(x-vx)/dy*.3}};
 function drawAxis(curY){
   if(orient==='v'&&mode!=='talk'){drawYearsV(curY==null&&focus?focus.year:curY);return}
-  /* under the covers every year has its slab of coloured paper, on one ink line */
+  /* under the covers every year has its slab, all in one colour, on one ink line */
   g.textBaseline='middle';g.textAlign='center';
-  const spacing=COLW*cam.z,fs=clamp(spacing*.4,10,46),y0=sy(2),hh=fs*1.75;
+  const fs=slabFs(cam.z),y0=sy(2),L=yearLie(cam.z);
   g.font=`700 ${fs}px ${FIG}`;
   const ga=g.globalAlpha,all=slabIn(cam.z);
   for(let y=Y0;y<=Y1;y++){
     const c=yearX[y];if(!c)continue;
-    const dk=lensMode()==='dock'&&dock.a,x=dk?dockMap(sx(c.x))[0]:sx(c.x)-(11+GAP/2)*cam.z*0,cw=(dk?dockMap(sx(c.x+c.w))[0]-x:(c.w-(c.n?GAP:0))*cam.z);
-    if(x>W+80||x+cw<-80)continue;
+    const dk=lensMode()==='dock'&&dock.a,x=dk?dockMap(sx(c.x))[0]:sx(c.x),cw=(dk?dockMap(sx(c.x+c.w))[0]-x:(c.w-(c.n?GAP:0))*cam.z);
+    if(L.at(x,L.h)>W+80||L.at(x+cw,L.h)<-80)continue;
     if(mode==='talk'&&!finished&&curY!=null&&y>curY)continue;
-    const on=y===curY||(dk&&hover&&hover.year===y),col=LOOK.yearInk(y),full=String(y),label=g.measureText(full).width>cw-4?"'"+full.slice(2):full;
-    const a=dk?slabIn(cam.z,cw):all;if(a<=0)continue;g.globalAlpha=ga*a;
-    g.fillStyle=col;g.fillRect(x,y0+3,cw,on?hh*1.35:hh);
-    if(g.measureText(label).width>cw&&!on)continue;
-    g.fillStyle=LOOK.inkOn(col);g.fillText(label,x+cw/2,y0+3+(on?hh*1.35:hh)/2+fs*.04);
-    if(mesh.night>.01&&orient==='h'){g.fillStyle=`rgba(10,18,36,${.2*mesh.night*mesh.sf})`;g.fillRect(x,y0+3,cw,on?hh*1.35:hh)}
+    const on=y===curY||(dk&&hover&&hover.year===y),a=dk?slabIn(cam.z,cw):all,h=L.h*(on?1.3:1);if(a<=0)continue;g.globalAlpha=ga*a;
+    const slab=()=>{g.beginPath();g.moveTo(x,L.y0);g.lineTo(x+cw,L.y0);g.lineTo(L.at(x+cw,h),L.y0+h);g.lineTo(L.at(x,h),L.y0+h);g.closePath()};
+    g.fillStyle=K.ink;slab();g.fill();
+    /* the figures lie down with it */
+    g.save();g.translate(L.at(x+cw/2,h/2),L.y0+h/2+fs*.04);g.transform(1,0,L.lean(x+cw/2),1,0,0);g.fillStyle=K.cream;g.fillText(String(y).slice(2),0,0);g.restore();
+    if(mesh.night>.01&&orient==='h'){g.fillStyle=`rgba(10,18,36,${.2*mesh.night*mesh.sf})`;slab();g.fill()}
   }
   g.textAlign='left';g.globalAlpha=ga;
   const axisEnd=(mode==='talk'&&!finished&&curY!=null&&yearX[curY])?yearX[curY].x+yearX[curY].w:world.w;
@@ -1013,7 +1017,7 @@ function tickMorning(now,dt){
   const from=morning.at!==null?morning.at:cine.t0!==null?cine.t0+cine.hold+1000:intro.t0!==null?intro.t0+150:0;
   if(morning.t0===null){if(now<from)return true;morning.t0=now;morning.at=null}
   /* someone who starts to zoom at once does not wait for it */
-  morning.k=Math.min(1,morning.k+dt/3.2*(cine.t0===null&&wheel.p>.02?4:1));if(morning.k>=1)morning.live=false;return true;
+  morning.k=Math.min(1,morning.k+dt/4.2*(cine.t0===null&&wheel.p>.02?4:1));if(morning.k>=1)morning.live=false;return true;
 }
 /* Sun and moon travel the very same arch: up at the left, over the middle, down at the right.
    q: -1 = just under the horizon on the left, 0 = the top, 1 = just under it on the right. */
@@ -1044,7 +1048,9 @@ function tickNight(dt){
   const rising=tickMorning(performance.now(),dt),turning=(on&&cine.t0===null&&tickWheel())||rising;
   /* while the record is showing, the sun already stands where the timeline will be when it comes back */
   if(MESH&&orient==='h'&&view.mix>=1){tickWheel();const[x,y,h]=voidTarget();mesh.vx=x;mesh.sy=y;mesh.hy=mesh.vy=h}
-  const t=on?sstep(.1,.8,lateness()):0,d=t-mesh.night;
+  /* the opening is the sunset the other way round: from the blue before dawn, through the glow along the horizon, into daylight */
+  const early=morning.live&&wall.phase!=='show'?.66*(1-sstep(.06,.96,morning.k)):0,t=Math.max(early,on?sstep(.1,.8,lateness()):0),d=t-mesh.night;
+  if(early&&d<0){mesh.night=t;return true}
   if(Math.abs(d)<.002){if(d){mesh.night=t;dirty=true}return turning}
   /* once the timeline stands, the light goes with the wheel; coming from another view it fades in */
   mesh.night+=d*(REDUCED||(on&&moon.on===1)?1:1-Math.exp(-dt/.22));return true;
@@ -1170,11 +1176,11 @@ function voidLight(c,r,al){
   c.restore();
 }
 function voidShadows(c,list,now,vis,vx){
-  const z=cam.z,y0=sy(2)+2+(1+clamp(COLW*z*.4,10,46)*1.75)*slabIn(z),dy=Math.max(40,y0-mesh.vy),n={};
+  const z=cam.z,Y=yearLie(z),dp=Y.h*slabIn(z),y0=sy(2)+2+(dp?1+dp:0),dy=Math.max(40,y0-mesh.vy),n={};
   for(const{e,u}of list){const set=REDUCED||e._vl==null?1:voidEase(clamp((now-e._vl)/VOID_SET,0,1));n[e.year]=(n[e.year]||0)+set*(u!=null?1-u:1)*vis}
   const P=new Path2D();
   for(const y in n){const o=yearX[y];if(!o)continue;const L=.058*n[y]/Math.max(1,Math.round(o.w/COLW));if(L<.01)continue;
-    const a=sx(o.x),b=sx(o.x+o.w-GAP),h=H*.55*L*clamp(Math.pow(z/sunHome().z,.45),1,2),q=x=>x+(x-vx)*h/dy;P.moveTo(a,y0);P.lineTo(b,y0);P.lineTo(q(b),y0+h);P.lineTo(q(a),y0+h);P.closePath()}
+    const a=Y.at(sx(o.x),dp),b=Y.at(sx(o.x+o.w-GAP),dp),h=H*.55*L*clamp(Math.pow(z/sunHome().z,.45),1,2),q=x=>x+(x-vx)*h/dy;P.moveTo(a,y0);P.lineTo(b,y0);P.lineTo(q(b),y0+h);P.lineTo(q(a),y0+h);P.closePath()}
   moonPool(c,y0);
   c.fillStyle=`rgba(${mix3([143,138,122],[8,12,18],mesh.night)},${lerp(.26*(1-mesh.night*.6),.5,moon.up)})`;c.fill(P);
 }
@@ -1194,6 +1200,9 @@ function voidShafts(c,o,vx,vy){
 }
 /* faint beams in the air, uneven and pale; they turn slightly as the map or the pointer moves */
 const BEAM=[[.09,.075],[.2,.02],[.36,.05],[.42,.016],[.61,.095],[.74,.022],[.9,.055]];
+/* the sun is cut from flat paper with scissors, like the moon: short straight snips, no two alike */
+const SUN_CUT=[...Array(27)].map((_,i)=>{const a=(i+.28*Math.sin(i*4.3))/27*Math.PI*2,q=1+.017*Math.sin(i*2.7+.6)+.013*Math.cos(i*5.1);return[a,q]});
+function cutDisc(c,x,y,r,turn=0){c.beginPath();for(const[a,q]of SUN_CUT)c.lineTo(x+Math.cos(a+turn)*q*r,y+Math.sin(a+turn)*q*r);c.closePath()}
 function voidBeams(c,r,al){
   const vx=mesh.vx,hy=mesh.hy,y0=mesh.sy,warm=clamp(.25+(.5-(hy-y0)/r)*.8,0,1),R=Math.max(W,H)*.62,tn=(mesh.vx/W-.5)*.16+mesh.lx*.05;
   c.save();c.beginPath();c.rect(0,0,W,hy);c.clip();
@@ -1201,7 +1210,7 @@ function voidBeams(c,r,al){
   gr.addColorStop(0,`rgba(${col},${.42*al})`);gr.addColorStop(.4,`rgba(${col},${.17*al})`);gr.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gr;
   for(const[k,w]of[[1,1],[.45,2.1]]){c.globalAlpha=k;c.beginPath();BEAM.forEach(([a,b],i)=>{const m=Math.PI*(1+a)+tn*(k<1?-1.4:1)+(k<1?.13:0),h=b*w;c.moveTo(vx,y0);c.lineTo(vx+Math.cos(m-h)*R,y0+Math.sin(m-h)*R);c.lineTo(vx+Math.cos(m+h)*R,y0+Math.sin(m+h)*R);c.closePath()});c.fill()}
   /* two halos close to the sun */
-  c.globalAlpha=1;for(const[q,a]of[[1.85,.2],[1.38,.32]]){c.fillStyle=`rgba(${mix3([255,214,140],[246,150,70],warm)},${a*al})`;c.beginPath();c.arc(vx,y0,r*q,0,7);c.fill()}
+  c.globalAlpha=1;for(const[q,a]of[[1.85,.2],[1.38,.32]]){c.fillStyle=`rgba(${mix3([255,214,140],[246,150,70],warm)},${a*al})`;cutDisc(c,vx,y0,r*q,q*2);c.fill()}
   c.restore();
 }
 /* the second sunrise, behind the covers: fire along the horizon under a clearing sky, and gold running out over the ground */
@@ -1242,7 +1251,7 @@ function voidRender(c,list,now,vis,floor,noLight,rays=1){
   /* the day: the sun comes up over the horizon as the covers arrive, and goes down when they leave */
   const day=sum/Math.max(1,list.length);if(day<=.004)return;
   rays*=shine*(noLight||morning.k>=1?1:sstep(.04,.45,morning.k));   /* no sun yet, no rays */
-  const sun=()=>{const r=sunNow(),up=lerp(-r*1.05,mesh.hy-mesh.sy,morning.live?1:sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(mesh.vx,y0,r,0,7);c.fill();c.restore()};
+  const sun=()=>{const r=sunNow(),up=lerp(-r*1.05,mesh.hy-mesh.sy,morning.live?1:sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();c.fillStyle=K.red;cutDisc(c,mesh.vx,y0,r);c.fill();c.restore()};
   if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));dawnSky(c);voidBeams(c,sunNow(),sstep(.3,1,day)*(1-sstep(.05,.7,mesh.night))*(1+dawn()))}
   if(floor)voidShadows(c,list,now,vis*rays,vx);
   if(!noLight)drawMoon(c);
