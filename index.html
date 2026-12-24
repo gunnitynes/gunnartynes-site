@@ -1087,15 +1087,15 @@ function moonPool(c,y0){
    the edges that face the sun or the moon catch its light. The one under the pointer, and any seen up close, stay clean. */
 function coverLight(e,gr){
   const s=T*cam.z*gr,x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0)+(e._iy||0),h=s/2;if(x+h<0||x-h>W||y+h<0||y-h>H)return;
-  const n=mesh.night,l=lateness(),M=Math.max(W,H),clean=mesh.sf*(1-(e._vh||0))*sstep(H*.5,H*.3,T*cam.z);
-  const edge=(lx,ly,col,a,wide=1)=>{a*=mesh.sf*Math.exp(-Math.hypot(x-lx,y-ly)/(M*.42));if(a<.02)return;a=Math.min(1,a);const w=clamp(s*.018,1,5)*wide;g.fillStyle=`rgba(${col},${a})`;
+  const n=mesh.night,l=lateness(),M=Math.max(W,H),clean=mesh.sf*(1-(e._vh||0))*sstep(H*.5,H*.3,T*cam.z),far=sstep(H*.4,H*.2,T*cam.z);
+  const edge=(lx,ly,col,a)=>{a*=far*mesh.sf*Math.exp(-Math.hypot(x-lx,y-ly)/(M*.42));if(a<.02)return;a=Math.min(1,a);const w=clamp(s*.018,1,5);g.fillStyle=`rgba(${col},${a})`;
     if(ly<y-h)g.fillRect(x-h,y-h,s,w);
     if(lx<x-h)g.fillRect(x-h,y-h+w,w,s-w);else if(lx>x+h)g.fillRect(x+h-w,y-h+w,w,s-w)};
   if(clean>.01&&n>.01){
     const near=moon.shown?moon.up*Math.exp(-Math.hypot(x-moon.x,y-moonY())/(M*.3)):0,dusk=4*n*(1-n);
     if(dusk>.02){g.fillStyle=`rgba(206,96,48,${.13*dusk*clean})`;g.fillRect(x-h,y-h,s,s)}
     g.fillStyle=`rgba(10,18,36,${.26*n*(1-.75*near)*clean})`;g.fillRect(x-h,y-h,s,s)}
-  const up2=dawn();if(l<ARC)edge(mesh.vx,mesh.sy,'255,206,128',Math.max(up2*1.5,.75*sstep(0,.12,l)*(1-sstep(.24,ARC,l))),1+up2*1.6);
+  const up2=dawn();if(l<ARC)edge(mesh.vx,mesh.sy,'255,206,128',Math.max(up2*1.5,.75*sstep(0,.12,l)*(1-sstep(.24,ARC,l))));
   if(moon.up>0)edge(moon.x,moonY(),'226,238,248',.9*moon.up);
 }
 function tickMesh(dt){
@@ -1204,12 +1204,10 @@ function dawnSky(c){
   gr=c.createRadialGradient(x,hy,0,x,hy,M*.7);gr.addColorStop(0,`rgba(255,244,196,${.95*a})`);gr.addColorStop(.25,`rgba(255,206,104,${.6*a})`);gr.addColorStop(1,'rgba(255,160,64,0)');c.fillStyle=gr;c.fillRect(0,0,W,H);
   c.restore();
 }
-/* and in front of them: the light floods past the edges of the covers in broad shafts. It draws back from a release that has
-   been opened up to be looked at. */
-const FLOOD=[[.02,.05],[.12,.022],[.2,.07],[.33,.03],[.41,.055],[.52,.02],[.6,.075],[.73,.03],[.82,.05],[.93,.024]],flood={k:1};
-function tickFlood(dt){const t=fullOn()||sel?.45:1,d=t-flood.k;if(Math.abs(d)<.004){flood.k=t;return false}flood.k+=d*(REDUCED?1:1-Math.exp(-dt/.35));return dawn()>0}
+/* the light floods the sky and the ground in broad shafts. Never in front of the covers: it made them look see-through. */
+const FLOOD=[[.02,.05],[.12,.022],[.2,.07],[.33,.03],[.41,.055],[.52,.02],[.6,.075],[.73,.03],[.82,.05],[.93,.024]];
 function sunFlood(){
-  const a=dawn()*flood.k*mesh.sf;if(a<.01||mesh.vx==null)return;const x=mesh.vx,y=Math.min(mesh.sy,mesh.hy),M=Math.hypot(W,H),tn=(x/W-.5)*.5+wheel.p*.6;
+  const a=dawn()*mesh.sf;if(a<.01||mesh.vx==null)return;const x=mesh.vx,y=Math.min(mesh.sy,mesh.hy),M=Math.hypot(W,H),tn=(x/W-.5)*.5+wheel.p*.6;
   g.save();g.globalCompositeOperation='screen';
   let gr=g.createRadialGradient(x,y,0,x,y,M*.75);gr.addColorStop(0,`rgba(255,226,150,${.8*a})`);gr.addColorStop(.2,`rgba(255,168,72,${.5*a})`);gr.addColorStop(.5,`rgba(228,92,34,${.26*a})`);gr.addColorStop(1,'rgba(160,50,20,0)');
   g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -1552,6 +1550,7 @@ function drawScene(){
   if(orient==='x'){drawHV();return}
   if(orient!=='h')drawAxis(sel?sel.year:null);
   drawMesh(now);
+  if(MESH&&orient==='h')sunFlood();   /* behind the covers: they stay solid */
   if(orient==='h')drawAxis(sel?sel.year:null);   /* the years lie on the ground */
   drawFx(now);
   [...items].sort((a,b)=>(a===sel)-(b===sel)||(a._g||1)-(b._g||1)).forEach(e=>{
@@ -1570,7 +1569,6 @@ function drawScene(){
     drawTile(e,a,gr,e===sel||e===peek.e||(mode==='browse'&&e.id===audio.id));
     if(MESH&&orient==='h'&&a>.5&&wheel.p>0)coverLight(e,gr);
   });
-  if(MESH&&orient==='h')sunFlood();
   drawHoverPlay();
 }
 /* The helix: on the way into the horizontal timeline every cover first hangs on a turning spiral in career order,
@@ -1981,7 +1979,7 @@ function frame(now){
   }
   const cineOn=tickCine(now)||tickHelix(now)||tickHV(dt);
   const breathing=tickAura(dt);
-  const meshing=[tickNight(dt),tickFlood(dt),tickMesh(dt),tickMoon(dt),tickBack(dt),tickFx(dt)].some(Boolean);
+  const meshing=[tickNight(dt),tickMesh(dt),tickMoon(dt),tickBack(dt),tickFx(dt)].some(Boolean);
   const moving=step(dt);
   if(mode==='talk')talkTick(now);
   const lensBusy=mode==='browse'&&view.name==='line'&&view.mix===0&&updateLens(dt);
