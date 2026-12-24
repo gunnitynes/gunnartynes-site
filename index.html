@@ -958,8 +958,9 @@ const SUN_DEPTH=.45,sunR=()=>clamp(H*.072,22,70);
 /* Sun and moon sit across from each other on one slow wheel behind the horizon. Zooming in turns it half a turn: the sun
    goes down on the right while the moon comes up on the left. Zooming out turns it back the same way: the moon goes down
    on the left where it came up, and the sun comes back up on the right.
-   p: 0 = the sun is highest, 1 = the moon is. The sun is gone at ARC, the moon shows from 1 - MOON_ARC. */
-const wheel={p:0,snap:true},ARC=.36,ARC_COS=1-Math.cos(ARC*Math.PI),MOON_ARC=.45,MOON_COS=1-Math.cos(MOON_ARC*Math.PI);
+   p: 0 = the sun is highest, 1 = the moon is. The sun is gone at ARC, the moon shows from 1 - MOON_ARC, just as the
+   sun slips away; its light on the ground follows a little later. */
+const wheel={p:0,snap:true},ARC=.36,ARC_COS=1-Math.cos(ARC*Math.PI),MOON_ARC=.66,MOON_COS=1-Math.cos(MOON_ARC*Math.PI);
 /* 0 = day, 1 = night, wherever the wheel stands */
 const lateness=()=>wheel.p;
 let sunFit=null;
@@ -997,39 +998,42 @@ function tickNight(dt){
 /* ---------- the moon ----------
    It stands across from the sun on the wheel, so it comes up on the left in an arch, and goes back down the same way.
    While it is up it is the light: rays, shadows and the pale edges of the covers come from where it stands. It rests where
-   the sky is open, so that it does not stay behind a tall year, and never leaves its arch on the way there.
-   on: 1 while the timeline is showing. off: how far along the arch it has moved to find open sky. up: how much it lights. */
+   the sky is open, and comes up through a gap too, so that it does not stay behind a tall year.
+   on: 1 while the timeline is showing. off: how far to the side it has moved to find open sky. up: how much it lights. */
 const moon={x:0,y:0,gx:null,up:0,on:0,off:0};
 const MOONLIT={sky:[178,202,224],ground:[126,150,174],cream:[98,118,139],nickel:[45,58,74]},moonR=()=>sunR()*.74;
 function moonAt(a){const r=moonR(),top=clamp(mesh.hy-barH()-r*1.35,r*1.1,r*3);return[W/2+W*.42*Math.sin(a),mesh.hy-top+(top+r*1.05)*(1-Math.cos(a))/MOON_COS]}
-/* the place on the arch nearest to angle a where nothing hides the moon */
-function moonGap(a){
-  const r=moonR(),A=W*.42,lim=W*.22,base=moonAt(a)[0],shut=[];
+/* the nearest place across the screen, from where the arch has the moon at angle a, where nothing hides it. While it comes up
+   (free 0) it may use any gap on the left; once risen (free 1) it keeps to the top of the arch. A narrow gap counts as further away. */
+function moonGap(a,free){
+  const r=moonR(),A=W*.42,lim=W*lerp(.42,.22,free),[base,ya]=moonAt(a),y0=Math.min(ya,mesh.hy-r*.6),shut=[];
   for(const k in yearX){const c=yearX[k];if(!c.n)continue;const cols=Math.ceil(c.n/STACK);
     for(let i=0;i<cols;i++){const n=i<cols-1?STACK:c.n-(cols-1)*STACK,x=sx(c.x+i*COLW),b=x+T*cam.z;if(b<0||x>W)continue;
-      const y=moonAt(Math.asin(clamp((clamp(W/2,x,b)-W/2)/A,-.95,.95)))[1];if(sy(-n*COLW)>y+r*.55)continue;shut.push([x,b])}}
-  shut.sort((p,q)=>p[0]-q[0]);let at=W/2-lim-r,best=base,bd=1e9;const end=W/2+lim+r;
-  for(const[x0,b]of[...shut,[end,end]]){const x=Math.min(x0,end);if(x-at>r*1.5){const lo=at+r*1.15,hi=x-r*1.15,m=lo>hi?(at+x)/2:clamp(base,lo,hi),d=Math.abs(m-base);if(d<bd){bd=d;best=m}}at=Math.max(at,b)}
-  return Math.asin(clamp((best-W/2)/A,-.95,.95));
+      const y=lerp(y0,moonAt(Math.asin(clamp((clamp(W/2,x,b)-W/2)/A,-.95,.95)))[1],free);if(sy(-n*COLW)>y+r*.55)continue;shut.push([x,b])}}
+  shut.sort((p,q)=>p[0]-q[0]);let at=W/2-lim-r,best=base,bd=1e9;const end=W*lerp(.4,.72,free)+r;
+  for(const[x0,b]of[...shut,[end,end]]){const x=Math.min(x0,end);if(x-at>r*1.1){const lo=at+r*1.15,hi=x-r*1.15,m=lo>hi?(at+x)/2:clamp(base,lo,hi),d=Math.abs(m-base)+Math.max(0,r*2.2-(x-at));if(d<bd){bd=d;best=m}}at=Math.max(at,b)}
+  return best;
 }
 function tickMoon(dt){
   const on=orient==='h'&&mode==='browse'&&view.name==='line'&&!(view.mix>0)&&mesh.vx!=null,ease=t=>REDUCED?1:1-Math.exp(-dt/t);
   if(!on&&!moon.on)return false;
   const w=on?1:0;moon.on+=(w-moon.on)*ease(on?.3:.16);if(Math.abs(w-moon.on)<.003)moon.on=w;
-  const l=lateness(),was=moon.up;moon.up=moon.on*sstep(1-MOON_ARC,.86,l);
+  const l=lateness(),was=moon.up;moon.up=moon.on*sstep(.42,.86,l);
   if(!on)return true;
   if(l<=1-MOON_ARC-.02){const b=moon.off;moon.off=0;moon.gx=null;return moon.on!==w||was!==moon.up||b!==0}
-  const a=Math.PI*(wheel.p-1),free=sstep(1-MOON_ARC,.86,l),to=(moonGap(a+.3*(mesh.dx||0)*free)-a)*free;
-  moon.off+=(to-moon.off)*ease(.4);[moon.x,moon.y]=moonAt(a+moon.off);
+  const a=Math.PI*(wheel.p-1),free=sstep(.42,.86,l),aim=a+.3*(mesh.dx||0)*free,x0=moonAt(a)[0],to=moonGap(aim,free)-x0;
+  /* it picks its gap before it shows; its height is the arch's, first by the hour, then by where it stands */
+  if(moon.gx==null)moon.off=to;moon.off+=(to-moon.off)*ease(.4);
+  moon.x=x0+moon.off;moon.y=moonAt(lerp(a,Math.asin(clamp((moon.x-W/2)/(W*.42),-.95,.95)),free))[1];
   if(moon.gx==null)moon.gx=moon.x;moon.gx+=(moon.x-moon.gx)*ease(.25);
-  return moon.on!==w||was!==moon.up||Math.abs(to-moon.off)>.001||Math.abs(moon.x-moon.gx)>.6;
+  return moon.on!==w||was!==moon.up||Math.abs(to-moon.off)>.4||Math.abs(moon.x-moon.gx)>.6;
 }
 const moonY=()=>lerp(mesh.hy+moonR()*1.1,moon.y,moon.on);
 /* where the light on the ground comes from, and how strong its rays are: they fade out with the sun and return with the
    moon from the other side, so they never sweep across */
 function rayLight(){
   const l=lateness();if(l<.52||moon.gx==null)return[mesh.vx,1-sstep(.28,.5,l)];
-  return[moon.gx,moon.up];
+  return[moon.gx,moon.on*sstep(.52,.86,l)];
 }
 /* a tone of the ground: by day, at dusk, at night, and as the moon lights it */
 const lit=(day,dark,by)=>{const c=nightly(day,dark);return moon.up>0?`rgb(${mix3(c.match(/\d+/g).map(Number),by,moon.up)})`:c};
