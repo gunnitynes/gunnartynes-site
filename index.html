@@ -866,33 +866,27 @@ function drawBack(x0){
 }
 const vFocusY=()=>(barH()+H-96)/2;
 /* zoomed so far out that not even '98 fits, the year slabs stay away; they come in together with their years (0 to 1) */
-const slabFs=z=>clamp(COLW*z*.46,11,50);
-function slabIn(z,cw=(COLW-GAP)*z){const f=g.font;g.font=`700 ${slabFs(z)}px ${FIG}`;const lw=g.measureText('00').width;g.font=f;return sstep(lw,lw+3,cw)}
-/* the years lie on the ground in front of the covers and widen towards the viewer, away from the point where all lines meet.
-   A third as steep as the ground itself, so that each stays under its own column. h: how deep a slab is. */
-const yearLie=z=>{const y0=sy(2)+3,vx=mesh.vx==null?W/2:mesh.vx,dy=Math.max(90,y0-(mesh.vy==null?H*.35:mesh.vy));return{y0,h:slabFs(z)*1.45,at:(x,d)=>x+(x-vx)*Math.min(.3,d/dy*.3),lean:x=>(x-vx)/dy*.3}};
+/* the years are one more row of squares under the covers: the same size, the same gaps. They come once two figures fit in them */
+const slabIn=(z,cw=T*z)=>sstep(15,18,cw);
 function drawAxis(curY){
   if(orient==='v'&&mode!=='talk'){drawYearsV(curY==null&&focus?focus.year:curY);return}
-  /* under the covers every year has its slab, all in one colour, on one ink line */
   g.textBaseline='middle';g.textAlign='center';
-  const fs=slabFs(cam.z),y0=sy(2),L=yearLie(cam.z);
+  const side=T*cam.z,y0=sy(0),fs=side*.52,ga=g.globalAlpha,all=slabIn(cam.z);
   g.font=`700 ${fs}px ${FIG}`;
-  const ga=g.globalAlpha,all=slabIn(cam.z);
-  for(let y=Y0;y<=Y1;y++){
+  if(y0<H)for(let y=Y0;y<=Y1;y++){
     const c=yearX[y];if(!c)continue;
     const dk=lensMode()==='dock'&&dock.a,x=dk?dockMap(sx(c.x))[0]:sx(c.x),cw=(dk?dockMap(sx(c.x+c.w))[0]-x:(c.w-(c.n?GAP:0))*cam.z);
-    if(L.at(x,L.h)>W+80||L.at(x+cw,L.h)<-80)continue;
+    if(x>W+80||x+cw<-80)continue;
     if(mode==='talk'&&!finished&&curY!=null&&y>curY)continue;
-    const on=y===curY||(dk&&hover&&hover.year===y),a=dk?slabIn(cam.z,cw):all,h=L.h*(on?1.3:1);if(a<=0)continue;g.globalAlpha=ga*a;
-    const slab=()=>{g.beginPath();g.moveTo(x,L.y0);g.lineTo(x+cw,L.y0);g.lineTo(L.at(x+cw,h),L.y0+h);g.lineTo(L.at(x,h),L.y0+h);g.closePath()};
-    g.fillStyle=K.ink;slab();g.fill();
-    /* the figures lie down with it */
-    g.save();g.translate(L.at(x+cw/2,h/2),L.y0+h/2+fs*.04);g.transform(1,0,L.lean(x+cw/2),1,0,0);g.fillStyle=K.cream;g.fillText(String(y).slice(2),0,0);g.restore();
-    if(mesh.night>.01&&orient==='h'){g.fillStyle=`rgba(10,18,36,${.2*mesh.night*mesh.sf})`;slab();g.fill()}
+    const a=dk?slabIn(cam.z,cw):all;if(a<=0)continue;g.globalAlpha=ga*a;
+    g.fillStyle=K.ink;g.fillRect(x,y0,cw,side);g.fillStyle=K.cream;g.fillText(String(y).slice(2),x+cw/2,y0+side/2+fs*.04);
+    if(mesh.night>.01&&orient==='h'){g.fillStyle=`rgba(10,18,36,${.2*mesh.night*mesh.sf})`;g.fillRect(x,y0,cw,side)}
   }
   g.textAlign='left';g.globalAlpha=ga;
   const axisEnd=(mode==='talk'&&!finished&&curY!=null&&yearX[curY])?yearX[curY].x+yearX[curY].w:world.w;
-  g.fillStyle=mesh.night>0?nightly(DAY.line,DAY.lineN):K.ink;g.fillRect(sx(0),y0,axisEnd*cam.z,2);
+  g.fillStyle=mesh.night>0?nightly(DAY.line,DAY.lineN):K.ink;
+  /* too small for figures there is a single line instead */
+  if(all<1){g.globalAlpha=ga*(1-all);g.fillRect(sx(0),sy(2),axisEnd*cam.z,2);g.globalAlpha=ga}
 }
 /* ---------- the breathing light ----------
    While a preview plays, the dark ground takes the colours of that release's cover. The low end of the music
@@ -1159,13 +1153,15 @@ function voidPaint(al=1){if(al<.003)return;if(al<1){g.save();g.globalAlpha=al}g.
    horizon; seen from afar it stands clear and its light is pale, on the way in it sinks into the
    ground and the light turns warm. In front, every year throws its shadow towards the reader, as long as its stack is tall. */
 const mix3=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t))).join();
+/* the light is strongest while the sun comes up or goes down; standing high in the plain day it is quiet */
+const calm=()=>wheel.p>1?1:lerp(.42,1,Math.max(1-sstep(.25,.95,morning.k),sstep(0,.22,lateness())));
 function voidLight(c,r,al){
   const vx=mesh.vx,vy=mesh.vy,hy=mesh.hy,warm=clamp(.25+(.5-(hy-mesh.sy)/r)*.8,0,1),M=Math.hypot(W,H);
   c.save();c.globalAlpha=al;
   const n=mesh.night,lit=1-sstep(.25,.95,n),dusk=4*n*(1-n);
   c.fillStyle=nightly(DAY.ground,NIGHT.ground);c.fillRect(0,hy,W,H-hy+1);
   /* the air around the sun, above the horizon */
-  const col=mix3(mix3([255,250,232],[240,164,84],warm).split(',').map(Number),[226,98,48],sstep(.1,.7,n)),R=M*lerp(.34,.5,warm)*lerp(1,.8,n),A=lerp(.12,1,lit);
+  const col=mix3(mix3([255,250,232],[240,164,84],warm).split(',').map(Number),[226,98,48],sstep(.1,.7,n)),R=M*lerp(.34,.5,warm)*lerp(1,.8,n),A=lerp(.12,1,lit)*lerp(.35,1,calm());
   let gr=c.createRadialGradient(vx,vy,r*.6,vx,vy,R);gr.addColorStop(0,`rgba(${col},${lerp(.95,.54,warm)*A})`);gr.addColorStop(.35,`rgba(${col},${lerp(.45,.23,warm)*A})`);gr.addColorStop(1,`rgba(${col},0)`);
   c.fillStyle=gr;c.fillRect(0,0,W,hy);
   /* the afterglow: a low band of ember along the whole horizon */
@@ -1176,11 +1172,11 @@ function voidLight(c,r,al){
   c.restore();
 }
 function voidShadows(c,list,now,vis,vx){
-  const z=cam.z,Y=yearLie(z),dp=Y.h*slabIn(z),y0=sy(2)+2+(dp?1+dp:0),dy=Math.max(40,y0-mesh.vy),n={};
+  const z=cam.z,y0=lerp(sy(2)+2,sy(T),slabIn(z)),dy=Math.max(40,y0-mesh.vy),n={};
   for(const{e,u}of list){const set=REDUCED||e._vl==null?1:voidEase(clamp((now-e._vl)/VOID_SET,0,1));n[e.year]=(n[e.year]||0)+set*(u!=null?1-u:1)*vis}
   const P=new Path2D();
   for(const y in n){const o=yearX[y];if(!o)continue;const L=.058*n[y]/Math.max(1,Math.round(o.w/COLW));if(L<.01)continue;
-    const a=Y.at(sx(o.x),dp),b=Y.at(sx(o.x+o.w-GAP),dp),h=H*.55*L*clamp(Math.pow(z/sunHome().z,.45),1,2),q=x=>x+(x-vx)*h/dy;P.moveTo(a,y0);P.lineTo(b,y0);P.lineTo(q(b),y0+h);P.lineTo(q(a),y0+h);P.closePath()}
+    const a=sx(o.x),b=sx(o.x+o.w-GAP),h=H*.55*L*clamp(Math.pow(z/sunHome().z,.45),1,2),q=x=>x+(x-vx)*h/dy;P.moveTo(a,y0);P.lineTo(b,y0);P.lineTo(q(b),y0+h);P.lineTo(q(a),y0+h);P.closePath()}
   moonPool(c,y0);
   c.fillStyle=`rgba(${mix3([143,138,122],[8,12,18],mesh.night)},${lerp(.26*(1-mesh.night*.6),.5,moon.up)})`;c.fill(P);
 }
@@ -1252,7 +1248,7 @@ function voidRender(c,list,now,vis,floor,noLight,rays=1){
   const day=sum/Math.max(1,list.length);if(day<=.004)return;
   rays*=shine*(noLight||morning.k>=1?1:sstep(.04,.45,morning.k));   /* no sun yet, no rays */
   const sun=()=>{const r=sunNow(),up=lerp(-r*1.05,mesh.hy-mesh.sy,morning.live?1:sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();c.fillStyle=K.red;cutDisc(c,mesh.vx,y0,r);c.fill();c.restore()};
-  if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));dawnSky(c);voidBeams(c,sunNow(),sstep(.3,1,day)*(1-sstep(.05,.7,mesh.night))*(1+dawn()))}
+  if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));dawnSky(c);voidBeams(c,sunNow(),sstep(.3,1,day)*(1-sstep(.05,.7,mesh.night))*(1+dawn())*calm())}
   if(floor)voidShadows(c,list,now,vis*rays,vx);
   if(!noLight)drawMoon(c);
   /* the rays lie on the ground: nothing of them stands above the horizon */
