@@ -960,7 +960,7 @@ const SUN_DEPTH=.45,sunR=()=>clamp(H*.072,22,70);
    on the left where it came up, and the sun comes back up on the right.
    p: 0 = the sun is highest, 1 = the moon is. The sun is gone at ARC, the moon shows from 1 - MOON_ARC, just as the
    sun slips away; its light on the ground follows a little later. */
-const wheel={p:0,snap:true},ARC=.36,ARC_COS=1-Math.cos(ARC*Math.PI),MOON_ARC=.66,MOON_COS=1-Math.cos(MOON_ARC*Math.PI);
+const wheel={p:0,snap:true},ARC=.36,ARC_COS=1-Math.cos(ARC*Math.PI),MOON_ARC=.66;
 /* 0 = day, 1 = night, wherever the wheel stands */
 const lateness=()=>wheel.p;
 let sunFit=null;
@@ -975,7 +975,7 @@ function tickWheel(dt,on){
 function voidTarget(){
   const F=sunHome(),soft=(d,m)=>m*Math.tanh(d/m),R=sunR(),a=wheel.p*Math.PI;
   const dx=soft((sx(F.x)-W/2)*SUN_DEPTH,W*.42),dy0=(sy(F.y)-H/2)*SUN_DEPTH,dy=soft(dy0,dy0<0?Math.max(20,H*.35-F.bar-R-8):H*.4);
-  const up=R*(.34-1.39*(1-Math.cos(a))/ARC_COS);mesh.dx=dx/(W*.42);
+  const up=R*(.34-1.39*(1-Math.cos(a))/ARC_COS);
   const hy=Math.min(H*.35+R*.7+dy+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6);
   return[W/2+dx*Math.cos(a)**2+W*.4*Math.sin(a)+W*.05*mesh.lx-.12*W*mesh.px,hy-up,hy];
 }
@@ -996,51 +996,36 @@ function tickNight(dt){
   mesh.night+=d*(REDUCED?1:1-Math.exp(-dt/(on?.1:.22)));return true;
 }
 /* ---------- the moon ----------
-   It stands across from the sun on the wheel, so it comes up on the left in an arch, and goes back down the same way.
-   While it is up it is the light: rays, shadows and the pale edges of the covers come from where it stands. It rests where
-   the sky is open, and comes up through a gap too, so that it does not stay behind a tall year.
-   on: 1 while the timeline is showing. off: how far to the side it has moved to find open sky. up: how much it lights. */
-const moon={x:0,y:0,gx:null,up:0,on:0,off:0};
+   It stands across from the sun on the wheel: it comes up on the left as the sun slips away, climbs in one arch to the
+   middle, and goes back down the same way. Only the wheel moves it. It is so far off that panning sideways leaves it where
+   it is, and the covers pass in front of it. While it is up it is the light: rays, shadows and the pale edges of the covers
+   come from where it stands. on: 1 while the timeline is showing. up: how much it lights. shown: it is on its way. */
+const moon={x:0,y:0,up:0,on:0,shown:false};
 const MOONLIT={sky:[178,202,224],ground:[126,150,174],cream:[98,118,139],nickel:[45,58,74]},moonR=()=>sunR()*.74;
-function moonAt(a){const r=moonR(),top=clamp(mesh.hy-barH()-r*1.35,r*1.1,r*3);return[W/2+W*.42*Math.sin(a),mesh.hy-top+(top+r*1.05)*(1-Math.cos(a))/MOON_COS]}
-/* the nearest place across the screen, from where the arch has the moon at angle a, where nothing hides it. While it comes up
-   (free 0) it may use any gap on the left; once risen (free 1) it keeps to the top of the arch. A narrow gap counts as further away. */
-function moonGap(a,free){
-  const r=moonR(),A=W*.42,lim=W*lerp(.42,.22,free),[base,ya]=moonAt(a),y0=Math.min(ya,mesh.hy-r*.6),shut=[];
-  for(const k in yearX){const c=yearX[k];if(!c.n)continue;const cols=Math.ceil(c.n/STACK);
-    for(let i=0;i<cols;i++){const n=i<cols-1?STACK:c.n-(cols-1)*STACK,x=sx(c.x+i*COLW),b=x+T*cam.z;if(b<0||x>W)continue;
-      const y=lerp(y0,moonAt(Math.asin(clamp((clamp(W/2,x,b)-W/2)/A,-.95,.95)))[1],free);if(sy(-n*COLW)>y+r*.55)continue;shut.push([x,b])}}
-  shut.sort((p,q)=>p[0]-q[0]);let at=W/2-lim-r,best=base,bd=1e9;const end=W*lerp(.4,.72,free)+r;
-  for(const[x0,b]of[...shut,[end,end]]){const x=Math.min(x0,end);if(x-at>r*1.1){const lo=at+r*1.15,hi=x-r*1.15,m=lo>hi?(at+x)/2:clamp(base,lo,hi),d=Math.abs(m-base)+Math.max(0,r*2.2-(x-at));if(d<bd){bd=d;best=m}}at=Math.max(at,b)}
-  return best;
-}
+/* k: 0 = just under the horizon on the left, 1 = at the top */
+function moonAt(k){const r=moonR(),a=(1-k)*Math.PI/2,top=clamp(mesh.hy-barH()-r*1.35,r*1.1,r*3);return[W/2-W*.42*Math.sin(a),mesh.hy+r*1.05-(top+r*1.05)*Math.cos(a)]}
 function tickMoon(dt){
   const on=orient==='h'&&mode==='browse'&&view.name==='line'&&!(view.mix>0)&&mesh.vx!=null,ease=t=>REDUCED?1:1-Math.exp(-dt/t);
   if(!on&&!moon.on)return false;
   const w=on?1:0;moon.on+=(w-moon.on)*ease(on?.3:.16);if(Math.abs(w-moon.on)<.003)moon.on=w;
   const l=lateness(),was=moon.up;moon.up=moon.on*sstep(.42,.86,l);
   if(!on)return true;
-  if(l<=1-MOON_ARC-.02){const b=moon.off;moon.off=0;moon.gx=null;return moon.on!==w||was!==moon.up||b!==0}
-  const a=Math.PI*(wheel.p-1),free=sstep(.42,.86,l),aim=a+.3*(mesh.dx||0)*free,x0=moonAt(a)[0],to=moonGap(aim,free)-x0;
-  /* it picks its gap before it shows; its height is the arch's, first by the hour, then by where it stands */
-  if(moon.gx==null)moon.off=to;moon.off+=(to-moon.off)*ease(.4);
-  moon.x=x0+moon.off;moon.y=moonAt(lerp(a,Math.asin(clamp((moon.x-W/2)/(W*.42),-.95,.95)),free))[1];
-  if(moon.gx==null)moon.gx=moon.x;moon.gx+=(moon.x-moon.gx)*ease(.25);
-  return moon.on!==w||was!==moon.up||Math.abs(to-moon.off)>.4||Math.abs(moon.x-moon.gx)>.6;
+  const k=(l-1+MOON_ARC)/MOON_ARC,x=moon.x,y=moon.y;moon.shown=k>0;if(k>0)[moon.x,moon.y]=moonAt(Math.min(1,k));
+  return moon.on!==w||was!==moon.up||Math.abs(x-moon.x)+Math.abs(y-moon.y)>.05;
 }
 const moonY=()=>lerp(mesh.hy+moonR()*1.1,moon.y,moon.on);
 /* where the light on the ground comes from, and how strong its rays are: they fade out with the sun and return with the
    moon from the other side, so they never sweep across */
 function rayLight(){
-  const l=lateness();if(l<.52||moon.gx==null)return[mesh.vx,1-sstep(.28,.5,l)];
-  return[moon.gx,moon.on*sstep(.52,.86,l)];
+  const l=lateness();if(l<.52||!moon.shown)return[mesh.vx,1-sstep(.28,.5,l)];
+  return[moon.x,moon.on*sstep(.52,.86,l)];
 }
 /* a tone of the ground: by day, at dusk, at night, and as the moon lights it */
 const lit=(day,dark,by)=>{const c=nightly(day,dark);return moon.up>0?`rgb(${mix3(c.match(/\d+/g).map(Number),by,moon.up)})`:c};
 const MOON_CUT=[...Array(30)].map((_,i)=>{const a=i/30*Math.PI*2,q=1+.014*Math.sin(i*2.7)+.011*Math.cos(i*5.1);return[Math.cos(a)*q,Math.sin(a)*q]});
 const MOON_SEA=[[-.3,-.3,.27],[.24,-.44,.13],[.36,.06,.21],[-.18,.34,.17],[-.56,.14,.1],[.12,.62,.11]];
 function drawMoon(c){
-  if(moon.on<=0||moon.gx==null)return;const r=moonR(),x=moon.x,y=moonY();if(y>mesh.hy+r*1.05)return;const disc=(cx,cy,q)=>{c.beginPath();for(const[a,b]of MOON_CUT)c.lineTo(cx+a*q,cy+b*q);c.closePath()};
+  if(moon.on<=0||!moon.shown)return;const r=moonR(),x=moon.x,y=moonY();if(y>mesh.hy+r*1.05)return;const disc=(cx,cy,q)=>{c.beginPath();for(const[a,b]of MOON_CUT)c.lineTo(cx+a*q,cy+b*q);c.closePath()};
   c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();
   const R=Math.max(W,H)*.46,gr=c.createRadialGradient(x,y,r*.8,x,y,R);gr.addColorStop(0,`rgba(${MOONLIT.sky},${.42*moon.up})`);gr.addColorStop(.3,`rgba(${MOONLIT.sky},${.15*moon.up})`);gr.addColorStop(1,`rgba(${MOONLIT.sky},0)`);c.fillStyle=gr;c.fillRect(0,0,W,mesh.hy);
   for(const[q,a]of[[1.8,.1],[1.36,.17]]){c.fillStyle=`rgba(${MOONLIT.sky},${a*moon.up})`;c.beginPath();c.arc(x,y,r*q,0,7);c.fill()}
@@ -1050,7 +1035,7 @@ function drawMoon(c){
 }
 /* moonlight on the ground: a wide pool under the moon, reaching past the years towards the reader */
 function moonPool(c,y0){
-  if(moon.up<=0)return;const hy=mesh.hy;c.save();c.beginPath();c.rect(0,hy,W,H-hy);c.clip();c.translate(moon.gx,hy);c.scale(1,1.25);
+  if(moon.up<=0)return;const hy=mesh.hy;c.save();c.beginPath();c.rect(0,hy,W,H-hy);c.clip();c.translate(moon.x,hy);c.scale(1,1.25);
   const R=Math.max(W*.5,H*.62),gr=c.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,`rgba(${MOONLIT.ground},${.62*moon.up})`);gr.addColorStop(.45,`rgba(${MOONLIT.ground},${.34*moon.up})`);gr.addColorStop(1,`rgba(${MOONLIT.ground},0)`);c.fillStyle=gr;c.fillRect(-W*2,0,W*4,H);c.restore();
 }
 /* the edges of a cover that face the moon catch its light */
@@ -1199,7 +1184,7 @@ function drawMesh(now){
   const rays=sstep(H*.42,H*.2,T*cam.z),vis=Math.max(rays,mesh.night)*mesh.sf;if(vis<=.005)return;
   let h=0;for(const e of items)h=(h*31+((e._g||1)*997+(e._dx||0)*13+(e._dy||0)*7+(e._iy||0)*3+(e._vh||0)*101)|0)|0;
   const live=now<mesh.until||intro.t0!==null;
-  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),mesh.night.toFixed(3),rays.toFixed(3),wheel.p.toFixed(4),moon.gx!=null&&[moon.on.toFixed(3),moon.x.toFixed(1),moon.y.toFixed(1),moon.gx.toFixed(1)],W,H,h,query,active.size].join();
+  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),mesh.night.toFixed(3),rays.toFixed(3),wheel.p.toFixed(4),moon.shown&&[moon.on.toFixed(3),moon.x.toFixed(1),moon.y.toFixed(1)],W,H,h,query,active.size].join();
   if(key&&key===vlay.key){voidPaint(vis);return}
   const list=[];
   for(const e of items){if(!matches(e))continue;
