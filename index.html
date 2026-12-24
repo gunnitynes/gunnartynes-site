@@ -551,7 +551,7 @@ const $=s=>document.querySelector(s);
 const stageW=()=>document.body.clientWidth||innerWidth,stageH=()=>document.body.clientHeight||innerHeight;
 /* the look: seven colours, Futura for words, DIN for figures (look.js, look.css) */
 const K=LOOK.C,SANS=LOOK.SANS,FIG=LOOK.FIG;
-const cv=$('#world'),gScreen=cv.getContext('2d');let g=gScreen;   /* g is another canvas while the wheel is being drawn */
+const cv=$('#world'),g=cv.getContext('2d');
 const REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -793,12 +793,12 @@ function drawTile(e,alpha,grow,outline){
 }
 /* Every year is a slab of coloured paper in the gutter, and its covers lie beside it on putty; the year being read folds out. */
 function drawYearsV(curY){
-  const z=cam.z,x1=sx(VGUT)-16*z,top=wheel.draw?H/2-wheelGeo().R*.7:barH()+10,ends=yearBlocks.length-1,G2=(VGAP+VGP)/2,foot=(b,i)=>wheel.draw&&i===ends?Math.max(H,sy(b.bottom+G2)):sy(b.bottom+G2);let fs=clamp((x1-sx(0))*.46,15,60);
+  const z=cam.z,x1=sx(VGUT)-16*z,top=barH()+10;let fs=clamp((x1-sx(0))*.46,15,60);
   g.textBaseline='top';g.textAlign='right';
-  yearBlocks.forEach((b,i)=>{const t=i?sy(b.top-G2):0,bt=foot(b,i);if(i%2&&bt>0&&t<H){g.fillStyle=K.cream;g.fillRect(0,t,W,bt-t)}});
+  yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):0,bt=sy(b.bottom+G2);if(i%2&&bt>0&&t<H){g.fillStyle=K.cream;g.fillRect(0,t,W,bt-t)}});
   drawBack(Math.max(x1,9));
   yearBlocks.forEach((b,i)=>{
-    const t=i?sy(b.top-G2):Math.min(wheel.draw?0:barH(),sy(b.top)),bt=foot(b,i);
+    const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):Math.min(barH(),sy(b.top)),bt=sy(b.bottom+G2);
     if(bt<0||t>H)return;
     const c=LOOK.yearInk(b.year),on=b.year===curY,x2=Math.max(x1,9);
     g.fillStyle=c;g.fillRect(0,t+1,x2,bt-t-2);
@@ -820,54 +820,11 @@ function tickBack(dt){
   return Math.abs(back.mx-back.x)>.004||Math.abs(back.my-back.y)>.004;
 }
 function drawBack(x0){
-  const top=wheel.draw?0:barH(),mid=(top+H)/2,w=W-x0,vy=mid+(H-top)*.05*back.y;
+  const top=barH(),mid=(top+H)/2,w=W-x0,vy=mid+(H-top)*.05*back.y;
   const edge=[];yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2;edge.push([i?sy(b.top-G2):Math.min(top,sy(b.top)),sy(b.bottom+G2)])});
   const vx=x0+w*(.5+.06*back.x);
   const d=.17;edge.forEach(([t,b],i)=>{if(i===edge.length-1||b<top-H||b>H*2)return;const yb=b+(vy-b)*d,xl=x0+(vx-x0)*d,xr=W+(vx-W)*d;
       g.fillStyle=b>vy?'#d2cfc4':'#bfbcb1';g.beginPath();g.moveTo(x0,b);g.lineTo(W,b);g.lineTo(xr,yb);g.lineTo(xl,yb);g.closePath();g.fill()});
-}
-/* ---------- the vertical timeline lies on a wheel ----------
-   The years are drawn flat, on a sheet somewhat taller than the screen, and the sheet is then laid row by row around a
-   drum that turns as you scroll. In the middle everything keeps its size; towards the top and bottom it bends away.
-   Everything else (clicks, the play mark, the flights to the other views) goes through wheelOut and wheelIn.
-   While a release is open the wheel flattens out, so that it stands straight beside its details. */
-const WHEEL=1.15,wheel={c:document.createElement('canvas'),x:null,k:1,draw:false,geo:null,key:''};
-function wheelGeo(){
-  const top=barH(),bot=H-(W>700?$('#now').offsetHeight:0),key=[W,H,top,bot,wheel.k.toFixed(4)].join();if(wheel.key===key)return wheel.geo;
-  const h=(bot-top)/2,a=WHEEL*wheel.k,f=h*(W>700?9:6),R=h*f/(f*Math.sin(a)-h*(1-Math.cos(a)));
-  wheel.key=key;return wheel.geo={top,bot,mid:(top+bot)/2,h,a,f,R,ext:R*a};
-}
-const wheelBent=()=>orient==='v'&&mode!=='talk'&&wheel.k>.02;
-const wheelNow=()=>wheelBent()&&view.name==='line'&&!(view.mix>0)&&morph.t0===null;
-/* from the flat sheet to the screen, with the size things have there */
-function wheelOut(x,y,s=1){if(!wheelBent())return{x,y,s};const G=wheelGeo(),u=(y-G.mid)/G.R,t=clamp(u,-G.a,G.a),p=G.f/(G.f+G.R*(1-Math.cos(t)));return{x:W/2+(x-W/2)*p,y:G.mid+G.R*Math.sin(t)*p+(u-t)*G.R,s:s*p}}   /* what is out of sight stays well out of sight */
-const wheelAt=(G,v)=>Math.asin(clamp(v*(G.f+G.R)/(G.R*Math.hypot(G.f,v)),-1,1))-Math.atan2(v,G.f);
-/* from the screen to the flat sheet */
-function wheelIn(x,y){if(!wheelNow())return[x,y];const G=wheelGeo(),t=wheelAt(G,clamp(y-G.mid,-G.h,G.h)),p=G.f/(G.f+G.R*(1-Math.cos(t)));return[W/2+(x-W/2)/p,G.mid+G.R*t]}
-const wheelPos=e=>wheelOut(sx(e.cx)+(e._dx||0),sy(e.cy)+(e._dy||0),T*cam.z*(e._g||1));
-function tickWheel(dt){
-  if(orient!=='v')return false;const t=sel?0:1,d=t-wheel.k;if(!d)return false;
-  if(Math.abs(d)<.004||REDUCED){wheel.k=t;dirty=true;return false}
-  wheel.k+=d*(1-Math.exp(-dt/.16));return true;
-}
-function onWheel(paint){
-  if(!wheelBent()){paint();return}
-  const G=wheelGeo(),D=DPR,F=Math.ceil(2*G.ext),w=Math.round(W*D),h=Math.round(F*D),c=wheel.c;
-  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  wheel.x=wheel.x||c.getContext('2d',{alpha:false});
-  const H0=H,y0=cam.y;H=F;cam.y=y0+(G.mid-H0/2+F/2-G.ext)/cam.z;g=wheel.x;wheel.draw=true;
-  try{g.setTransform(D,0,0,D,0,0);g.globalAlpha=1;g.fillStyle=COL.ground;g.fillRect(0,0,W,H);paint()}finally{H=H0;cam.y=y0;g=gScreen;wheel.draw=false}
-  /* the slot the wheel turns in */
-  g.fillStyle='#363934';g.fillRect(0,G.top,W,G.bot-G.top);
-  g.imageSmoothingQuality='low';
-  const a=Math.floor(G.top*D),b=Math.ceil(G.bot*D),n=2,src=Y=>{const t=wheelAt(G,clamp(Y/D-G.mid,-G.h,G.h));return[t,(G.R*t+G.ext)*D]};
-  let[t0,u0]=src(a);
-  for(let Y=a;Y<b;Y+=n){const[t1,u1]=src(Y+n),t=(t0+t1)/2,p=G.f/(G.f+G.R*(1-Math.cos(t))),x=W/2*(1-p);
-    if(u1>u0)g.drawImage(c,0,u0,w,Math.min(h-u0,u1-u0),x,Y/D,W*p,n/D);t0=t1;u0=u1}
-  /* less light reaches the parts that turn away */
-  const l=g.createLinearGradient(0,G.top,0,G.bot),A=.42*wheel.k;
-  for(let i=0;i<=12;i++){const q=Math.abs(i/6-1);l.addColorStop(i/12,`rgba(28,28,27,${(A*Math.pow(q,3.2)).toFixed(3)})`)}
-  g.fillStyle=l;g.fillRect(0,G.top,W,G.bot-G.top);
 }
 const vFocusY=()=>(barH()+H-96)/2;
 /* zoomed so far out that not even '98 fits, the year slabs stay away; they come in together with their years (0 to 1) */
@@ -1429,12 +1386,10 @@ function drawScene(){
   if(morph.t0!==null){drawMorph(now);return}
   if(hx){drawHelix();return}
   if(orient==='x'){drawHV();return}
-  if(orient==='v'){onWheel(()=>{drawAxis(sel?sel.year:null);drawCovers(now)});return}
+  if(orient!=='h')drawAxis(sel?sel.year:null);
   drawMesh(now);
   if(orient==='h')drawAxis(sel?sel.year:null);   /* the years lie on the ground */
-  drawFx(now);drawCovers(now);
-}
-function drawCovers(now){
+  drawFx(now);
   [...items].sort((a,b)=>(a===sel)-(b===sel)||(a._g||1)-(b._g||1)).forEach(e=>{
     let a=matches(e)?1:.09,gr=(e._g||1)*(e===sel?1.03:1);
     e._iy=0;
@@ -1599,12 +1554,12 @@ function drawMorph(now){
   for(const e of items){const m=e._m;if(!m)continue;
     const t=clamp((el-e._md*morph.spread)/morph.dur,0,1);if(t<1)done=false;
     const k=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,b=Math.sin(Math.PI*k);
-    let x1=sx(e.cx),y1=sy(e.cy),e1=s1;if(orient==='v'){const q=wheelPos(e);x1=q.x;y1=q.y;e1=q.s}if(orient==='x'){const q=hvProj(e._vi,MG)||{x:MG.cx,y:-200,s:MG.S};x1=q.x;y1=q.y;e1=q.s}
+    let x1=sx(e.cx),y1=sy(e.cy),e1=s1;if(orient==='x'){const q=hvProj(e._vi,MG)||{x:MG.cx,y:-200,s:MG.S};x1=q.x;y1=q.y;e1=q.s}
     const dx=x1-m.x,dy=y1-m.y,L=Math.hypot(dx,dy)||1,arc=Math.min(L*.28,Math.max(W,H)*.22)*b*morph.dir;
     if(MESH&&e._vm0!==morph.t0){e._vm0=morph.t0;const f0=morph.t0+e._md*morph.spread;voidTimes(e,f0,f0+morph.dur)}
     list.push({e,x:lerp(m.x,x1,k)-dy/L*arc,y:lerp(m.y,y1,k)+dx/L*arc,s:lerp(m.s,e1,k)*(1-.22*b),r:b*.32*morph.dir,b,u:orient==='h'?null:sstep(0,.75,t)})}
   if(orient==='h')drawVoid(list,now,1);else if(!wall.phase)drawVoid(list,now,1);
-  if(orient!=='x'){g.save();g.globalAlpha=sstep(.5,1,el/total);onWheel(()=>drawAxis(null));g.restore()}
+  if(orient!=='x'){g.save();g.globalAlpha=sstep(.5,1,el/total);drawAxis(null);g.restore()}
   list.sort((a,b)=>a.b-b.b).forEach(p=>drawTileAt(p.e,p.x,p.y,p.s,p.r,1,false));
   if(done){morph.t0=null;morph.dur=1000;morph.spread=900;dirty=true;items.forEach(e=>{e._m=null})}
 }
@@ -1801,7 +1756,7 @@ const intro={t0:null,gap:11,span:0};
 /* The play button sits small in the lower-left corner of the cover, so the rest of the cover is free for a click that opens the details. */
 function playMark(e){const s=T*cam.z*(e._g||1),r=clamp(s*.13,12,20),pad=Math.max(6,s*.05);
   return{x:sx(e.cx)+(e._dx||0)-s/2+pad+r,y:sy(e.cy)+(e._dy||0)+(e._iy||0)+s/2-pad-r,r}}
-const onMark=(e,x,y)=>{const m=playMark(e);[x,y]=wheelIn(x,y);return Math.hypot(x-m.x,y-m.y)<=m.r+6};
+const onMark=(e,x,y)=>{const m=playMark(e);return Math.hypot(x-m.x,y-m.y)<=m.r+6};
 let markHot=false;
 function drawHoverPlay(){
   /* zoomed out, the whole cover is for bringing it up large */
@@ -1860,7 +1815,7 @@ function frame(now){
   }
   const cineOn=tickCine(now)||tickHelix(now)||tickHV(dt);
   const breathing=tickAura(dt);
-  const meshing=[tickMesh(dt),tickNight(dt),tickBack(dt),tickWheel(dt),tickFx(dt)].some(Boolean);
+  const meshing=[tickMesh(dt),tickNight(dt),tickBack(dt),tickFx(dt)].some(Boolean);
   const moving=step(dt);
   if(mode==='talk')talkTick(now);
   const lensBusy=mode==='browse'&&view.name==='line'&&view.mix===0&&updateLens(dt);
@@ -2131,7 +2086,6 @@ async function takeFile(f){if(!sel||!f)return;await putFile(sel.id,f);if(audio.u
 /* ---------- input ---------- */
 function hit(mx,my){
   if(orient==='x'&&view.name==='line'&&mode==='browse')return hvHit(mx,my);
-  [mx,my]=wheelIn(mx,my);
   let best=null,bg=0;const grid=lensMode()==='lift'||orient==='v';
   if(grid&&lift.hold){const e=lift.hold,s=T*cam.z*(e._g||1),x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0);if(Math.abs(mx-x)<=s/2&&Math.abs(my-y)<=s/2)return e;lift.hold=null}
   for(const e of items){const gr=grid?1:e._g||1,s=T*cam.z*gr,x=sx(e.cx)+(grid?0:e._dx||0)-s/2,y=sy(e.cy)+(grid?0:e._dy||0)-s/2;if(mx>=x&&mx<=x+s&&my>=y&&my<=y+s&&gr>=bg){best=e;bg=gr}}
@@ -2189,7 +2143,7 @@ function hidePeek(){if(!peek.e)return;peek.e=null;document.body.classList.remove
 function syncPeek(){const it=peekItem(),p=$('#peek');p.classList.toggle('on',!!it);if(!it)return;fillPeek(it);
   const a=audio.el;let k=0;if(a&&audio.id===it.id&&a.duration)k=a.currentTime/a.duration;p.querySelector('.pbar').style.width=(k*100).toFixed(2)+'%';
   peek.cur=it;const on=audioPlaying(it.id)||audio.wantId===it.id&&!!audio.wantId,b=$('#pkPlay');b.classList.toggle('on',on);b.querySelector('span').textContent=!biteOf(it)?'No preview':on?'Pause':'Play';b.setAttribute('aria-label',on?'Pause':'Play')}
-function positionPeek(){const e=peek.e;if(!e||W>700)return;const p=$('#peek'),{x,y,s}=wheelPos(e),w=p.offsetWidth||320,h=p.offsetHeight||58;
+function positionPeek(){const e=peek.e;if(!e||W>700)return;const p=$('#peek'),s=T*cam.z*(e._g||1),x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0),w=p.offsetWidth||320,h=p.offsetHeight||58;
   let top=y-s/2-h-10;if(top<$('#bar').offsetHeight+8)top=y+s/2+10;top=clamp(top,$('#bar').offsetHeight+8,H-h-12);
   p.style.left=clamp(x-w/2,10,W-w-10)+'px';p.style.top=top+'px'}
 $('#pkPlay').addEventListener('click',()=>{const h=peekItem();if(h){playerToggle(h);setTimeout(syncPeek,40)}});
@@ -2817,7 +2771,7 @@ function drawDive(e){
 function discGround(al){
   g.globalAlpha=1;g.fillStyle=mesh.night>0?nightly(rgbOf(COL.ground.trim()),NIGHT.sky):COL.ground;g.fillRect(0,0,W,H);
   if(MESH&&orient==='h'&&mesh.vx!=null)voidLight(g,sunR(),al*mesh.sf*sstep(H*.42,H*.2,T*cam.z));
-  g.save();g.globalAlpha=al;onWheel(()=>drawAxis(null));g.restore();g.globalAlpha=1;
+  g.save();g.globalAlpha=al;drawAxis(null);g.restore();g.globalAlpha=1;
 }
 function drawDisc(m){
   discMetrics(0);
@@ -2846,7 +2800,7 @@ function drawDisc(m){
     if(m>=1||PH.on){if(e!==hover||PH.on)drawTileAt(e,p.x,p.y,p.s,p.rot,a*(m>=1?1:solid),false);return}
     /* the morph from the timeline: each cover leaves its year for its place in the groove, oldest first */
     const k=clamp((em*1.35)-(e.seq/N)*.35,0,1),q=k*k*(3-2*k);
-    const o=wheelPos(e);drawTileAt(e,lerp(o.x,p.x,q),lerp(o.y,p.y,q),lerp(o.s,p.s,q),p.rot*q,a,false);
+    drawTileAt(e,lerp(sx(e.cx),p.x,q),lerp(sy(e.cy),p.y,q),lerp(T*cam.z,p.s,q),p.rot*q,a,false);
   });
   /* year marks in the gaps between tracks */
   if(tile>30&&m>.7){
@@ -2989,7 +2943,7 @@ function setOrient(o){
   if(o===orient)return;full=null;
   /* Each cover remembers where it is on screen and flies to its place in the new layout. */
   const HG=orient==='x'?hvGeom():null;
-  const old=items.map(e=>{if(HG){const q=hvProj(e._vi,HG);return q?{e,x:q.x,y:q.y,s:q.s}:{e,x:W/2,y:-120,s:40}}return{e,...wheelPos(e)}});
+  const old=items.map(e=>{if(HG){const q=hvProj(e._vi,HG);return q?{e,x:q.x,y:q.y,s:q.s}:{e,x:W/2,y:-120,s:40}}return{e,x:sx(e.cx)+(e._dx||0),y:sy(e.cy)+(e._dy||0),s:T*cam.z*(e._g||1)}});
   select(null);stopAudio(.2);clearTimeout(soundTimer);hover=null;lens.on=false;flick.x=flick.y=0;intro.t0=null;hx=null;$('#hxNote').classList.remove('on');focus=null;$('#tip').style.display='none';
   orient=o;layout();fitAll(true);
   if(o==='x'){hvOrder();hv.auto=true;hv.vr=0;hv.trot=null;hv.zoom=hv.tzoom=1;hv.c=hv.tc=Math.min(10,hv.order.length-1);hv.rot=-.6}
