@@ -822,23 +822,27 @@ function drawBack(x0){
       g.fillStyle=b>vy?'#d2cfc4':'#bfbcb1';g.beginPath();g.moveTo(x0,b);g.lineTo(W,b);g.lineTo(xr,yb);g.lineTo(xl,yb);g.closePath();g.fill()});
 }
 const vFocusY=()=>(barH()+H-96)/2;
+/* zoomed so far out that not even '98 fits, the year slabs stay away; they come in together with their years (0 to 1) */
+function slabIn(z,cw=(COLW-GAP)*z){const f=g.font;g.font=`700 ${clamp(COLW*z*.4,10,46)}px ${FIG}`;const lw=g.measureText("'00").width;g.font=f;return sstep(lw,lw+3,cw)}
 function drawAxis(curY){
   if(orient==='v'&&mode!=='talk'){drawYearsV(curY==null&&focus?focus.year:curY);return}
   /* under the covers every year has its slab of coloured paper, on one ink line */
   g.textBaseline='middle';g.textAlign='center';
   const spacing=COLW*cam.z,fs=clamp(spacing*.4,10,46),y0=sy(2),hh=fs*1.75;
   g.font=`700 ${fs}px ${FIG}`;
+  const ga=g.globalAlpha,all=slabIn(cam.z);
   for(let y=Y0;y<=Y1;y++){
     const c=yearX[y];if(!c)continue;
     const dk=lensMode()==='dock'&&dock.a,x=dk?dockMap(sx(c.x))[0]:sx(c.x)-(11+GAP/2)*cam.z*0,cw=(dk?dockMap(sx(c.x+c.w))[0]-x:(c.w-(c.n?GAP:0))*cam.z);
     if(x>W+80||x+cw<-80)continue;
     if(mode==='talk'&&!finished&&curY!=null&&y>curY)continue;
     const on=y===curY||(dk&&hover&&hover.year===y),col=LOOK.yearInk(y),full=String(y),label=g.measureText(full).width>cw-4?"'"+full.slice(2):full;
+    const a=dk?slabIn(cam.z,cw):all;if(a<=0)continue;g.globalAlpha=ga*a;
     g.fillStyle=col;g.fillRect(x,y0+3,cw,on?hh*1.35:hh);
     if(g.measureText(label).width>cw&&!on)continue;
     g.fillStyle=LOOK.inkOn(col);g.fillText(label,x+cw/2,y0+3+(on?hh*1.35:hh)/2+fs*.04);
   }
-  g.textAlign='left';
+  g.textAlign='left';g.globalAlpha=ga;
   const axisEnd=(mode==='talk'&&!finished&&curY!=null&&yearX[curY])?yearX[curY].x+yearX[curY].w:world.w;
   g.fillStyle=mesh.night>0?nightly(DAY.line,DAY.lineN):K.ink;g.fillRect(sx(0),y0,axisEnd*cam.z,2);
 }
@@ -1013,7 +1017,7 @@ function voidLight(c,r,al){
   c.restore();
 }
 function voidShadows(c,list,now,vis){
-  const vx=mesh.vx,z=cam.z,y0=sy(2)+3+clamp(COLW*z*.4,10,46)*1.75,dy=Math.max(40,y0-mesh.vy),n={};
+  const vx=mesh.vx,z=cam.z,y0=sy(2)+2+(1+clamp(COLW*z*.4,10,46)*1.75)*slabIn(z),dy=Math.max(40,y0-mesh.vy),n={};
   for(const{e,u}of list){const set=REDUCED||e._vl==null?1:voidEase(clamp((now-e._vl)/VOID_SET,0,1));n[e.year]=(n[e.year]||0)+set*(u!=null?1-u:1)*vis}
   const P=new Path2D();
   for(const y in n){const o=yearX[y];if(!o)continue;const L=.058*n[y]/Math.max(1,Math.round(o.w/COLW));if(L<.01)continue;
