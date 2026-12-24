@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=lab4">
+<link rel="stylesheet" href="css/site.css?v=lab5">
 </head>
 <body>
 <header class="band">
@@ -72,7 +72,13 @@
   function route() {
     const m = location.hash.match(/^#\/([\w-]+)/);
     const p = m && list.find(x => x.id === m[1]);
-    if (p) showDetail(p); else showGrid();
+    head(p); if (p) showDetail(p); else showGrid();
+  }
+  // the strip along the top: on a plugin's own page it is the way back, and says which one this is
+  let markText = '';
+  function head(p) {
+    const m = document.getElementById('mark'); if (m) { markText = markText || m.textContent; m.textContent = p ? '◀︎ All plugins' : markText; }
+    document.getElementById('count').textContent = p ? (list.indexOf(p) + 1) + ' / ' + list.length : list.length + ' plugins';
   }
 
   // ---------------- grid ----------------
@@ -163,41 +169,36 @@
     const facts = [['Type', p.kind], ['Status', p.status], ['Version', p.version]].filter(f => f[1]);
     const img = p.images[0], takes = takesOf(p), hasDry = takes.some(t => t.dry);
     app.innerHTML = `
-      <div class="crumbs"><button id="back">◀︎ All plugins</button><span class="spacer"></span><span class="n">${i + 1} / ${list.length}</span></div>
       <article class="detail">
-        ${plate(p)}
-        <div class="stack">
-          <section class="panel about">
-            <h1>${esc(p.name)}</h1>
-            <p class="lede">${esc(p.tagline)}</p>
-            <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
-          </section>
-          ${takes.length ? `<section class="panel demo" id="demo" aria-label="Listen">
-            <h2>Listen</h2>
-            <div class="deck">
-              <button class="play" id="demoPlay" aria-label="Play">${KNOB}</button>
-              <div class="glass"><canvas id="demoWave" aria-label="Waveform: click to move the playhead"></canvas><span class="read" id="demoRead" aria-live="off"></span><span class="time" id="demoTime"></span></div>
-              <canvas class="meter" id="demoMeter" aria-hidden="true"></canvas>
-            </div>
-            <div class="takes" role="group" aria-label="Presets">${takes.map((t, k) => `<button data-i="${k}" aria-pressed="${k === 0}"><i></i>${esc(t.name)}</button>`).join('')}</div>
-            <div class="said"><p id="demoNote"></p>${hasDry ? `<button class="dry" id="demoDry" role="switch" aria-checked="false" aria-label="Hear it without the plugin"><span>Plugin</span><i></i><span>Dry</span></button>` : ''}</div>
-          </section>` : ''}
-        </div>
-        ${p.live ? `<div class="wide live" id="live" style="--part:${p.live.part}%"><img src="live/${p.id}.webp" alt="${esc(p.name)} on screen" width="${p.live.size[0]}" height="${p.live.size[1]}">${p.live.part < 84 ? `<p class="hint">This is the plugin itself, without the sound.<br>Turn the knobs and open the sections.</p>` : ''}<button class="open" id="openLive">Play with it</button></div>` : ''}
-        ${img && !p.live ? `<div class="wide"><button class="stage" id="stage" aria-label="Enlarge the picture"><img id="hero" src="${esc(img.src)}" alt="${esc(p.name)} on screen"></button></div>` : ''}
-        ${p.images.length > 1 && !p.live ? `<div class="thumbs wide">${p.images.map((im, k) => `<button data-k="${k}" aria-current="${k === 0}" aria-label="Picture ${k + 1}"><img src="${esc(im.thumb || im.src)}" alt=""></button>`).join('')}</div>` : ''}
-        ${p.video ? `<div class="wide">${videoEmbed(p.video)}</div>` : ''}
-        <div class="lower wide">
+        ${p.live ? `<div class="live" id="live"><picture><source media="(pointer: coarse), (max-width: 820px)" srcset="live/${p.id}.webp" width="${p.live.size[0]}" height="${p.live.size[1]}"><img src="live/${p.id}-wide.webp" alt="${esc(p.name)} on screen" width="${p.live.wide[0]}" height="${p.live.wide[1]}"></picture><button class="open" id="openLive">Play with it</button></div>` : ''}
+        ${img && !p.live ? `<div><button class="stage" id="stage" aria-label="Enlarge the picture"><img id="hero" src="${esc(img.src)}" alt="${esc(p.name)} on screen"></button></div>` : ''}
+        ${p.images.length > 1 && !p.live ? `<div class="thumbs">${p.images.map((im, k) => `<button data-k="${k}" aria-current="${k === 0}" aria-label="Picture ${k + 1}"><img src="${esc(im.thumb || im.src)}" alt=""></button>`).join('')}</div>` : ''}
+        ${p.video ? `<div>${videoEmbed(p.video)}</div>` : ''}
+        <section class="panel about">
+          <h1>${esc(p.name)}</h1>
+          <p class="lede">${esc(p.tagline)}</p>
+          <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
+        </section>
+        ${takes.length ? `<section class="panel demo" id="demo" aria-label="Listen">
+          <h2>Listen</h2>
+          <div class="deck">
+            <button class="play" id="demoPlay" aria-label="Play">${KNOB}</button>
+            <div class="glass"><canvas id="demoWave" aria-label="Waveform: click to move the playhead"></canvas><span class="read" id="demoRead" aria-live="off"></span><span class="time" id="demoTime"></span></div>
+            <canvas class="meter" id="demoMeter" aria-hidden="true"></canvas>
+          </div>
+          <div class="takes" role="group" aria-label="Presets">${takes.map((t, k) => `<button data-i="${k}" aria-pressed="${k === 0}"><i></i>${esc(t.name)}</button>`).join('')}</div>
+          <div class="said"><p id="demoNote"></p>${hasDry ? `<button class="dry" id="demoDry" role="switch" aria-checked="false" aria-label="Hear it without the plugin"><span>Plugin</span><i></i><span>Dry</span></button>` : ''}</div>
+        </section>` : ''}
+        <div class="lower">
           ${installPanel(p)}
           <section class="panel"><h2>About</h2><div class="prose">${window.renderMarkdown(p.body)}</div></section>
         </div>
-        <nav class="pager wide">
+        <nav class="pager">
           <a class="prev" href="#/${prev.id}">${prev.poster ? `<img src="${esc(prev.poster)}" alt="" loading="lazy">` : ''}<span>${esc(prev.name)}</span></a>
           <a class="next" href="#/${next.id}"><span>${esc(next.name)}</span>${next.poster ? `<img src="${esc(next.poster)}" alt="" loading="lazy">` : ''}</a>
         </nav>
       </article>`;
     window.scrollTo(0, 0);
-    document.getElementById('back').onclick = () => { location.hash = '#/'; };
     const hero = document.getElementById('hero');
     app.querySelectorAll('.thumbs button').forEach(b => b.addEventListener('click', () => {
       hero.src = p.images[+b.dataset.k].src;
@@ -222,11 +223,11 @@
   const byHand = matchMedia('(pointer: coarse), (max-width: 820px)');       // a finger or a small screen: it opens by itself, large
   function mountLive(p) {
     stopLive();
-    const spot = document.getElementById('live'), pic = spot.querySelector('img'), btn = document.getElementById('openLive');
+    const spot = document.getElementById('live'), btn = document.getElementById('openLive');
     let preset = (takesOf(p)[0] || {}).name || '';
     const opts = { link: 'https://gunnartynes.com/DSP/#/' + p.id }, file = new URL('live/' + p.id, location.href).href.split('#')[0];
     let run = null, gone = false, sheet = null, big = null;
-    const start = async (box, more) => (await import(new URL('live/plugin.js', location.href).href)).play(box, file, { ...opts, preset, ...more });
+    const start = async (box, more) => (await import(new URL('live/plugin.js?v=2', location.href).href)).play(box, file, { ...opts, preset, ...more });
     onPage = { load(name) { preset = name; if (run) run.load(name); if (big) big.load(name); }, stop() { gone = true; if (run) run.stop(); run = null; seen.disconnect(); close(); } };
     // on a computer it simply stands on the page, and starts when it comes into sight
     const seen = new IntersectionObserver(async e => {
@@ -234,7 +235,7 @@
       seen.disconnect();
       const box = document.createElement('div'); box.className = 'box'; spot.append(box);
       try {
-        const r = await start(box, { sized: (w, h) => { box.style.height = Math.max(h, box.dataset.w === String(spot.clientWidth) ? box.offsetHeight : 0) + 'px'; box.dataset.w = spot.clientWidth; } });
+        const r = await start(box, { sized: (w, h) => { box.style.height = h + 'px'; } });
         if (gone) return r.stop();
         run = r; spot.classList.add('on'); box.addEventListener('stopped', () => { spot.classList.remove('on'); box.remove(); });
       } catch (err) { box.remove(); }

@@ -15,7 +15,8 @@ export async function play (box, file, { link = "", fill = false, preset = "", s
   const names = M.ccall ("web_programs", "string", [], []).split ("\n").map (s => s.trim().toLowerCase()).slice (0, -1);
   const load = name => { const i = names.indexOf ((name || "").trim().toLowerCase()); if (i >= 0) M._web_program (i); return i; };
   const found = load (preset);
-  least = M._web_width(); wide = M._web_wide(); high = M._web_height(); fit();
+  least = M._web_width(); if (!fill) M._web_fill?.();      // on a page: sections open until the width is full, and it stays that wide
+  wide = M._web_wide(); high = M._web_height(); fit();
   const ro = new ResizeObserver (fit); ro.observe (box);
   const io = new IntersectionObserver (e => { seen = e.at (-1).isIntersecting; }); io.observe (box);
   let was = true;
