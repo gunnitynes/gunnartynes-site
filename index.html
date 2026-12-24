@@ -979,6 +979,57 @@ function tickNight(dt){
   if(Math.abs(d)<.002){if(d){mesh.night=t;dirty=true}return false}
   mesh.night+=d*(REDUCED?1:1-Math.exp(-dt/.22));return true;
 }
+/* ---------- the moon ----------
+   Once the sun is down the moon comes up over the same horizon and takes over as the light: rays, shadows and the pale
+   edges of the covers all come from where it stands. It is far off like the sun, but looks for open sky, so that it does
+   not stay behind a tall year; between two gaps it passes behind the covers. up: 0 below the horizon, 1 risen. */
+const moon={x:null,y:0,gx:null,up:0};
+const MOONLIT={sky:[178,202,224],ground:[126,150,174],cream:[98,118,139],nickel:[45,58,74]},moonR=()=>sunR()*.74;
+function moonTarget(){
+  const r=moonR(),y=Math.max(barH()+r*1.3,mesh.hy-r*1.6),base=W*.5+(mesh.vx-W/2)*.8+W*.13,shut=[];
+  for(const k in yearX){const c=yearX[k];if(!c.n)continue;const cols=Math.ceil(c.n/STACK);
+    for(let i=0;i<cols;i++){const n=i<cols-1?STACK:c.n-(cols-1)*STACK,a=sx(c.x+i*COLW),b=a+T*cam.z;if(b<0||a>W||sy(-n*COLW)>y+r*.55)continue;shut.push([a,b])}}
+  shut.sort((a,b)=>a[0]-b[0]);let at=0,best=null,bd=1e9;
+  for(const[a,b]of[...shut,[W,W]]){if(a-at>r*1.5){const lo=at+r*1.15,hi=a-r*1.15,x=lo>hi?(at+a)/2:clamp(base,lo,hi),d=Math.abs(x-base);if(d<bd){bd=d;best=x}}at=Math.max(at,b)}
+  return[best==null?base:best,y];
+}
+function tickMoon(dt){
+  const on=orient==='h'&&mode==='browse'&&view.name==='line'&&!(view.mix>0)&&mesh.vx!=null,t=on?sstep(.5,.86,mesh.night):0;
+  if(!t&&!moon.up){moon.x=null;return false}
+  const k=REDUCED?1:1-Math.exp(-dt/(t>moon.up?.6:.16));moon.up+=(t-moon.up)*k;if(Math.abs(t-moon.up)<.003)moon.up=t;
+  if(!on)return moon.up!==t;
+  const[x,y]=moonTarget();if(moon.x==null){moon.x=moon.gx=x;moon.y=y}
+  const q=REDUCED?1:1-Math.exp(-dt/.4),q2=REDUCED?1:1-Math.exp(-dt/.7);
+  moon.x+=(x-moon.x)*q;moon.y+=(y-moon.y)*q;moon.gx+=(moon.x-moon.gx)*q2;
+  return moon.up!==t||Math.abs(x-moon.x)>.4||Math.abs(y-moon.y)>.4||Math.abs(moon.x-moon.gx)>.6;
+}
+const moonY=()=>lerp(mesh.hy+moonR()*1.1,moon.y,moon.up);
+/* a tone of the ground: by day, at dusk, at night, and as the moon lights it */
+const lit=(day,dark,by)=>{const c=nightly(day,dark);return moon.up>0?`rgb(${mix3(c.match(/\d+/g).map(Number),by,moon.up)})`:c};
+const MOON_CUT=[...Array(30)].map((_,i)=>{const a=i/30*Math.PI*2,q=1+.014*Math.sin(i*2.7)+.011*Math.cos(i*5.1);return[Math.cos(a)*q,Math.sin(a)*q]});
+const MOON_SEA=[[-.3,-.3,.27],[.24,-.44,.13],[.36,.06,.21],[-.18,.34,.17],[-.56,.14,.1],[.12,.62,.11]];
+function drawMoon(c){
+  if(moon.up<=0)return;const r=moonR(),x=moon.x,y=moonY(),disc=(cx,cy,q)=>{c.beginPath();for(const[a,b]of MOON_CUT)c.lineTo(cx+a*q,cy+b*q);c.closePath()};
+  c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();
+  const R=Math.max(W,H)*.46,gr=c.createRadialGradient(x,y,r*.8,x,y,R);gr.addColorStop(0,`rgba(${MOONLIT.sky},${.42*moon.up})`);gr.addColorStop(.3,`rgba(${MOONLIT.sky},${.15*moon.up})`);gr.addColorStop(1,`rgba(${MOONLIT.sky},0)`);c.fillStyle=gr;c.fillRect(0,0,W,mesh.hy);
+  for(const[q,a]of[[1.8,.1],[1.36,.17]]){c.fillStyle=`rgba(${MOONLIT.sky},${a*moon.up})`;c.beginPath();c.arc(x,y,r*q,0,7);c.fill()}
+  c.fillStyle='#f3f1e8';disc(x,y,r);c.fill();c.clip();
+  c.fillStyle='#dad9d1';for(const[a,b,q]of MOON_SEA){disc(x+a*r,y+b*r,q*r);c.fill()}
+  c.restore();
+}
+/* moonlight on the ground: a wide pool under the moon, reaching past the years towards the reader */
+function moonPool(c,y0){
+  if(moon.up<=0)return;const hy=mesh.hy;c.save();c.beginPath();c.rect(0,hy,W,H-hy);c.clip();c.translate(moon.gx,hy);c.scale(1,1.25);
+  const R=Math.max(W*.5,H*.62),gr=c.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,`rgba(${MOONLIT.ground},${.62*moon.up})`);gr.addColorStop(.45,`rgba(${MOONLIT.ground},${.34*moon.up})`);gr.addColorStop(1,`rgba(${MOONLIT.ground},0)`);c.fillStyle=gr;c.fillRect(-W*2,0,W*4,H);c.restore();
+}
+/* the edges of a cover that face the moon catch its light */
+function moonEdge(e,gr){
+  const s=T*cam.z*gr,x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0),h=s/2;if(x+h<0||x-h>W||y+h<0||y-h>H)return;
+  const mx=moon.x,my=moonY(),d=Math.hypot(x-mx,y-my),a=.9*moon.up*mesh.sf*Math.exp(-d/(Math.max(W,H)*.42)),w=clamp(s*.018,1,5);if(a<.02)return;
+  g.fillStyle=`rgba(226,238,248,${a})`;
+  if(my<y-h)g.fillRect(x-h,y-h,s,w);
+  if(mx<x-h)g.fillRect(x-h,y-h+w,w,s-w);else if(mx>x+h)g.fillRect(x+h-w,y-h+w,w,s-w);
+}
 function tickMesh(dt){
   if(!MESH||orient!=='h'||mode!=='browse'||view.name!=='line'||view.mix>0)return false;
   let busy=performance.now()<mesh.until;
@@ -1039,13 +1090,14 @@ function voidLight(c,r,al){
   gr=c.createRadialGradient(0,0,0,0,0,R*1.15);gr.addColorStop(0,`rgba(${col},${lerp(.8,.46,warm)*A*.9})`);gr.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gr;c.fillRect(-W*2,0,W*4,H*2.2);
   c.restore();
 }
-function voidShadows(c,list,now,vis){
-  const vx=mesh.vx,z=cam.z,y0=sy(2)+2+(1+clamp(COLW*z*.4,10,46)*1.75)*slabIn(z),dy=Math.max(40,y0-mesh.vy),n={};
+function voidShadows(c,list,now,vis,vx){
+  const z=cam.z,y0=sy(2)+2+(1+clamp(COLW*z*.4,10,46)*1.75)*slabIn(z),dy=Math.max(40,y0-mesh.vy),n={};
   for(const{e,u}of list){const set=REDUCED||e._vl==null?1:voidEase(clamp((now-e._vl)/VOID_SET,0,1));n[e.year]=(n[e.year]||0)+set*(u!=null?1-u:1)*vis}
   const P=new Path2D();
   for(const y in n){const o=yearX[y];if(!o)continue;const L=.058*n[y]/Math.max(1,Math.round(o.w/COLW));if(L<.01)continue;
     const a=sx(o.x),b=sx(o.x+o.w-GAP),h=H*.55*L,q=x=>x+(x-vx)*h/dy;P.moveTo(a,y0);P.lineTo(b,y0);P.lineTo(q(b),y0+h);P.lineTo(q(a),y0+h);P.closePath()}
-  c.fillStyle=`rgba(${mix3([143,138,122],[8,12,18],mesh.night)},${.26*(1-mesh.night*.6)})`;c.fill(P);
+  moonPool(c,y0);
+  c.fillStyle=`rgba(${mix3([143,138,122],[8,12,18],mesh.night)},${lerp(.26*(1-mesh.night*.6),.5,moon.up)})`;c.fill(P);
 }
 /* A wide wedge opens into shafts of the other tone, so no white or gray area grows into one slab. The shafts are uneven, a
    little different for every year, and widen from nothing as the wedge grows, so nothing jumps while zooming.
@@ -1059,7 +1111,7 @@ function voidShafts(c,o,vx,vy){
     P.moveTo(vx,vy);P.lineTo(vx+Math.cos(m-h)*L,vy+Math.sin(m-h)*L);P.lineTo(vx+Math.cos(m+h)*L,vy+Math.sin(m+h)*L);P.closePath();
     if(n<16){cut(lo,m-h,w*(m-h-lo)/(hi-lo),n*2);cut(m+h,hi,w*(hi-m-h)/(hi-lo),n*2+1)}};
   cut(o.lo,o.hi,px,1);
-  c.save();c.clip(o.P);c.fillStyle=o.y%2?nightly(DAY.nickel,NIGHT.nickel):nightly(DAY.cream,NIGHT.cream);c.fill(P);c.restore();
+  c.save();c.clip(o.P);c.fillStyle=o.y%2?lit(DAY.nickel,NIGHT.nickel,MOONLIT.nickel):lit(DAY.cream,NIGHT.cream,MOONLIT.cream);c.fill(P);c.restore();
 }
 /* faint beams in the air, uneven and pale; they turn slightly as the map or the pointer moves */
 const BEAM=[[.09,.075],[.2,.02],[.36,.05],[.42,.016],[.61,.095],[.74,.022],[.9,.055]];
@@ -1073,8 +1125,8 @@ function voidBeams(c,r,al){
   c.globalAlpha=1;for(const[q,a]of[[1.85,.2],[1.38,.32]]){c.fillStyle=`rgba(${mix3([255,214,140],[246,150,70],warm)},${a*al})`;c.beginPath();c.arc(vx,y0,r*q,0,7);c.fill()}
   c.restore();
 }
-function voidRender(c,list,now,vis,floor,noLight){
-  const vx=mesh.vx,vy=mesh.vy,by=new Map(),hot=[];let sum=0;
+function voidRender(c,list,now,vis,floor,noLight,rays=1){
+  const vx=moon.up>0&&!noLight?lerp(mesh.vx,moon.gx,voidEase(moon.up)):mesh.vx,vy=mesh.vy,by=new Map(),hot=[];let sum=0;
   const wedge=(P,p,k)=>{const{x,y,s}=p,ax=x+(vx-x)*k,ay=y+(vy-y)*k,h=s/2;if(Math.abs(ax-x)<h&&Math.abs(ay-y)<h)return;
     const m=Math.atan2(y-ay,x-ax);let lo=9,hi=-9,A,B;
     for(const[cx,cy]of[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]]){let d=Math.atan2(cy-ay,cx-ax)-m;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(d<lo){lo=d;A=[cx,cy]}if(d>hi){hi=d;B=[cx,cy]}}
@@ -1091,10 +1143,11 @@ function voidRender(c,list,now,vis,floor,noLight){
   const day=sum/Math.max(1,list.length);if(day<=.004)return;
   const sun=()=>{const r=sunR(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(vx,y0,r,0,7);c.fill();c.restore()};
   if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));voidBeams(c,sunR(),sstep(.3,1,day)*(1-sstep(.05,.7,mesh.night)))}
-  if(floor)voidShadows(c,list,now,vis);
+  if(floor)voidShadows(c,list,now,vis*rays,vx);
+  if(!noLight)drawMoon(c);
   /* the rays lie on the ground: nothing of them stands above the horizon */
-  c.save();c.beginPath();c.rect(0,mesh.hy,W,Math.max(0,H-mesh.hy));c.clip();
-  [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?nightly(DAY.cream,NIGHT.cream):nightly(DAY.nickel,NIGHT.nickel);c.fill(o.P);voidShafts(c,o,vx,vy)});
+  c.save();c.globalAlpha=rays;c.beginPath();c.rect(0,mesh.hy,W,Math.max(0,H-mesh.hy));c.clip();
+  if(rays>.01)[...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?lit(DAY.cream,NIGHT.cream,MOONLIT.cream):lit(DAY.nickel,NIGHT.nickel,MOONLIT.nickel);c.fill(o.P);voidShafts(c,o,vx,vy)});
   /* the sun's light falls on the rays nearest to it */
   if(!noLight){const r=sunR(),w=clamp(.25+(.5-(mesh.hy-mesh.sy)/r)*.8,0,1),q=r*lerp(5.5,8,w),a=sstep(0,1,day)*lerp(1,.1,sstep(.2,1,mesh.night)),gr=c.createRadialGradient(vx,vy,0,vx,vy,q),k=mix3([255,196,110],[243,140,62],w);gr.addColorStop(0,`rgba(${k},${.62*a})`);gr.addColorStop(.3,`rgba(${k},${.26*a})`);gr.addColorStop(1,`rgba(${k},0)`);c.fillStyle=gr;c.fillRect(vx-q,vy,q*2,q)}
   c.restore();
@@ -1111,15 +1164,15 @@ function drawVoid(list,now,vis,noLight){
 /* the timeline at rest: redrawn only when something the lines depend on has moved */
 function drawMesh(now){
   if(!MESH||orient!=='h'||mode!=='browse'||!items.length||mesh.vx==null)return;
-  const vis=sstep(H*.42,H*.2,T*cam.z)*mesh.sf;if(vis<=.005)return;
+  const rays=sstep(H*.42,H*.2,T*cam.z),vis=Math.max(rays,moon.up)*mesh.sf;if(vis<=.005)return;
   let h=0;for(const e of items)h=(h*31+((e._g||1)*997+(e._dx||0)*13+(e._dy||0)*7+(e._iy||0)*3+(e._vh||0)*101)|0)|0;
   const live=now<mesh.until||intro.t0!==null;
-  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),mesh.night.toFixed(3),W,H,h,query,active.size].join();
+  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),mesh.night.toFixed(3),rays.toFixed(3),moon.up&&[moon.up.toFixed(3),moon.x.toFixed(1),moon.y.toFixed(1),moon.gx.toFixed(1)],W,H,h,query,active.size].join();
   if(key&&key===vlay.key){voidPaint(vis);return}
   const list=[];
   for(const e of items){if(!matches(e))continue;
     list.push({e,x:sx(e.cx)+(e._dx||0),y:sy(e.cy)+(e._dy||0)+(e._iy||0),s:T*cam.z*(e._g||1)})}
-  voidRender(voidCtx(),list,now,1,true);vlay.key=key||'live';vlay.cam={x:cam.x,y:cam.y,z:cam.z};voidPaint(vis);
+  voidRender(voidCtx(),list,now,1,true,false,rays);vlay.key=key||'live';vlay.cam={x:cam.x,y:cam.y,z:cam.z};voidPaint(vis);
 }
 /* ---------- fx: trial alternatives to the void lines (only with ?fx=threads | glow | reflect; each turns the void lines off) ----------
    threads : a thin arc joins each release to the next one by the same artist, so recurring collaborations are drawn
@@ -1422,6 +1475,7 @@ function drawScene(){
       if(sh>.01){const s=T*cam.z*gr,x=sx(e.cx)+(e._dx||0),y=sy(e.cy)+(e._dy||0)+(e._iy||0);
         g.fillStyle=K.ink;g.fillRect(x-s/2+7*sh,y-s/2+7*sh,s,s)}}
     drawTile(e,a,gr,e===sel||e===peek.e||(mode==='browse'&&e.id===audio.id));
+    if(moon.up>0&&orient==='h'&&a>.5)moonEdge(e,gr);
   });
   drawHoverPlay();
 }
@@ -1833,7 +1887,7 @@ function frame(now){
   }
   const cineOn=tickCine(now)||tickHelix(now)||tickHV(dt);
   const breathing=tickAura(dt);
-  const meshing=[tickMesh(dt),tickNight(dt),tickBack(dt),tickFx(dt)].some(Boolean);
+  const meshing=[tickMesh(dt),tickNight(dt),tickMoon(dt),tickBack(dt),tickFx(dt)].some(Boolean);
   const moving=step(dt);
   if(mode==='talk')talkTick(now);
   const lensBusy=mode==='browse'&&view.name==='line'&&view.mix===0&&updateLens(dt);
