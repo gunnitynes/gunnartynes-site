@@ -63,7 +63,14 @@
    },
    "poster": "images/posters/experiment-01.webp",
    "vst3": "ANTIPHON",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 89.2,
+    "size": [
+     2491,
+     1187
+    ]
+   }
   },
   {
    "id": "experiment-02",
@@ -124,7 +131,14 @@
    },
    "poster": "images/posters/experiment-02.webp",
    "vst3": "APHELION",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 97.3,
+    "size": [
+     2717,
+     1269
+    ]
+   }
   },
   {
    "id": "experiment-03",
@@ -186,7 +200,14 @@
    },
    "poster": "images/posters/experiment-03.webp",
    "vst3": "APOPHASIS",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 89.5,
+    "size": [
+     2499,
+     1378
+    ]
+   }
   },
   {
    "id": "experiment-04",
@@ -248,7 +269,14 @@
    },
    "poster": "images/posters/experiment-04.webp",
    "vst3": "DEBORAH",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 92.5,
+    "size": [
+     2581,
+     1304
+    ]
+   }
   },
   {
    "id": "experiment-05",
@@ -311,7 +339,14 @@
    },
    "poster": "images/posters/experiment-05.webp",
    "vst3": "HALATION",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 88.7,
+    "size": [
+     2477,
+     1171
+    ]
+   }
   },
   {
    "id": "experiment-06",
@@ -374,7 +409,14 @@
    },
    "poster": "images/posters/experiment-06.webp",
    "vst3": "LARMOR",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 98.8,
+    "size": [
+     2759,
+     1304
+    ]
+   }
   },
   {
    "id": "experiment-07",
@@ -436,7 +478,14 @@
    },
    "poster": "images/posters/experiment-07.webp",
    "vst3": "NOCTILUCA",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 97.2,
+    "size": [
+     2715,
+     1304
+    ]
+   }
   },
   {
    "id": "experiment-08",
@@ -498,7 +547,14 @@
    },
    "poster": "images/posters/experiment-08.webp",
    "vst3": "KOLMOGOROV",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 78.2,
+    "size": [
+     2182,
+     871
+    ]
+   }
   },
   {
    "id": "experiment-09",
@@ -559,7 +615,14 @@
    },
    "poster": "images/posters/experiment-09.webp",
    "vst3": "SCHWEIDLER",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 69.7,
+    "size": [
+     1947,
+     984
+    ]
+   }
   },
   {
    "id": "experiment-10",
@@ -620,7 +683,14 @@
    },
    "poster": "images/posters/experiment-10.webp",
    "vst3": "VONNEUMANN",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 92.5,
+    "size": [
+     2583,
+     886
+    ]
+   }
   },
   {
    "id": "experiment-11",
@@ -682,7 +752,14 @@
    },
    "poster": "images/posters/experiment-11.webp",
    "vst3": "CHEBYSHEV",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 78.0,
+    "size": [
+     2179,
+     784
+    ]
+   }
   },
   {
    "id": "experiment-12",
@@ -744,7 +821,14 @@
    },
    "poster": "images/posters/experiment-12.webp",
    "vst3": "NYQUIST",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 60.0,
+    "size": [
+     1675,
+     792
+    ]
+   }
   },
   {
    "id": "experiment-13",
@@ -806,7 +890,14 @@
    },
    "poster": "images/posters/experiment-13.webp",
    "vst3": "CASTIGLIANO",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 81.5,
+    "size": [
+     2274,
+     922
+    ]
+   }
   },
   {
    "id": "experiment-14",
@@ -868,7 +959,14 @@
    },
    "poster": "images/posters/experiment-14.webp",
    "vst3": "BODE",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 87.1,
+    "size": [
+     2431,
+     799
+    ]
+   }
   },
   {
    "id": "experiment-15",
@@ -929,7 +1027,14 @@
    },
    "poster": "images/posters/experiment-15.webp",
    "vst3": "SCHOUTEN",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 56.5,
+    "size": [
+     1576,
+     847
+    ]
+   }
   },
   {
    "id": "experiment-16",
@@ -991,7 +1096,14 @@
    },
    "poster": "images/posters/experiment-16.webp",
    "vst3": "KILBURN",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 86.8,
+    "size": [
+     2422,
+     890
+    ]
+   }
   },
   {
    "id": "experiment-17",
@@ -1053,7 +1165,14 @@
    },
    "poster": "images/posters/experiment-17.webp",
    "vst3": "HELMHOLTZ",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 92.9,
+    "size": [
+     2593,
+     1385
+    ]
+   }
   },
   {
    "id": "experiment-18",
@@ -1115,7 +1234,14 @@
    },
    "poster": "images/posters/experiment-18.webp",
    "vst3": "ORAM",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 99.9,
+    "size": [
+     2789,
+     968
+    ]
+   }
   },
   {
    "id": "experiment-19",
@@ -1176,7 +1302,14 @@
    },
    "poster": "images/posters/experiment-19.webp",
    "vst3": "REMANENCE",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 100.0,
+    "size": [
+     2792,
+     869
+    ]
+   }
   },
   {
    "id": "experiment-20",
@@ -1237,7 +1370,14 @@
    },
    "poster": "images/posters/experiment-20.webp",
    "vst3": "BERGSON",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 71.2,
+    "size": [
+     1988,
+     1005
+    ]
+   }
   },
   {
    "id": "experiment-21",
@@ -1299,7 +1439,14 @@
    },
    "poster": "images/posters/experiment-21.webp",
    "vst3": "ICTUS",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 56.8,
+    "size": [
+     1587,
+     826
+    ]
+   }
   },
   {
    "id": "experiment-22",
@@ -1361,7 +1508,14 @@
    },
    "poster": "images/posters/experiment-22.webp",
    "vst3": "HOPFIELD",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 71.9,
+    "size": [
+     2007,
+     795
+    ]
+   }
   },
   {
    "id": "experiment-23",
@@ -1423,7 +1577,14 @@
    },
    "poster": "images/posters/experiment-23.webp",
    "vst3": "CANCRIZANS",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 75.1,
+    "size": [
+     2097,
+     690
+    ]
+   }
   },
   {
    "id": "experiment-24",
@@ -1486,7 +1647,14 @@
    },
    "poster": "images/posters/experiment-24.webp",
    "vst3": "SOSTENUTO",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 100.0,
+    "size": [
+     2792,
+     818
+    ]
+   }
   },
   {
    "id": "experiment-25",
@@ -1549,7 +1717,14 @@
    },
    "poster": "images/posters/experiment-25.webp",
    "vst3": "WEINREICH",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 82.0,
+    "size": [
+     2290,
+     1378
+    ]
+   }
   },
   {
    "id": "experiment-26",
@@ -1611,7 +1786,14 @@
    },
    "poster": "images/posters/experiment-26.webp",
    "vst3": "RAILSBACK",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 60.3,
+    "size": [
+     1684,
+     900
+    ]
+   }
   },
   {
    "id": "experiment-27",
@@ -1674,7 +1856,14 @@
    },
    "poster": "images/posters/experiment-27.webp",
    "vst3": "ALIQUOT",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 74.3,
+    "size": [
+     2074,
+     821
+    ]
+   }
   },
   {
    "id": "experiment-28",
@@ -1736,7 +1925,14 @@
    },
    "poster": "images/posters/experiment-28.webp",
    "vst3": "KOTEKAN",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 93.9,
+    "size": [
+     2620,
+     797
+    ]
+   }
   },
   {
    "id": "experiment-29",
@@ -1799,7 +1995,14 @@
    },
    "poster": "images/posters/experiment-29.webp",
    "vst3": "PARSIMONY",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 97.3,
+    "size": [
+     2718,
+     825
+    ]
+   }
   },
   {
    "id": "experiment-30",
@@ -1861,7 +2064,14 @@
    },
    "poster": "images/posters/experiment-30.webp",
    "vst3": "SCION",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 73.2,
+    "size": [
+     2042,
+     855
+    ]
+   }
   },
   {
    "id": "experiment-31",
@@ -1923,7 +2133,14 @@
    },
    "poster": "images/posters/experiment-31.webp",
    "vst3": "LARSEN",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 68.5,
+    "size": [
+     1912,
+     827
+    ]
+   }
   },
   {
    "id": "experiment-32",
@@ -1985,7 +2202,14 @@
    },
    "poster": "images/posters/experiment-32.webp",
    "vst3": "BANSHEE",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 72.5,
+    "size": [
+     2025,
+     808
+    ]
+   }
   },
   {
    "id": "experiment-33",
@@ -2046,7 +2270,14 @@
    },
    "poster": "images/posters/experiment-33.webp",
    "vst3": "PALIMPSEST",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 100.0,
+    "size": [
+     2792,
+     849
+    ]
+   }
   },
   {
    "id": "experiment-34",
@@ -2107,7 +2338,14 @@
    },
    "poster": "images/posters/experiment-34.webp",
    "vst3": "RISSET",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 65.5,
+    "size": [
+     1830,
+     904
+    ]
+   }
   },
   {
    "id": "experiment-35",
@@ -2168,7 +2406,14 @@
    },
    "poster": "images/posters/experiment-35.webp",
    "vst3": "ORNSTEIN",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 45.3,
+    "size": [
+     1264,
+     837
+    ]
+   }
   },
   {
    "id": "experiment-36",
@@ -2230,7 +2475,14 @@
    },
    "poster": "images/posters/experiment-36.webp",
    "vst3": "PIRANESI",
-   "ground": "olive"
+   "ground": "olive",
+   "live": {
+    "part": 72.4,
+    "size": [
+     2022,
+     853
+    ]
+   }
   },
   {
    "id": "experiment-37",
@@ -2291,7 +2543,14 @@
    },
    "poster": "images/posters/experiment-37.webp",
    "vst3": "ENTROPIA",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 99.9,
+    "size": [
+     2790,
+     738
+    ]
+   }
   },
   {
    "id": "experiment-38",
@@ -2352,7 +2611,14 @@
    },
    "poster": "images/posters/experiment-38.webp",
    "vst3": "ASPHYX",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 67.7,
+    "size": [
+     1889,
+     954
+    ]
+   }
   },
   {
    "id": "experiment-39",
@@ -2414,7 +2680,14 @@
    },
    "poster": "images/posters/experiment-39.webp",
    "vst3": "CODEX",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 85.7,
+    "size": [
+     2392,
+     886
+    ]
+   }
   },
   {
    "id": "experiment-40",
@@ -2475,7 +2748,14 @@
    },
    "poster": "images/posters/experiment-40.webp",
    "vst3": "MIXTUR",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 73.3,
+    "size": [
+     2047,
+     857
+    ]
+   }
   },
   {
    "id": "experiment-41",
@@ -2537,7 +2817,14 @@
    },
    "poster": "images/posters/experiment-41.webp",
    "vst3": "CAGEWORK",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 82.7,
+    "size": [
+     2308,
+     827
+    ]
+   }
   },
   {
    "id": "experiment-42",
@@ -2598,7 +2885,14 @@
    },
    "poster": "images/posters/experiment-42.webp",
    "vst3": "POULSEN",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 61.0,
+    "size": [
+     1704,
+     887
+    ]
+   }
   },
   {
    "id": "experiment-43",
@@ -2660,7 +2954,14 @@
    },
    "poster": "images/posters/experiment-43.webp",
    "vst3": "MONODROMY",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 76.0,
+    "size": [
+     2122,
+     821
+    ]
+   }
   },
   {
    "id": "experiment-44",
@@ -2722,7 +3023,14 @@
    },
    "poster": "images/posters/experiment-44.webp",
    "vst3": "LAGRANGE",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 77.7,
+    "size": [
+     2169,
+     794
+    ]
+   }
   },
   {
    "id": "experiment-45",
@@ -2784,7 +3092,14 @@
    },
    "poster": "images/posters/experiment-45.webp",
    "vst3": "PETZVAL",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 62.3,
+    "size": [
+     1738,
+     799
+    ]
+   }
   },
   {
    "id": "experiment-46",
@@ -2846,7 +3161,14 @@
    },
    "poster": "images/posters/experiment-46.webp",
    "vst3": "TARTINI",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 68.3,
+    "size": [
+     1907,
+     901
+    ]
+   }
   },
   {
    "id": "experiment-47",
@@ -2908,7 +3230,14 @@
    },
    "poster": "images/posters/experiment-47.webp",
    "vst3": "KLEIN",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 67.7,
+    "size": [
+     1889,
+     934
+    ]
+   }
   },
   {
    "id": "experiment-48",
@@ -2970,7 +3299,14 @@
    },
    "poster": "images/posters/experiment-48.webp",
    "vst3": "MYCELIUM",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 59.0,
+    "size": [
+     1646,
+     880
+    ]
+   }
   },
   {
    "id": "experiment-49",
@@ -3032,7 +3368,14 @@
    },
    "poster": "images/posters/experiment-49.webp",
    "vst3": "OOBLECK",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 66.4,
+    "size": [
+     1853,
+     916
+    ]
+   }
   },
   {
    "id": "experiment-50",
@@ -3094,7 +3437,14 @@
    },
    "poster": "images/posters/experiment-50.webp",
    "vst3": "ENGRAM",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 65.2,
+    "size": [
+     1821,
+     900
+    ]
+   }
   },
   {
    "id": "experiment-51",
@@ -3156,7 +3506,14 @@
    },
    "poster": "images/posters/experiment-51.webp",
    "vst3": "ENTANGLE",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 66.0,
+    "size": [
+     1842,
+     910
+    ]
+   }
   },
   {
    "id": "experiment-52",
@@ -3218,7 +3575,14 @@
    },
    "poster": "images/posters/experiment-52.webp",
    "vst3": "PLATEN",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 59.1,
+    "size": [
+     1651,
+     859
+    ]
+   }
   },
   {
    "id": "experiment-53",
@@ -3280,7 +3644,14 @@
    },
    "poster": "images/posters/experiment-53.webp",
    "vst3": "CAPILLARY",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 63.6,
+    "size": [
+     1777,
+     925
+    ]
+   }
   },
   {
    "id": "experiment-54",
@@ -3343,7 +3714,14 @@
    },
    "poster": "images/posters/experiment-54.webp",
    "vst3": "CHLADNI",
-   "ground": "red"
+   "ground": "red",
+   "live": {
+    "part": 88.2,
+    "size": [
+     2462,
+     825
+    ]
+   }
   },
   {
    "id": "experiment-61",
@@ -3429,6 +3807,13 @@
       "note": "Felt piano exciting a sheet of glass."
      }
     ]
+   },
+   "live": {
+    "part": 65.1,
+    "size": [
+     1817,
+     807
+    ]
    }
   },
   {
@@ -3492,6 +3877,13 @@
       "note": "A fast break rearranged while it is still being played."
      }
     ]
+   },
+   "live": {
+    "part": 99.9,
+    "size": [
+     2790,
+     681
+    ]
    }
   },
   {
@@ -3554,6 +3946,13 @@
       "note": "String machine in two dimensions, where the whirls join up instead of breaking."
      }
     ]
+   },
+   "live": {
+    "part": 89.9,
+    "size": [
+     2510,
+     1341
+    ]
    }
   },
   {
@@ -3614,7 +4013,14 @@
    },
    "poster": "images/posters/experiment-55.webp",
    "vst3": "AVALANCHE",
-   "ground": "amber"
+   "ground": "amber",
+   "live": {
+    "part": 92.7,
+    "size": [
+     2588,
+     772
+    ]
+   }
   },
   {
    "id": "experiment-56",
@@ -3673,7 +4079,14 @@
    },
    "poster": "images/posters/experiment-56.webp",
    "vst3": "HILBERT Prism Oscillator",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 90.3,
+    "size": [
+     2521,
+     813
+    ]
+   }
   },
   {
    "id": "experiment-62",
@@ -3731,6 +4144,13 @@
       "src": "audio/takes/experiment-62-3.m4a",
       "note": "The same fingers, wide and slow."
      }
+    ]
+   },
+   "live": {
+    "part": 51.9,
+    "size": [
+     1450,
+     705
     ]
    }
   },
@@ -3791,7 +4211,14 @@
    },
    "poster": "images/posters/experiment-57.webp",
    "vst3": "CIPHER",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 99.9,
+    "size": [
+     2790,
+     776
+    ]
+   }
   },
   {
    "id": "experiment-58",
@@ -3851,7 +4278,14 @@
    },
    "poster": "images/posters/experiment-58.webp",
    "vst3": "ORRERY",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 99.9,
+    "size": [
+     2790,
+     715
+    ]
+   }
   },
   {
    "id": "experiment-59",
@@ -3910,7 +4344,14 @@
    },
    "poster": "images/posters/experiment-59.webp",
    "vst3": "EIDOLON",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 77.4,
+    "size": [
+     2162,
+     795
+    ]
+   }
   },
   {
    "id": "experiment-60",
@@ -4201,7 +4642,14 @@
    },
    "poster": "images/posters/experiment-60.webp",
    "vst3": "RAMEAU",
-   "ground": "blue"
+   "ground": "blue",
+   "live": {
+    "part": 100.0,
+    "size": [
+     2792,
+     1573
+    ]
+   }
   },
   {
    "id": "experiment-63",
@@ -4264,6 +4712,13 @@
       "dry": "audio/takes/dry-felt2.m4a",
       "note": "Felt piano. MUNINN dreams of what was played some time ago."
      }
+    ]
+   },
+   "live": {
+    "part": 85.5,
+    "size": [
+     2385,
+     1345
     ]
    }
   }

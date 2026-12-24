@@ -1,0 +1,9 @@
+The pictures in this folder are drawn with two free typefaces:
+
+Jost - Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)
+SIL Open Font License, Version 1.1: https://openfontlicense.org
+
+Roboto Condensed - Copyright 2011 Google Inc.
+Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+The plugins are made with JUCE (https://juce.com).
