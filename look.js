@@ -159,8 +159,8 @@ const PIC={
     /* the light falls on the years it passes over */
     const lx=(Math.cos(a)>0?S:M)[0],ink=[28,28,27],hi=[232,168,56],up=Math.min(1,Math.abs(Math.cos(a))*3);
     n.forEach((k,i)=>{const c=x0+(i+.5)*q,f=Math.max(0,1-Math.abs(c-lx)/(q*1.6))*up,to=e>.5?ink:hi,z=[247,245,238].map((v,j)=>Math.round((v+(to[j]-v)*f)*(1-(1-e)*.16*(1-f))));g.fillStyle=`rgb(${z})`;for(let j=0;j<k;j++)g.fillRect(x0+i*q+.6,b-(j+1)*q+.6,q-1.2,q-1.2)});poly(g,C.ink,0,b+1,w,b+1,w,h,0,h)},
-  /* the towns of the concerts, and the long way between them: Europe close up, from Iceland down to the Mediterranean */
-  live(g,w,h,t,o){g.fillStyle=C.blue;g.fillRect(0,0,w,h);const M=window.LOOKMAP;if(!M)return;const near=!o.box&&!o.home,st=near?1.5:1.22,[a,b,lt,lb]=o.box||(near?[-27,33,67.5,40.5]:[-128,152,74,-2]),k=o.home?Math.min(w/46,h/((lt-lb)*st)):Math.max(w/(b-a),h/((lt-lb)*st)),cx=(a+b)/2,cy=(lt+lb)/2,X=v=>w/2+(v-cx)*k,Y=v=>h/2-(v-cy)*k*st;
+  /* the towns of the concerts, and the long way between them: Europe close up, from Ireland to Poland and down to Rome */
+  live(g,w,h,t,o){g.fillStyle=C.blue;g.fillRect(0,0,w,h);const M=window.LOOKMAP;if(!M)return;const near=!o.box&&!o.home,st=near?1.5:1.22,[a,b,lt,lb]=o.box||(near?[-12,28.5,59.2,41]:[-128,152,74,-2]),k=o.home?Math.min(w/46,h/((lt-lb)*st)):Math.max(w/(b-a),h/((lt-lb)*st)),cx=(a+b)/2,cy=(lt+lb)/2,X=v=>w/2+(v-cx)*k,Y=v=>h/2-(v-cy)*k*st;
     /* the map itself is drawn once */
     const key=[w,h,g.canvas.width].join(),out=g;let m=o.map;if(!m||m.key!==key){m=o.map=document.createElement('canvas');m.key=key;m.width=out.canvas.width;m.height=out.canvas.height;g=m.getContext('2d');g.setTransform(m.width/w,0,0,m.height/h,0,0);g.fillStyle=C.blue;g.fillRect(0,0,w,h);
     g.fillStyle=C.putty;g.beginPath();for(const r of near&&M.europe||M.land){for(let i=0;i<r.length;i+=2)i?g.lineTo(X(r[i]),Y(r[i+1])):g.moveTo(X(r[0]),Y(r[1]));g.closePath()}g.fill();
