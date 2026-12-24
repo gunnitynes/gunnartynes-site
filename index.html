@@ -951,65 +951,95 @@ if(MESH&&!REDUCED&&matchMedia('(hover: none)').matches&&window.DeviceOrientation
   }else listen();
 }
 /* The sun is a far-off thing fixed to the map: push the map and it follows, more slowly than the covers, always the same
-   size. It sits on the horizon, already on its way down, and sets on the way in close; moving sideways through the
+   size. It stands low over the horizon and goes down on the way in close; moving sideways through the
    years never changes its height. The rays lie on the ground and leave from the place on the horizon where it sets.
    The pointer leans the view slightly. */
 const SUN_DEPTH=.45,sunR=()=>clamp(H*.072,22,70);
+/* Sun and moon sit across from each other on one slow wheel behind the horizon. Zooming in turns it half a turn: the sun
+   goes down on the right while the moon comes up on the left. Zooming out turns it on the same way, so that the moon goes
+   down on the right and the sun comes up on the left. A small zoom back, before the other one is well up, turns it back.
+   p counts half turns: even = the sun is highest, odd = the moon is. */
+const wheel={p:0,base:0,out:false,far:0,snap:true},ARC=.36,ARC_COS=1-Math.cos(ARC*Math.PI);
+/* 0 = day, 1 = night, wherever the wheel stands */
+const lateness=()=>1-Math.abs(1-(((wheel.p%2)+2)%2));
 let sunFit=null;
+function sunHome(){const fk=W+'x'+H+':'+world.w+':'+world.h;if(!sunFit||sunFit.k!==fk)sunFit={k:fk,bar:barH(),...fitMain()};return sunFit}
+function tickWheel(dt,on){
+  if(!on){wheel.snap=true;return false}
+  const F=sunHome(),q=clamp(Math.log(cam.z/F.z)/Math.log(Math.max(1.4,H*.2/T/F.z)),0,1),c=Math.pow(Math.min(1,Math.pow(q,1.15)/.92),1.23);
+  if(wheel.snap){Object.assign(wheel,{p:c,base:0,out:false,far:c,snap:false});return true}
+  /* far: the closest (or, on the way out, the widest) point reached since the wheel last changed its way */
+  if(!wheel.out){if(c>wheel.far)wheel.far=c;else if(wheel.far<=.7)wheel.far=c;else if(c<wheel.far-.04){wheel.out=true;wheel.far=c}}
+  else{if(c<wheel.far)wheel.far=c;else if(wheel.far>=ARC)wheel.far=c;else if(c>wheel.far+.04){wheel.out=false;wheel.base+=2;wheel.far=c}}
+  const t=wheel.base+(wheel.out?2-c:c),d=t-wheel.p;if(Math.abs(d)<.0008){wheel.p=t;return false}
+  const st=REDUCED?d:d*(1-Math.exp(-dt/.24)),m=1.1*dt;wheel.p+=REDUCED?d:clamp(st,-m,m);return true;
+}
 function voidTarget(){
-  const fk=W+'x'+H+':'+world.w+':'+world.h;if(!sunFit||sunFit.k!==fk)sunFit={k:fk,bar:barH(),...fitMain()};
-  const F=sunFit,soft=(d,m)=>m*Math.tanh(d/m),R=sunR();
+  const F=sunHome(),soft=(d,m)=>m*Math.tanh(d/m),R=sunR(),a=wheel.p*Math.PI;
   const dx=soft((sx(F.x)-W/2)*SUN_DEPTH,W*.42),dy0=(sy(F.y)-H/2)*SUN_DEPTH,dy=soft(dy0,dy0<0?Math.max(20,H*.35-F.bar-R-8):H*.4);
-  const q=clamp(Math.log(cam.z/F.z)/Math.log(Math.max(1.4,H*.2/T/F.z)),0,1);
-  const set=Math.pow(q,1.15),up=R*(.34-3.4*set);mesh.dark=sstep(.2,.78,set);
+  const up=R*(.34-1.39*(1-Math.cos(a))/ARC_COS);mesh.dx=dx/(W*.42);
   const hy=Math.min(H*.35+R*.7+dy+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6);
-  return[W/2+dx+W*.05*mesh.lx-.12*W*mesh.px,hy-up,hy];
+  return[W/2+dx*Math.cos(a)**2+W*.4*Math.sin(a)+W*.05*mesh.lx-.12*W*mesh.px,hy-up,hy];
 }
 /* After the sun is down the light goes: first an afterglow along the horizon, then night over the sky, the ground and the
-   rays. mesh.dark is how late it is where the camera stands, mesh.night the same, eased (and 0 in the other views). */
+   rays. mesh.night is how dark it is; it follows the wheel (and is 0 in the other views). */
 const NIGHT={sky:[17,25,36],ground:[24,33,45],cream:[43,55,70],nickel:[31,41,54]};
 /* on the way there: the sky cools to blue while the ground keeps the last warmth, instead of everything passing through gray */
 const DUSK=new Map([[NIGHT.sky,[112,142,156]],[NIGHT.ground,[164,132,104]],[NIGHT.cream,[232,190,148]],[NIGHT.nickel,[146,116,94]]]);
 const rgbOf=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),DAY={ground:rgbOf('#e2ded2'),cream:rgbOf(K.cream),nickel:rgbOf(K.nickel),line:rgbOf(K.ink),lineN:rgbOf(K.nickel)};
 const nightly=(day,dark)=>{const n=mesh.night,m=DUSK.get(dark);return`rgb(${!m?mix3(day,dark,n):n<.42?mix3(day,m,sstep(0,.42,n)):mix3(m,dark,sstep(.42,1,n))})`};
 function tickNight(dt){
+  const on=MESH&&orient==='h'&&mode==='browse'&&view.name==='line'&&!(view.mix>0)&&intro.t0===null&&morph.t0===null;
+  let turning=tickWheel(dt,on);
   /* while the record is showing, the sun already stands where the timeline will be when it comes back */
-  if(MESH&&orient==='h'&&view.mix>=1){const[x,y,h]=voidTarget();mesh.vx=x;mesh.sy=y;mesh.hy=mesh.vy=h}
-  const on=MESH&&orient==='h'&&mode==='browse'&&view.name==='line'&&!(view.mix>0)&&intro.t0===null&&morph.t0===null,t=on?mesh.dark:0,d=t-mesh.night;
-  if(Math.abs(d)<.002){if(d){mesh.night=t;dirty=true}return false}
-  mesh.night+=d*(REDUCED?1:1-Math.exp(-dt/.22));return true;
+  if(MESH&&orient==='h'&&view.mix>=1){tickWheel(0,true);wheel.snap=true;const[x,y,h]=voidTarget();mesh.vx=x;mesh.sy=y;mesh.hy=mesh.vy=h}
+  const t=on?sstep(.15,.8,lateness()):0,d=t-mesh.night;
+  if(Math.abs(d)<.002){if(d){mesh.night=t;dirty=true}return turning}
+  mesh.night+=d*(REDUCED?1:1-Math.exp(-dt/(on?.1:.22)));return true;
 }
 /* ---------- the moon ----------
-   Once the sun is down the moon comes up over the same horizon and takes over as the light: rays, shadows and the pale
-   edges of the covers all come from where it stands. It is far off like the sun, but looks for open sky, so that it does
-   not stay behind a tall year; between two gaps it passes behind the covers. up: 0 below the horizon, 1 risen. */
-const moon={x:null,y:0,gx:null,up:0};
+   It stands across from the sun on the wheel, so it comes up on the left, crosses in an arch and goes down on the right.
+   While it is up it is the light: rays, shadows and the pale edges of the covers come from where it stands. It rests where
+   the sky is open, so that it does not stay behind a tall year, and never leaves its arch on the way there.
+   on: 1 while the timeline is showing. off: how far along the arch it has moved to find open sky. up: how much it lights. */
+const moon={x:0,y:0,gx:null,up:0,on:0,off:0};
 const MOONLIT={sky:[178,202,224],ground:[126,150,174],cream:[98,118,139],nickel:[45,58,74]},moonR=()=>sunR()*.74;
-function moonTarget(){
-  const r=moonR(),y=Math.max(barH()+r*1.3,mesh.hy-r*1.6),base=W*.5+(mesh.vx-W/2)*.8+W*.13,shut=[];
+function moonAt(a){const r=moonR(),top=clamp(mesh.hy-barH()-r*1.35,r*1.1,r*3);return[W/2+W*.42*Math.sin(a),mesh.hy-top+(top+r*1.05)*(1-Math.cos(a))/ARC_COS]}
+/* the place on the arch nearest to angle a where nothing hides the moon */
+function moonGap(a){
+  const r=moonR(),A=W*.42,lim=W*.22,base=moonAt(a)[0],shut=[];
   for(const k in yearX){const c=yearX[k];if(!c.n)continue;const cols=Math.ceil(c.n/STACK);
-    for(let i=0;i<cols;i++){const n=i<cols-1?STACK:c.n-(cols-1)*STACK,a=sx(c.x+i*COLW),b=a+T*cam.z;if(b<0||a>W||sy(-n*COLW)>y+r*.55)continue;shut.push([a,b])}}
-  shut.sort((a,b)=>a[0]-b[0]);let at=0,best=null,bd=1e9;
-  for(const[a,b]of[...shut,[W,W]]){if(a-at>r*1.5){const lo=at+r*1.15,hi=a-r*1.15,x=lo>hi?(at+a)/2:clamp(base,lo,hi),d=Math.abs(x-base);if(d<bd){bd=d;best=x}}at=Math.max(at,b)}
-  return[best==null?base:best,y];
+    for(let i=0;i<cols;i++){const n=i<cols-1?STACK:c.n-(cols-1)*STACK,x=sx(c.x+i*COLW),b=x+T*cam.z;if(b<0||x>W)continue;
+      const y=moonAt(Math.asin(clamp((clamp(W/2,x,b)-W/2)/A,-.95,.95)))[1];if(sy(-n*COLW)>y+r*.55)continue;shut.push([x,b])}}
+  shut.sort((p,q)=>p[0]-q[0]);let at=W/2-lim-r,best=base,bd=1e9;const end=W/2+lim+r;
+  for(const[x0,b]of[...shut,[end,end]]){const x=Math.min(x0,end);if(x-at>r*1.5){const lo=at+r*1.15,hi=x-r*1.15,m=lo>hi?(at+x)/2:clamp(base,lo,hi),d=Math.abs(m-base);if(d<bd){bd=d;best=m}}at=Math.max(at,b)}
+  return Math.asin(clamp((best-W/2)/A,-.95,.95));
 }
 function tickMoon(dt){
-  const on=orient==='h'&&mode==='browse'&&view.name==='line'&&!(view.mix>0)&&mesh.vx!=null,t=on?sstep(.5,.86,mesh.night):0;
-  if(!t&&!moon.up){moon.x=null;return false}
-  const k=REDUCED?1:1-Math.exp(-dt/(t>moon.up?.6:.16));moon.up+=(t-moon.up)*k;if(Math.abs(t-moon.up)<.003)moon.up=t;
-  if(!on)return moon.up!==t;
-  const[x,y]=moonTarget();if(moon.x==null){moon.x=moon.gx=x;moon.y=y}
-  const q=REDUCED?1:1-Math.exp(-dt/.4),q2=REDUCED?1:1-Math.exp(-dt/.7);
-  moon.x+=(x-moon.x)*q;moon.y+=(y-moon.y)*q;moon.gx+=(moon.x-moon.gx)*q2;
-  return moon.up!==t||Math.abs(x-moon.x)>.4||Math.abs(y-moon.y)>.4||Math.abs(moon.x-moon.gx)>.6;
+  const on=orient==='h'&&mode==='browse'&&view.name==='line'&&!(view.mix>0)&&mesh.vx!=null,ease=t=>REDUCED?1:1-Math.exp(-dt/t);
+  if(!on&&!moon.on)return false;
+  const w=on?1:0;moon.on+=(w-moon.on)*ease(on?.3:.16);if(Math.abs(w-moon.on)<.003)moon.on=w;
+  const l=lateness(),was=moon.up;moon.up=moon.on*sstep(1-ARC,.86,l);
+  if(!on)return true;
+  if(l<=1-ARC-.02){const b=moon.off;moon.off=0;moon.gx=null;return moon.on!==w||was!==moon.up||b!==0}
+  const side=((wheel.p%2)+2)%2-1,a=Math.PI*side,free=sstep(1-ARC,.86,l),to=(moonGap(a+.3*(mesh.dx||0)*free)-a)*free;
+  moon.off+=(to-moon.off)*ease(.4);[moon.x,moon.y]=moonAt(a+moon.off);
+  if(moon.gx==null)moon.gx=moon.x;moon.gx+=(moon.x-moon.gx)*ease(.25);
+  return moon.on!==w||was!==moon.up||Math.abs(to-moon.off)>.001||Math.abs(moon.x-moon.gx)>.6;
 }
-const moonY=()=>lerp(mesh.hy+moonR()*1.1,moon.y,moon.up);
+const moonY=()=>lerp(mesh.hy+moonR()*1.1,moon.y,moon.on);
+/* where the light on the ground comes from, and how strong its rays are: they fade out with the sun and return with the
+   moon from the other side, so they never sweep across */
+function rayLight(){
+  const l=lateness();if(l<.52||moon.gx==null)return[mesh.vx,1-sstep(.28,.5,l)];
+  return[moon.gx,moon.up];
+}
 /* a tone of the ground: by day, at dusk, at night, and as the moon lights it */
 const lit=(day,dark,by)=>{const c=nightly(day,dark);return moon.up>0?`rgb(${mix3(c.match(/\d+/g).map(Number),by,moon.up)})`:c};
 const MOON_CUT=[...Array(30)].map((_,i)=>{const a=i/30*Math.PI*2,q=1+.014*Math.sin(i*2.7)+.011*Math.cos(i*5.1);return[Math.cos(a)*q,Math.sin(a)*q]});
 const MOON_SEA=[[-.3,-.3,.27],[.24,-.44,.13],[.36,.06,.21],[-.18,.34,.17],[-.56,.14,.1],[.12,.62,.11]];
 function drawMoon(c){
-  if(moon.up<=0)return;const r=moonR(),x=moon.x,y=moonY(),disc=(cx,cy,q)=>{c.beginPath();for(const[a,b]of MOON_CUT)c.lineTo(cx+a*q,cy+b*q);c.closePath()};
+  if(moon.on<=0||moon.gx==null)return;const r=moonR(),x=moon.x,y=moonY();if(y>mesh.hy+r*1.05)return;const disc=(cx,cy,q)=>{c.beginPath();for(const[a,b]of MOON_CUT)c.lineTo(cx+a*q,cy+b*q);c.closePath()};
   c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();
   const R=Math.max(W,H)*.46,gr=c.createRadialGradient(x,y,r*.8,x,y,R);gr.addColorStop(0,`rgba(${MOONLIT.sky},${.42*moon.up})`);gr.addColorStop(.3,`rgba(${MOONLIT.sky},${.15*moon.up})`);gr.addColorStop(1,`rgba(${MOONLIT.sky},0)`);c.fillStyle=gr;c.fillRect(0,0,W,mesh.hy);
   for(const[q,a]of[[1.8,.1],[1.36,.17]]){c.fillStyle=`rgba(${MOONLIT.sky},${a*moon.up})`;c.beginPath();c.arc(x,y,r*q,0,7);c.fill()}
@@ -1126,7 +1156,7 @@ function voidBeams(c,r,al){
   c.restore();
 }
 function voidRender(c,list,now,vis,floor,noLight,rays=1){
-  const vx=moon.up>0&&!noLight?lerp(mesh.vx,moon.gx,voidEase(moon.up)):mesh.vx,vy=mesh.vy,by=new Map(),hot=[];let sum=0;
+  const[vx,shine]=noLight?[mesh.vx,1]:rayLight(),vy=mesh.vy,by=new Map(),hot=[];let sum=0;
   const wedge=(P,p,k)=>{const{x,y,s}=p,ax=x+(vx-x)*k,ay=y+(vy-y)*k,h=s/2;if(Math.abs(ax-x)<h&&Math.abs(ay-y)<h)return;
     const m=Math.atan2(y-ay,x-ax);let lo=9,hi=-9,A,B;
     for(const[cx,cy]of[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]]){let d=Math.atan2(cy-ay,cx-ax)-m;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(d<lo){lo=d;A=[cx,cy]}if(d>hi){hi=d;B=[cx,cy]}}
@@ -1141,7 +1171,8 @@ function voidRender(c,list,now,vis,floor,noLight,rays=1){
   }
   /* the day: the sun comes up over the horizon as the covers arrive, and goes down when they leave */
   const day=sum/Math.max(1,list.length);if(day<=.004)return;
-  const sun=()=>{const r=sunR(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(vx,y0,r,0,7);c.fill();c.restore()};
+  rays*=shine;
+  const sun=()=>{const r=sunR(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(mesh.vx,y0,r,0,7);c.fill();c.restore()};
   if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));voidBeams(c,sunR(),sstep(.3,1,day)*(1-sstep(.05,.7,mesh.night)))}
   if(floor)voidShadows(c,list,now,vis*rays,vx);
   if(!noLight)drawMoon(c);
@@ -1149,7 +1180,7 @@ function voidRender(c,list,now,vis,floor,noLight,rays=1){
   c.save();c.globalAlpha=rays;c.beginPath();c.rect(0,mesh.hy,W,Math.max(0,H-mesh.hy));c.clip();
   if(rays>.01)[...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?lit(DAY.cream,NIGHT.cream,MOONLIT.cream):lit(DAY.nickel,NIGHT.nickel,MOONLIT.nickel);c.fill(o.P);voidShafts(c,o,vx,vy)});
   /* the sun's light falls on the rays nearest to it */
-  if(!noLight){const r=sunR(),w=clamp(.25+(.5-(mesh.hy-mesh.sy)/r)*.8,0,1),q=r*lerp(5.5,8,w),a=sstep(0,1,day)*lerp(1,.1,sstep(.2,1,mesh.night)),gr=c.createRadialGradient(vx,vy,0,vx,vy,q),k=mix3([255,196,110],[243,140,62],w);gr.addColorStop(0,`rgba(${k},${.62*a})`);gr.addColorStop(.3,`rgba(${k},${.26*a})`);gr.addColorStop(1,`rgba(${k},0)`);c.fillStyle=gr;c.fillRect(vx-q,vy,q*2,q)}
+  if(!noLight){const r=sunR(),w=clamp(.25+(.5-(mesh.hy-mesh.sy)/r)*.8,0,1),q=r*lerp(5.5,8,w),a=sstep(0,1,day)*lerp(1,.1,sstep(.2,1,mesh.night)),sun=mesh.vx,gr=c.createRadialGradient(sun,vy,0,sun,vy,q),k=mix3([255,196,110],[243,140,62],w);gr.addColorStop(0,`rgba(${k},${.62*a})`);gr.addColorStop(.3,`rgba(${k},${.26*a})`);gr.addColorStop(1,`rgba(${k},0)`);c.fillStyle=gr;c.globalAlpha=1;c.fillRect(sun-q,vy,q*2,q)}
   c.restore();
   /* the ray to the cover under the pointer is sunlight: it is gone as soon as the dark begins */
   const ray=1-sstep(0,.12,mesh.night);
@@ -1164,10 +1195,10 @@ function drawVoid(list,now,vis,noLight){
 /* the timeline at rest: redrawn only when something the lines depend on has moved */
 function drawMesh(now){
   if(!MESH||orient!=='h'||mode!=='browse'||!items.length||mesh.vx==null)return;
-  const rays=sstep(H*.42,H*.2,T*cam.z),vis=Math.max(rays,moon.up)*mesh.sf;if(vis<=.005)return;
+  const rays=sstep(H*.42,H*.2,T*cam.z),vis=Math.max(rays,mesh.night)*mesh.sf;if(vis<=.005)return;
   let h=0;for(const e of items)h=(h*31+((e._g||1)*997+(e._dx||0)*13+(e._dy||0)*7+(e._iy||0)*3+(e._vh||0)*101)|0)|0;
   const live=now<mesh.until||intro.t0!==null;
-  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),mesh.night.toFixed(3),rays.toFixed(3),moon.up&&[moon.up.toFixed(3),moon.x.toFixed(1),moon.y.toFixed(1),moon.gx.toFixed(1)],W,H,h,query,active.size].join();
+  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),mesh.night.toFixed(3),rays.toFixed(3),wheel.p.toFixed(4),moon.gx!=null&&[moon.on.toFixed(3),moon.x.toFixed(1),moon.y.toFixed(1),moon.gx.toFixed(1)],W,H,h,query,active.size].join();
   if(key&&key===vlay.key){voidPaint(vis);return}
   const list=[];
   for(const e of items){if(!matches(e))continue;
