@@ -1046,7 +1046,7 @@ function tickNight(dt){
 const moon={x:0,y:0,up:0,on:0,q:0,shown:false};
 const MOONLIT={sky:[178,202,224],ground:[126,150,174],cream:[98,118,139],nickel:[45,58,74]},
   /* it swells as it climbs and shrinks as it goes down. q: 0 at the horizon, 1 at the top */
-  moonFull=()=>sunR()*.74,moonSize=q=>moonFull()*lerp(.45,1.5,q),moonR=()=>moonSize(moon.q);
+  moonFull=()=>sunR()*.74,moonSize=q=>moonFull()*lerp(.9,1.2,q),moonR=()=>moonSize(moon.q);
 /* k: 0 = just under the horizon, 1 = at the top; side: -1 coming up on the left, 1 going down on the right */
 function moonAt(k,side){const a=(1-k)*Math.PI/2,f=moonFull(),r=moonSize(Math.cos(a)),top=clamp(mesh.hy-barH()-f*2,f*1.4,f*3);return[W/2+skyX()+side*W*ARCH*Math.sin(a),mesh.hy+r*1.05-(top+r*1.05)*Math.cos(a)]}
 function tickMoon(dt){
