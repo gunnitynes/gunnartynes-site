@@ -46,17 +46,14 @@ function plan(from,to){
   const clip=k=>wide.matches?`inset(0 ${(n-k-1)*w}px 0 ${(k+1)*w}px)`:'none';
   return{dir,a,b,d:wide.matches?W-n*w:W,clip:clip(Math.max(a,b))};
 }
-/* the spines that will travel lean the way they are going as soon as they are pressed, while the next page is fetched */
-LOOK.lean=id=>{const a=at2(LOOK.at),b=at2(id);all().forEach((s,i)=>{s.classList.toggle('on-go',i>a&&i<=b);s.classList.toggle('back-go',i>b&&i<=a)});clearTimeout(LOOK.lt);LOOK.lt=setTimeout(unlean,4000)};
-const unlean=()=>S.forEach(s=>s.classList.remove('on-go','back-go'));
 const byPath=p=>p==='/'?'line':(p.match(/^\/(live|play|about|booking)\//)||[])[1]||null;
-addEventListener('pageswap',ev=>{const vt=ev.viewTransition;if(vt){vt.ready.catch(()=>{});vt.finished.catch(()=>{});vt.updateCallbackDone&&vt.updateCallbackDone.catch(()=>{})}try{sessionStorage.setItem('look.from',JSON.stringify({at:LOOK.at,t:Date.now(),sun:!!document.getElementById('sun')}))}catch(e){}});
+addEventListener('pageswap',ev=>{const vt=ev.viewTransition;if(vt){vt.ready.catch(()=>{});vt.finished.catch(()=>{});vt.updateCallbackDone&&vt.updateCallbackDone.catch(()=>{})}try{sessionStorage.setItem('look.from',JSON.stringify({at:LOOK.at,t:Date.now(),leaf:!!leaf||!!LOOK.leafed}))}catch(e){}});
 addEventListener('pagereveal',ev=>{
-  unlean();const vt=ev.viewTransition;if(!vt)return;
+  const vt=ev.viewTransition;if(!vt)return;
   let from=null;try{const s=JSON.parse(sessionStorage.getItem('look.from'));if(s&&Date.now()-s.t<20000)from=s;}catch(e){}
   if(!from){let p='/';try{p=new URL(navigation.activation.from.url).pathname}catch(e){}from={at:byPath(p)}}
-  const p=plan(from.at,LOOK.at);html.dataset.vt=p.dir;html.style.setProperty('--vd',p.d+'px');html.style.setProperty('--vc',p.clip);
-  const end=()=>{delete html.dataset.vt};vt.finished.then(end,end);vt.ready.then(()=>hold(),()=>{});for(const k of['ready','updateCallbackDone'])if(vt[k])vt[k].catch(()=>{});
+  const p=plan(from.at,LOOK.at);html.dataset.vt=from.leaf?'leaf':p.dir;html.style.setProperty('--vd',p.d+'px');html.style.setProperty('--vc',p.clip);
+  const end=()=>{delete html.dataset.vt};vt.finished.then(end,end);if(!from.leaf)vt.ready.then(()=>hold(),()=>{});for(const k of['ready','updateCallbackDone'])if(vt[k])vt[k].catch(()=>{});
 });
 /* the slide waits for the new page to draw at an even pace (the timeline has all its covers to put up), so that none of it is skipped */
 function hold(){
@@ -65,18 +62,51 @@ function hold(){
 }
 function steady(then){
   let last=0,even=0,gone=false;const go=()=>{if(!gone){gone=true;then()}};
-  const f=t=>{if(gone)return;even=last&&t-last<26?even+1:0;last=t;if(even>=4)go();else requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(go,350);
+  const f=t=>{if(gone)return;even=last&&t-last<26?even+1:0;last=t;if(even>=4)go();else requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(go,150);
 }
-addEventListener('pageshow',unlean);
 html.classList.toggle('arrived',LOOK.arrived);
 /* hold the first picture until the page is whole, so that a sheet never comes out half printed */
 if(LOOK.arrived){const l=document.createElement('link');l.rel='expect';l.href='#end';l.setAttribute('blocking','render');document.head.append(l)}
-/* the pages next door are fetched quietly once this one has settled, and what they read again when a spine is touched, so that a click
-   finds them waiting. (Not when the visitor saves data.) */
-const NEAR={line:['/?view=timeline','/catalogue.js?t=','/archive.js?t='],live:['/live/','/live/shows.js?t=','/catalogue.js?t='],play:['/play/'],about:['/about/','/r/release.css'],booking:['/booking/','/booking/config.js?t=','/booking/examples.js?t=']},had=new Set();
-const warm=id=>{if(id===LOOK.at||(navigator.connection||{}).saveData)return;for(const u of NEAR[id]||[]){const w=u.endsWith('=')?u+Math.floor(Date.now()/6e4):u;if(had.has(w))continue;had.add(w);fetch(w).then(r=>r.arrayBuffer()).catch(()=>had.delete(w))}};
-if(window.top===window){document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>Object.keys(NEAR).forEach(warm),1500));
+/* the pages next door are fetched quietly once this one has settled, and at once when a spine is touched, so that a click finds
+   them waiting. (Not when the visitor saves data.) The files the admin changes are asked for anew every ten minutes. */
+const stamp=LOOK.stamp=()=>Math.floor(Date.now()/6e5);
+const NEAR={line:['/?view=timeline','/catalogue.js?t=','/archive.js?t=','/extra.js'],live:['/live/','/live/shows.js?t=','/look-map.js','/live/map.js'],play:['/play/','/play/api/songs.json'],about:['/about/','/r/release.css'],booking:['/booking/','/booking/config.js?t=','/booking/examples.js?t=']},had=new Map();
+const get=(u,priority)=>{const w=u.endsWith('=')?u+stamp():u;if(!had.has(w))had.set(w,fetch(w,{priority}).then(r=>r.arrayBuffer()).catch(()=>had.delete(w)));return had.get(w)};
+const warm=(id,p='high')=>id===LOOK.at||(navigator.connection||{}).saveData||!NEAR[id]?null:Promise.all(NEAR[id].map(u=>get(u,p)));
+if(window.top===window){document.addEventListener('DOMContentLoaded',()=>setTimeout(async()=>{if((navigator.connection||{}).saveData)return;for(let i=0;i<4;i++)await Promise.all(Object.keys(NEAR).filter(k=>k!==LOOK.at&&NEAR[k][i]).map(k=>get(NEAR[k][i],'low')))},600));
   for(const t of['pointerover','pointerdown','focusin'])document.addEventListener(t,ev=>{const a=ev.target.closest&&ev.target.closest('#shelf [data-id]');if(a)warm(a.dataset.id)},{passive:true})}
+/* Opening another page answers the click itself: its spine and an empty sheet in its colours come across straight away, and the
+   page is opened behind them. When it is ready it takes the place of the sheet. Nothing waits for the network before it moves. */
+const LEAF={line:C.cream,live:C.blue,play:C.putty,about:C.putty,booking:C.putty},QUICK='cubic-bezier(.3,.35,.15,1)';let leaf=null,home=null,goal=null,moves=[];
+/* what a section looked like when it was last opened, map or timeline or picture, so that its sheet is not empty */
+const small=()=>innerWidth+'x'+innerHeight;
+const seen=id=>{try{const q=JSON.parse(sessionStorage.getItem('leaf.'+id));if(q&&q.v===small())return`<img alt="" src="${q.i}" style="left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px">`+(q.f?`<i style="height:${q.f}px"></i>`:'')}catch(e){}return''};
+if(window.top===window){let still0=true;const no=()=>{still0=false};for(const t of['pointerdown','wheel','keydown'])addEventListener(t,no,{passive:true,once:true,capture:true});
+  addEventListener('load',()=>setTimeout(()=>{const id=LOOK.at,cv=document.querySelector('canvas#map,canvas#world,canvas[data-pic]:not(#welcome *)');if(!still0||!id||leaf||!cv||scrollY||document.hidden)return;
+    const q=cv.getBoundingClientRect();if(!q.width||q.top>innerHeight)return;const k=Math.min(1,1100/q.width),c=document.createElement('canvas');c.width=q.width*k;c.height=q.height*k;c.getContext('2d').drawImage(cv,0,0,c.width,c.height);const foot=document.getElementById('foot');
+    c.toBlob(b=>{if(!b)return;const f=new FileReader();f.onload=()=>{try{sessionStorage.setItem('leaf.'+id,JSON.stringify({v:small(),i:f.result,x:q.left,y:q.top,w:q.width,h:q.height,f:id==='live'&&foot?innerHeight-foot.getBoundingClientRect().top:0}))}catch(e){}};f.readAsDataURL(b)},'image/webp',.72)},2200))}
+LOOK.go=(id,href)=>{
+  const leave=()=>LOOK.nav?LOOK.nav(goal[1]):location.assign(goal[1]),dress=()=>{const n=all().length,w=SW(),b=at2(goal[0]);leaf.style.background=LEAF[goal[0]];leaf.style.clipPath=wide.matches?`inset(0 ${(n-b-1)*w}px 0 ${(b+1)*w}px)`:'none';leaf.firstChild.style.paddingLeft=(wide.matches?(b+1)*w+16:12)+'px'};
+  /* another one was chosen while the sheet was on its way, or while its page was awaited: the last choice counts */
+  if(leaf){if(goal[0]===id)return;goal=[id,href];warm(id);if(leaf.done)leaf.done();return}
+  goal=[id,href];
+  dispatchEvent(new Event('look:leave'));warm(id);
+  if(still||id===LOOK.at){leave();return}
+  const n=all().length,w=SW(),a=at2(LOOK.at),b=at2(id),on=b>a,W=innerWidth,W0=wide.matches,d=W0?W-n*w:W,bar=document.getElementById('bar'),o={duration:W0?340:270,easing:QUICK,fill:'both'};
+  home=LOOK.at;leaf=document.createElement('div');leaf.id='leaf';leaf.innerHTML='<div><b>gunnar tynes</b></div>'+seen(id);if(bar)leaf.firstChild.style.height=bar.offsetHeight+'px';
+  dress();html.append(leaf);html.classList.add('sheet');
+  const s=on?1:-1,move=[leaf.animate([{transform:`translateX(${d*s}px)`},{transform:'none'}],o)];
+  if(W0)all().forEach((x,i)=>{if(on?i>a&&i<=b:i>b&&i<=a)move.push(x.animate([{transform:'none'},{transform:`translateX(${-d*s}px)`}],o))});
+  else all().forEach((x,i)=>i===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+  moves=move;let gone=false;const land=()=>{LOOK.at=goal[0];lay();dress();leave()},end=()=>{if(gone)return;gone=true;leaf.done=()=>{move.forEach(m=>m.finish());move.slice(1).forEach(m=>m.cancel());land()};LOOK.at=goal[0];leave()};
+  /* the page is opened a little before the sheet has settled, so that it is there when it has */
+  Promise.resolve(warm(id)).then(()=>{early=true;if(past)end()});let early=false,past=false;setTimeout(()=>{past=true;if(early)end()},o.duration*.8);
+  move[0].finished.then(end,end);setTimeout(end,600);
+};
+/* the sheet is in its place when the page takes over from it */
+addEventListener('pageswap',()=>{if(leaf)moves.forEach(m=>{try{m.finish()}catch(e){}})});
+/* coming back with the browser's own Back, the page is as it was: without the sheet */
+addEventListener('pageshow',ev=>{if(ev.persisted&&leaf){moves.forEach(m=>m.cancel());leaf.remove();leaf=null;html.classList.remove('sheet');LOOK.at=home||(/[?&]view=/.test(location.search)?'line':null);lay()}});
 /* the same movement for a page laid on top of this one (Live, while music plays) */
 LOOK.sheet=(el,id,out)=>{
   const p=plan(LOOK.at,id),done=()=>{html.classList.remove('sheet');el.style.clipPath='';el.style.transform=''};if(still||p.dir==='same')return Promise.resolve(done());
@@ -90,7 +120,7 @@ LOOK.sheet=(el,id,out)=>{
 nav.addEventListener('click',ev=>{const a=ev.target.closest('.spine');if(!a||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button)return;
   if(a.dataset.id===LOOK.at&&!LOOK.onpick){ev.preventDefault();return}
   if(LOOK.onpick&&LOOK.onpick(a.dataset.id,a.href)){ev.preventDefault();return}
-  LOOK.lean(a.dataset.id)});
+  ev.preventDefault();LOOK.go(a.dataset.id,a.href)});
 addEventListener('resize',lay);if(wide.addEventListener)wide.addEventListener('change',lay);
 LOOK.at=html.dataset.page||null;lay();
 /* requests may be closed in the admin: then there is no Booking spine */

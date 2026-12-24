@@ -17,9 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://gunnartynes.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://gunnartynes.com/#site","url":"https://gunnartynes.com/","name":"Gunnar Tynes","about":{"@id":"https://gunnartynes.com/#gunnar"},"inLanguage":"en"},{"@type":"Person","@id":"https://gunnartynes.com/#gunnar","name":"Gunnar Tynes","alternateName":["Gunnar Örn Tynes","Gunni Tynes"],"url":"https://gunnartynes.com/","image":"https://gunnartynes.com/og/home.jpg","nationality":"Icelandic","jobTitle":"Musician, producer and composer","knowsAbout":["Music production","Mixing","Recording","Film music"],"memberOf":[{"@type":"MusicGroup","name":"múm","sameAs":["https://en.wikipedia.org/wiki/M%C3%BAm","https://www.discogs.com/artist/8298"]}],"sameAs":["https://en.wikipedia.org/wiki/Gunnar_%C3%96rn_Tynes","https://www.wikidata.org/wiki/Q18164935","https://www.discogs.com/artist/624414","https://musicbrainz.org/artist/2fd6fe9e-926f-470e-a05e-dc50a372b876","https://www.allmusic.com/artist/mn0001406851","https://www.imdb.com/name/nm2622300/"]}]}</script>
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1c1c1b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -412,8 +412,8 @@ body.wall #welcome .eyebrow,body.wall #welcome .book{text-shadow:0 0 12px #0b0d1
 @media (max-height:640px){#welcome h2{font-size:clamp(44px,8vw,84px)}#welcome .lede{margin-top:12px;font-size:15px}#welcome .doors{margin-top:22px}#welcome .door{padding-top:12px;padding-bottom:12px}#welcome .door .t{font-size:27px}}
 @media (prefers-reduced-motion:reduce){#welcome .rise{animation:none;opacity:1;transform:none}#welcome .strip,#welcome .disc,#welcome .stems i{animation:none}#welcome{transition:none}}
 </style>
-<link rel="stylesheet" href="/look.css?v=6">
-<script src="/look-map.js"></script><script src="/look.js?v=4"></script>
+<link rel="stylesheet" href="/look.css?v=7">
+<script src="/look-map.js"></script><script src="/look.js?v=5"></script>
 </head>
 <body>
 <!-- The whole catalogue as plain text, for search engines and screen readers; the timeline above draws the same releases. -->
@@ -528,8 +528,8 @@ body.wall #welcome .eyebrow,body.wall #welcome .book{text-shadow:0 0 12px #0b0d1
 <div id="enterHint" aria-live="polite"></div>
 <script src="booking/config.js"></script>
 <!-- the catalogue changes from the admin at any time: ask for a fresh copy each minute instead of a browser's ten-minute old one -->
-<script>document.write('<script src="catalogue.js?t='+Math.floor(Date.now()/6e4)+'"><\/script><script src="archive.js?t='+Math.floor(Date.now()/6e4)+'"><\/script>')</script>
-<script src="extra.js"></script>
+<script>document.write('<script src="catalogue.js?t='+LOOK.stamp()+'"><\/script><script src="archive.js?t='+LOOK.stamp()+'"><\/script>')</script>
+<script src="extra.js" async onload="window.extraIn&&extraIn()"></script>
 <script>
 'use strict';
 /* Booking links appear once the booking script is connected. */
@@ -630,10 +630,15 @@ function layout(){
    fills at once; the full covers follow once those are in, or after a moment, whichever comes first. */
 const smallOf=c=>c.replace(/^covers\/([^?]+)\.\w+(\?.*)?$/,(m,n,q)=>`covers/s/${n}.webp${q||''}`);
 let smallLeft=0,fullGo=null;
-function loadFull(){if(fullGo===true)return;fullGo=true;ALL.forEach(loadCover)}
+/* The full covers come a few at a time and give way to everything else: when another page is opened they stop at once. */
+const fulls={q:[],on:new Map(),off:false};
+function loadFull(){if(fullGo===true)return;fullGo=true;fulls.q=ALL.filter(e=>e.cover);nextFull()}
+function nextFull(){while(!fulls.off&&fulls.on.size<5&&fulls.q.length)loadCover(fulls.q.shift())}
+addEventListener('look:leave',()=>{fulls.off=true;for(const[e,im]of fulls.on){im.onload=im.onerror=null;im.src='';fulls.q.unshift(e)}fulls.on.clear()});
+addEventListener('pageshow',ev=>{if(ev.persisted){fulls.off=false;nextFull()}});
 ALL.forEach(e=>{
   if(!e.cover)return;smallLeft++;
-  const im=new Image();im.decoding='async';
+  const im=new Image();im.decoding='async';im.fetchPriority='low';
   const done=()=>{if(--smallLeft<=0)loadFull()};
   im.onload=()=>{e.wimg=im;if(!e.thumb){const c=document.createElement('canvas');c.width=c.height=128;const tx=c.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(im,0,0,128,128);e.thumb=c}dirty=true;done()};
   im.onerror=done;im.src=smallOf(e.cover);
@@ -642,7 +647,7 @@ setTimeout(loadFull,2500);
 if(!smallLeft)loadFull();
 function loadCover(e){
   if(!e.cover)return;
-  const im=new Image();im.onload=()=>{
+  const im=new Image();im.fetchPriority='low';fulls.on.set(e,im);const next=()=>{fulls.on.delete(e);nextFull()};im.onerror=next;im.onload=()=>{next();
     /* Every tile is square: a poster or a wide still is cut to a square at e.crop (0 top/left .. 1 bottom/right),
        chosen by tools/pick_crops.py so the title stays in view. The details window still shows the whole poster. */
     let src=im;
@@ -1066,7 +1071,7 @@ function voidRender(c,list,now,vis,floor,noLight){
   }
   /* the day: the sun comes up over the horizon as the covers arrive, and goes down when they leave */
   const day=sum/Math.max(1,list.length);if(day<=.004)return;
-  const sun=()=>{const r=sunR(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(mesh.away||up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(vx,y0,r,0,7);c.fill();c.restore()};
+  const sun=()=>{const r=sunR(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();const gr=c.createLinearGradient(0,y0-r,0,y0+r);gr.addColorStop(0,'#ee7430');gr.addColorStop(.55,K.red);gr.addColorStop(1,'#cf3f1f');c.fillStyle=gr;c.beginPath();c.arc(vx,y0,r,0,7);c.fill();c.restore()};
   if(!noLight){voidLight(c,sunR(),sstep(0,.6,day));voidBeams(c,sunR(),sstep(.3,1,day)*(1-sstep(.05,.7,mesh.night)))}
   if(floor)voidShadows(c,list,now,vis);
   /* the rays lie on the ground: nothing of them stands above the horizon */
@@ -3026,7 +3031,7 @@ addEventListener('message',ev=>{
   if(d.cmd==='hello'){liveOv.last='';liveSend()}
   else if(d.cmd==='toggle'){const a=audio.el;if(a&&!a.paused&&!audio.fading.has(a)){a.pause();liveSend()}else if(a){a.play().then(liveSend).catch(()=>{})}else liveShuffle()}
   else if(d.cmd==='next')liveShuffle();
-  else if(d.cmd==='leave'){LOOK.at='live';LOOK.lay();location.href=d.href}   /* what lies on top is Live, so leave as Live would */
+  else if(d.cmd==='leave'){LOOK.at='live';LOOK.leafed=true;location.href=d.href}   /* what lies on top is Live, so leave as Live would */
   else if(d.cmd==='go'){history.back()}   /* leaving goes through Back, so the history stays tidy */
   if(d.cmd==='go')liveOv.go=d.view;
 });
@@ -3065,8 +3070,8 @@ function showEnterHint(){return;   /* retired: the player bar now teaches the tw
 }
 cv.addEventListener('pointerdown',()=>{if($('#enterHint').classList.contains('on'))setTimeout(hideEnterHint,1200)});
 function enterFrom(go){
-  if(go==='live'){if(openLive())return;wallOut();location.href='live/';return}
-  if(go==='play'){stopAudio(.2);wallOut();location.href='play/';return}
+  if(go==='live'){if(openLive())return;wallOut();LOOK.go('live','/live/');return}
+  if(go==='play'){stopAudio(.2);wallOut();LOOK.go('play','/play/');return}
   try{sessionStorage.setItem('gt.welcomed','1')}catch(e){}
   LOOK.open('line');
   const w=$('#welcome');w.classList.add('out');setTimeout(()=>{if(w.classList.contains('out'))w.hidden=true},REDUCED?0:900);
@@ -3124,26 +3129,18 @@ if(!rItem&&(wantStart||(!wantedView&&!seenWelcome)||/[?&]wall\b/.test(location.s
 }else{
   if(!startDisc&&!LOOK.arrived)startIntro();   /* coming from another page the covers are simply there, under the sheet that slides away */
 }
+window.extraIn=()=>{if(sel)renderPanel(sel)};
 syncLayout();
 /* Opening on the record always starts at the beginning of the career. */
 if(startDisc&&!wantStart&&(wantedView||seenWelcome)){setTimeout(()=>{focus=null;setView('disc')},REDUCED?0:500)}
 placePeek();
 LOOK.open($('#welcome').hidden?'line':null,true);
-/* From the timeline to Live the sun travels too: it leaves the years and settles on the map as the red dot at home. */
-function sunLeave(href){
-  if(!document.startViewTransition||REDUCED||orient!=='h'||view.name!=='line'||view.mix>0||sel||mesh.vx==null||!mesh.sun||T*cam.z>H*.14||intro.t0!==null)return false;
-  const r=mesh.sun,d=document.createElement('i'),cut=clamp((mesh.sy+r-mesh.hy)/(2*r),0,1);d.id='sun';try{sessionStorage.setItem('look.cut',cut.toFixed(3))}catch(e){}d.style.cssText=`background:linear-gradient(#ee7430,var(--red) 55%,#cf3f1f);left:${mesh.vx-r}px;top:${mesh.sy-r}px;width:${2*r}px;height:${2*r}px;clip-path:inset(0 0 ${cut*2*r}px 0)`;document.body.append(d);
-  mesh.away=true;vlay.key='';dirty=true;LOOK.lean('live');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{location.href=href}));return true;
-}
-addEventListener('pageshow',()=>{const d=$('#sun');if(d)d.remove();if(mesh.away){mesh.away=false;vlay.key='';dirty=true}});
 /* the spines: Timeline and Record open here, Live and Play leave the way their links always did */
 LOOK.onpick=(id,href)=>{
   const w=$('#welcome'),front=!w.hidden&&!w.classList.contains('out');
   if(id==='line'){if(front)enterFrom('line');else if(view.name!=='line')setView('line');else if(fullOn()){select(null);zoomOut()}else select(null);return true}
   if(id==='live'&&nowPlaying()){openLive();return true}
-  stopAudio(.2);if(front){wallOut();return false}
-  return id==='live'&&sunLeave(href);
+  stopAudio(.2);if(front)wallOut();return false;
 };
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 20px Jost'),document.fonts.load('700 20px Barlow')]).then(()=>dirty=true,()=>{});
 requestAnimationFrame(frame);

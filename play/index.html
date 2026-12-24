@@ -2,20 +2,21 @@
 <html lang="en" data-page="play">
 <head>
   <meta name="description" content="A musical playground: take songs apart, put them back wrong, add yourself to the band.">
-  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
   <script>window.PG_STATIC = true;</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Playground · Gunnar Tynes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Jost:wght@500;700;800&display=swap">
+  <link rel="preload" href="api/songs.json" as="fetch" crossorigin>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#1c1c1b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>addEventListener('pointerdown',function f(e){if(e.pointerType!=='touch'||/iP(hone|od|ad)/.test(navigator.userAgent)||document.fullscreenElement||!document.documentElement.requestFullscreen)return;removeEventListener('pointerdown',f,true);document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(function(){})},true)</script>
   <link rel="stylesheet" href="/r/release.css">
-  <link rel="stylesheet" href="/look.css?v=6">
+  <link rel="stylesheet" href="/look.css?v=7">
   <style>
     *{box-sizing:border-box}
     html body{margin:0;min-height:100svh;background:var(--putty);color:var(--ink);font:500 16px/1.5 var(--serif)}
@@ -28,24 +29,22 @@
     li b{font:700 13px var(--serif);text-transform:uppercase;letter-spacing:.03em;padding:14px 18px;background:var(--ink);color:var(--cream);white-space:nowrap}li a:hover b{background:var(--red)}
     @media (max-width:520px){li a{flex-wrap:wrap;gap:12px}li em{flex-basis:100%}li b{flex:1;text-align:center}}
   </style>
-  <script src="/look-map.js"></script><script src="/look.js?v=4"></script>
+  <script src="/look.js?v=5"></script>
 </head>
 <body>
   <header id="bar"><h1><a href="/?start" title="Back to the start">gunnar tynes</a></h1><nav aria-label="Pages"><a class="quiet" href="/?view=timeline">Timeline</a><a class="quiet" href="/live/">Live</a><a class="quiet" href="/play/" aria-current="page">Play</a><a class="quiet" href="/about/">About</a></nav></header>
-  <main hidden><canvas class="pic" data-pic="play" aria-hidden="true"></canvas><h2>Musical playground</h2><ol id="songs"></ol></main>
+  <main><canvas class="pic" data-pic="play" aria-hidden="true"></canvas><h2>Musical playground</h2><ol id="songs"></ol></main>
   <noscript><p style="padding:20px">The playground needs JavaScript.</p></noscript>
-  <script type="module">
-    // One song: straight in. More than one: choose.
-    import { api, h } from './js/lib/util.js';
-    const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600, page = phone ? 'phone.html' : 'play.html';
-    const songs = await api.get('/api/songs');
-    const want = new URLSearchParams(location.search), one = want.get('song') || (songs.length === 1 && songs[0].id);
-    // a link to a version keeps what comes with it
-    if (one) { want.set('song', one); location.replace(`${page}?${want}${location.hash}`); }
-    else {
-      document.querySelector('#songs').append(...songs.map((s) => h('li', {}, h('a', { href: `${page}?song=${s.id}` }, h('em', {}, s.title, h('small', {}, `${s.artist} · ${s.stems} stems`)), h('b', {}, 'Experiment with song →')))));
-      document.querySelector('main').hidden = false;
-    }
+  <script>
+    /* One song: straight in. More than one: choose. The studio and its sounds are not touched before a song is chosen. */
+    (async () => {
+      const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600, page = phone ? 'phone.html' : 'play.html';
+      const want = new URLSearchParams(location.search), go = (id) => { want.set('song', id); location.replace(`${page}?${want}${location.hash}`); };
+      if (want.get('song')) return go(want.get('song'));   // a link to a version keeps what comes with it
+      const songs = await (await fetch('api/songs.json')).json(), esc = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+      if (songs.length === 1) return go(songs[0].id);
+      document.querySelector('#songs').innerHTML = songs.map((s) => `<li><a href="${page}?song=${esc(s.id)}"><em>${esc(s.title)}<small>${esc(s.artist)} · ${s.stems} stems</small></em><b>Experiment with song →</b></a></li>`).join('');
+    })();
   </script>
 <i id="end" hidden></i></body>
 </html>

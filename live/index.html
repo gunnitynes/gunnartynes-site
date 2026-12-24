@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en" class="stage" data-page="live"><head><script>if(location.protocol==="http:"&&location.hostname==="gunnartynes.com")location.replace("https://gunnartynes.com"+location.pathname+location.search+location.hash)</script><meta charset="utf-8">
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <title>Gunnar Tynes</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Gunnar Tynes live: every concert since 1997, with múm and others, tour by tour on a world map.">
@@ -127,10 +127,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   #bar{gap:6px 14px;padding-bottom:6px}#views{gap:6px 9px}#right{gap:12px}.pin{--pw:112px}#tag{display:none}
   #cap em{font-size:25px}#cap b{font-size:14px}#years{height:40px}
 }
-/* the sun arrives from the timeline as one solid disc, opening up from where the horizon cut it */
-::view-transition-old(sun){animation:none;opacity:0}::view-transition-new(sun){animation:sunRise .3s ease-out both;mix-blend-mode:normal}@keyframes sunRise{from{clip-path:inset(0 0 var(--cut,0%) 0)}to{clip-path:inset(0 0 0 0)}}
-</style><link rel="stylesheet" href="/look.css?v=6">
-<script src="/look.js?v=4"></script>
+</style><link rel="stylesheet" href="/look.css?v=7">
+<script src="/look.js?v=5"></script>
 </head><body>
 <canvas id="map" aria-label="World map of concerts"></canvas>
 <header id="bar">
@@ -171,12 +169,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 <div id="recView" hidden role="dialog" aria-label="Recording"><div class="rv"><header><div><time></time><strong></strong><small></small></div><button id="rvClose" type="button" aria-label="Close the recording">×</button></header><div class="frame"></div><p class="by"></p></div></div>
 <div id="view" hidden role="dialog" aria-label="Photos"><button id="vClose" aria-label="Close photos">×</button><figure><img id="vImg" alt=""></figure><button class="nav" id="vPrev" aria-label="Previous photo">‹</button><button class="nav" id="vNext" aria-label="Next photo">›</button><div class="meta"><em id="vCap"></em><small id="vBy"></small></div></div>
 <aside id="panel" aria-label="Shows in this city"><button id="close" aria-label="Close">×</button><div id="pBody"></div></aside>
-<script src="map.js"></script>
-<!-- the catalogue changes from the admin at any time: ask for a fresh copy each minute instead of a browser's ten-minute old one -->
-<script>document.write('<script src="shows.js?t='+Math.floor(Date.now()/6e4)+'"><\/script>')</script>
-<!-- the catalogue changes from the admin at any time: ask for a fresh copy each minute instead of a browser's ten-minute old one -->
-<script>document.write('<script src="../catalogue.js?t='+Math.floor(Date.now()/6e4)+'"><\/script>')</script>
-<script>
+<!-- The page stands before its concerts have come. They follow at once; finer coasts after that, and the releases when the journey starts. -->
+<script>try{const q=JSON.parse(localStorage.getItem('gt.live.shell'));if(q){document.getElementById('cap').innerHTML=q[0];document.getElementById('info').innerHTML=q[1]}}catch(e){}</script>
+<script type="text/plain" id="app">
 'use strict';
 const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -188,12 +183,14 @@ const cv=$('#map'),g=cv.getContext('2d'),yc=$('#years'),yg=yc.getContext('2d');
 let W=0,H=0,DPR=1,dirty=true,showDoubt=false;
 /* Music is off for now, at Gunnar's request. The radio code below stays in place; true brings it back, along with a Sound button. */
 const soundOn=false;
-const LIVE={shows:SHOWS.shows,land:LIVEMAP.land,outline:LIVEMAP.coast};
+const LIVE={shows:SHOWS.shows,outline:LOOKMAP.land.map(r=>{const q=[];for(let i=0;i<r.length;i+=2)q.push([r[i],r[i+1]]);return q})};
 if(SHOWS.draft){$('#tag').hidden=false;$('#doubt').hidden=false}
-const LAND=[];for(const[lat,row]of LIVE.land)for(const lon of row)LAND.push(px(lon),py(lat));
 /* Coasts are drawn as soft curves through the points, so the outline never looks jagged and the two levels of detail match. */
 function softRing(path,r){const m=r.length,mid=(a,b)=>[(px(a[0])+px(b[0]))/2,(py(a[1])+py(b[1]))/2];let st=null;for(let i=0;i<m;i++){const nx=r[(i+1)%m];if(Math.abs(nx[0]-r[i][0])>180){st=null;continue}const e=mid(r[i],nx);if(!st){st=e;path.moveTo(e[0],e[1])}else path.quadraticCurveTo(px(r[i][0]),py(r[i][1]),e[0],e[1])}if(st)path.closePath()}
-const COAST=new Path2D();for(const ring of LIVE.outline)softRing(COAST,ring);
+let COAST=new Path2D();for(const ring of LIVE.outline)softRing(COAST,ring);
+/* a script that can wait */
+const later=(src,then)=>{const s=document.createElement('script');s.src=src;s.onload=then;document.head.append(s)};
+setTimeout(()=>later('map.js',()=>{const p=new Path2D();for(const ring of LIVEMAP.coast)softRing(p,ring);COAST=p;dirty=true}),500);
 
 const photosOf=s=>s.photos||[];
 /* ---------- data: shows in order, grouped into tours by the gaps between them ---------- */
@@ -436,6 +433,7 @@ function keepHeadInView(){
 }
 function atEnd(){return P.pos>=LAST()&&!P.playing}
 function play(on){
+  if(on)loadReleases();
   if(!on){P.armed=P.slow||P.armed;setSlow(false)}else flashHint();
   P.playing=on;$('#play').classList.toggle('on',on);$('#play').setAttribute('aria-label',on?'Pause':'Play the tours');
   if(on){cam.manual=P.view==='free';if(P.pos>=LAST()){cam.userZ=null;setPos(0,true);if(!cam.manual&&P.view==='follow'&&!REDUCED)P.hold=performance.now()+4200}else aim();P.pulse=Math.floor(P.pos);P.pulseT=performance.now();showCaption();if(soundOn)songFor();if(P.armed)setSlow(true)}
@@ -607,7 +605,7 @@ function showCaption(){
 
 /* ---------- radio: the Record's snippets as one continuous station. Each piece plays to its end, then crossfades into the next, chosen from around the year on the map. ---------- */
 const Radio={pool:[],els:[new Audio(),new Audio()],cur:0,item:null,next:null,played:new Set(),fade:0,on:false,timer:0,unlocked:false};
-(function buildPool(){
+function buildPool(){
   for(const e of (window.CATALOGUE||[]).filter(e=>!e.hide)){
     if(e.tier!=='core')continue;const list=[];
     if(e.bite&&!e.trackFirst)list.push({src:'../'+e.bite.src,title:e.bite.title||e.title,e});
@@ -616,7 +614,7 @@ const Radio={pool:[],els:[new Audio(),new Audio()],cur:0,item:null,next:null,pla
     tr.forEach((t,i)=>{if(t.p&&i!==first)list.push({src:t.p,title:t.t,e,extra:true})});
     if(list.length)Radio.pool.push({e,list});
   }
-})();
+}
 function radioPick(){
   const s=S[Math.floor(P.pos)],y=s?+s.d.slice(0,4):2000,order=Radio.pool.slice().sort((a,b)=>Math.abs(a.e.year-y)-Math.abs(b.e.year-y)||Math.random()-.5);
   /* first the release's own snippet from close to this year, then its other tracks, widening outward until something unheard turns up */
@@ -735,16 +733,11 @@ function drawVenues(cur,n){
 function drawMap(now){
   g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=K.blue;g.fillRect(0,0,W,H);
   const backed=drawBack(now);
-  /* land: real shapes under a field of dots; close in, the shapes take over from the dots */
   const land=detailPath()||COAST,fill=backed?'#ece9e199':K.putty,edge=K.putty;
   /* draw the world again either side when the view runs over the edge of the map, so a flight never leaves it */
   const wrap=[0];if(cam.x-W/2/cam.z<-170)wrap.push(-360);if(cam.x+W/2/cam.z>180)wrap.push(360);
   for(const off of wrap){g.save();g.setTransform(cam.z*DPR,0,0,cam.z*DPR,(W/2+(off-cam.x)*cam.z)*DPR,(H/2-cam.y*cam.z)*DPR);g.fillStyle=fill;g.fill(land);g.strokeStyle=edge;g.lineWidth=1/cam.z;g.stroke(land);g.restore()}
   drawField();
-  const dots=clamp(1-(cam.z-7)/9,0,1);
-  if(dots>0){const size=clamp(cam.z*.42,1,2.4),half=size/2;g.fillStyle=K.nickel;g.globalAlpha=0;
-    for(let i=0;i<LAND.length;i+=2){const x=SX(LAND[i]),y=SY(LAND[i+1]);if(x>-4&&x<W+4&&y>-4&&y<H+4)g.fillRect(x-half,y-half,size,size)}
-    g.globalAlpha=1}
   drawRef();drawMarks();
   const pos=P.pos,n=Math.floor(pos),frac=pos-n,cur=S[n],curTour=cur?cur.tour:-1;
   g.lineCap='round';
@@ -919,7 +912,7 @@ yc.addEventListener('pointerleave',()=>{hoverYear=null;hoverX=null;$('#tip').sty
 
 /* ---------- releases: when the switch is on, each record appears in the top right corner as the journey reaches its date ---------- */
 const Rel={on:true,list:[],i:0,queue:[],cur:null,t:0,gap:0,lastPos:0};
-(function buildReleases(){
+function buildReleases(){
   const stage=/live score|concert|theatre|orchestral/i;
   const core=(window.CATALOGUE||[]).filter(e=>e.tier==='core'&&!e.hide),byYear={};
   /* A date counts only if it is real and in the year the Timeline gives: 1 January is a placeholder, and later years are reissues. Those show the year alone, spread evenly through it. */
@@ -931,7 +924,11 @@ const Rel={on:true,list:[],i:0,queue:[],cur:null,t:0,gap:0,lastPos:0};
     else{const y=byYear[e.year];t=day(e.year+'-01-01')+365*(y.indexOf(e)+.5)/y.length;when=String(e.year)}
     return{e,t,label:`${stage.test(e.film&&e.film.kind||'')?'Premiered':'Released'} · ${when}`};
   }).sort((a,b)=>a.t-b.t);
-})();
+}
+/* the catalogue is only needed once the journey starts */
+let catalogue=0;
+function loadReleases(){if(catalogue)return;catalogue=1;const p0=P.pos;later('../catalogue.js?t='+LOOK.stamp(),()=>{buildPool();buildReleases();relSync();if(p0<.5&&P.pos<4)Rel.i=0})}
+$('#play').addEventListener('pointerover',loadReleases);
 const storyDay=()=>{const n=Math.floor(P.pos),a=S[n],b=S[n+1];return b?a.t+(P.pos-n)*(b.t-a.t):a.t};
 function relClear(){Rel.queue.length=0;Rel.cur=null;Rel.t=0;$('#rel').classList.remove('on')}
 function relSync(){relClear();const d=storyDay();Rel.i=P.pos<.5?0:Rel.list.findIndex(r=>r.t>d);if(Rel.i<0)Rel.i=Rel.list.length;Rel.lastPos=P.pos}
@@ -1122,14 +1119,8 @@ function resize(){DPR=Math.min(2,devicePixelRatio||1);W=document.body.clientWidt
 addEventListener('resize',()=>{resize();syncChrome()});
 try{if(localStorage.getItem('gt.live.releases')==='0')Rel.on=false}catch(e){}document.getElementById('relBtn').setAttribute('aria-pressed',Rel.on);
 window.__live={Rel,storyDay,setInfo,syncChrome,showCaption,redraw:()=>{dirty=true},radio:Radio,get TOURS(){return ()=>TOURS},runZoom,journey,segAt,followBase,closePlan,closeness,zoomFor,legSeconds,followZoom,closeCity,focusCity,Pins,Back,headPoint,photoMode,setSpeed,setSlow,Leg,openPhotos,photosOf,P,cam,S:()=>S,CITIES:()=>CITIES,TOURS:()=>TOURS,play,setPos,openCity,SX,SY};
-/* the sun of the timeline lands on the dot at home (see sunLeave in index.html) */
-addEventListener('pagereveal',ev=>{
-  let old=false;try{old=JSON.parse(sessionStorage.getItem('look.from')).sun}catch(e){}if(!ev.viewTransition||!old||!atEnd())return;
-  const c=CITIES.find(c=>c.name==='Reykjavík');if(!c)return;const r=c.r||(W>700?9:7.2),d=document.createElement('i');d.id='sun';
-  try{document.documentElement.style.setProperty('--cut',(+sessionStorage.getItem('look.cut')||0)*100+'%')}catch(e){}
-  d.style.cssText=`left:${SX(c.x)-r}px;top:${SY(c.y)-r}px;width:${2*r}px;height:${2*r}px`;document.body.append(d);const off=()=>d.remove();ev.viewTransition.finished.then(off,off);
-});
 syncMenus();syncSpeed();syncChrome();resize();fitWorld();cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz;showCaption();
+setTimeout(()=>{if(atEnd())try{localStorage.setItem('gt.live.shell',JSON.stringify([$('#cap').innerHTML,$('#info').innerHTML]))}catch(e){}},1200);
 if(document.fonts)document.fonts.ready.then(()=>dirty=true);
 requestAnimationFrame(frame);
 /* ---------- opened on top of the timeline, with its music still playing ----------
@@ -1155,8 +1146,12 @@ requestAnimationFrame(frame);
   go(document.querySelector('#bar h1 a'),'start');
   document.querySelector('#bar a[href="../play/"]').target='_top';   /* Play replaces the whole page, not just this layer */
   /* the spines: Timeline goes back to the page underneath, as it was left (across, down or Record), the others replace the whole page */
-  LOOK.onpick=(id,href)=>{if(id==='line')send('go',{view:'stay'});else if(id!=='live'){LOOK.lean(id);send('leave',{href})}return true};
+  LOOK.onpick=(id,href)=>{if(id==='line')send('go',{view:'stay'});else if(id!=='live'){LOOK.nav=h=>send('leave',{href:h});return false}return true};
   send('hello');
 })();
+</script>
+<script>
+{const one=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
+Promise.all([one('shows.js?t='+LOOK.stamp()),window.LOOKMAP||one('/look-map.js')]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('app').textContent;document.body.append(s)})}
 </script>
 <i id="end" hidden></i></body></html>

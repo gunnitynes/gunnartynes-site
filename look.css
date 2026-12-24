@@ -8,12 +8,11 @@ html{--vt:.42s;--ve:cubic-bezier(.45,.05,.22,1)}html.shelved{--vt:.56s}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal;height:100%}
 html[data-vt=on]::view-transition-new(root){animation:sheetIn var(--vt) var(--ve) both;clip-path:var(--vc)}
 html[data-vt=back]::view-transition-old(root){animation:sheetOut var(--vt) var(--ve) both;clip-path:var(--vc);z-index:2}
+html[data-vt=leaf]::view-transition-group(*){animation-duration:.01s}html[data-vt=leaf]::view-transition-new(root){animation:sheetFade .1s both}
+#leaf{position:fixed;inset:0;z-index:60;will-change:transform}#leaf img{position:absolute;display:block}#leaf i{position:absolute;left:0;right:0;bottom:0;background:var(--putty);border-top:2px solid var(--ink)}#leaf>div{position:relative;z-index:1;height:54px;background:var(--ink);display:flex;align-items:center}#leaf b{font:700 19px/1 var(--serif);text-transform:uppercase;letter-spacing:.01em;color:var(--amber)}
 html[data-vt=same]::view-transition-new(root){animation:sheetFade .2s both}
 @keyframes sheetIn{from{transform:translateX(var(--vd))}}@keyframes sheetOut{to{transform:translateX(var(--vd))}}@keyframes sheetFade{from{opacity:0}}
-::view-transition-group(sun){z-index:3}::view-transition-old(sun),::view-transition-new(sun){width:100%;height:100%}
-#sun{position:fixed;z-index:3;border-radius:50%;background:var(--red);view-transition-name:sun;pointer-events:none}
-html.shelved #shelf .spine{transition:transform .16s cubic-bezier(.2,.8,.2,1)}html.shelved #shelf .on-go{transform:translateX(-7px)}html.shelved #shelf .back-go{transform:translateX(7px)}
-html:not(.shelved) #shelf .on-go:last-child,html:not(.shelved) #shelf .spine:active{filter:brightness(1.12)}
+html:not(.shelved) #shelf .spine:active{filter:brightness(1.12)}
 html.sheet.shelved #shelf .spine,html.sheet:not(.shelved) #shelf{z-index:62}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 html:root{
@@ -226,7 +225,8 @@ html.idle #years,html.idle #kmBox{display:none!important}
 /* phones: the name is the logo, and in Live the speeds stand beside Releases */
 @media (max-width:700px),(max-height:500px){
   html #bar h1{font-size:0!important;margin:-4px 0;flex:none}html #bar h1 small{display:none!important}
-  html #bar h1:not(:has(a)),html #bar h1 a{display:block;width:46px;height:44px;background:url(/logo.svg) 0 50%/38px auto no-repeat}
+  html #bar h1:not(:has(a)),html #bar h1 a{display:block;width:46px;height:44px;background:url(/logo.svg?v=3) 0 50%/38px auto no-repeat}
+  #leaf b{font-size:0;width:46px;height:44px;background:url(/logo.svg?v=3) 0 50%/38px auto no-repeat}
   html #bar #speed{align-self:center;margin:0;border-color:var(--faint);background:var(--ink)}
   html #bar #speed button{min-width:38px;height:33px;padding:0 6px;color:var(--cream);border-left-color:var(--faint)}
   html #bar #speed button[aria-pressed=true]{background:var(--amber);color:var(--ink)}html #bar #speed button:hover:not([aria-pressed=true]){background:var(--olive);color:var(--cream)}
