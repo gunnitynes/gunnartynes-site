@@ -413,7 +413,7 @@ body.wall #welcome .eyebrow,body.wall #welcome .book{text-shadow:0 0 12px #0b0d1
 @media (prefers-reduced-motion:reduce){#welcome .rise{animation:none;opacity:1;transform:none}#welcome .strip,#welcome .disc,#welcome .stems i{animation:none}#welcome{transition:none}}
 </style>
 <link rel="stylesheet" href="/look.css?v=7">
-<script src="/look-map.js"></script><script src="/look.js?v=5"></script>
+<script src="/look-map.js"></script><script src="/look.js?v=6"></script>
 </head>
 <body>
 <!-- The whole catalogue as plain text, for search engines and screen readers; the timeline above draws the same releases. -->
@@ -602,7 +602,9 @@ function layout(){
       if(!list.length)continue;
       const rows=Math.ceil(list.length/vCols);
       yearBlocks.push({year:y,top:yy,bottom:yy+rows*VCW-VGP});
-      list.forEach((e,i)=>{e.wx=VGUT+(i%vCols)*VCW;e.wy=yy+Math.floor(i/vCols)*VCW});
+      /* a year that needs several rows shares its covers evenly between them: nine become 3+3+3, not 4+4+1 */
+      const few=Math.floor(list.length/rows),more=list.length%rows;let i=0;
+      for(let r=0;r<rows;r++)for(let c=0;c<few+(r<more?1:0);c++,i++){list[i].wx=VGUT+c*VCW;list[i].wy=yy+r*VCW}
       yy+=rows*VCW+VGAP;
     }
     world={w:VGUT+vCols*VCW-VGP,h:yy};
@@ -793,19 +795,19 @@ function drawTile(e,alpha,grow,outline){
 }
 /* Every year is a slab of coloured paper in the gutter, and its covers lie beside it on putty; the year being read folds out. */
 function drawYearsV(curY){
-  const z=cam.z,x1=sx(VGUT)-16*z,top=barH()+10;let fs=clamp((x1-sx(0))*.46,15,60);
-  g.textBaseline='top';g.textAlign='right';
+  const z=cam.z,x1=sx(VGUT)-16*z,top=barH()+10,low=H-(W>700?$('#now').offsetHeight:0)-10;let fs=clamp((x1-sx(0))*.46,15,60);
+  g.textBaseline='alphabetic';g.textAlign='center';
   drawBack(Math.max(x1,9));
   yearBlocks.forEach((b,i)=>{
     const t=i?sy(b.top-SHELF.head):Math.min(barH(),sy(b.top)),bt=sy(b.bottom+SHELF.board);
     if(bt<0||t>H)return;
     const c=LOOK.yearInk(b.year),on=b.year===curY,x2=Math.max(x1,9);
     g.fillStyle=c;g.fillRect(0,t+1,x2,bt-t-2);
-    /* the year stays pinned while you are inside it, then the next one pushes it away */
-    const y=Math.min(Math.max(sy(b.top),top),sy(b.bottom)-fs*.86);
-    if(on){const n=Math.min(9,z*26);g.beginPath();g.moveTo(x2-1,y+fs*.4-n);g.lineTo(x2+n,y+fs*.4);g.lineTo(x2-1,y+fs*.4+n);g.closePath();g.fill()}
-    g.fillStyle=LOOK.inkOn(c);g.font=`700 ${fs}px ${FIG}`;
-    if(x1>30)g.fillText(String(b.year),x2-Math.max(7,14*z),y);
+    g.font=`700 ${fs}px ${FIG}`;const cap=g.measureText('0').actualBoundingBoxAscent;
+    /* the year stands in the middle of its slab; when that is out of view it waits at the edge of the screen, inside the slab */
+    const m=cap/2+8,y=clamp(clamp((t+bt)/2,top+cap/2,low-cap/2),Math.min(t+m,(t+bt)/2),Math.max(bt-m,(t+bt)/2));
+    if(on){const n=Math.min(9,z*26);g.beginPath();g.moveTo(x2-1,y-n);g.lineTo(x2+n,y);g.lineTo(x2-1,y+n);g.closePath();g.fill()}
+    g.fillStyle=LOOK.inkOn(c);if(x1>30)g.fillText(String(b.year),Math.max(0,sx(0)-12)/2+x2/2,y+cap/2);
   });
   g.textAlign='left';
 }

@@ -13,7 +13,7 @@ const PAGES=[
   ['play','Play','/play/',C.olive,'M1 3h9v4H1zM11 3h4v4h-4zM1 9h4v4H1zM6 9h9v4H6z'],
   ['about','About','/about/',C.nickel,'M8 1a3 3 0 1 0 .01 0zM2 15c0-4 2.500-6.500 6-6.500s6 2.500 6 6.500z'],
   ['booking','Booking','/booking/',C.ink,'M1 3h14v1L8 9 1 4zM1 6l7 5 7-5v7H1z']];
-const html=document.documentElement,LOOK=window.LOOK={C,SANS,FIG,inkOn,x:0,at:null,onpick:null,yearInk:y=>[C.red,C.amber,C.blue,C.olive,C.nickel,C.ink][((y-1997)%6+6)%6]};
+const html=document.documentElement,LOOK=window.LOOK={C,SANS,FIG,inkOn,x:0,at:null,onpick:null,yearInk:y=>[C.red,C.olive,C.amber,C.ink,C.blue][((y-1997)%5+5)%5]};
 const nav=document.createElement('nav');nav.id='shelf';nav.setAttribute('aria-label','Pages');
 const S=PAGES.map(([id,name,href,c,d])=>{const a=document.createElement('a');a.className='spine';a.href=href;a.dataset.id=id;a.style.setProperty('--sp',c);a.style.setProperty('--on',inkOn(c));a.style.viewTransitionName='sp-'+id;
   a.innerHTML=`<svg class="sp-a" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0l6 4-6 4z"/></svg><span>${name}</span><svg class="sp-m" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`;nav.append(a);return a});
