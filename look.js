@@ -177,11 +177,11 @@ const PIC={
     dot(g,C.amber,cx+4*s,fl-66*s,68*s);
     const two=[waltz(a,0),waltz(a+Math.PI,1)],B=1.13,feet=two.flatMap(d=>d.feet.map(q=>[q[0]*B,0,0,q[3]]));
     /* every step (one each second and a half, from both dancers) sends a wave out through the piano, to both sides. up(x): how high it stands there */
-    const src=[],ss=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};for(let n=Math.floor(t/1.5),m=0;m<9;m++,n--){const T=t-n*1.5,b=-n*1.5/9*Math.PI*2,k=((n%2)+2)%2,A=5.5*ss(T/.8)*Math.exp(-T/7)*ss((13-T)/3);for(const q of[0,Math.PI])src.push([((27-(k?5:-3))*Math.cos(b+q)+14.14*Math.sin(b+q))*B,T*36,A])}
+    const src=[],ss=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};for(let n=Math.floor(t/1.5),m=0;m<9;m++,n--){const T=t-n*1.5,b=-n*1.5/9*Math.PI*2,k=((n%2)+2)%2,A=3*ss(T/.8)*Math.exp(-T/7)*ss((13-T)/3);for(const q of[0,Math.PI])src.push([((27-(k?5:-3))*Math.cos(b+q)+14.14*Math.sin(b+q))*B,T*36,A])}
     const up=X=>{const x=(X-cx)/s;let y=0;for(const[x0,r,A]of src){const u=Math.abs(x-x0)-r;if(u<90&&u>-90)y+=A*Math.cos(u*.116)*Math.exp(-u*u/1100)}return y*(.2+.8*ss((Math.abs(x)-30)/45))},top=X=>fl+2-X/w*(2+3*s)-up(X)*s;
     g.fillStyle=C.ink;g.beginPath();g.moveTo(0,h);for(let X=0;X<w+6;X+=6)g.lineTo(X,top(X));g.lineTo(w,h);g.closePath();g.fill();
     /* the keys ride on it, warm where it is high, and give way under the feet */
-    for(let i=0;i*17*s<w+20;i++){const X0=i*17*s,mid=(X0+8*s-cx)/s,p=Math.max(0,...feet.map(q=>Math.max(0,1-Math.abs(q[0]-mid)/12)*Math.max(0,1-q[3]/5)))*3*s,edge=3.4*s,l=top(X0+2)+edge+p,r=top(X0+15*s)+edge+p,z=.85*ss((up(X0+8*s)-1.2)/6),ink=`rgb(${[247,245,238].map((v,j)=>Math.round(v+([232,168,56][j]-v)*z))})`;
+    for(let i=0;i*17*s<w+20;i++){const X0=i*17*s,mid=(X0+8*s-cx)/s,p=Math.max(0,...feet.map(q=>Math.max(0,1-Math.abs(q[0]-mid)/12)*Math.max(0,1-q[3]/5)))*3*s,edge=3.4*s,l=top(X0+2)+edge+p,r=top(X0+15*s)+edge+p,z=.85*ss((up(X0+8*s)-.65)/3.27),ink=`rgb(${[247,245,238].map((v,j)=>Math.round(v+([232,168,56][j]-v)*z))})`;
       poly(g,ink,X0+2,l,X0+15*s,r,X0+14*s,h,X0+1,h);if(i%7!==2&&i%7!==6){const L=top(X0+11*s),Q=top(X0+21*s),n=(h-fl)*.6;poly(g,C.ink,X0+11*s,L+1,X0+21*s,Q+1,X0+20*s,fl+n+(Q-fl)*.6,X0+12*s,fl+n+(L-fl)*.6)}}
     g.save();g.translate(cx,fl);g.scale(s*B,s*B);/* the one behind, the joined arms, the one in front. The arms keep one order, so nothing flips when the two change places */
     const ink=d=>d.who?C.cream:C.red,[back,front]=two[0].z<two[1].z?two:[two[1],two[0]];back.draw(g,ink(back));two.forEach(d=>d.hold(g,ink(d)));front.draw(g,ink(front));g.restore()},
