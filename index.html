@@ -790,10 +790,10 @@ function drawTile(e,alpha,grow,outline){
 function drawYearsV(curY){
   const z=cam.z,x1=sx(VGUT)-16*z,top=barH()+10;let fs=clamp((x1-sx(0))*.46,15,60);
   g.textBaseline='top';g.textAlign='right';
-  yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):0,bt=i===yearBlocks.length-1?H+1:sy(b.bottom+G2);if(i%2&&bt>0&&t<H){g.fillStyle=K.cream;g.fillRect(0,t,W,bt-t)}});
+  yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):0,bt=sy(b.bottom+G2);if(i%2&&bt>0&&t<H){g.fillStyle=K.cream;g.fillRect(0,t,W,bt-t)}});
   drawBack(Math.max(x1,9));
   yearBlocks.forEach((b,i)=>{
-    const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):Math.min(barH(),sy(b.top)),bt=i===yearBlocks.length-1?H+1:sy(b.bottom+G2);
+    const G2=(VGAP+VGP)/2,t=i?sy(b.top-G2):Math.min(barH(),sy(b.top)),bt=sy(b.bottom+G2);
     if(bt<0||t>H)return;
     const c=LOOK.yearInk(b.year),on=b.year===curY,x2=Math.max(x1,9);
     g.fillStyle=c;g.fillRect(0,t+1,x2,bt-t-2);
@@ -816,7 +816,7 @@ function tickBack(dt){
 }
 function drawBack(x0){
   const top=barH(),mid=(top+H)/2,w=W-x0,vy=mid+(H-top)*.05*back.y;
-  const edge=[];yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2;edge.push([i?sy(b.top-G2):Math.min(top,sy(b.top)),i===yearBlocks.length-1?H+1:sy(b.bottom+G2)])});
+  const edge=[];yearBlocks.forEach((b,i)=>{const G2=(VGAP+VGP)/2;edge.push([i?sy(b.top-G2):Math.min(top,sy(b.top)),sy(b.bottom+G2)])});
   const vx=x0+w*(.5+.06*back.x);
   const d=.17;edge.forEach(([t,b],i)=>{if(i===edge.length-1||b<top-H||b>H*2)return;const yb=b+(vy-b)*d,xl=x0+(vx-x0)*d,xr=W+(vx-W)*d;
       g.fillStyle=b>vy?'#d2cfc4':'#bfbcb1';g.beginPath();g.moveTo(x0,b);g.lineTo(W,b);g.lineTo(xr,yb);g.lineTo(xl,yb);g.closePath();g.fill()});
@@ -1639,15 +1639,16 @@ function drawWall(now){
 function wallHit(x,y){if(wall.phase!=='show')return null;const c=wall.cell;for(const cl of wall.cells){const p=wallPos(cl);if(Math.abs(x-p.x)<c/2&&Math.abs(y-p.y)<c/2)return cl.e}return null}
 function setFocus(e){
   if(e===focus)return;focus=e;dirty=true;
-  if(!e)return;
   paintNow();
+  if(!e)return;
   preload(e);if(!sel)hoverSound(e);
 }
 /* The vertical timeline's caption names what is sounding; with nothing sounding, what is in focus. */
 function paintNow(){
   if(view.name!=='line'||orient!=='v')return;
-  const e=(audio.id&&items.find(x=>x.id===audio.id))||focus;if(!e)return;
-  const n=$('#now');n.querySelector('em').textContent=e.title;n.querySelector('b').textContent=e.artist;n.querySelector('span').textContent=e.year;
+  const e=(audio.id&&items.find(x=>x.id===audio.id))||focus;
+  const n=$('#now');if(!e){for(const t of n.querySelectorAll('em,b,span'))t.textContent='\u00a0';return}
+  n.querySelector('em').textContent=e.title;n.querySelector('b').textContent=e.artist;n.querySelector('span').textContent=e.year;
 }
 /* Trial lenses for the horizontal timeline, hidden behind ?lens=dock or ?lens=lift until Gunnar picks one.
    dock: like the Dock on a Mac, the years near the mouse widen along the time axis and the rest close up to make room;
@@ -1707,13 +1708,16 @@ function placeTip(){
 function updateLens(dt){
   if(orient==='x')return false;
   if(orient==='v'){
-    /* Whatever passes the middle of the screen swells and is named below, so a thumb gets the same effect as a mouse. */
+    /* With a mouse only the release right under it swells and is named; next to it, nothing is. It is looked up again while
+       the page scrolls under a resting mouse. Without one, whatever passes the middle of the screen swells instead. */
+    const mouse=lens.on&&!TOUCH;
+    if(mouse&&!drag&&!sel&&mode==='browse'&&morph.t0===null){const h=hit(lens.x,lens.y);if(h!==hover){hover=h;dirty=true;cv.classList.toggle('over',!!h);if(h&&h!==peek.e)showTip(h,lens.x,lens.y);else $('#tip').style.display='none'}}
     const s0=T*cam.z,fx=lens.on?lens.x:(W-(sel&&W>700?400:0))/2+s0*.6,fy=lens.on?lens.y:vFocusY(),R=s0*1.15;
     const k=1-Math.exp(-dt/(performance.now()<morphUntil?.26:.09));let busy=false,best=null,bd=1e9;
     for(const e of items){
       const dx=sx(e.cx)-fx,dy=sy(e.cy)-fy,d=Math.hypot(dx,dy);
-      if(d<bd&&matches(e)){bd=d;best=e}
-      const tg=REDUCED||sel?1:1+.12*Math.exp(-(d*d)/(R*R));
+      if(mouse?e===hover:d<bd&&matches(e)){bd=d;best=e}
+      const tg=REDUCED||sel?1:mouse?(e===hover?1.12:1):1+.12*Math.exp(-(d*d)/(R*R));
       const g0=e._g||1,x0=e._dx||0,y0=e._dy||0;
       e._g=g0+(tg-g0)*k;e._dx=x0+(0-x0)*k;e._dy=y0+(0-y0)*k;
       if(Math.abs(e._g-g0)>.0008||Math.abs(e._dx-x0)>.04||Math.abs(e._dy-y0)>.04)busy=true;
@@ -1779,8 +1783,9 @@ function tickCine(now){
 }
 function abortCine(){if(cine.t0===null)return;cine.t0=null;cam.tx=cine.to.x;cam.ty=cine.to.y;cam.tz=cine.to.z;cam.tau=.35;dirty=true}
 function clampCam(){
+  /* down: the scroll ends where the last year ends, right above the caption */
   if(orient==='v'&&mode!=='talk'){
-    const z=cam.tz,lo=(H/2-barH()-10)/z,hi=Math.max(lo,world.h-(H/2-116)/z)+(sel&&W<=700?H*.45/z:0);
+    const z=cam.tz,lo=(H/2-barH()-10)/z,strip=W>700?$('#now').offsetHeight:0,last=yearBlocks[yearBlocks.length-1],end=last?last.bottom+(VGAP+VGP)/2:world.h,hi=Math.max(lo,end-(H/2-strip)/z)+(sel&&W<=700?H*.45/z:0);
     cam.tx=Math.max(world.w/2,sel&&W>700?sel.wx+T-(W/2-panelWidth()-24)/z:0);cam.ty=clamp(cam.ty,lo,hi);return;
   }
   /* across: the wall can be pushed aside until only its last column is left, standing at the left edge of the
