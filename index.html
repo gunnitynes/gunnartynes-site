@@ -923,17 +923,18 @@ if(MESH&&!REDUCED&&matchMedia('(hover: none)').matches&&window.DeviceOrientation
   }else listen();
 }
 /* The sun is a far-off thing fixed to the map: push the map and it follows, more slowly than the covers, always the same
-   size. How high it stands over the horizon depends on where in the career the screen is: highest in the middle, and
-   towards the first and the last years, and on the way in close, it goes down behind the ground. The rays leave from the sun, or, once its centre
-   is down, from the place on the horizon where it set. The pointer leans the view slightly. */
+   size. It sits on the horizon, already on its way down, and sinks further towards the first and the last years and on
+   the way in close. The rays lie on the ground and leave from the place on the horizon where it sets.
+   The pointer leans the view slightly. */
 const SUN_DEPTH=.45,sunR=()=>clamp(H*.072,22,70);
 let sunFit=null;
 function voidTarget(){
   const fk=W+'x'+H+':'+world.w+':'+world.h;if(!sunFit||sunFit.k!==fk)sunFit={k:fk,bar:barH(),...fitMain()};
   const F=sunFit,soft=(d,m)=>m*Math.tanh(d/m),R=sunR();
   const dx=soft((sx(F.x)-W/2)*SUN_DEPTH,W*.42),dy0=(sy(F.y)-H/2)*SUN_DEPTH,dy=soft(dy0,dy0<0?Math.max(20,H*.35-F.bar-R-8):H*.4);
-  const p=clamp(wx(W/2)/(world.w/2)-1,-1,1),q=clamp(Math.log(cam.z/F.z)/Math.log(Math.max(1.4,H*.15/T/F.z)),0,1),up=R*(1.35-1.75*(1-(1-p*p)*(1-Math.pow(q,1.6))));
-  const hy=Math.min(H*.35+R*1.35+dy+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6);
+  const p=clamp(wx(W/2)/(world.w/2)-1,-1,1),q=clamp(Math.log(cam.z/F.z)/Math.log(Math.max(1.4,H*.2/T/F.z)),0,1);
+  const up=R*(.5-1.2*(1-(1-p*p)*(1-Math.pow(q,1.4))));
+  const hy=Math.min(H*.35+R*.7+dy+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6);
   return[W/2+dx+W*.05*mesh.lx-.12*W*mesh.px,hy-up,hy];
 }
 function tickMesh(dt){
@@ -944,7 +945,7 @@ function tickMesh(dt){
   mesh.lx+=(mesh.mx-mesh.lx)*kl;mesh.ly+=(mesh.my-mesh.ly)*kl;
   mesh.px+=(mesh.tx-mesh.px)*k;mesh.py+=(mesh.ty-mesh.py)*k;
   if(mesh.vx==null){mesh.vx=tx;mesh.sy=ty;mesh.hy=th}
-  mesh.vx+=(tx-mesh.vx)*kv;mesh.sy+=(ty-mesh.sy)*kv;mesh.hy+=(th-mesh.hy)*kv;mesh.vy=Math.min(mesh.sy,mesh.hy);
+  mesh.vx+=(tx-mesh.vx)*kv;mesh.sy+=(ty-mesh.sy)*kv;mesh.hy+=(th-mesh.hy)*kv;mesh.vy=mesh.hy;
   if(Math.abs(tx-mesh.vx)>.5||Math.abs(ty-mesh.sy)>.5||Math.abs(th-mesh.hy)>.5||Math.abs(mesh.tx-mesh.px)>.003||Math.abs(mesh.ty-mesh.py)>.003||(!REDUCED&&(Math.abs(mesh.mx-mesh.lx)>.004||Math.abs(mesh.my-mesh.ly)>.004)))busy=true;
   /* an open release stands clean: the lines fade away while it is open */
   const sft=sel?0:1,ks=REDUCED?1:1-Math.exp(-dt/.22);
@@ -981,7 +982,7 @@ function voidPaint(al=1){if(al<.003)return;if(al<1){g.save();g.globalAlpha=al}g.
    ground and the light turns warm. In front, every year throws its shadow towards the reader, as long as its stack is tall. */
 const mix3=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t))).join();
 function voidLight(c,r,al){
-  const vx=mesh.vx,vy=mesh.vy,hy=mesh.hy,warm=clamp(1.04-(hy-mesh.sy)/(r*1.3),0,1),M=Math.hypot(W,H);
+  const vx=mesh.vx,vy=mesh.vy,hy=mesh.hy,warm=clamp(.25+(.5-(hy-mesh.sy)/r)*.8,0,1),M=Math.hypot(W,H);
   c.save();c.globalAlpha=al;
   c.fillStyle='#e2ded2';c.fillRect(0,hy,W,H-hy+1);
   /* the air around the sun, above the horizon */
@@ -1002,23 +1003,27 @@ function voidShadows(c,list,now,vis){
   c.fillStyle='#8f8a7a42';c.fill(P);
 }
 function voidRender(c,list,now,vis,floor,noLight){
-  const vx=mesh.vx,vy=mesh.vy,by=new Map(),hot=[];
+  const vx=mesh.vx,vy=mesh.vy,by=new Map(),hot=[];let sum=0;
   const wedge=(P,p,k)=>{const{x,y,s}=p,ax=x+(vx-x)*k,ay=y+(vy-y)*k,h=s/2;if(Math.abs(ax-x)<h&&Math.abs(ay-y)<h)return;
     const m=Math.atan2(y-ay,x-ax);let lo=9,hi=-9,A,B;
     for(const[cx,cy]of[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]]){let d=Math.atan2(cy-ay,cx-ax)-m;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(d<lo){lo=d;A=[cx,cy]}if(d>hi){hi=d;B=[cx,cy]}}
     P.moveTo(ax,ay);P.lineTo(A[0],A[1]);P.lineTo(B[0],B[1]);P.closePath()};
   let any=0;
   for(const p of list){
-    const {e,x,s}=p;if(s<.5||x+s<-W*.5||x-s>W*1.5)continue;
-    const k=clamp(Math.min(1,p.a!=null?p.a:voidStrength(e,now))*(p.u!=null?1-voidEase(Math.min(1,p.u)):1)*vis,0,1);if(k<.02)continue;any=Math.max(any,k);
+    const {e,x,s}=p;
+    const k=clamp(Math.min(1,p.a!=null?p.a:voidStrength(e,now))*(p.u!=null?1-voidEase(Math.min(1,p.u)):1)*vis,0,1);sum+=k;if(k<.02||s<.5||x+s<-W*.5||x-s>W*1.5)continue;any=Math.max(any,k);
     let o=by.get(e.year);if(!o)by.set(e.year,o={P:new Path2D(),d:0,y:e.year});o.d=Math.max(o.d,Math.abs(x-vx));wedge(o.P,p,k);
     if(e._vh>.02)hot.push([p,k*e._vh]);
   }
-  if(any<=.02)return;
-  const sun=()=>{const r=sunR()*Math.min(1,any);mesh.sun=r;if(mesh.away)return;c.save();if(floor){c.beginPath();c.rect(0,0,W,mesh.hy);c.clip()}c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,mesh.sy+Math.sin(t)*q)}c.closePath();c.fill();c.restore()};
-  if(floor&&!noLight)voidLight(c,sunR(),Math.min(1,any));
+  /* the day: the sun comes up over the horizon as the covers arrive, and goes down when they leave */
+  const day=sum/Math.max(1,list.length);if(day<=.004)return;
+  const sun=()=>{const r=sunR(),up=lerp(-r*1.05,mesh.hy-mesh.sy,sstep(0,1,day)),y0=mesh.hy-up;mesh.sun=r;if(mesh.away||up<=-r)return;c.save();c.beginPath();c.rect(0,0,W,mesh.hy);c.clip();c.fillStyle=K.red;c.beginPath();for(let i=0;i<44;i++){const t=i/44*6.2832,q=r*(1+.012*Math.sin(i*2.7)+.009*Math.cos(i*5.1));c.lineTo(vx+Math.cos(t)*q,y0+Math.sin(t)*q)}c.closePath();c.fill();c.restore()};
+  if(!noLight)voidLight(c,sunR(),sstep(0,.6,day));
   if(floor)voidShadows(c,list,now,vis);
+  /* the rays lie on the ground: nothing of them stands above the horizon */
+  c.save();c.beginPath();c.rect(0,mesh.hy,W,Math.max(0,H-mesh.hy));c.clip();
   [...by.values()].sort((a,b)=>b.d-a.d).forEach(o=>{c.fillStyle=o.y%2?K.cream:K.nickel;c.fill(o.P)});
+  c.restore();
   c.fillStyle=K.amber;for(const[p,k]of hot){const P=new Path2D();wedge(P,p,k);c.fill(P)}
   sun();
 }
@@ -1033,12 +1038,12 @@ function drawMesh(now){
   const vis=sstep(H*.42,H*.2,T*cam.z)*mesh.sf;if(vis<=.005)return;
   let h=0;for(const e of items)h=(h*31+((e._g||1)*997+(e._dx||0)*13+(e._dy||0)*7+(e._iy||0)*3+(e._vh||0)*101)|0)|0;
   const live=now<mesh.until||intro.t0!==null;
-  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),vis.toFixed(3),W,H,h,query,active.size].join();
-  if(key&&key===vlay.key){voidPaint(mesh.zf);return}
+  const key=live?'':[cam.x.toFixed(1),cam.y.toFixed(1),cam.z.toFixed(5),mesh.vx.toFixed(1),mesh.sy.toFixed(1),mesh.hy.toFixed(1),W,H,h,query,active.size].join();
+  if(key&&key===vlay.key){voidPaint(vis);return}
   const list=[];
   for(const e of items){if(!matches(e))continue;
     list.push({e,x:sx(e.cx)+(e._dx||0),y:sy(e.cy)+(e._dy||0)+(e._iy||0),s:T*cam.z*(e._g||1)})}
-  voidRender(voidCtx(),list,now,vis,true);vlay.key=key||'live';vlay.cam={x:cam.x,y:cam.y,z:cam.z};voidPaint(mesh.zf);
+  voidRender(voidCtx(),list,now,1,true);vlay.key=key||'live';vlay.cam={x:cam.x,y:cam.y,z:cam.z};voidPaint(vis);
 }
 /* ---------- fx: trial alternatives to the void lines (only with ?fx=threads | glow | reflect; each turns the void lines off) ----------
    threads : a thin arc joins each release to the next one by the same artist, so recurring collaborations are drawn
@@ -1495,7 +1500,7 @@ function drawMorph(now){
     const dx=x1-m.x,dy=y1-m.y,L=Math.hypot(dx,dy)||1,arc=Math.min(L*.28,Math.max(W,H)*.22)*b*morph.dir;
     if(MESH&&e._vm0!==morph.t0){e._vm0=morph.t0;const f0=morph.t0+e._md*morph.spread;voidTimes(e,f0,f0+morph.dur)}
     list.push({e,x:lerp(m.x,x1,k)-dy/L*arc,y:lerp(m.y,y1,k)+dx/L*arc,s:lerp(m.s,e1,k)*(1-.22*b),r:b*.32*morph.dir,b,u:orient==='h'?null:sstep(0,.75,t)})}
-  if(orient==='h')drawVoid(list,now,1);else if(!wall.phase)drawVoid(list.filter(p=>p.u<1),now,1);
+  if(orient==='h')drawVoid(list,now,1);else if(!wall.phase)drawVoid(list,now,1);
   if(orient!=='x'){g.save();g.globalAlpha=sstep(.5,1,el/total);drawAxis(null);g.restore()}
   list.sort((a,b)=>a.b-b.b).forEach(p=>drawTileAt(p.e,p.x,p.y,p.s,p.r,1,false));
   if(done){morph.t0=null;morph.dur=1000;morph.spread=900;dirty=true;items.forEach(e=>{e._m=null})}
@@ -3005,7 +3010,7 @@ LOOK.open($('#welcome').hidden?'line':null,true);
 /* From the timeline to Live the sun travels too: it leaves the years and settles on the map as the red dot at home. */
 function sunLeave(href){
   if(!document.startViewTransition||REDUCED||orient!=='h'||view.name!=='line'||view.mix>0||sel||mesh.vx==null||!mesh.sun||T*cam.z>H*.14||intro.t0!==null)return false;
-  const r=mesh.sun,d=document.createElement('i');d.id='sun';d.style.cssText=`left:${mesh.vx-r}px;top:${mesh.sy-r}px;width:${2*r}px;height:${2*r}px;clip-path:inset(0 0 ${clamp(mesh.sy+r-mesh.hy,0,2*r)}px 0)`;document.body.append(d);
+  const r=mesh.sun,d=document.createElement('i'),cut=clamp((mesh.sy+r-mesh.hy)/(2*r),0,1);d.id='sun';try{sessionStorage.setItem('look.cut',cut.toFixed(3))}catch(e){}d.style.cssText=`left:${mesh.vx-r}px;top:${mesh.sy-r}px;width:${2*r}px;height:${2*r}px;clip-path:inset(0 0 ${cut*2*r}px 0)`;document.body.append(d);
   mesh.away=true;vlay.key='';dirty=true;LOOK.lean('live');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{location.href=href}));return true;
 }
