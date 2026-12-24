@@ -1,18 +1,20 @@
 /* The Broadcast Lab, for the whole site (see look.js). Loaded after each page's own style.
    Putty faceplates, ink type, coloured book spines, pictures cut from paper. Seven colours; nothing glows, nothing fades to dark. */
 @view-transition{navigation:auto}
-::view-transition-group(*){animation-duration:.48s;animation-timing-function:cubic-bezier(.25,.8,.25,1)}
+/* the sheet starts gently, crosses, and settles; a small screen is a shorter way to go. look.js has the same numbers (dur, EASE) */
+html{--vt:.42s;--ve:cubic-bezier(.45,.05,.22,1)}html.shelved{--vt:.56s}
+::view-transition-group(*){animation-duration:var(--vt);animation-timing-function:var(--ve)}
 /* sheets are paper: nothing shows through them */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal;height:100%}
-html[data-vt=on]::view-transition-new(root){animation:sheetIn .48s cubic-bezier(.25,.8,.25,1) both;clip-path:var(--vc)}
-html[data-vt=back]::view-transition-old(root){animation:sheetOut .48s cubic-bezier(.25,.8,.25,1) both;clip-path:var(--vc);z-index:2}
+html[data-vt=on]::view-transition-new(root){animation:sheetIn var(--vt) var(--ve) both;clip-path:var(--vc)}
+html[data-vt=back]::view-transition-old(root){animation:sheetOut var(--vt) var(--ve) both;clip-path:var(--vc);z-index:2}
 html[data-vt=same]::view-transition-new(root){animation:sheetFade .2s both}
 @keyframes sheetIn{from{transform:translateX(var(--vd))}}@keyframes sheetOut{to{transform:translateX(var(--vd))}}@keyframes sheetFade{from{opacity:0}}
 ::view-transition-group(sun){z-index:3}::view-transition-old(sun),::view-transition-new(sun){width:100%;height:100%}
 #sun{position:fixed;z-index:3;border-radius:50%;background:var(--red);view-transition-name:sun;pointer-events:none}
 html.shelved #shelf .spine{transition:transform .16s cubic-bezier(.2,.8,.2,1)}html.shelved #shelf .on-go{transform:translateX(-7px)}html.shelved #shelf .back-go{transform:translateX(7px)}
 html:not(.shelved) #shelf .on-go:last-child,html:not(.shelved) #shelf .spine:active{filter:brightness(1.12)}
-html.sheet #shelf .spine,html.sheet:not(.shelved) #shelf{z-index:62}
+html.sheet.shelved #shelf .spine,html.sheet:not(.shelved) #shelf{z-index:62}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 html:root{
   color-scheme:light;

@@ -70,8 +70,8 @@ function page(e, i) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Jost:wght@500;700;800&display=swap">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <link rel="stylesheet" href="/r/release.css">
-<link rel="stylesheet" href="/look.css?v=4">
-<script src="/look.js?v=3"></script>
+<link rel="stylesheet" href="/look.css?v=5">
+<script src="/look.js?v=4"></script>
 </head>
 <body>
 <header id="bar">
@@ -171,8 +171,8 @@ const listHead = (path, title, desc) => `<!doctype html>
 .list .foot{margin:48px 0 0;font-size:13.5px;color:var(--faint)}.list .foot a{color:var(--dim)}
 @media (max-width:760px){.list section{scroll-margin-top:110px}.rec li,.gig li{grid-template-columns:5.4em minmax(0,1fr)}.rec .r,.rec .f,.gig .v,.gig .n{grid-column:2}}
 </style>
-<link rel="stylesheet" href="/look.css?v=4">
-<script src="/look.js?v=3"></script>
+<link rel="stylesheet" href="/look.css?v=5">
+<script src="/look.js?v=4"></script>
 </head>
 <body>
 <header id="bar">
