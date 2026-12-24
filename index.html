@@ -924,8 +924,8 @@ if(MESH&&!REDUCED&&matchMedia('(hover: none)').matches&&window.DeviceOrientation
   }else listen();
 }
 /* The sun is a far-off thing fixed to the map: push the map and it follows, more slowly than the covers, always the same
-   size. It sits on the horizon, already on its way down, and sinks further towards the first and the last years and on
-   the way in close. The rays lie on the ground and leave from the place on the horizon where it sets.
+   size. It sits on the horizon, already on its way down, and sets on the way in close; moving sideways through the
+   years never changes its height. The rays lie on the ground and leave from the place on the horizon where it sets.
    The pointer leans the view slightly. */
 const SUN_DEPTH=.45,sunR=()=>clamp(H*.072,22,70);
 let sunFit=null;
@@ -933,8 +933,8 @@ function voidTarget(){
   const fk=W+'x'+H+':'+world.w+':'+world.h;if(!sunFit||sunFit.k!==fk)sunFit={k:fk,bar:barH(),...fitMain()};
   const F=sunFit,soft=(d,m)=>m*Math.tanh(d/m),R=sunR();
   const dx=soft((sx(F.x)-W/2)*SUN_DEPTH,W*.42),dy0=(sy(F.y)-H/2)*SUN_DEPTH,dy=soft(dy0,dy0<0?Math.max(20,H*.35-F.bar-R-8):H*.4);
-  const p=clamp(wx(W/2)/(world.w/2)-1,-1,1),q=clamp(Math.log(cam.z/F.z)/Math.log(Math.max(1.4,H*.2/T/F.z)),0,1);
-  const set=1-(1-p*p)*(1-Math.pow(q,1.15)),up=R*(.34-3.4*set);mesh.dark=sstep(.2,.78,set);
+  const q=clamp(Math.log(cam.z/F.z)/Math.log(Math.max(1.4,H*.2/T/F.z)),0,1);
+  const set=Math.pow(q,1.15),up=R*(.34-3.4*set);mesh.dark=sstep(.2,.78,set);
   const hy=Math.min(H*.35+R*.7+dy+H*.03*mesh.ly-.12*H*mesh.py,sy(2)-6);
   return[W/2+dx+W*.05*mesh.lx-.12*W*mesh.px,hy-up,hy];
 }
@@ -993,7 +993,7 @@ function voidPaint(al=1){if(al<.003)return;if(al<1){g.save();g.globalAlpha=al}g.
 /* list: [{e,x,y,s,u?,a?}] on screen now. u (0..1) = the void letting go: the line slides off the cover into the point.
    a overrides the strength. vis: overall fade */
 /* Cut from paper: from the sun behind the years a wedge runs to every cover, one tone for each year. The sun hangs over a
-   horizon; in the middle of the career it stands high and its light is pale, towards either end it sinks into the
+   horizon; seen from afar it stands clear and its light is pale, on the way in it sinks into the
    ground and the light turns warm. In front, every year throws its shadow towards the reader, as long as its stack is tall. */
 const mix3=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t))).join();
 function voidLight(c,r,al){
