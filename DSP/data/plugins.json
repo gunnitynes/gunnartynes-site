@@ -868,7 +868,7 @@
   },
   {
    "id": "experiment-13",
-   "name": "CASTIGLIANO",
+   "name": "SPRINGBOARD",
    "subtitle": "",
    "kind": "Effect",
    "tags": [
@@ -898,10 +898,10 @@
    "links": [
     {
      "label": "Download VST3 · macOS",
-     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/CASTIGLIANO-macOS-VST3.zip"
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/SPRINGBOARD-macOS-VST3.zip"
     }
    ],
-   "body": "CASTIGLIANO is a spring reverb built as a physical model: sound propagates as a dispersive wave along a coiled spring. It aims for the character of a strange, organic piece of vintage hardware, without pitch shifting or digital modulation.\n\n### What makes it a spring\n* **Dispersion (the chirp)**: Low frequencies arrive before high ones, producing the characteristic rising drip, which lengthens with every reflection.\n* **Coil collision (the crash)**: Driven hard, the coils collide and rattle, as when a spring tank is struck.\n* **Valve driver**: A valve stage feeds the transducer; its drive determines how readily the coils collide.\n\n### Controls\n* **SPRINGS, LENGTH, TENSION, DRIP**: Number of springs, their length, the chirp frequency and its intensity.\n* **DECAY and DAMP**: Reverb time and high-frequency damping.\n* **DRIVE and CRASH**: Valve drive and proximity to coil collision.\n* **REGEN**: Output feedback for trailing echoes, held below self-oscillation so it never collapses into a single tone.\n* **SUSTAIN (THE RESERVOIR)**: A dense secondary tail, 0.6 to 60 seconds, that preserves the harmonic content of the input where the springs would impose their own.\n* **HOLD**: A momentary sustain pedal.\n* **DISSOLVE**: Fades the current tail naturally while new material builds in a fresh tank.\n* **THE WIRE (HARDEN, HEAT, FELT)**: The spring stiffens with intensity, warms and darkens under sustained level, and can be damped with felt.\n* **MEDIUM**: Switches from the helix to THE BOARD, a stiff plate or soundboard in which high frequencies arrive first. GRAIN sets the wood grain.\n* **STRIKE and KICK**: Send only transients into the spring, or strike the tank.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Springs**: How they hang: Not Alike, Waits, Rocks, Rock Time.\n* **Chirp**: What gets in, what gets over: No Bass Below, No Treble Above, Above the Wall.\n* **Tail**: How it begins and ends: Swells In, Evens Out, Dark Ends.\n* **Valve**: The old amplifier: Tremble, Tremble Speed, Old Amplifier.\n* **Bloom**: Making room for you: Steps Aside, Up in the Rests.\n* **Wire**: Pickup and hammer: Pickup Place, By Touch.\n* **Felt**: By itself: Falls by Itself, How Slowly.\n* **Room**: Bass and middle: Bass Centred, Room for You.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "body": "SPRINGBOARD is a spring reverb built as a physical model: sound propagates as a dispersive wave along a coiled spring. It aims for the character of a strange, organic piece of vintage hardware, without pitch shifting or digital modulation.\n\n### What makes it a spring\n* **Dispersion (the chirp)**: Low frequencies arrive before high ones, producing the characteristic rising drip, which lengthens with every reflection.\n* **Coil collision (the crash)**: Driven hard, the coils collide and rattle, as when a spring tank is struck.\n* **Valve driver**: A valve stage feeds the transducer; its drive determines how readily the coils collide.\n\n### Controls\n* **SPRINGS, LENGTH, TENSION, DRIP**: Number of springs, their length, the chirp frequency and its intensity.\n* **DECAY and DAMP**: Reverb time and high-frequency damping.\n* **DRIVE and CRASH**: Valve drive and proximity to coil collision.\n* **REGEN**: Output feedback for trailing echoes, held below self-oscillation so it never collapses into a single tone.\n* **SUSTAIN (THE RESERVOIR)**: A dense secondary tail, 0.6 to 60 seconds, that preserves the harmonic content of the input where the springs would impose their own.\n* **HOLD**: A momentary sustain pedal.\n* **DISSOLVE**: Fades the current tail naturally while new material builds in a fresh tank.\n* **THE WIRE (HARDEN, HEAT, FELT)**: The spring stiffens with intensity, warms and darkens under sustained level, and can be damped with felt.\n* **MEDIUM**: Switches from the helix to THE BOARD, a stiff plate or soundboard in which high frequencies arrive first. GRAIN sets the wood grain.\n* **STRIKE and KICK**: Send only transients into the spring, or strike the tank.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Springs**: How they hang: Not Alike, Waits, Rocks, Rock Time.\n* **Chirp**: What gets in, what gets over: No Bass Below, No Treble Above, Above the Wall.\n* **Tail**: How it begins and ends: Swells In, Evens Out, Dark Ends.\n* **Valve**: The old amplifier: Tremble, Tremble Speed, Old Amplifier.\n* **Bloom**: Making room for you: Steps Aside, Up in the Rests.\n* **Wire**: Pickup and hammer: Pickup Place, By Touch.\n* **Felt**: By itself: Falls by Itself, How Slowly.\n* **Room**: Bass and middle: Bass Centred, Room for You.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "demo": {
     "takes": [
      {
@@ -925,7 +925,7 @@
     ]
    },
    "poster": "images/posters/experiment-13.webp",
-   "vst3": "CASTIGLIANO",
+   "vst3": "SPRINGBOARD",
    "ground": "red",
    "live": {
     "size": [
