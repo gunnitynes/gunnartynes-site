@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs one or more of Gunnar Tynes' VST3 plugins on a Mac.
-#   curl -fsSL https://gunnartynes.com/DSP/install.sh | sh -s -- REMANENCE
+#   curl -fsSL https://gunnartynes.com/DSP/install.sh | sh -s -- SPINDLE
 # Downloads the plugin, puts it in your own VST3 folder (no password needed) and stops.
 # Files fetched this way are not blocked by macOS, so nothing has to be unlocked by hand.
 set -eu
