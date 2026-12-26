@@ -25,7 +25,7 @@ export function stage (M, box) {
     show (id, on) { const p = peers.get (id); if (p) p.c.style.display = on ? "block" : "none"; },
     front (id) { const p = peers.get (id); if (p) p.c.style.zIndex = ++top; },
     cursor (id, t) { const p = peers.get (id); if (p) p.c.style.cursor = css[t] || "default"; },
-    typing () {},
+    typing (on) { W.writing = !!on; },      // a text field of the plugin is open: the letters are its own
     image (id, w, h, ptr, stride, fmt) {
       const c = document.createElement ("canvas"); c.width = w; c.height = h; const g = c.getContext ("2d"), d = g.createImageData (w, h), o = d.data, s = M.HEAPU8;
       for (let y = 0, q = 0; y < h; ++y) for (let x = 0, i = ptr + y * stride; x < w; ++x, q += 4) {
@@ -93,15 +93,18 @@ export function stage (M, box) {
     const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * dpr / k * (c.width / dpr / r.width), (e.clientY - r.top) * dpr / k * (c.height / dpr / r.height)]; };
     const mods = e => (e.shiftKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.altKey ? 4 : 0) | (e.metaKey ? 2 : 0);
     const send = (e, down) => { const [x, y] = at (e); M._web_mouse (id, x, y, down, mods (e), e.pressure || 0); };
-    let held = 0, finger = null, press = 0, engaged = false;
+    let held = 0, finger = null, press = 0, engaged = false, wait = 0, begin = null;
     c.addEventListener ("pointerdown", e => {
       if (finger !== null) return; finger = e.pointerId; engaged = true; try { c.setPointerCapture (e.pointerId); } catch {}
-      e.preventDefault(); c.focus ({ preventScroll: true }); send (e, 0); held = e.button === 2 || e.ctrlKey ? 2 : 1; send (e, held);
+      e.preventDefault(); c.focus ({ preventScroll: true }); begin = () => { begin = null; clearTimeout (wait); send (e, 0); held = e.button === 2 || e.ctrlKey ? 2 : 1; send (e, held); };
+      if (e.pointerType === "mouse") begin(); else wait = setTimeout (() => begin?.(), 90);      // a finger: some things act at the first touch, and it may be the first of two that zoom
       if (e.pointerType !== "mouse") { const x = e.clientX, y = e.clientY, ev = e; press = setTimeout (() => { if (held === 1 && !moved) { send (ev, 0); held = 2; send (ev, 2); } }, 650); moved = false; start = [x, y]; }
     });
     let moved = false, start = [0, 0];
-    c.addEventListener ("pointermove", e => { if (finger !== null && e.pointerId !== finger) return; if (Math.hypot (e.clientX - start[0], e.clientY - start[1]) > 6) moved = true; for (const q of held && e.getCoalescedEvents ? [e.getCoalescedEvents().at (-1) || e] : [e]) send (q, held); });
-    const up = e => { if (e.pointerId !== finger) return; finger = null; clearTimeout (press); held = 0; send (e, 0); if (e.pointerType !== "mouse") M._web_mouse (id, -50, -50, 0, 0, 0); };
+    c.addEventListener ("pointermove", e => { if (finger !== null && e.pointerId !== finger) return; if (Math.hypot (e.clientX - start[0], e.clientY - start[1]) > 6) moved = true; if (begin) { if (!moved) return; begin(); } for (const q of held && e.getCoalescedEvents ? [e.getCoalescedEvents().at (-1) || e] : [e]) send (q, held); });
+    // a second finger came down: the first one was not meant for a knob
+    peers.get (id).letGo = () => { if (finger === null) return; finger = null; clearTimeout (press); clearTimeout (wait); if (begin) { begin = null; return; } if (held) M._web_mouse (id, -50, -50, held, 0, 0); held = 0; M._web_mouse (id, -50, -50, 0, 0, 0); };
+    const up = e => { if (e.pointerId !== finger) return; begin?.(); finger = null; clearTimeout (press); held = 0; send (e, 0); if (e.pointerType !== "mouse") M._web_mouse (id, -50, -50, 0, 0, 0); };
     c.addEventListener ("pointerup", up); c.addEventListener ("pointercancel", up);
     c.addEventListener ("pointerleave", e => { if (held || e.pointerType !== "mouse") return; engaged = false; M._web_mouse (id, -50, -50, 0, 0, 0); });
     c.addEventListener ("contextmenu", e => e.preventDefault());
@@ -119,6 +122,7 @@ export function stage (M, box) {
     c.addEventListener ("drop", async e => { e.preventDefault(); const [x, y] = at (e), f = e.dataTransfer.files[0]; if (f) { const p = await keep (f); M.ccall ("web_drop", "number", ["number", "number", "number", "string", "number"], [id, x, y, p, 1]); } });
   }
   W.fit = (logicalW, logicalH, cssW, ratio) => { dpr = ratio; M._web_screen (logicalW, logicalH, cssW * dpr / logicalW); };
+  W.letGo = () => peers.forEach (p => p.letGo?.());
   W.onSize = f => { W_size = f; };
   return W;
 }

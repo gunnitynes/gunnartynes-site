@@ -1,12 +1,13 @@
 // play (box, folder, options): puts a working plugin into the element `box`.
-import { stage } from "./draw.js?v=02f612c5";
+import { stage } from "./draw.js?v=c05810b3";
 const unzip = async r => new Uint8Array (await new Response (r.body.pipeThrough (new DecompressionStream ("gzip"))).arrayBuffer());
 export async function play (box, file, { v = "", link = "", fill = false, preset = "", sized = () => {} } = {}) {
   const [made, wasmBinary] = await Promise.all ([import (file + ".js" + v), fetch (file + ".wasm.gz" + v).then (r => r.ok ? unzip (r) : fetch (file + ".wasm").then (async q => { if (!q.ok) throw new Error (q.status); return new Uint8Array (await q.arrayBuffer()); }))]);
   const M = await made.default ({ wasmBinary, printErr: () => {} }), S = M.web = stage (M, box);
-  let dead = false, seen = true, wide = 3000, high = 2000, least = 0;
+  let dead = false, seen = true, wide = 3000, high = 2000, least = 0, zoom = 1;
   const fit = () => {
-    const w = box.clientWidth, h = box.clientHeight, dpr = Math.min (2.5, Math.max (1, window.devicePixelRatio || 1)); if (!w) return;
+    const w = box.clientWidth, h = box.clientHeight; let dpr = Math.min (2.5, Math.max (1, window.devicePixelRatio || 1)); if (!w) return;
+    if (zoom > 1) dpr = Math.max (dpr, Math.min (dpr * zoom, 3200 / w));      // enlarged with two fingers: drawn finer, but never more than a phone can hold
     let L = wide; if (fill && least) L = Math.round (Math.max (least, Math.min (wide, w * high / h)));      // over a whole screen: as large as its height allows
     M._web_room (L, high); S.fit (L, high, w, dpr);
   };
@@ -26,5 +27,6 @@ export async function play (box, file, { v = "", link = "", fill = false, preset
     requestAnimationFrame (frame);
   };
   M._web_frame(); requestAnimationFrame (frame);
-  return { M, S, load, found, names, least, wide, high, stop () { dead = true; ro.disconnect(); io.disconnect(); box.replaceChildren(); } };
+  const values = () => { const p = M._web_values() >> 2; return M.HEAPF32.slice (p, p + M._web_count()); };
+  return { values, restore (v) { values().forEach ((x, i) => { if (Math.abs (x - v[i]) > 1e-7) M._web_set (i, v[i]); }); }, sharp (z) { if (z !== zoom) { zoom = z; fit(); } }, M, S, load, found, names, least, wide, high, stop () { dead = true; ro.disconnect(); io.disconnect(); box.replaceChildren(); } };
 }

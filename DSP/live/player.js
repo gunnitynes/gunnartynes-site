@@ -1,6 +1,6 @@
 // Plays a recording (or keys) through the plugin itself. The engine runs in the browser's audio thread (sound.js); the window on
 // the page is a second copy of the same plugin, which hears the same thing for its picture and passes on everything that is changed in it.
-import { PHRASES } from "./phrases.js?v=02f612c5";
+import { PHRASES } from "./phrases.js?v=c05810b3";
 const RATE = 48000, REST = 12000, INK = "#1c1c1b", AMBER = "#e8a838", CREAM = "#f7f5ee", RED = "#d94e28";
 export const able = () => !!(window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly && window.OfflineAudioContext);
 // a download that fails is tried again twice; after that it is the connection's fault (net), never the browser's
@@ -28,7 +28,7 @@ function wav (buf, from = 0, to = buf.duration) {
 
 /** root: the Listen panel. id, live: this plugin's entry; sources: the four recordings; preset: the one it starts on; stage.current(): the open window, if any */
 export function player (root, { id, live, sources, preset, stage, base, giveUp }) {
-  const $ = s => root.querySelector (s), how = live.sound, keys = how.keys, phrases = keys ? PHRASES[keys] : null, list = phrases || sources, cv = $ ("#demoWave"), mt = $ ("#demoMeter"), play = $ ("#demoPlay"), timeEl = $ ("#demoTime"), dryEl = $ ("#demoDry"), say = $ ("#liveSay"), tabs = [...root.querySelectorAll ("[data-src]")], mats = [...root.querySelectorAll ("[data-mat]")];
+  const $ = s => root.querySelector (s), how = live.sound, keys = how.keys, phrases = keys ? PHRASES[keys] : null, list = phrases || sources, cv = $ ("#demoWave"), mt = $ ("#demoMeter"), play = $ ("#demoPlay"), timeEl = $ ("#demoTime"), dryEl = $ ("#demoDry"), say = $ ("#liveSay"), type = $ ("#typeKeys"), tabs = [...root.querySelectorAll ("[data-src]")], mats = [...root.querySelectorAll ("[data-mat]")];
   const file = new URL ("live/" + id, base).href, v = "?v=" + live.v, watchers = new Set(), held = new Map();
   let ctx, rig = null, making = null, src = null, sel = Math.max (0, how.first || 0), at = 0, t0 = 0, dry = false, slow = 0, rest = 0, fading = false, over = false, want = false, mat = -1, beat = 0, rolling = false, needle = 0, raf = 0, note = "";
   let sent = null, fed = null, fedTake = -1, seenExtra = 0, touched = 0, looked = 0, gaveFiles = new Set(), kept = null, matBytes = null, matBusy = null;
@@ -134,16 +134,17 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
   mats.forEach ((b, i) => b.onclick = () => material (i));
 
   // ---- keys: the drawn ones, the computer's, and a MIDI keyboard if one is allowed
-  const ears = [], boards = []; let midi = null, octave = 0; const listen = (t, n, f, o) => { t.addEventListener (n, f, o); ears.push ([t, [n, f], o]); };
+  const ears = [], boards = []; let midi = null, octave = 0, last = -1, letters = false; const listen = (t, n, f, o) => { t.addEventListener (n, f, o); ears.push ([t, [n, f], o]); };
   const light = (n, on) => boards.forEach (b => b.querySelector (`[data-n="${n}"]`)?.classList.toggle ("down", on));
   async function key (n, on, vel = 100) {
-    if (over || n < 0 || n > 127) return; if (on) { if (held.has (n)) return; held.set (n, vel); light (n, true); context().resume(); if (!rig) { tell ("Loading…"); try { await ready(); tell (""); } catch (e) { if (over) return; if (!e?.net) return fail ("error"); tell (NET); return; } if (!held.has (n)) return; } wake(); } else { if (!held.delete (n)) return; light (n, false); if (!held.size) sleep(); }
+    if (over || n < 0 || n > 127) return; if (on) { if (held.has (n)) return; held.set (n, vel); last = n; light (n, true); context().resume(); if (!rig) { tell ("Loading…"); try { await ready(); tell (""); } catch (e) { if (over) return; if (!e?.net) return fail ("error"); tell (NET); return; } if (over) return; if (!held.has (n)) { if (last === n) { wake(); play1 (n, vel); } return; } } wake(); } else { if (!held.delete (n)) return; light (n, false); if (!held.size) sleep(); }
     const m = [on ? 0x90 : 0x80, n, on ? vel : 0]; rig?.node.port.postMessage ({ midi: [m] }); if (fed) stage.current()?.M._web_midi (...m);
   }
+  const play1 = (n, vel) => { rig.node.port.postMessage ({ midi: [[0x90, n, vel]] }); setTimeout (() => { if (!held.has (n)) rig?.node.port.postMessage ({ midi: [[0x80, n, 0]] }); }, 350); };
   const LETTERS = "awsedftgyhujkolp";
-  function board (box, octaves, letters) {
+  function board (box, octaves, lettered) {
     const lo = 48, black = [1, 3, 6, 8, 10], whites = [...Array (octaves * 12 + 1).keys()].filter (i => !black.includes (i % 12)); box.className = "keys"; box.setAttribute ("role", "group"); box.setAttribute ("aria-label", "Keyboard"); boards.push (box);
-    const draw = () => { box.innerHTML = [...Array (octaves * 12 + 1).keys()].map (i => { const b = black.includes (i % 12), w = whites.filter (x => x < i).length, l = letters && LETTERS[i]; return `<button type="button" data-n="${lo + octave * 12 + i}" class="${b ? "black" : "white"}" style="left:${(b ? w - .3 : w) / whites.length * 100}%;width:${(b ? .6 : 1) / whites.length * 100}%" aria-label="${"C,C sharp,D,D sharp,E,F,F sharp,G,G sharp,A,A sharp,B".split (",")[i % 12]}${4 + octave + Math.floor (i / 12) - 1}">${l ? `<span>${l.toUpperCase()}</span>` : ""}</button>`; }).join (""); }; draw(); box.redraw = draw;
+    const draw = () => { box.innerHTML = [...Array (octaves * 12 + 1).keys()].map (i => { const b = black.includes (i % 12), w = whites.filter (x => x < i).length, l = lettered && letters && LETTERS[i]; return `<button type="button" data-n="${lo + octave * 12 + i}" class="${b ? "black" : "white"}" style="left:${(b ? w - .3 : w) / whites.length * 100}%;width:${(b ? .6 : 1) / whites.length * 100}%" aria-label="${"C,C sharp,D,D sharp,E,F,F sharp,G,G sharp,A,A sharp,B".split (",")[i % 12]}${4 + octave + Math.floor (i / 12) - 1}">${l ? `<span>${l.toUpperCase()}</span>` : ""}</button>`; }).join (""); }; draw(); box.redraw = draw;
     const fingers = new Map(), under = e => { const b = document.elementFromPoint (e.clientX, e.clientY)?.closest?.("[data-n]"); return b && box.contains (b) ? +b.dataset.n : -1; };
     box.onpointerdown = e => { e.preventDefault(); const n = under (e); if (n < 0) return; try { box.setPointerCapture (e.pointerId); } catch {} fingers.set (e.pointerId, n); key (n, true); };
     box.onpointermove = e => { if (!fingers.has (e.pointerId)) return; const n = under (e), o = fingers.get (e.pointerId); if (n !== o) { if (o >= 0) key (o, false); fingers.set (e.pointerId, n); if (n >= 0) key (n, true); } };
@@ -153,9 +154,14 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
   const allUp = () => [...held.keys()].forEach (n => key (n, false));
   function shift (d) { allUp(); octave = Math.max (-2, Math.min (3, octave + d)); boards.forEach (b => b.redraw()); }
   if (keys) {
-    board ($ ("#keys"), 2, !matchMedia ("(pointer: coarse)").matches); const typed = new Map(), busy = e => e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea, select, .live, .sheet .box, [contenteditable]");
-    listen (document, "keydown", e => { if (busy (e)) return; const k = e.key.toLowerCase(), i = LETTERS.indexOf (k); if (k.length !== 1) return; if (i >= 0) { e.preventDefault(); if (!e.repeat) { const n = 48 + octave * 12 + i; typed.set (k, n); key (n, true); } } else if (k === "z" || k === "x") shift (k === "z" ? -1 : 1); });
-    listen (document, "keyup", e => { const k = e.key.toLowerCase(); if (typed.has (k)) { key (typed.get (k), false); typed.delete (k); } }); listen (window, "blur", allUp);
+    board ($ ("#keys"), 2, true); const typed = new Map(), busy = e => !letters || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]") || stage.current()?.S.writing;
+    // the computer's keyboard plays only while its switch is on; then it plays wherever the visitor has clicked last, the plugin's window too (so: before anything else hears the key)
+    const lettersOn = async on => {
+      if (over || on === letters) return; letters = on; type.setAttribute ("aria-checked", on); root.classList.toggle ("typing", on); allUp(); typed.clear(); boards.forEach (b => b.redraw());
+      if (!on) return; if (rolling || want) stop(); context().resume(); if (rig) return wake(); tell ("Loading…"); try { await ready(); if (over) return; tell (""); wake(); } catch (e) { if (over) return; if (!e?.net) return fail ("error"); tell (NET); lettersOn (false); }
+    }; if (type) type.onclick = () => lettersOn (!letters);
+    listen (document, "keydown", e => { if (busy (e)) return; if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return lettersOn (false); } const k = e.key.toLowerCase(), i = LETTERS.indexOf (k); if (k.length !== 1) return; if (i >= 0) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) { const n = 48 + octave * 12 + i; typed.set (k, n); key (n, true); } } else if (k === "z" || k === "x") { e.stopPropagation(); if (!e.repeat) shift (k === "z" ? -1 : 1); } }, true);
+    listen (document, "keyup", e => { const k = e.key.toLowerCase(); if (typed.has (k)) { key (typed.get (k), false); typed.delete (k); } }, true); listen (window, "blur", allUp);
     root.querySelectorAll ("[data-shift]").forEach (b => b.onclick = () => shift (+b.dataset.shift));
     const mb = $ ("#useMidi"); if (mb && navigator.requestMIDIAccess) { mb.hidden = false; mb.onclick = async () => { try { midi = await navigator.requestMIDIAccess(); const plug = () => { let n = 0; for (const i of midi.inputs.values()) { n++; i.onmidimessage = ({ data: [s, a, b] }) => { const c = s & 0xf0; if (c === 0x90 && b) key (a, true, b); else if (c === 0x80 || c === 0x90) key (a, false); else if (c === 0xb0 || c === 0xe0 || c === 0xd0) { rig?.node.port.postMessage ({ midi: [[c, a, b || 0]] }); } }; } mb.textContent = n ? "MIDI keyboard connected" : "No MIDI keyboard found"; }; plug(); midi.onstatechange = plug; } catch { mb.textContent = "MIDI is not allowed"; } }; }
   }
