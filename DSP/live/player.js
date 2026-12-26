@@ -1,19 +1,42 @@
 // Plays a recording (or keys) through the plugin itself. The engine runs in the browser's audio thread (sound.js); the window on
 // the page is a second copy of the same plugin, which hears the same thing for its picture and passes on everything that is changed in it.
-import { PHRASES } from "./phrases.js?v=fc5a62a0";
+import { PHRASES } from "./phrases.js?v=786128c8";
 const RATE = 48000, REST = 12000, INK = "#1c1c1b", AMBER = "#e8a838", CREAM = "#f7f5ee", RED = "#d94e28";
 export const able = () => !!(window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly && window.OfflineAudioContext);
 // a download that fails is tried again twice; after that it is the connection's fault (net), never the browser's
 const get = async (url, left = 2) => { try { const r = await fetch (url); if (!r.ok) throw 0; return await r.arrayBuffer(); } catch { if (!left) throw Object.assign (new Error ("not loaded: " + url), { net: true }); await new Promise (ok => setTimeout (ok, 600)); return get (url, left - 1); } };
 const unzip = b => new Response (new Blob ([b]).stream().pipeThrough (new DecompressionStream ("gzip"))).arrayBuffer();
 const recordings = new Map();      // kept while the visitor goes from plugin to plugin
+const peaksOf = b => { const d = b.getChannelData (0), step = Math.max (1, Math.floor (b.length / 480)), by = Math.min (4, step); return Float32Array.from ({ length: 480 }, (_, k) => { let m = 0; for (let j = k * step; j < Math.min (b.length, (k + 1) * step); j += by) m = Math.max (m, Math.abs (d[j])); return m; }); };
+
+// ---- the visitor's own file: it is read here, in the browser, and goes nowhere else
+let mine = null, given = 0; const LONGEST = 60, KEPT = 20;      // seconds: what is played, and what an instrument is made of
+/** AIFF, which music programs on a Mac write and most browsers cannot read */
+function aiff (b) {
+  const v = new DataView (b), tag = o => String.fromCharCode (v.getUint8 (o), v.getUint8 (o + 1), v.getUint8 (o + 2), v.getUint8 (o + 3)); if (b.byteLength < 54 || tag (0) !== "FORM" || !/^AIF[FC]$/.test (tag (8))) return null;
+  let ch = 0, n = 0, bits = 0, rate = 0, kind = "NONE", from = 0, size = 0;
+  for (let o = 12; o + 8 <= b.byteLength;) { const t = tag (o), l = v.getUint32 (o + 4), d = o + 8; if (t === "COMM") { ch = v.getUint16 (d); n = v.getUint32 (d + 2); bits = v.getUint16 (d + 6); rate = v.getUint32 (d + 10) * 2 ** ((v.getUint16 (d + 8) & 0x7fff) - 16383 - 31); if (l >= 22) kind = tag (d + 18); } else if (t === "SSND") { from = d + 8 + v.getUint32 (d); size = l - 8; } o = d + l + (l & 1); }
+  const little = kind === "sowt", float = /^fl32$/i.test (kind), w = Math.ceil (bits / 8); if (!ch || !from || !(rate >= 3000 && rate <= 768000) || !(little || float || kind === "NONE" || kind === "twos") || w < 1 || w > 4) return null;
+  n = Math.min (n, Math.floor (Math.min (size, b.byteLength - from) / (ch * w)), Math.ceil (rate * 600)); if (n < 1) return null; const out = new AudioBuffer ({ numberOfChannels: Math.min (2, ch), length: n, sampleRate: rate });
+  for (let c = 0; c < out.numberOfChannels; ++c) { const d = out.getChannelData (c); for (let i = 0; i < n; ++i) { const o = from + (i * ch + c) * w; if (float) d[i] = v.getFloat32 (o); else { let x = 0; for (let k = 0; k < w; ++k) x = x * 256 + v.getUint8 (little ? o + w - 1 - k : o + k); const top = 2 ** (8 * w); d[i] = (x >= top / 2 ? x - top : x) / (top / 2); } } }
+  return out;
+}
+async function readOwn (f) {
+  if (f.size > 250e6) throw Object.assign (new Error ("big"), { say: "That file is too large. Try one under 250 MB." });
+  const raw = await f.arrayBuffer(); let b = aiff (raw); try { b ||= await new OfflineAudioContext (2, 1, RATE).decodeAudioData (raw); } catch {} if (!b || !b.length) throw Object.assign (new Error ("unread"), { say: "This browser cannot read that file as sound. Try a WAV, MP3 or M4A." });
+  const L = b.getChannelData (0), R = b.getChannelData (b.numberOfChannels > 1 ? 1 : 0); let a = 0; while (a < L.length && Math.abs (L[a]) < .001 && Math.abs (R[a]) < .001) ++a; if (a >= L.length) throw Object.assign (new Error ("silent"), { say: "There is no sound in that file." });      // silence before the first sound is left out
+  a = Math.max (0, a - Math.round (b.sampleRate * .01)); const secs = Math.min (LONGEST, (b.length - a) / b.sampleRate); if (secs < .05) throw Object.assign (new Error ("short"), { say: "That sound is too short to play." }); const cut = b.length - a > LONGEST * b.sampleRate;
+  const o = new OfflineAudioContext (2, Math.floor (secs * RATE), RATE), s = o.createBufferSource(); s.buffer = b; s.connect (o.destination); s.start (0, a / b.sampleRate); const c = await o.startRendering();
+  for (let k = 0; k < 2; ++k) { const d = c.getChannelData (k), e = Math.min (240, d.length >> 2); for (let i = 0; i < e; ++i) { d[i] *= i / e; d[d.length - 1 - i] *= i / e; } }      // it goes round and round: no click at the seam
+  if (mine) recordings.delete (mine.src); mine = { name: f.name.replace (/\.[^.]+$/, "").slice (0, 60) || "Your audio", src: "own:" + ++given, bpm: 120, own: true, cut }; const e = { buf: c, peaks: peaksOf (c) }; e.ready = Promise.resolve (e); recordings.set (mine.src, e); return mine;
+}
 function recording (s, base) {
   if (!recordings.has (s.src)) {
     const e = {}; recordings.set (s.src, e);
     e.ready = get (new URL (s.src, base).href).then (b => new OfflineAudioContext (2, 1, RATE).decodeAudioData (b)).then (b => {
       const n = Math.round (s.length * b.sampleRate), from = Math.round (s.edge * b.sampleRate), c = e.buf = new AudioBuffer ({ numberOfChannels: 2, length: n, sampleRate: b.sampleRate });      // whole bars, so it goes round without a seam
       for (let k = 0; k < 2; ++k) c.copyToChannel (b.getChannelData (Math.min (k, b.numberOfChannels - 1)).subarray (from, from + n), k);
-      const d = c.getChannelData (0), step = Math.floor (n / 480); e.peaks = Float32Array.from ({ length: 480 }, (_, k) => { let m = 0; for (let j = k * step; j < (k + 1) * step; j += 4) m = Math.max (m, Math.abs (d[j])); return m; }); return e;
+      e.peaks = peaksOf (c); return e;
     }).catch (x => { recordings.delete (s.src); throw x; });
   }
   return recordings.get (s.src).ready;
@@ -28,11 +51,12 @@ function wav (buf, from = 0, to = buf.duration) {
 
 /** root: the Listen panel. id, live: this plugin's entry; sources: the four recordings; preset: the one it starts on; stage.current(): the open window, if any */
 export function player (root, { id, live, sources, preset, stage, base, giveUp }) {
+  sources = [...sources]; const OWN = sources.length; if (mine) sources[OWN] = mine;
   const $ = s => root.querySelector (s), how = live.sound, keys = how.keys, phrases = keys ? PHRASES[keys] : null, list = phrases || sources, cv = $ ("#demoWave"), mt = $ ("#demoMeter"), play = $ ("#demoPlay"), timeEl = $ ("#demoTime"), dryEl = $ ("#demoDry"), say = $ ("#liveSay"), type = $ ("#typeKeys"), tabs = [...root.querySelectorAll ("[data-src]")], mats = [...root.querySelectorAll ("[data-mat]")];
   const file = new URL ("live/" + id, base).href, v = "?v=" + live.v, watchers = new Set(), held = new Map();
   let ctx, rig = null, making = null, src = null, sel = Math.max (0, how.first || 0), at = 0, t0 = 0, dry = false, slow = 0, rest = 0, fading = false, over = false, want = false, mat = -1, beat = 0, rolling = false, needle = 0, raf = 0, note = "";
   let sent = null, fed = null, fedTake = -1, seenExtra = 0, touched = 0, looked = 0, gaveFiles = new Set(), kept = null, matBytes = null, matBusy = null;
-  const here = x => new URL (x, base).href, second = i => how.mate ? sources[how.mate[i]] : null, item = () => list[sel];
+  const here = x => new URL (x, base).href, second = i => how.mate ? sources[how.mate[i] ?? 0] : null, item = () => list[sel];
   const context = () => { if (!ctx) { try { ctx = new AudioContext ({ sampleRate: RATE, latencyHint: keys ? "interactive" : 0.05 }); } catch { ctx = new AudioContext(); } try { navigator.audioSession.type = "playback"; } catch {} } return ctx; };
   const buf = () => keys ? null : recordings.get (item().src)?.buf, dur = () => keys ? item().beats * 60 / item().bpm : buf()?.duration || 0;
   const pos = () => keys ? beat * 60 / item().bpm : src && dur() ? (at + Math.max (0, ctx.currentTime - t0)) % dur() : at;
@@ -114,17 +138,17 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
   function fail (why) { if (over) return; stop(); end(); giveUp (why); }
   function label() { const on = !!src || rolling || want; root.classList.toggle ("playing", on); play.classList.toggle ("busy", want && !src && !rolling); play.setAttribute ("aria-label", on ? "Pause" : "Play"); watchers.forEach (f => f()); }
   const toggle = () => src || rolling || want ? stop() : start();
-  function choose (i) { if (i === sel || over) return; const on = !!src || rolling || want; halt(); at = 0; beat = 0; sel = i; tabs.forEach ((x, k) => x.setAttribute ("aria-pressed", k === i)); if (keys) rig?.node.port.postMessage ({ phrase: item() }); label(); if (on) start(); else fetchTake (i).catch (() => {}); }
+  function choose (i, again) { if (i === sel && !again || over) return; const on = !!src || rolling || want; halt(); at = 0; beat = 0; sel = i; fedTake = -1; tabs.forEach ((x, k) => x.setAttribute ("aria-pressed", k === i)); if (keys) rig?.node.port.postMessage ({ phrase: item() }); label(); if (on) start(); else fetchTake (i).catch (() => {}); }
   function setDry (d) { dry = d; dryEl?.setAttribute ("aria-checked", d); if (rig) { rig.wet.gain.setTargetAtTime (d ? 0 : 1, ctx.currentTime, .015); rig.dryG.gain.setTargetAtTime (d ? 1 : 0, ctx.currentTime, .015); } watchers.forEach (f => f()); }
 
   // ---- an instrument made from a recording
-  const matPath = () => "/drop/" + sources[mat].name + ".wav";
+  const matPath = () => "/drop/" + (sources[mat].own ? "Your audio " + sources[mat].src.slice (4) : sources[mat].name) + ".wav";
   const giveWindow = M => { try { M.FS.mkdir ("/drop"); } catch {} M.FS.writeFile (matPath(), new Uint8Array (matBytes)); gaveFiles.add (matPath()); M.ccall ("web_file", null, ["string"], [matPath()]); };
-  const piece = async i => { const e = await recording (sources[i], base), s = sources[i].note; return how.material === "note" && s ? wav (e.buf, s[0], s[1]) : how.material === "piece" ? wav (e.buf, 0, 4) : wav (e.buf); };      // "piece": its first four seconds, for one that studies a recording slowly
+  const piece = async i => { const e = await recording (sources[i], base), s = sources[i].note; return how.material === "note" && s ? wav (e.buf, s[0], s[1]) : how.material === "piece" ? wav (e.buf, 0, Math.min (4, e.buf.duration)) : wav (e.buf, 0, Math.min (sources[i].own ? KEPT : 1e9, e.buf.duration)); };      // "piece": its first four seconds, for one that studies a recording slowly
        // "note": one note of it, for an instrument that wants a single tone
   if (how.start !== undefined) { mat = how.start; mats[mat]?.setAttribute ("aria-pressed", true); }      // it has nothing to sound with until it is given something
-  async function material (i) {
-    if (over || i === mat) return; mats.forEach ((b, k) => { b.setAttribute ("aria-pressed", k === i); }); mat = i; tell ("Loading " + sources[i].name.toLowerCase() + "…");
+  async function material (i, again) {
+    if (over || i === mat && !again) return; mats.forEach ((b, k) => { b.setAttribute ("aria-pressed", k === i); }); mat = i; tell ("Loading " + (sources[i].own ? sources[i].name : sources[i].name.toLowerCase()) + "…");
     try {
       const b = await piece (i); if (mat !== i || over) return; matBytes = b; const M = stage.current()?.M; if (M) giveWindow (M);
       if (rig) { const on = rolling || src; louder (0, .01); await new Promise (ok => setTimeout (ok, 60)); await new Promise (ok => { matBusy = ok; rig.node.port.postMessage ({ gain: how.matTrim ?? how.trim ?? 0, material: [matPath(), matBytes.slice (0)] }); setTimeout (ok, 30000); }); if (over) return; louder (1, .02); if (M) { seenExtra = M._web_extra(); looked = performance.now() + 1500; } if (!on) sleep(); }
@@ -132,6 +156,22 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
     } catch (e) { console.warn (e); if (mat === i) { mat = -1; mats[i].setAttribute ("aria-pressed", false); tell (NET); } }
   }
   mats.forEach ((b, i) => b.onclick = () => material (i));
+
+  // ---- the visitor's own file: chosen or dropped here; the button carries its name, and pressed again it asks for another
+  const own = $ ("#ownFile"), ownBtn = $ ("[data-own]"), ownSay = $ ("#ownSay"), forMat = ownBtn?.dataset.own === "mat", ownText = ownSay?.textContent;
+  if (own && ownBtn) {
+    const set = forMat ? mats : tabs, on = () => forMat ? mat === OWN : sel === OWN, name = () => { ownBtn.lastChild.textContent = mine ? mine.name : "Your own audio"; ownBtn.title = mine ? mine.name + ". Press again to choose another file" : ""; }; set.push (ownBtn); name();
+    const take = async f => {
+      if (!f || over) return; ownSay.classList.remove ("bad"); ownSay.textContent = "Reading " + f.name + "…"; ownBtn.disabled = true;
+      try { const m = await readOwn (f); if (over) return; sources[OWN] = m; name(); ownSay.textContent = m.cut && !forMat ? "Playing the first " + LONGEST + " seconds. The file stays on this device." : ownText; if (forMat) material (OWN, true); else { choose (OWN, true); if (!src && !want) start(); } }
+      catch (e) { if (over) return; if (!e.say) console.warn (e); ownSay.classList.add ("bad"); ownSay.textContent = e.say || "That file could not be read."; }
+      ownBtn.disabled = false;
+    };
+    // the sound is woken inside the click: by the time a file is chosen a browser may no longer allow it
+    ownBtn.onclick = () => { if (mine && !on()) { if (forMat) material (OWN); else choose (OWN); } else { context().resume(); own.click(); } }; own.onchange = () => { take (own.files[0]); own.value = ""; };
+    const area = ownBtn.closest (".panel"), over1 = x => area.classList.toggle ("over", x), files = e => [...(e.dataTransfer?.types || [])].includes ("Files");
+    area.ondragover = e => { if (files (e)) { e.preventDefault(); over1 (true); } }; area.ondragleave = e => { if (!area.contains (e.relatedTarget)) over1 (false); }; area.ondrop = e => { if (!files (e)) return; e.preventDefault(); over1 (false); take (e.dataTransfer.files[0]); };
+  }
 
   // ---- keys: the drawn ones, the computer's, and a MIDI keyboard if one is allowed
   const ears = [], boards = []; let midi = null, octave = 0, last = -1, letters = false; const listen = (t, n, f, o) => { t.addEventListener (n, f, o); ears.push ([t, [n, f], o]); };
@@ -190,7 +230,7 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
   }
   const frame = () => { if (over) return; try { carry(); } catch (e) { console.warn (e); } draw(); raf = requestAnimationFrame (frame); };
   const behind = setInterval (() => { if (!over && document.hidden && stage.current()?.phones?.()) try { carry(); } catch (e) { console.warn (e); } }, 50);      // a phone goes on playing while this page is behind another one
-  play.onclick = toggle; tabs.forEach ((b, i) => { b.onclick = () => choose (i); b.setAttribute ("aria-pressed", i === sel); }); if (dryEl) dryEl.onclick = () => setDry (!dry);
+  play.onclick = toggle; tabs.forEach ((b, i) => { if (!b.dataset.own) b.onclick = () => choose (i); b.setAttribute ("aria-pressed", i === sel); }); if (dryEl) dryEl.onclick = () => setDry (!dry);
   cv.onclick = e => { if (keys || !dur()) return; const r = cv.getBoundingClientRect(), on = !!src; halt(); at = Math.max (0, Math.min (dur() - .1, (e.clientX - r.left) / r.width * dur())); if (on) { wake(); roll(); label(); } };
   for (const n of ["pointerdown", "pointerup", "keydown", "drop"]) listen (document, n, touch, true); listen (document, "pointerup", () => { if ((src || rolling) && ctx.state !== "running") ctx.resume(); });      // some browsers want one more touch before they give sound
   listen (window, "pagehide", stop);

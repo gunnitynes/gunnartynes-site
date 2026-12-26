@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=lab13">
+<link rel="stylesheet" href="css/site.css?v=lab14">
 </head>
 <body>
 <header class="band">
@@ -163,14 +163,15 @@
   const canSound = p => !!(p.live && p.live.sound && DATA.site.sources && window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly && window.OfflineAudioContext);
   const KEYNAMES = { synth: ['Rhythm', 'Slow chords', 'Melody', 'Bass line'], hold: ['One held key', 'Four keys in turn', 'Two keys together', 'Short taps'], finger: ['One finger', 'Rhythm', 'Climbing', 'Long and slow'], names: ['Two, five, one', 'Rhythm', 'A minor story', 'Borrowed chords'] };
   const typeSwitch = `<div class="type"><button class="dry" id="typeKeys" role="switch" aria-checked="false" aria-label="Play notes with the computer keyboard"><span>Off</span><i></i><span>On</span></button><p><b>Computer keyboard</b><span class="off">Turn on to play notes by typing</span><span class="on">A to P play, Z and X change octave</span></p></div>`;
+  const ownButton = what => `<button class="own" data-own="${what}" aria-pressed="false"><i></i><span>Your own audio</span></button>`, OWNLINE = `<p class="ownline" id="ownSay" role="status">Choose a file or drop it here. It stays on this device and is not uploaded.</p><input type="file" id="ownFile" accept="audio/*,.wav,.mp3,.m4a,.aac,.aif,.aiff,.flac,.ogg" hidden>`;
   function livePanel(p, takes, part) {
     const how = p.live.sound, keys = how.keys, src = how.sources || DATA.site.sources, list = keys ? KEYNAMES[keys].map(name => ({ name })) : src;
     if (part === 'strip') return `<button class="play" id="demoPlay" aria-label="Play">${KNOB}</button>
-          <div class="feed"><h3>${keys ? 'Let it play' : 'Play this through it'}</h3>${buttons(list, keys ? 'What it plays' : 'Recording', 'data-src', how.first || 0).replace('"takes"', '"takes four"')}</div>
+          <div class="feed"><h3>${keys ? 'Let it play' : 'Play this through it'}</h3>${buttons(list, keys ? 'What it plays' : 'Recording', 'data-src', how.first || 0).replace('"takes"', '"takes four"').replace(/<\/div>$/, keys ? '</div>' : ownButton('src') + '</div>')}${keys ? '' : OWNLINE}</div>
           ${keys ? typeSwitch : drySwitch}`;
     return `${keys ? `<h2>Play it yourself</h2><div id="keys"></div><div class="under"><button data-shift="-1">Lower</button><button data-shift="1">Higher</button><button id="useMidi" hidden>Use a MIDI keyboard</button><p class="letters">Click the keys, or switch on the computer keyboard.</p><p class="letters on">A to P play notes. Z and X move down and up.</p></div>` : '<h2>Now playing</h2>'}
           ${deck.replace(/<button class="play"[^]*?<\/button>/, '').replace('"deck"', '"deck solo"')}
-          ${how.material ? `<h3>${keys ? 'Make it out of this' : 'The second sound it uses'}</h3>${buttons(src, 'Recording it is made of', 'data-mat', -1).replace('"takes"', '"takes four"')}` : ''}
+          ${how.material ? `<h3>${keys ? 'Make it out of this' : 'The second sound it uses'}</h3>${buttons(src, 'Recording it is made of', 'data-mat', -1).replace('"takes"', '"takes four"').replace(/<\/div>$/, (keys ? ownButton('mat') : '') + '</div>')}${keys ? OWNLINE : ''}` : ''}
           ${picks(p, takes).length ? `<h3>Presets</h3>${buttons(picks(p, takes), 'Presets', 'data-i')}` : ''}
           <div class="said"><p id="liveSay" role="status" hidden></p>${how.mate ? '<p>This plugin joins two tracks, so a second recording plays beside the one you choose.</p>' : ''}${how.on ? `<p>${esc(p.name)} only reads the notes. What you hear is its practice sound, switched on for this page.</p>` : ''}${takes.length ? '<button class="other" id="toTakes">Hear the finished recordings</button>' : ''}</div>`;
   }
@@ -203,7 +204,7 @@
     const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
     document.title = p.name + (subOf(p) ? ' — ' + subOf(p) : '');
     paintGround(p.ground || 'olive');
-    const facts = [['Type', p.kind], ['Status', p.status], ['Version', p.version], ['Price', shop.price(p)]].filter(f => f[1]);
+    const facts = [['Type', p.kind], ['Status', p.status], ['Version', p.version]].filter(f => f[1]);
     const img = p.images[0], takes = takesOf(p), sounds = canSound(p);
     app.innerHTML = `
       <article class="detail">
@@ -211,8 +212,7 @@
           ${p.poster ? `<img class="logo" src="${esc(p.poster)}" alt="" width="672" height="848">` : ''}
           <div class="name"><h1 style="--n:${Math.max(7, p.name.length)}">${esc(p.name)}</h1>
           <p class="lede">${esc(p.tagline)}</p></div>
-          <div class="how">${p.live ? `<p>${sounds ? `<b>You can try it right here.</b> This is the plugin itself, working in your browser. ${p.live.sound.keys ? 'Let it play or play it yourself' : 'Play a recording through it'}, and turn its knobs. There is nothing to install.` : '<b>You can turn its knobs right here.</b> The sound under it is a finished recording.'}</p>` : ''}
-          <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}${shop.forSale(p) ? '<button class="tobuy" id="toBuy">Buy</button>' : ''}</dl></div>
+          <div class="how"><dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl></div>
         </section>
         <section class="demo" id="demo" aria-label="Try it">
         <div class="panel strip" id="strip">${sounds ? livePanel(p, takes, 'strip') : ''}</div>
@@ -239,7 +239,7 @@
     }));
     const stage = document.getElementById('stage');
     if (stage) stage.onclick = () => { lb.querySelector('img').src = hero.src; lb.classList.add('open'); };
-    shop.mountPanel(p); const toBuy = document.getElementById('toBuy'); if (toBuy) toBuy.onclick = () => document.getElementById('buy').scrollIntoView({ behavior: 'smooth' });
+    shop.mountPanel(p);
     if (p.live) mountLive(p);
     if (sounds) mountSound(p, takes); else if (takes.length) mountDemo(takes);
   }
@@ -331,7 +331,7 @@
     const s = sounding; if (!s) return () => {};
     const bar = document.createElement('div'); bar.className = 'bar'; bar.innerHTML = `<button class="bp"></button><button class="bn"></button><button class="bd"></button>`; sheet.append(bar); sheet.classList.add('sounds');
     const [bp, bn, bd] = bar.children, st = s.now(); let kb = null;
-    bp.onclick = s.toggle; bn.onclick = () => s.choose((s.now().sel + 1) % st.n); bd.onclick = () => s.setDry(!s.now().dry); if (st.keys) { bd.remove(); kb = document.createElement('div'); sheet.append(kb); s.board(kb, 1, false); kb.classList.add('small'); }
+    bp.onclick = s.toggle; bn.onclick = () => s.choose((s.now().sel + 1) % s.now().n); bd.onclick = () => s.setDry(!s.now().dry); if (st.keys) { bd.remove(); kb = document.createElement('div'); sheet.append(kb); s.board(kb, 1, false); kb.classList.add('small'); }
     const off = s.watch(() => { const n = s.now(); bp.textContent = n.busy ? 'Loading…' : n.on ? 'Stop' : 'Play'; bn.textContent = n.name; bn.setAttribute('aria-label', n.name + '. Press for the next one'); bd.textContent = n.dry ? 'Dry' : 'Plugin'; bd.setAttribute('aria-label', n.dry ? 'Without the plugin. Press to hear it' : 'With the plugin. Press to hear it without'); });
     return () => { off(); if (kb) s.unboard(kb); };
   }

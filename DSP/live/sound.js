@@ -1,5 +1,5 @@
 // Runs in the browser's audio thread: the plugin's own engine, without its window.
-import "./sound-first.js?v=fc5a62a0";
+import "./sound-first.js?v=786128c8";
 const WARM = 40, LIMIT = 0.94;
 registerProcessor ("onto-plugin", class extends AudioWorkletProcessor {
   constructor ({ processorOptions: o }) {
