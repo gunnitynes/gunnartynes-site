@@ -1,3 +1,3 @@
 // What the audio thread loads for CROCKERY.
-import "./sound-first.js?v=c05810b3"; import make from "./experiment-72.js?v=9cc8012f"; import "./sound.js?v=c05810b3";
+import "./sound-first.js?v=fc5a62a0"; import make from "./experiment-72.js?v=7b1c2e71"; import "./sound.js?v=fc5a62a0";
 globalThis.ontoMake = make;

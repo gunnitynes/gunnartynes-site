@@ -1,6 +1,6 @@
 // Plays a recording (or keys) through the plugin itself. The engine runs in the browser's audio thread (sound.js); the window on
 // the page is a second copy of the same plugin, which hears the same thing for its picture and passes on everything that is changed in it.
-import { PHRASES } from "./phrases.js?v=c05810b3";
+import { PHRASES } from "./phrases.js?v=fc5a62a0";
 const RATE = 48000, REST = 12000, INK = "#1c1c1b", AMBER = "#e8a838", CREAM = "#f7f5ee", RED = "#d94e28";
 export const able = () => !!(window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly && window.OfflineAudioContext);
 // a download that fails is tried again twice; after that it is the connection's fault (net), never the browser's
@@ -110,7 +110,7 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
     if (!want || src || rolling || over) return; wake(); roll(); if (note === NET) tell (""); label();
   }
   function stop() { want = false; halt(); label(); }
-  function end() { if (over) return; over = true; want = false; clearTimeout (rest); cancelAnimationFrame (raf); try { src?.forEach (x => x.s.stop()); } catch {} src = null; rolling = false; try { rig?.node.port.postMessage ({ stop: true }); rig?.out.disconnect(); } catch {} try { ctx?.close(); } catch {} rig = null; for (const [t, f, o] of ears) t.removeEventListener (f[0], f[1], o); if (midi) for (const i of midi.inputs.values()) i.onmidimessage = null; }
+  function end() { if (over) return; over = true; want = false; clearTimeout (rest); clearInterval (behind); cancelAnimationFrame (raf); try { src?.forEach (x => x.s.stop()); } catch {} src = null; rolling = false; try { rig?.node.port.postMessage ({ stop: true }); rig?.out.disconnect(); } catch {} try { ctx?.close(); } catch {} rig = null; for (const [t, f, o] of ears) t.removeEventListener (f[0], f[1], o); if (midi) for (const i of midi.inputs.values()) i.onmidimessage = null; }
   function fail (why) { if (over) return; stop(); end(); giveUp (why); }
   function label() { const on = !!src || rolling || want; root.classList.toggle ("playing", on); play.classList.toggle ("busy", want && !src && !rolling); play.setAttribute ("aria-label", on ? "Pause" : "Play"); watchers.forEach (f => f()); }
   const toggle = () => src || rolling || want ? stop() : start();
@@ -189,6 +189,7 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
     g.save(); g.beginPath(); g.rect (6, 6, w - 12, h - 26); g.clip(); g.lineWidth = 2; g.beginPath(); g.moveTo (cx, cy); g.lineTo (...pt (A + (B - A) * needle, R + 5)); g.stroke(); g.restore(); g.fillStyle = "#c9c6bd"; g.beginPath(); g.arc (cx, h - 11, 4.5, 0, 7); g.fill();
   }
   const frame = () => { if (over) return; try { carry(); } catch (e) { console.warn (e); } draw(); raf = requestAnimationFrame (frame); };
+  const behind = setInterval (() => { if (!over && document.hidden && stage.current()?.phones?.()) try { carry(); } catch (e) { console.warn (e); } }, 50);      // a phone goes on playing while this page is behind another one
   play.onclick = toggle; tabs.forEach ((b, i) => { b.onclick = () => choose (i); b.setAttribute ("aria-pressed", i === sel); }); if (dryEl) dryEl.onclick = () => setDry (!dry);
   cv.onclick = e => { if (keys || !dur()) return; const r = cv.getBoundingClientRect(), on = !!src; halt(); at = Math.max (0, Math.min (dur() - .1, (e.clientX - r.left) / r.width * dur())); if (on) { wake(); roll(); label(); } };
   for (const n of ["pointerdown", "pointerup", "keydown", "drop"]) listen (document, n, touch, true); listen (document, "pointerup", () => { if ((src || rolling) && ctx.state !== "running") ctx.resume(); });      // some browsers want one more touch before they give sound

@@ -21,13 +21,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=lab8">
+<link rel="stylesheet" href="css/site.css?v=lab13">
 </head>
 <body>
 <header class="band">
   <span class="mark"><span class="lamp" aria-hidden="true"></span><a href="https://www.gunnartynes.com/" id="markHome">Gunnar Tynes</a> <a href="#/" id="mark">Plugins</a></span>
   <span class="spacer"></span>
   <span class="count" id="count"></span>
+  <a class="cartlink" id="cartLink" href="#/cart" hidden></a>
   <div class="find" id="find">
     <input id="q" type="search" placeholder="Search…" aria-label="Search plugins" autocomplete="off">
     <button id="findBtn" aria-label="Search" title="Search">
@@ -46,6 +47,7 @@
 </footer>
 
 <script src="js/md.js"></script>
+<script src="js/shop.js?v=1"></script>
 <script>
 (() => {
   const app = document.getElementById('app');
@@ -75,20 +77,24 @@
     else { document.getElementById('markHome').parentNode.replaceChildren(Object.assign(document.createElement('a'), { href: '#/', textContent: parts[0] })); }
     document.getElementById('foot').textContent = s.footer || '';
     document.getElementById('count').textContent = list.length + ' plugins';
+    shop = window.makeShop({ app, esc, plugins: () => DATA.plugins, paint: paintGround });
     window.addEventListener('hashchange', route);
     route();
   }
 
+  let shop = null;
   function route() {
+    const page = location.hash.match(/^#\/(cart$|order\/([\w-]+))/);
+    if (page) { if (document.getElementById('grid')) gridScroll = window.scrollY; head(null, true); if (page[2]) shop.showOrder(page[2]); else shop.showCart(); return; }
     const m = location.hash.match(/^#\/([\w-]+)/);
     const p = m && list.find(x => x.id === m[1]);
     head(p); if (p) showDetail(p); else showGrid();
   }
   // the strip along the top: on a plugin's own page it is the way back, and says which one this is
   let markText = '';
-  function head(p) {
-    const m = document.getElementById('mark'); if (m) { markText = markText || m.textContent; m.textContent = p ? '◀︎ All plugins' : markText; }
-    document.getElementById('count').textContent = p ? (list.indexOf(p) + 1) + ' / ' + list.length : list.length + ' plugins';
+  function head(p, away) {
+    const m = document.getElementById('mark'); if (m) { markText = markText || m.textContent; m.textContent = p || away ? '◀︎ All plugins' : markText; }
+    document.getElementById('count').textContent = p ? (list.indexOf(p) + 1) + ' / ' + list.length : away ? '' : list.length + ' plugins';
   }
 
   // ---------------- grid ----------------
@@ -102,7 +108,7 @@
     document.title = s.title || 'Plugins';
     paintGround('');
     const plays = list.filter(canSound).length;
-    app.innerHTML = `${plays ? `<section class="hello"><h1>Try them right here</h1><p>${plays === list.length ? 'Every plugin on this page works' : plays + ' of these plugins work'} in your browser, with sound. Pick one, press <b>Try it now</b> and turn its knobs. There is nothing to install.</p></section>` : ''}<section class="wall" id="grid"></section>`;
+    app.innerHTML = `${plays ? `<section class="hello"><h1>Try them right here</h1><p>${plays === list.length ? 'Every plugin on this page works' : plays + ' of these plugins work'} in your browser, with sound. Pick one, press <b>Try it now</b> and turn its knobs. On a computer you can also scan a code and play it from your phone. There is nothing to install.</p></section>` : ''}<section class="wall" id="grid"></section>`;
     fillGrid();
     requestAnimationFrame(() => window.scrollTo(0, gridScroll));
   }
@@ -135,39 +141,6 @@
     m = url.match(/vimeo\.com\/(\d+)/);
     if (m) return `<div class="video"><iframe src="https://player.vimeo.com/video/${m[1]}" allow="fullscreen; picture-in-picture" allowfullscreen title="Video"></iframe></div>`;
     return `<div class="video"><video src="${esc(url)}" controls playsinline preload="metadata"></video></div>`;
-  }
-  // How to get the plugin onto a Mac, beside the download itself.
-  function installPanel(p) {
-    const zip = (p.links || []).find(l => /\.zip(\?|$)/.test(l.url)), rest = (p.links || []).filter(l => l !== zip);
-    const others = rest.length ? `<div class="links">${rest.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>` : '';
-    if (!zip) return others ? `<section class="panel install"><h2>Links</h2>${others}</section>` : '';
-    const slug = (zip.url.match(/([^/]+)-macOS-VST3\.zip/) || [])[1], bundle = p.vst3 || slug;
-    const line = t => `<div class="line"><code>${esc(t)}</code><button type="button" data-copy="${esc(t)}">Copy</button></div>`;
-    const oneLine = slug ? `
-        <div><h3>The quick way</h3>
-        <ol class="steps">
-          <li>Open <b>Terminal</b>: press ⌘ and the space bar, type “Terminal”, press Return.</li>
-          <li>Copy this line, paste it there and press Return.${line('curl -fsSL https://gunnartynes.com/DSP/install.sh | sh -s -- ' + slug)}</li>
-          <li>When it says “Done”, restart your music program. ${esc(p.name)} is among the VST3 plugins.</li>
-        </ol></div>` : '';
-    return `<section class="panel install" id="install"><h2>Download &amp; install</h2>
-        <div class="ways">${oneLine}
-        <div><h3>${slug ? 'Or download it yourself' : 'Download'}</h3>
-        <a class="get" id="get" href="${esc(zip.url)}"><span>Download VST3</span><small>ZIP · macOS</small></a>
-        <details id="byHand"${slug ? '' : ' open'}><summary>What to do with the file</summary>
-        <ol class="steps">
-          <li>Double-click the ZIP to open it.</li>
-          <li>In Finder choose <b>Go › Go to Folder…</b>, paste this and press Return.${line('~/Library/Audio/Plug-Ins/VST3')}Drag the plugin into that folder.</li>
-          <li>Open your music program. macOS will say it cannot check the plugin, because it is not registered with Apple. Choose <b>Done</b>, not Move to Bin.</li>
-          <li>Open <b>System Settings › Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b> beside the plugin’s name.</li>
-          <li>Restart your music program, or have it look for new plugins.</li>
-        </ol>
-        <p class="fine">If no such button appears, paste this into Terminal instead of steps 3 and 4:</p>
-        ${line('xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/' + (bundle || '').replace(/ /g, '\\ ') + '.vst3')}
-        </details>
-        <p class="fine">For macOS 11 or later, on Apple silicon and Intel.</p>
-        ${others}</div></div>
-      </section>`;
   }
   const KNOB = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="#1c1c1b" d="${Array.from({ length: 97 }, (_, i) => { const t = 2 * Math.PI * i / 96, r = 49 * (1 - .055 * (.5 + .5 * Math.cos(t * 16))); return (i ? 'L' : 'M') + (Math.sin(t) * r).toFixed(1) + ' ' + (-Math.cos(t) * r).toFixed(1); }).join('')}Z"/><circle class="cap" r="34" fill="#d94e28"/><path class="go" fill="#f7f5ee" d="M-10-17 20 0-10 17Z"/><path class="pause" fill="#f7f5ee" d="M-14-15h10v30h-10zM4-15h10v30h-10z"/></svg>`;
 
@@ -230,7 +203,7 @@
     const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
     document.title = p.name + (subOf(p) ? ' — ' + subOf(p) : '');
     paintGround(p.ground || 'olive');
-    const facts = [['Type', p.kind], ['Status', p.status], ['Version', p.version]].filter(f => f[1]);
+    const facts = [['Type', p.kind], ['Status', p.status], ['Version', p.version], ['Price', shop.price(p)]].filter(f => f[1]);
     const img = p.images[0], takes = takesOf(p), sounds = canSound(p);
     app.innerHTML = `
       <article class="detail">
@@ -239,18 +212,20 @@
           <div class="name"><h1 style="--n:${Math.max(7, p.name.length)}">${esc(p.name)}</h1>
           <p class="lede">${esc(p.tagline)}</p></div>
           <div class="how">${p.live ? `<p>${sounds ? `<b>You can try it right here.</b> This is the plugin itself, working in your browser. ${p.live.sound.keys ? 'Let it play or play it yourself' : 'Play a recording through it'}, and turn its knobs. There is nothing to install.` : '<b>You can turn its knobs right here.</b> The sound under it is a finished recording.'}</p>` : ''}
-          <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl></div>
+          <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}${shop.forSale(p) ? '<button class="tobuy" id="toBuy">Buy</button>' : ''}</dl></div>
         </section>
         <section class="demo" id="demo" aria-label="Try it">
         <div class="panel strip" id="strip">${sounds ? livePanel(p, takes, 'strip') : ''}</div>
         ${p.live ? `<div class="live" id="live"><picture><source media="(pointer: coarse), (max-width: 820px)" srcset="live/${p.id}.webp" width="${p.live.size[0]}" height="${p.live.size[1]}"><img src="live/${p.id}-wide.webp" alt="${esc(p.name)} on screen" width="${p.live.wide[0]}" height="${p.live.wide[1]}"></picture><button class="open" id="openLive"><span><b>Try it now</b><small>${sounds ? 'Press to hear it, then turn any knob' : 'Turn any knob'}</small></span></button></div>` : ''}
+        ${sounds ? `<section class="panel phone" id="phone" hidden><svg viewBox="0 0 74 104" aria-hidden="true"><g transform="rotate(-9 37 52)"><path d="M12 7 61 4l2 92-49 3z" fill="#1c1c1b"/><path d="M17 17 57 15l1 66-40 2z" fill="#f7f5ee"/><circle cx="28" cy="31" r="8" fill="#d94e28"/><circle cx="47" cy="30" r="8" fill="#1c1c1b"/><path d="M28 31l-4-6M47 30l5-5" stroke="#f7f5ee" stroke-width="2.5"/><path d="M21 48h32v6H21z" fill="#2c5aa0"/><path d="M21 60h21v6H21z" fill="#e8a838"/><circle cx="38" cy="89" r="3.4" fill="#f7f5ee"/></g></svg>
+          <div><h2>Play it from your phone</h2><p id="phoneSay">Show the code and point your phone's camera at it. The controls open on the phone, and you can turn them, slide them or tilt the phone. The sound stays on this computer. There is nothing to install.</p></div><button class="show" id="showCode">Show the code</button></section>` : ''}
         ${takes.length || sounds ? `<div class="panel more" id="more">${sounds ? livePanel(p, takes) : listenPanel(takes)}</div>` : ''}
         </section>
         ${img && !p.live ? `<div><button class="stage" id="stage" aria-label="Enlarge the picture"><img id="hero" src="${esc(img.src)}" alt="${esc(p.name)} on screen"></button></div>` : ''}
         ${p.images.length > 1 && !p.live ? `<div class="thumbs">${p.images.map((im, k) => `<button data-k="${k}" aria-current="${k === 0}" aria-label="Picture ${k + 1}"><img src="${esc(im.thumb || im.src)}" alt=""></button>`).join('')}</div>` : ''}
         ${p.video ? `<div>${videoEmbed(p.video)}</div>` : ''}
         <section class="panel"><h2>About</h2><div class="prose">${window.renderMarkdown(p.body)}</div></section>
-        ${installPanel(p)}
+        ${shop.panel(p)}
         <nav class="pager">
           <a class="prev" href="#/${prev.id}">${prev.poster ? `<img src="${esc(prev.poster)}" alt="" loading="lazy">` : ''}<span>${esc(prev.name)}</span></a>
           <a class="next" href="#/${next.id}"><span>${esc(next.name)}</span>${next.poster ? `<img src="${esc(next.poster)}" alt="" loading="lazy">` : ''}</a>
@@ -264,12 +239,7 @@
     }));
     const stage = document.getElementById('stage');
     if (stage) stage.onclick = () => { lb.querySelector('img').src = hero.src; lb.classList.add('open'); };
-    const get = document.getElementById('get'); if (get) get.addEventListener('click', () => { document.getElementById('byHand').open = true; });
-    app.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
-      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
-      catch (e) { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const g = getSelection(); g.removeAllRanges(); g.addRange(r); b.textContent = 'Press ⌘C'; }
-      setTimeout(() => { b.textContent = 'Copy'; }, 2000);
-    });
+    shop.mountPanel(p); const toBuy = document.getElementById('toBuy'); if (toBuy) toBuy.onclick = () => document.getElementById('buy').scrollIntoView({ behavior: 'smooth' });
     if (p.live) mountLive(p);
     if (sounds) mountSound(p, takes); else if (takes.length) mountDemo(takes);
   }
@@ -283,10 +253,18 @@
     stopLive();
     const spot = document.getElementById('live'), btn = document.getElementById('openLive');
     let preset = (takesOf(p)[0] || {}).name || '';
-    const opts = { link: 'https://gunnartynes.com/DSP/#/' + p.id }, file = new URL('live/' + p.id, location.href).href.split('#')[0];
+    const opts = { link: 'https://gunnartynes.com/DSP/#/' + p.id, phone: p.name, phones: s => phoneSays(s) }, file = new URL('live/' + p.id, location.href).href.split('#')[0];
     let run = null, gone = false, sheet = null, big = null;
     const start = async (box, more) => (await import(new URL('live/plugin.js?v=' + (DATA.site.liveKit || 2), location.href).href)).play(box, file, { ...opts, v: p.live.v ? '?v=' + p.live.v : '', preset, ...more });
     onPage = { current: () => big || run, load(name) { preset = name; if (run) run.load(name); if (big) big.load(name); }, stop() { gone = true; if (run) run.stop(); run = null; seen.disconnect(); close(); } };
+    // what the phone row says once the code is out
+    const phoneSays = ({ phones, trouble, stuck }) => {
+      const say = document.getElementById('phoneSay'), row = document.getElementById('phone'); if (!say || gone) return; row.classList.toggle('here', phones > 0); say.setAttribute('role', 'status');
+      say.textContent = phones ? (phones === 1 ? 'Your phone is connected. ' : phones + ' phones are connected. ') + `${p.live.sound && p.live.sound.keys ? 'Press play or use the keys here' : 'Press play here'}, and move the controls on the phone. Keep this page open.`
+        : stuck ? 'A phone scanned the code but could not get through. Put it on the same Wi-Fi as this computer, and switch off any VPN on either of them.'
+        : trouble ? 'The phone connection does not get through right now. It keeps trying. Everything else on this page still works.' : "The code is on the plugin. Point your phone's camera at it and open the link. It works best with both on the same Wi-Fi. Keep this page open.";
+      document.getElementById('showCode').textContent = 'Show the code again';
+    };
     // on a computer it simply stands on the page, and starts when it comes into sight
     const seen = new IntersectionObserver(async e => {
       if (!e.some(x => x.isIntersecting) || byHand.matches) return;
@@ -295,7 +273,8 @@
       try {
         const r = await start(box, { sized: (w, h) => { box.style.height = h + 'px'; } });
         if (gone) return r.stop();
-        run = r; spot.classList.add('on'); box.addEventListener('stopped', () => { spot.classList.remove('on'); box.remove(); });
+        run = r; spot.classList.add('on'); const row = document.getElementById('phone');
+        if (row && r.remote()) { row.hidden = false; document.getElementById('showCode').onclick = () => { spot.classList.add('tried'); r.code(); spot.scrollIntoView({ block: 'center', behavior: 'smooth' }); }; } box.addEventListener('stopped', () => { spot.classList.remove('on'); box.remove(); if (row) row.hidden = true; });
       } catch (err) { box.remove(); }
     }, { rootMargin: '400px' });
     seen.observe(spot);

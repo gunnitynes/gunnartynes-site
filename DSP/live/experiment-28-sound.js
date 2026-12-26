@@ -1,3 +1,3 @@
 // What the audio thread loads for INTERLOCK.
-import "./sound-first.js?v=c05810b3"; import make from "./experiment-28.js?v=342d475d"; import "./sound.js?v=c05810b3";
+import "./sound-first.js?v=fc5a62a0"; import make from "./experiment-28.js?v=9d296517"; import "./sound.js?v=fc5a62a0";
 globalThis.ontoMake = make;

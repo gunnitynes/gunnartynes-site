@@ -1,3 +1,3 @@
 // What the audio thread loads for RUBATO.
-import "./sound-first.js?v=c05810b3"; import make from "./experiment-20.js?v=19538a48"; import "./sound.js?v=c05810b3";
+import "./sound-first.js?v=fc5a62a0"; import make from "./experiment-20.js?v=3b21be3a"; import "./sound.js?v=fc5a62a0";
 globalThis.ontoMake = make;

@@ -1,3 +1,3 @@
 // What the audio thread loads for WALLOP.
-import "./sound-first.js?v=c05810b3"; import make from "./experiment-14.js?v=0c8bcf99"; import "./sound.js?v=c05810b3";
+import "./sound-first.js?v=fc5a62a0"; import make from "./experiment-14.js?v=86d7909a"; import "./sound.js?v=fc5a62a0";
 globalThis.ontoMake = make;

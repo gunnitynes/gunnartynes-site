@@ -1,3 +1,3 @@
 // What the audio thread loads for HOPSCOTCH.
-import "./sound-first.js?v=c05810b3"; import make from "./experiment-58.js?v=7bbc4374"; import "./sound.js?v=c05810b3";
+import "./sound-first.js?v=fc5a62a0"; import make from "./experiment-58.js?v=6987618f"; import "./sound.js?v=fc5a62a0";
 globalThis.ontoMake = make;

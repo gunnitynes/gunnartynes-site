@@ -354,6 +354,7 @@
         <div class="field"><label class="label">Status</label><input type="text" data-k="status" list="statuses" value="${esc(p.status || '')}">
           <datalist id="statuses"><option>In development</option><option>Beta</option><option>Released</option><option>Private</option></datalist></div>
         <div class="field"><label class="label">Version</label><input type="text" data-k="version" value="${esc(p.version || '')}" placeholder="e.g. 1.2"></div>
+        <div class="field"><label class="label">Price in euros, VAT included (empty: not for sale)</label><input type="number" min="0" step="0.01" id="price" value="${esc(String(p.price || ''))}"></div>
         <div class="field"><label class="label">Formats</label><input type="text" data-k="formats" value="${esc(p.formats || '')}"></div>
       </div>
       <div class="field"><label class="label">Tags (comma separated — become the filter buttons)</label><input type="text" id="tags" value="${esc(p.tags.join(', '))}"></div>
@@ -385,6 +386,8 @@
       if (el.dataset.k === 'body') document.getElementById('pv').innerHTML = window.renderMarkdown(p.body);
       if (el.dataset.k === 'name') main.querySelector('h2').textContent = p.name;
     }));
+    const price = document.getElementById('price');
+    price.addEventListener('input', () => { if (+price.value > 0) p.price = +price.value; else delete p.price; touch(p); });
     const tags = document.getElementById('tags');
     tags.addEventListener('input', () => { p.tags = tags.value.split(',').map(s => s.trim()).filter(Boolean); touch(p); });
     const links = document.getElementById('links');

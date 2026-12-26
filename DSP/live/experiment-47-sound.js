@@ -1,3 +1,3 @@
 // What the audio thread loads for PRETZEL.
-import "./sound-first.js?v=c05810b3"; import make from "./experiment-47.js?v=407c7db2"; import "./sound.js?v=c05810b3";
+import "./sound-first.js?v=fc5a62a0"; import make from "./experiment-47.js?v=e844095e"; import "./sound.js?v=fc5a62a0";
 globalThis.ontoMake = make;

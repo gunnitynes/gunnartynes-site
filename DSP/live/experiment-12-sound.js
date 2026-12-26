@@ -1,3 +1,3 @@
 // What the audio thread loads for LOUDMOUTH.
-import "./sound-first.js?v=c05810b3"; import make from "./experiment-12.js?v=4a762f13"; import "./sound.js?v=c05810b3";
+import "./sound-first.js?v=fc5a62a0"; import make from "./experiment-12.js?v=e88e7fdf"; import "./sound.js?v=fc5a62a0";
 globalThis.ontoMake = make;

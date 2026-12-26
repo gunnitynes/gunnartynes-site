@@ -48,7 +48,7 @@
     ]
    }
   ],
-  "liveKit": "c05810b3"
+  "liveKit": "fc5a62a0"
  },
  "plugins": [
   {
@@ -120,11 +120,12 @@
      2789,
      1187
     ],
-    "v": "06034d62",
+    "v": "f6644c3f",
     "sound": {
      "first": 2
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-02",
@@ -195,11 +196,12 @@
      2792,
      1152
     ],
-    "v": "f17563e8",
+    "v": "b4e0833a",
     "sound": {
      "first": 2
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-03",
@@ -271,11 +273,12 @@
      2792,
      1189
     ],
-    "v": "220f318f",
+    "v": "9f19fe75",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-04",
@@ -347,11 +350,12 @@
      2792,
      974
     ],
-    "v": "fa5952e0",
+    "v": "bb9c3ce2",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-05",
@@ -424,11 +428,12 @@
      2792,
      1171
     ],
-    "v": "36782971",
+    "v": "d3250872",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-06",
@@ -501,11 +506,12 @@
      2792,
      958
     ],
-    "v": "875cbe11",
+    "v": "8ec69b56",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-07",
@@ -577,11 +583,12 @@
      2792,
      967
     ],
-    "v": "8dc5c2fa",
+    "v": "8c915bb5",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-08",
@@ -653,11 +660,12 @@
      2790,
      871
     ],
-    "v": "dd2bf2c6",
+    "v": "15482ee9",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-09",
@@ -728,11 +736,12 @@
      2792,
      984
     ],
-    "v": "fd0f48ac",
+    "v": "718ebc02",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-10",
@@ -803,11 +812,12 @@
      2790,
      886
     ],
-    "v": "97ba98ae",
+    "v": "75d070c7",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-11",
@@ -879,11 +889,12 @@
      2790,
      784
     ],
-    "v": "c75d207f",
+    "v": "278570e0",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-12",
@@ -955,11 +966,12 @@
      2792,
      792
     ],
-    "v": "4a762f13",
+    "v": "e88e7fdf",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-13",
@@ -1031,11 +1043,12 @@
      2792,
      922
     ],
-    "v": "398be417",
+    "v": "3b9271ba",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-14",
@@ -1107,11 +1120,12 @@
      2790,
      799
     ],
-    "v": "0c8bcf99",
+    "v": "86d7909a",
     "sound": {
      "first": 0
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-15",
@@ -1182,12 +1196,13 @@
      2790,
      847
     ],
-    "v": "03c45f0a",
+    "v": "7a176255",
     "sound": {
      "trim": -2,
      "first": 3
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-16",
@@ -1259,11 +1274,12 @@
      2792,
      890
     ],
-    "v": "29f45a3e",
+    "v": "a4000f7c",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-17",
@@ -1335,11 +1351,12 @@
      2788,
      1385
     ],
-    "v": "a74fdfce",
+    "v": "46120880",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-18",
@@ -1411,11 +1428,12 @@
      2789,
      968
     ],
-    "v": "7d0bb108",
+    "v": "589bdad4",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-19",
@@ -1486,11 +1504,12 @@
      2792,
      869
     ],
-    "v": "a2497220",
+    "v": "78f72013",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-20",
@@ -1561,11 +1580,12 @@
      2792,
      904
     ],
-    "v": "19538a48",
+    "v": "3b21be3a",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-21",
@@ -1637,11 +1657,12 @@
      2792,
      826
     ],
-    "v": "a63f7ca1",
+    "v": "744072df",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-22",
@@ -1713,11 +1734,12 @@
      2790,
      795
     ],
-    "v": "52de27d0",
+    "v": "b741e692",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-23",
@@ -1789,11 +1811,12 @@
      2790,
      690
     ],
-    "v": "38572c01",
+    "v": "9e685def",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-24",
@@ -1866,11 +1889,12 @@
      2792,
      818
     ],
-    "v": "ee875c84",
+    "v": "cb174f4b",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-25",
@@ -1943,11 +1967,12 @@
      2792,
      1127
     ],
-    "v": "aad622ad",
+    "v": "0b7f18ba",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-26",
@@ -2019,12 +2044,13 @@
      2790,
      900
     ],
-    "v": "dae064ff",
+    "v": "c3aabecd",
     "sound": {
      "trim": -3,
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-27",
@@ -2097,11 +2123,12 @@
      2790,
      821
     ],
-    "v": "fc718120",
+    "v": "89999d55",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-28",
@@ -2173,11 +2200,12 @@
      2790,
      797
     ],
-    "v": "342d475d",
+    "v": "9d296517",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-29",
@@ -2250,11 +2278,12 @@
      2792,
      825
     ],
-    "v": "3a8b41c8",
+    "v": "dd6f33ad",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-30",
@@ -2326,14 +2355,15 @@
      2792,
      855
     ],
-    "v": "615abd6a",
+    "v": "25a0d8aa",
     "sound": {
      "material": 1,
      "start": 2,
      "trim": -4,
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-31",
@@ -2405,11 +2435,12 @@
      2792,
      784
     ],
-    "v": "b38b91da",
+    "v": "96bd959b",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-32",
@@ -2481,11 +2512,12 @@
      2790,
      808
     ],
-    "v": "4b13bff9",
+    "v": "febdb866",
     "sound": {
      "first": 2
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-33",
@@ -2556,11 +2588,12 @@
      2792,
      849
     ],
-    "v": "3dfc7b12",
+    "v": "82a9bd90",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-34",
@@ -2631,12 +2664,13 @@
      2792,
      792
     ],
-    "v": "8e3a6d75",
+    "v": "e1ba4670",
     "sound": {
      "trim": -3,
      "first": 3
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-35",
@@ -2707,11 +2741,12 @@
      2792,
      826
     ],
-    "v": "9ef3d717",
+    "v": "ad079a35",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 39
   },
   {
    "id": "experiment-36",
@@ -2783,11 +2818,12 @@
      2792,
      798
     ],
-    "v": "a002605c",
+    "v": "33098e6e",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-37",
@@ -2858,11 +2894,12 @@
      2790,
      738
     ],
-    "v": "dc97c879",
+    "v": "68194263",
     "sound": {
      "first": 3
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-38",
@@ -2933,11 +2970,12 @@
      2792,
      912
     ],
-    "v": "7ad08b8b",
+    "v": "33e385c4",
     "sound": {
      "first": 0
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-39",
@@ -3009,11 +3047,12 @@
      2790,
      886
     ],
-    "v": "4dd539c1",
+    "v": "863be08e",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-40",
@@ -3084,12 +3123,13 @@
      2790,
      857
     ],
-    "v": "49d12019",
+    "v": "54c2cff4",
     "sound": {
      "trim": -3,
      "first": 2
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-41",
@@ -3161,12 +3201,13 @@
      2792,
      827
     ],
-    "v": "58406c85",
+    "v": "30a499df",
     "sound": {
      "trim": -5,
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-42",
@@ -3237,11 +3278,12 @@
      2790,
      887
     ],
-    "v": "4eff02f8",
+    "v": "99d9027a",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-43",
@@ -3313,12 +3355,13 @@
      2790,
      821
     ],
-    "v": "f555b885",
+    "v": "2ff2504f",
     "sound": {
      "trim": -2,
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-44",
@@ -3390,12 +3433,13 @@
      2792,
      794
     ],
-    "v": "42331374",
+    "v": "072d2fa4",
     "sound": {
      "trim": -3,
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-45",
@@ -3467,12 +3511,13 @@
      2790,
      799
     ],
-    "v": "f5658e09",
+    "v": "7b34de85",
     "sound": {
      "trim": -5,
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-46",
@@ -3544,11 +3589,12 @@
      2792,
      852
     ],
-    "v": "4a0c0a25",
+    "v": "3d8cbc06",
     "sound": {
      "first": 2
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-47",
@@ -3620,11 +3666,12 @@
      2792,
      904
     ],
-    "v": "407c7db2",
+    "v": "e844095e",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-48",
@@ -3696,12 +3743,13 @@
      2792,
      880
     ],
-    "v": "997b913c",
+    "v": "cf78a43b",
     "sound": {
      "trim": 5,
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-49",
@@ -3773,11 +3821,12 @@
      2792,
      877
     ],
-    "v": "4e461a46",
+    "v": "296ee86c",
     "sound": {
      "first": 0
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-50",
@@ -3849,11 +3898,12 @@
      2790,
      900
     ],
-    "v": "3a5e2204",
+    "v": "825da448",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-51",
@@ -3925,7 +3975,7 @@
      2792,
      910
     ],
-    "v": "d5146a79",
+    "v": "5a169482",
     "sound": {
      "mate": [
       1,
@@ -3936,7 +3986,8 @@
      "gain": 0.6,
      "first": 0
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-52",
@@ -4008,11 +4059,12 @@
      2790,
      859
     ],
-    "v": "59c571ff",
+    "v": "82b2e6e9",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-53",
@@ -4084,11 +4136,12 @@
      2792,
      899
     ],
-    "v": "17ce576b",
+    "v": "3687ffba",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-54",
@@ -4161,11 +4214,12 @@
      2792,
      801
     ],
-    "v": "f93bc8ad",
+    "v": "6970bd9d",
     "sound": {
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-61",
@@ -4261,12 +4315,13 @@
      2790,
      807
     ],
-    "v": "d13d7060",
+    "v": "81ba6c22",
     "sound": {
      "first": 3,
      "trim": 6
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-65",
@@ -4339,11 +4394,12 @@
      2790,
      681
     ],
-    "v": "dac96eec",
+    "v": "a6739294",
     "sound": {
      "first": 0
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-66",
@@ -4415,12 +4471,13 @@
      2792,
      1039
     ],
-    "v": "77aea70b",
+    "v": "a92c4acf",
     "sound": {
      "trim": -2,
      "first": 2
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-55",
@@ -4490,12 +4547,13 @@
      2792,
      772
     ],
-    "v": "8a43350f",
+    "v": "4eb7cdda",
     "sound": {
      "keys": "hold",
      "material": 1
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-56",
@@ -4564,12 +4622,13 @@
      2792,
      813
     ],
-    "v": "ae328a38",
+    "v": "1a4be9aa",
     "sound": {
      "keys": "synth",
      "material": "note"
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-62",
@@ -4638,12 +4697,13 @@
      2792,
      685
     ],
-    "v": "51100271",
+    "v": "ace2aeae",
     "sound": {
      "keys": "finger",
      "trim": -3
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-57",
@@ -4712,7 +4772,7 @@
      2790,
      776
     ],
-    "v": "23dce908",
+    "v": "539c94a2",
     "sound": {
      "keys": "synth",
      "material": 1,
@@ -4720,7 +4780,8 @@
      "matTrim": -4,
      "trim": 5
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-58",
@@ -4790,14 +4851,15 @@
      2790,
      715
     ],
-    "v": "7bbc4374",
+    "v": "6987618f",
     "sound": {
      "keys": "hold",
      "material": 1,
      "trim": -6,
      "host": 1
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-59",
@@ -4866,7 +4928,7 @@
      2790,
      795
     ],
-    "v": "f5fa74b4",
+    "v": "34f57eb2",
     "sound": {
      "keys": "synth",
      "material": "note",
@@ -4874,7 +4936,8 @@
      "settle": 400,
      "trim": -1
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-60",
@@ -5175,7 +5238,7 @@
      2792,
      1573
     ],
-    "v": "e653f1d4",
+    "v": "d98ca069",
     "sound": {
      "keys": "names",
      "on": [
@@ -5184,7 +5247,8 @@
      ],
      "trim": 9
     }
-   }
+   },
+   "price": 39
   },
   {
    "id": "experiment-63",
@@ -5258,11 +5322,12 @@
      2790,
      1345
     ],
-    "v": "99239258",
+    "v": "1500725d",
     "sound": {
      "first": 0
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-67",
@@ -5312,7 +5377,7 @@
      2792,
      1250
     ],
-    "v": "f56cf833",
+    "v": "2adda18e",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5321,7 +5386,8 @@
       "Cellar Stairs"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-68",
@@ -5371,7 +5437,7 @@
      2792,
      1341
     ],
-    "v": "3832936b",
+    "v": "64989561",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5380,7 +5446,8 @@
       "Jawbreaker"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-69",
@@ -5430,7 +5497,7 @@
      2792,
      1250
     ],
-    "v": "d2c6b67b",
+    "v": "e5fed7ac",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5439,7 +5506,8 @@
       "Two Dogs"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-70",
@@ -5489,7 +5557,7 @@
      2789,
      1283
     ],
-    "v": "3ccf55b2",
+    "v": "285cc934",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5498,7 +5566,8 @@
       "Burping Contest"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-71",
@@ -5548,7 +5617,7 @@
      2789,
      1318
     ],
-    "v": "36454184",
+    "v": "b1781a12",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5557,7 +5626,8 @@
       "Washed Up"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-72",
@@ -5607,7 +5677,7 @@
      2789,
      1283
     ],
-    "v": "9cc8012f",
+    "v": "7b1c2e71",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5616,7 +5686,8 @@
       "Hold My Teacup"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-73",
@@ -5666,7 +5737,7 @@
      2789,
      1283
     ],
-    "v": "f8bb0202",
+    "v": "d577ba2d",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5675,7 +5746,8 @@
       "Granny Knot"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-74",
@@ -5725,7 +5797,7 @@
      2789,
      1283
     ],
-    "v": "e329fe3c",
+    "v": "6a9fa834",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5734,7 +5806,8 @@
       "Elephant"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-75",
@@ -5784,7 +5857,7 @@
      2792,
      1250
     ],
-    "v": "2128785e",
+    "v": "39a9f3c1",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5793,7 +5866,8 @@
       "Slow Ivy"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-76",
@@ -5843,7 +5917,7 @@
      2789,
      1177
     ],
-    "v": "5b928484",
+    "v": "dc37cad2",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5852,7 +5926,8 @@
       "Hen Party"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-77",
@@ -5902,7 +5977,7 @@
      2789,
      1177
     ],
-    "v": "2b495682",
+    "v": "94a22ecd",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5911,7 +5986,8 @@
       "Uncle Bass"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-78",
@@ -5961,7 +6037,7 @@
      2792,
      1250
     ],
-    "v": "a513d5d0",
+    "v": "040874ad",
     "sound": {
      "keys": "synth",
      "material": "piece",
@@ -5971,7 +6047,8 @@
       "Startled Owl"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-79",
@@ -6021,7 +6098,7 @@
      2789,
      1207
     ],
-    "v": "f56b330a",
+    "v": "61994136",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -6030,7 +6107,8 @@
       "Slammed Door"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-80",
@@ -6080,7 +6158,7 @@
      2789,
      1283
     ],
-    "v": "e952ec5c",
+    "v": "da7f5a27",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -6089,7 +6167,8 @@
       "Splinter Organ"
      ]
     }
-   }
+   },
+   "price": 59
   },
   {
    "id": "experiment-81",
@@ -6138,7 +6217,7 @@
      2792,
      1250
     ],
-    "v": "2c8bd8be",
+    "v": "1eccd0da",
     "sound": {
      "presets": [
       "Shopping List",
@@ -6147,7 +6226,8 @@
      ],
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-82",
@@ -6196,7 +6276,7 @@
      2792,
      1410
     ],
-    "v": "27892230",
+    "v": "87fc8c8e",
     "sound": {
      "presets": [
       "Duck Pond",
@@ -6205,7 +6285,8 @@
      ],
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-83",
@@ -6254,7 +6335,7 @@
      2792,
      1341
     ],
-    "v": "b4b1ee29",
+    "v": "23c1cdf6",
     "sound": {
      "presets": [
       "First Ticket",
@@ -6263,7 +6344,8 @@
      ],
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-84",
@@ -6312,7 +6394,7 @@
      2792,
      1370
     ],
-    "v": "d403dcf2",
+    "v": "9a9024b4",
     "sound": {
      "presets": [
       "Who's There?",
@@ -6321,7 +6403,8 @@
      ],
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-85",
@@ -6370,7 +6453,7 @@
      2792,
      1410
     ],
-    "v": "3172a976",
+    "v": "096ee25e",
     "sound": {
      "presets": [
       "First Cuckoo",
@@ -6379,7 +6462,8 @@
      ],
      "first": 1
     }
-   }
+   },
+   "price": 49
   },
   {
    "id": "experiment-86",
@@ -6428,7 +6512,7 @@
      2792,
      1341
     ],
-    "v": "8c10941a",
+    "v": "164a9406",
     "sound": {
      "presets": [
       "First Squeeze",
@@ -6437,7 +6521,8 @@
      ],
      "first": 1
     }
-   }
+   },
+   "price": 49
   }
  ]
 }

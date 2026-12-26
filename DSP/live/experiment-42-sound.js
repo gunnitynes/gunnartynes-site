@@ -1,3 +1,3 @@
 // What the audio thread loads for HAYWIRE.
-import "./sound-first.js?v=c05810b3"; import make from "./experiment-42.js?v=4eff02f8"; import "./sound.js?v=c05810b3";
+import "./sound-first.js?v=fc5a62a0"; import make from "./experiment-42.js?v=99d9027a"; import "./sound.js?v=fc5a62a0";
 globalThis.ontoMake = make;
