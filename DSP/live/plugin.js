@@ -1,8 +1,8 @@
 // play (box, folder, options): puts a working plugin into the element `box`.
-import { stage } from "./draw.js";
+import { stage } from "./draw.js?v=94c20228";
 const unzip = async r => new Uint8Array (await new Response (r.body.pipeThrough (new DecompressionStream ("gzip"))).arrayBuffer());
-export async function play (box, file, { link = "", fill = false, preset = "", sized = () => {} } = {}) {
-  const [made, wasmBinary] = await Promise.all ([import (file + ".js"), fetch (file + ".wasm.gz").then (r => r.ok ? unzip (r) : fetch (file + ".wasm").then (async q => { if (!q.ok) throw new Error (q.status); return new Uint8Array (await q.arrayBuffer()); }))]);
+export async function play (box, file, { v = "", link = "", fill = false, preset = "", sized = () => {} } = {}) {
+  const [made, wasmBinary] = await Promise.all ([import (file + ".js" + v), fetch (file + ".wasm.gz" + v).then (r => r.ok ? unzip (r) : fetch (file + ".wasm").then (async q => { if (!q.ok) throw new Error (q.status); return new Uint8Array (await q.arrayBuffer()); }))]);
   const M = await made.default ({ wasmBinary, printErr: () => {} }), S = M.web = stage (M, box);
   let dead = false, seen = true, wide = 3000, high = 2000, least = 0;
   const fit = () => {

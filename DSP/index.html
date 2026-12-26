@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=lab6">
+<link rel="stylesheet" href="css/site.css?v=lab7">
 </head>
 <body>
 <header class="band">
@@ -170,6 +170,58 @@
   }
   const KNOB = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="#1c1c1b" d="${Array.from({ length: 97 }, (_, i) => { const t = 2 * Math.PI * i / 96, r = 49 * (1 - .055 * (.5 + .5 * Math.cos(t * 16))); return (i ? 'L' : 'M') + (Math.sin(t) * r).toFixed(1) + ' ' + (-Math.cos(t) * r).toFixed(1); }).join('')}Z"/><circle class="cap" r="34" fill="#d94e28"/><path class="go" fill="#f7f5ee" d="M-10-17 20 0-10 17Z"/><path class="pause" fill="#f7f5ee" d="M-14-15h10v30h-10zM4-15h10v30h-10z"/></svg>`;
 
+  const deck = `<div class="deck">
+            <button class="play" id="demoPlay" aria-label="Play">${KNOB}</button>
+            <div class="glass"><canvas id="demoWave" aria-label="Waveform: click to move the playhead"></canvas><span class="read" id="demoRead" aria-live="off"></span><span class="time" id="demoTime"></span></div>
+            <canvas class="meter" id="demoMeter" aria-hidden="true"></canvas>
+          </div>`;
+  const drySwitch = `<button class="dry" id="demoDry" role="switch" aria-checked="false" aria-label="Hear it without the plugin"><span>Plugin</span><i></i><span>Dry</span></button>`;
+  const buttons = (list, label, attr, on = 0) => `<div class="takes" role="group" aria-label="${label}">${list.map((t, k) => `<button ${attr}="${k}" aria-pressed="${k === on}"><i></i>${esc(t.name)}</button>`).join('')}</div>`;
+  // finished recordings, one per preset
+  function listenPanel(takes, why) {
+    return `<h2>Listen</h2>${why ? `<p class="why">${esc(why)}</p>` : ''}
+          ${deck}
+          ${buttons(takes, 'Presets', 'data-i')}
+          <div class="said"><p id="demoNote"></p>${takes.some(t => t.dry) ? drySwitch : ''}</div>`;
+  }
+  // the plugin itself, playing: what goes in, and which preset it stands on
+  const picks = (p, takes) => takes.length ? takes : (p.live.sound.presets || []).map(name => ({ name }));      // a plugin without finished recordings can still name a few presets
+  const canSound = p => !!(p.live && p.live.sound && DATA.site.sources && window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly && window.OfflineAudioContext);
+  const KEYNAMES = { synth: ['Rhythm', 'Slow chords', 'Melody', 'Bass line'], hold: ['One held key', 'Four keys in turn', 'Two keys together', 'Short taps'], finger: ['One finger', 'Rhythm', 'Climbing', 'Long and slow'], names: ['Two, five, one', 'Rhythm', 'A minor story', 'Borrowed chords'] };
+  function livePanel(p, takes) {
+    const how = p.live.sound, keys = how.keys, src = how.sources || DATA.site.sources, list = keys ? KEYNAMES[keys].map(name => ({ name })) : src;
+    return `<h2>Listen</h2>
+          ${deck}
+          <h3>${keys ? 'Let it play, or play it yourself' : 'Play this through it'}</h3>
+          ${buttons(list, keys ? 'What it plays' : 'Recording', 'data-src', how.first || 0).replace('"takes"', '"takes four"')}
+          ${keys ? `<div id="keys"></div><div class="under"><button data-shift="-1">Lower</button><button data-shift="1">Higher</button><button id="useMidi" hidden>Use a MIDI keyboard</button><p class="letters">On a computer keyboard: A to P play, Z and X move up and down.</p></div>` : ''}
+          ${how.material ? `<h3>${keys ? 'Make it out of this' : 'The second sound it uses'}</h3>${buttons(src, 'Recording it is made of', 'data-mat', -1).replace('"takes"', '"takes four"')}` : ''}
+          ${picks(p, takes).length ? `<h3>Presets</h3>${buttons(picks(p, takes), 'Presets', 'data-i')}` : ''}
+          <div class="said"><p id="liveSay" role="status" hidden></p>${how.mate ? '<p>This plugin joins two tracks, so a second recording plays beside the one you choose.</p>' : ''}${how.on ? `<p>${esc(p.name)} only reads the notes. What you hear is its practice sound, switched on for this page.</p>` : ''}${takes.length ? '<button class="other" id="toTakes">Hear the finished recordings</button>' : ''}${keys ? '' : drySwitch}</div>`;
+  }
+  let sounding = null;
+  function stopSound() { if (sounding) { sounding.end(); sounding = null; } }
+  window.addEventListener('hashchange', stopSound);
+  async function mountSound(p, takes) {
+    stopSound(); stopDemo();
+    const root = document.getElementById('demo'), tabs = [...root.querySelectorAll('[data-i]')], base = location.href.split('#')[0];
+    const chosen = document.getElementById('toTakes'); if (chosen) chosen.onclick = () => {
+      stopSound(); root.className = 'panel demo'; root.innerHTML = listenPanel(takes) + '<button class="other" id="toLive">Back to the live plugin</button>'; mountDemo(takes);
+      document.getElementById('toLive').onclick = () => { stopDemo(); root.className = 'panel demo'; root.innerHTML = livePanel(p, takes); mountSound(p, takes); if (onPage) onPage.load(takes[0].name); };
+    };
+    const instead = why => {
+      sounding = null; if (!root.isConnected) return; if (!takes.length) { root.remove(); return; }
+      root.className = 'panel demo'; root.innerHTML = listenPanel(takes, why === 'slow' ? 'This device is too slow to run the plugin live, so these are finished recordings of it.' : 'This browser cannot run the plugin with sound, so these are finished recordings of it.'); mountDemo(takes);
+    };
+    let early = false; const btn = document.getElementById('demoPlay'); btn.onclick = () => { early = !early; btn.classList.toggle('busy', early); };      // pressed before the code has arrived
+    try {
+      const { player } = await import(new URL('live/player.js?v=' + DATA.site.liveKit, base).href); if (!root.isConnected || !btn.isConnected) return;
+      sounding = player(root, { id: p.id, live: p.live, sources: p.live.sound.sources || DATA.site.sources, preset: (picks(p, takes)[0] || {}).name || '', stage: { current: () => onPage && onPage.current() }, base, giveUp: instead });
+    } catch (e) { console.warn(e); if (root.isConnected) instead('error'); return; }
+    tabs.forEach((b, i) => b.onclick = () => { tabs.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); const name = picks(p, takes)[i].name; sounding.preset(name); if (onPage) onPage.load(name); });
+    btn.classList.remove('busy'); if (early) sounding.toggle();
+  }
+
   function showDetail(p) {
     if (!app.querySelector('.detail')) gridScroll = window.scrollY;
     const i = list.indexOf(p);
@@ -177,7 +229,7 @@
     document.title = p.name + (subOf(p) ? ' — ' + subOf(p) : '');
     paintGround(p.ground || 'olive');
     const facts = [['Type', p.kind], ['Status', p.status], ['Version', p.version]].filter(f => f[1]);
-    const img = p.images[0], takes = takesOf(p), hasDry = takes.some(t => t.dry);
+    const img = p.images[0], takes = takesOf(p), sounds = canSound(p);
     app.innerHTML = `
       <article class="detail">
         ${p.live ? `<div class="live" id="live"><picture><source media="(pointer: coarse), (max-width: 820px)" srcset="live/${p.id}.webp" width="${p.live.size[0]}" height="${p.live.size[1]}"><img src="live/${p.id}-wide.webp" alt="${esc(p.name)} on screen" width="${p.live.wide[0]}" height="${p.live.wide[1]}"></picture><button class="open" id="openLive">Play with it</button></div>` : ''}
@@ -189,16 +241,7 @@
           <p class="lede">${esc(p.tagline)}</p>
           <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
         </section>
-        ${takes.length ? `<section class="panel demo" id="demo" aria-label="Listen">
-          <h2>Listen</h2>
-          <div class="deck">
-            <button class="play" id="demoPlay" aria-label="Play">${KNOB}</button>
-            <div class="glass"><canvas id="demoWave" aria-label="Waveform: click to move the playhead"></canvas><span class="read" id="demoRead" aria-live="off"></span><span class="time" id="demoTime"></span></div>
-            <canvas class="meter" id="demoMeter" aria-hidden="true"></canvas>
-          </div>
-          <div class="takes" role="group" aria-label="Presets">${takes.map((t, k) => `<button data-i="${k}" aria-pressed="${k === 0}"><i></i>${esc(t.name)}</button>`).join('')}</div>
-          <div class="said"><p id="demoNote"></p>${hasDry ? `<button class="dry" id="demoDry" role="switch" aria-checked="false" aria-label="Hear it without the plugin"><span>Plugin</span><i></i><span>Dry</span></button>` : ''}</div>
-        </section>` : ''}
+        ${takes.length || sounds ? `<section class="panel demo" id="demo" aria-label="Listen">${sounds ? livePanel(p, takes) : listenPanel(takes)}</section>` : ''}
         <section class="panel"><h2>About</h2><div class="prose">${window.renderMarkdown(p.body)}</div></section>
         ${installPanel(p)}
         <nav class="pager">
@@ -220,8 +263,8 @@
       catch (e) { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const g = getSelection(); g.removeAllRanges(); g.addRange(r); b.textContent = 'Press ⌘C'; }
       setTimeout(() => { b.textContent = 'Copy'; }, 2000);
     });
-    if (takes.length) mountDemo(takes);
     if (p.live) mountLive(p);
+    if (sounds) mountSound(p, takes); else if (takes.length) mountDemo(takes);
   }
 
   // ---------------- the plugin itself, working, in place of a picture of it ----------------
@@ -235,8 +278,8 @@
     let preset = (takesOf(p)[0] || {}).name || '';
     const opts = { link: 'https://gunnartynes.com/DSP/#/' + p.id }, file = new URL('live/' + p.id, location.href).href.split('#')[0];
     let run = null, gone = false, sheet = null, big = null;
-    const start = async (box, more) => (await import(new URL('live/plugin.js?v=2', location.href).href)).play(box, file, { ...opts, preset, ...more });
-    onPage = { load(name) { preset = name; if (run) run.load(name); if (big) big.load(name); }, stop() { gone = true; if (run) run.stop(); run = null; seen.disconnect(); close(); } };
+    const start = async (box, more) => (await import(new URL('live/plugin.js?v=' + (DATA.site.liveKit || 2), location.href).href)).play(box, file, { ...opts, v: p.live.v ? '?v=' + p.live.v : '', preset, ...more });
+    onPage = { current: () => big || run, load(name) { preset = name; if (run) run.load(name); if (big) big.load(name); }, stop() { gone = true; if (run) run.stop(); run = null; seen.disconnect(); close(); } };
     // on a computer it simply stands on the page, and starts when it comes into sight
     const seen = new IntersectionObserver(async e => {
       if (!e.some(x => x.isIntersecting) || byHand.matches) return;
@@ -250,16 +293,27 @@
     }, { rootMargin: '400px' });
     seen.observe(spot);
     // on a phone it takes the whole screen
-        function close() { if (!sheet) return; if (!gone) setTimeout(() => spot.scrollIntoView({ block: 'center' }), 60); if (big) big.stop(); big = null; sheet.remove(); sheet = null; document.documentElement.classList.remove('held'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+    let barOff = () => {};
+    function close() { if (!sheet) return; barOff(); if (big && sounding) sounding.keep(); if (!gone) setTimeout(() => spot.scrollIntoView({ block: 'center' }), 60); if (big) big.stop(); big = null; sheet.remove(); sheet = null; document.documentElement.classList.remove('held'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
     btn.onclick = async () => {
       sheet = document.createElement('div'); sheet.className = 'sheet';
       sheet.innerHTML = `<div class="box"></div><p class="flip">Turn your phone on its side to see it larger.</p><button class="shut" aria-label="Close">×</button><p class="wait">Loading…</p>`;
-      document.body.append(sheet); document.documentElement.classList.add('held'); sheet.querySelector('.shut').onclick = close;
+      document.body.append(sheet); document.documentElement.classList.add('held'); sheet.querySelector('.shut').onclick = close; barOff = sheetBar(sheet);
       const mine = sheet;
       if (sheet.requestFullscreen) sheet.requestFullscreen().catch(() => {});
       try { const r = await start(sheet.querySelector('.box'), { fill: true, sized: (w, h) => { const b = mine.querySelector('.box'); b.style.transform = `translateY(${Math.max(0, (b.clientHeight - h) / 2)}px)`; } }); if (sheet !== mine) return r.stop(); big = r; mine.querySelector('.wait').remove(); }
       catch (err) { if (sheet === mine) mine.querySelector('.wait').textContent = 'This browser cannot show it.'; }
     };
+  }
+
+  // the same sound over the whole screen of a phone: play, what goes in, with or without the plugin
+  function sheetBar(sheet) {
+    const s = sounding; if (!s) return () => {};
+    const bar = document.createElement('div'); bar.className = 'bar'; bar.innerHTML = `<button class="bp"></button><button class="bn"></button><button class="bd"></button>`; sheet.append(bar); sheet.classList.add('sounds');
+    const [bp, bn, bd] = bar.children, st = s.now(); let kb = null;
+    bp.onclick = s.toggle; bn.onclick = () => s.choose((s.now().sel + 1) % st.n); bd.onclick = () => s.setDry(!s.now().dry); if (st.keys) { bd.remove(); kb = document.createElement('div'); sheet.append(kb); s.board(kb, 1, false); kb.classList.add('small'); }
+    const off = s.watch(() => { const n = s.now(); bp.textContent = n.busy ? 'Loading…' : n.on ? 'Stop' : 'Play'; bn.textContent = n.name; bn.setAttribute('aria-label', n.name + '. Press for the next one'); bd.textContent = n.dry ? 'Dry' : 'Plugin'; bd.setAttribute('aria-label', n.dry ? 'Without the plugin. Press to hear it' : 'With the plugin. Press to hear it without'); });
+    return () => { off(); if (kb) s.unboard(kb); };
   }
 
   // ---------------- listening: each take is one preset; DRY is the same music without the plugin ----------------
