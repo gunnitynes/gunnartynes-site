@@ -1,6 +1,6 @@
 // Plays a recording (or keys) through the plugin itself. The engine runs in the browser's audio thread (sound.js); the window on
 // the page is a second copy of the same plugin, which hears the same thing for its picture and passes on everything that is changed in it.
-import { PHRASES } from "./phrases.js?v=94c20228";
+import { PHRASES } from "./phrases.js?v=02f612c5";
 const RATE = 48000, REST = 12000, INK = "#1c1c1b", AMBER = "#e8a838", CREAM = "#f7f5ee", RED = "#d94e28";
 export const able = () => !!(window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly && window.OfflineAudioContext);
 // a download that fails is tried again twice; after that it is the connection's fault (net), never the browser's
@@ -120,7 +120,8 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
   // ---- an instrument made from a recording
   const matPath = () => "/drop/" + sources[mat].name + ".wav";
   const giveWindow = M => { try { M.FS.mkdir ("/drop"); } catch {} M.FS.writeFile (matPath(), new Uint8Array (matBytes)); gaveFiles.add (matPath()); M.ccall ("web_file", null, ["string"], [matPath()]); };
-  const piece = async i => { const e = await recording (sources[i], base), s = sources[i].note; return how.material === "note" && s ? wav (e.buf, s[0], s[1]) : wav (e.buf); };      // "note": one note of it, for an instrument that wants a single tone
+  const piece = async i => { const e = await recording (sources[i], base), s = sources[i].note; return how.material === "note" && s ? wav (e.buf, s[0], s[1]) : how.material === "piece" ? wav (e.buf, 0, 4) : wav (e.buf); };      // "piece": its first four seconds, for one that studies a recording slowly
+       // "note": one note of it, for an instrument that wants a single tone
   if (how.start !== undefined) { mat = how.start; mats[mat]?.setAttribute ("aria-pressed", true); }      // it has nothing to sound with until it is given something
   async function material (i) {
     if (over || i === mat) return; mats.forEach ((b, k) => { b.setAttribute ("aria-pressed", k === i); }); mat = i; tell ("Loading " + sources[i].name.toLowerCase() + "…");
