@@ -195,7 +195,7 @@
     if (part === 'strip') return `<button class="play" id="demoPlay" aria-label="Play">${KNOB}</button>
           <div class="feed"><h3>${keys ? 'Let it play' : 'Play this through it'}</h3>${buttons(list, keys ? 'What it plays' : 'Recording', 'data-src', how.first || 0).replace('"takes"', '"takes four"')}</div>
           ${keys ? typeSwitch : drySwitch}`;
-    return `${keys ? `<h2>Play it yourself</h2><div id="keys"></div><div class="under"><button data-shift="-1">Lower</button><button data-shift="1">Higher</button><button id="useMidi" hidden>Use a MIDI keyboard</button><p class="letters">Click the keys, or switch on the computer keyboard above the plugin.</p><p class="letters on">A to P play notes. Z and X move down and up.</p></div>` : '<h2>Now playing</h2>'}
+    return `${keys ? `<h2>Play it yourself</h2><div id="keys"></div><div class="under"><button data-shift="-1">Lower</button><button data-shift="1">Higher</button><button id="useMidi" hidden>Use a MIDI keyboard</button><p class="letters">Click the keys, or switch on the computer keyboard.</p><p class="letters on">A to P play notes. Z and X move down and up.</p></div>` : '<h2>Now playing</h2>'}
           ${deck.replace(/<button class="play"[^]*?<\/button>/, '').replace('"deck"', '"deck solo"')}
           ${how.material ? `<h3>${keys ? 'Make it out of this' : 'The second sound it uses'}</h3>${buttons(src, 'Recording it is made of', 'data-mat', -1).replace('"takes"', '"takes four"')}` : ''}
           ${picks(p, takes).length ? `<h3>Presets</h3>${buttons(picks(p, takes), 'Presets', 'data-i')}` : ''}
