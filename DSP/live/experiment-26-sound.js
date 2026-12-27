@@ -1,3 +1,3 @@
 // What the audio thread loads for TIGHTROPE.
-import "./sound-first.js?v=786128c8"; import make from "./experiment-26.js?v=c3aabecd"; import "./sound.js?v=786128c8";
+import "./sound-first.js?v=a6c77234"; import make from "./experiment-26.js?v=fd1d9872"; import "./sound.js?v=a6c77234";
 globalThis.ontoMake = make;

@@ -1,3 +1,3 @@
 // What the audio thread loads for CAGEWORK.
-import "./sound-first.js?v=786128c8"; import make from "./experiment-41.js?v=30a499df"; import "./sound.js?v=786128c8";
+import "./sound-first.js?v=a6c77234"; import make from "./experiment-41.js?v=f02f0d10"; import "./sound.js?v=a6c77234";
 globalThis.ontoMake = make;

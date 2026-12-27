@@ -1,7 +1,7 @@
 // The line between a plugin on the page and the phones that scanned its code. The phone opens the same page as for the installed
-// plugins (gunnitynes.github.io/remote); this end speaks for the plugin: what the phone asks is answered by the plugin's own remote.
+// plugins (remote.gunnartynes.com); this end speaks for the plugin: what the phone asks is answered by the plugin's own remote.
 const LIB = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js", SUM = "sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR";
-export const LOADER = "https://gunnitynes.github.io/remote/";
+export const LOADER = "https://remote.gunnartynes.com/";
 const LETTERS = "abcdefghijkmnpqrstuvwxyz23456789", chance = n => [...crypto.getRandomValues (new Uint8Array (n))].map (x => LETTERS[x & 31]).join ("");
 /** the name a phone looks for: one per plugin and tab, so a phone finds the page again after a reload */
 export function lineName (name, fresh) {

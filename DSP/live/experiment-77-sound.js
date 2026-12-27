@@ -1,3 +1,3 @@
 // What the audio thread loads for COUSIN.
-import "./sound-first.js?v=786128c8"; import make from "./experiment-77.js?v=94a22ecd"; import "./sound.js?v=786128c8";
+import "./sound-first.js?v=a6c77234"; import make from "./experiment-77.js?v=2bc2d32c"; import "./sound.js?v=a6c77234";
 globalThis.ontoMake = make;

@@ -1,6 +1,6 @@
 // Plays a recording (or keys) through the plugin itself. The engine runs in the browser's audio thread (sound.js); the window on
 // the page is a second copy of the same plugin, which hears the same thing for its picture and passes on everything that is changed in it.
-import { PHRASES } from "./phrases.js?v=786128c8";
+import { PHRASES } from "./phrases.js?v=a6c77234";
 const RATE = 48000, REST = 12000, INK = "#1c1c1b", AMBER = "#e8a838", CREAM = "#f7f5ee", RED = "#d94e28";
 export const able = () => !!(window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly && window.OfflineAudioContext);
 // a download that fails is tried again twice; after that it is the connection's fault (net), never the browser's
@@ -95,8 +95,9 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
   const ready = () => rig ? Promise.resolve() : (making ||= make().then (r => { if (over) { r.node.port.postMessage ({ stop: true }); throw new Error ("gone"); } rig = r; }, e => { making = null; throw e; }));
 
   /** once per picture: what was changed in the window goes to the sound, the recording's place goes to the window */
+  function phoned (T) { const rest = []; for (let i = 0; i < T.length; i += 2) if (T[i] === 900) key (T[i + 1] % 128, T[i + 1] >= 128, Math.floor (T[i + 1] / 128)); else rest.push (T[i], T[i + 1]); return rest; }      // keys played on the phone
   function carry() {
-    const run = stage.current(), M = run?.M; if (!M || !rig) return;
+    const run = stage.current(), M = run?.M; if (!M) return; if (!rig) { if (keys) { const n = M._web_told(); if (n) { const p = M._web_telling() >> 2; phoned ([...M.HEAPF32.slice (p, p + n)]); } } return; }
     if (fed !== run) {      // a window opened later takes over what you hear
       fed = run; fedTake = -1; M._web_outside(); if (how.mate) { const k = M.ccall ("web_programs", "string", [], []).split ("\n").findIndex (s => s.trim().toLowerCase() === preset.toLowerCase()); M._web_mate (k, how.gain ?? .6); }
       if (kept) { for (const [p, b] of kept.files) { try { M.FS.mkdir ("/drop"); } catch {} M.FS.writeFile (p, new Uint8Array (b)); } const u = new Uint8Array (kept.state), p = M._web_alloc (u.length); M.HEAPU8.set (u, p); M._web_restore (p, u.length); M._web_free (p); kept = null; }
@@ -108,7 +109,7 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
       if (!keys && buf()) [buf(), second (sel) && recordings.get (second (sel).src)?.buf].forEach ((b, k) => { if (b) for (let c = 0; c < 2; c++) { const p = M._web_loop (k * 2 + c, b.length, b.sampleRate) >> 2; M.HEAPF32.set (b.getChannelData (c), p); } });
     }
     const now = read (M), set = [], msg = {}; now.forEach ((x, i) => { if (!sent || Math.abs (x - sent[i]) > 1e-7) set.push (i, x); }); sent = now;
-    const act = M._web_actions(), told = M._web_told(), t = performance.now(); if (set.length) msg.set = set; if (act) msg.act = act; if (told) { const p = M._web_telling() >> 2; msg.tell = [...M.HEAPF32.slice (p, p + told)]; }
+    const act = M._web_actions(), told = M._web_told(), t = performance.now(); if (set.length) msg.set = set; if (act) msg.act = act; if (told) { const p = M._web_telling() >> 2; const rest = phoned ([...M.HEAPF32.slice (p, p + told)]); if (rest.length) msg.tell = rest; }
     if (set.length || act || told) touch();
     if (t - touched < 6000 && t - looked > 350) { looked = t; const x = M._web_extra(); if (x !== seenExtra) { seenExtra = x; const f = newFiles (M); if (f.length) msg.files = f; msg.state = stateOf (M); delete msg.set; root.dataset.states = +(root.dataset.states || 0) + 1; } }      // a file, a drawn pattern, a kit: whatever a song would keep
     if (Object.keys (msg).length) { rig.node.port.postMessage (msg); if (!src && !rolling && (msg.act || msg.tell || !fading)) wake(); }
