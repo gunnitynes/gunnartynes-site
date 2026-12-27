@@ -172,7 +172,7 @@
     return `${keys ? `<h2>Play it yourself</h2><div id="keys"></div><div class="under"><button data-shift="-1">Lower</button><button data-shift="1">Higher</button><button id="useMidi" hidden>Use a MIDI keyboard</button><p class="letters">Click the keys, or switch on the computer keyboard.</p><p class="letters on">A to P play notes. Z and X move down and up.</p></div>` : '<h2>Now playing</h2>'}
           ${deck.replace(/<button class="play"[^]*?<\/button>/, '').replace('"deck"', '"deck solo"')}
           ${how.material ? `<h3>${keys ? 'Make it out of this' : 'The second sound it uses'}</h3>${buttons(src, 'Recording it is made of', 'data-mat', -1).replace('"takes"', '"takes four"').replace(/<\/div>$/, (keys ? ownButton('mat') : '') + '</div>')}${keys ? OWNLINE : ''}` : ''}
-          ${picks(p, takes).length ? `<h3>Presets</h3>${buttons(picks(p, takes), 'Presets', 'data-i')}` : ''}
+          ${picks(p, takes).length ? `<div hidden><h3>Presets</h3>${buttons(picks(p, takes), 'Presets', 'data-i')}</div>` : ''}
           <div class="said"><p id="liveSay" role="status" hidden></p>${how.mate ? '<p>This plugin joins two tracks, so a second recording plays beside the one you choose.</p>' : ''}${how.on ? `<p>${esc(p.name)} only reads the notes. What you hear is its practice sound, switched on for this page.</p>` : ''}${takes.length ? '<button class="other" id="toTakes" hidden>Hear the finished recordings</button>' : ''}</div>`;
   }
   let sounding = null;
