@@ -1750,7 +1750,7 @@
     "Performance",
     "Acoustic"
    ],
-   "tagline": "A real-time canon generator that answers each phrase in counterpoint, using your own notes.",
+   "tagline": "A real-time canon generator that answers each phrase in counterpoint.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -2607,7 +2607,7 @@
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
-   "hidden": false,
+   "hidden": true,
    "images": [
     {
      "src": "images/experiment-34-lab.webp",
