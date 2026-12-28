@@ -24,23 +24,14 @@
 <link rel="stylesheet" href="css/site.css?v=lab14">
 </head>
 <body>
-<!-- TESTER NOTICE START: covers the whole site. To reopen, delete this block and the three "inert" attributes (header, main, footer). -->
+<!-- TESTER NOTICE START: a small banner on top of every page. To take it away, delete this block. -->
 <style>
-  html, body { overflow: hidden !important; }
-  #notice { position: fixed; inset: 0; z-index: 2147483647; overflow: auto; display: flex; padding: 24px; background: #d94e28; color: #f7f5ee; font-family: Jost, "Futura", "Helvetica Neue", Arial, sans-serif; text-align: center; }
-  #notice div { margin: auto; max-width: 900px; }
-  #notice h1 { margin: 0 0 .7em; font-size: clamp(30px, 6vw, 68px); font-weight: 800; line-height: 1.05; color: inherit; }
-  #notice p { margin: 0 0 1em; font-size: clamp(19px, 2.8vw, 32px); font-weight: 700; line-height: 1.3; color: inherit; }
-  #notice p:last-child { margin: 1.4em 0 0; }
-  #notice p:last-child span { display: inline-block; padding: .45em .9em; background: #1c1c1b; }
+  #notice { margin: 0; padding: 9px 22px; background: #d94e28; color: #f7f5ee; font: 700 14px/1.4 Jost, Futura, "Helvetica Neue", Arial, sans-serif; letter-spacing: .02em; text-align: center; }
+  @media (max-width: 680px) { #notice { padding: 8px 14px; font-size: 13px; } }
 </style>
-<div id="notice" role="alert"><div>
-  <h1>NOTICE TO TESTERS:</h1>
-  <p>ALL PLUGINS UPLOADED WERE WRONG (OLD) VERSIONS, CURRENTLY UPLOADING CORRECT VERSIONS.</p>
-  <p><span>COMING SOON</span></p>
-</div></div>
+<p id="notice" role="note">FOR TESTERS: NEW VERSIONS OF PLUGINS ARE BEING UPLOADED, SOME OF THE PLUGINS HERE ARE OLD/WRONG VERSIONS. THIS PROBLEM WILL BE SOLVED BEFORE THE END OF YEAR.</p>
 <!-- TESTER NOTICE END -->
-<header class="band" inert>
+<header class="band">
   <span class="mark"><span class="lamp" aria-hidden="true"></span><a href="https://www.gunnartynes.com/" id="markHome">Gunnar Tynes</a> <a href="#/" id="mark">Plugins</a></span>
   <span class="spacer"></span>
   <span class="count" id="count"></span>
@@ -53,11 +44,11 @@
   </div>
 </header>
 
-<main id="app" aria-live="polite" inert></main>
+<main id="app" aria-live="polite"></main>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-label="Screenshot, full size"><img alt=""></div>
 
-<footer inert>
+<footer>
   <span id="foot"></span>
   <span>C++ · JUCE · VST3 · macOS</span>
 </footer>
