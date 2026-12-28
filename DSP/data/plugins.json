@@ -18,7 +18,7 @@
     "name": "Piano",
     "src": "live/felt.m4a",
     "bpm": 72,
-    "length": 20,
+    "length": 20.0,
     "edge": 0.1,
     "note": [
      1.24,
@@ -29,7 +29,7 @@
     "name": "Voice",
     "src": "live/voice.m4a",
     "bpm": 96,
-    "length": 15,
+    "length": 15.0,
     "edge": 0.1,
     "note": [
      3.75,
@@ -675,11 +675,11 @@
    "tags": [
     "Distortion"
    ],
-   "tagline": "Valve distortion built up energy: the coupling capacitor remembers.",
+   "tagline": "Real valves that hold a grudge: play loud, and the soft notes pay for it.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
-   "hidden": true,
+   "hidden": false,
    "images": [
     {
      "src": "images/experiment-09-lab.webp",
@@ -701,44 +701,27 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/GRUDGE-macOS-VST3.zip"
     }
    ],
-   "body": "GRUDGE is a valve-stage distortion built around a phenomenon most models ignore: dielectric absorption. A coupling capacitor retains part of the signal that has passed through it, and that stored charge shifts the operating point of the following stage.\n\nConventional valve models place an ideal filter between stages and discard this memory. Here it is the instrument. Loud passages charge the capacitor, the charge biases the next stage away from its rest point, and the sound recovers afterwards, quickly at first and then slowly.\n\nThe capacitor is modelled from its physics, so a single component yields three behaviours: the low-cut corner, a gentler-than-ideal filter slope, and the memory effect.\n\n### Controls\n* **MATERIAL**: Ten real capacitor dielectrics with their published characteristics, from polypropylene (negligible memory) to electrolytic (roughly 500 times more).\n* **SOAK**: Scales the memory from its physical value up to 2000 times.\n* **RELAX**: Memory time constant, 2 ms to 120 s. Short settings smear, medium settings pump, long settings drift.\n* **DISPERSION**: The spread of time constants, from a single value to a broad distribution.\n* **BLOCKING**: How hard the following stage is driven into grid conduction. It behaves as a peak limiter with a slow, natural release and, at extreme settings, produces motorboating (low-frequency pulsing).\n* **COUPLING and STAGES**: The coupling corner frequency, which also sets how long the bias shift persists, and the number of valve stages.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Dielectric**: Its age and its can: Drying Out, The Can Rings, Size of the Can, Cold Valves, Warm Up In.\n* **Memory**: Where the charge goes: To the Tone, To the Drive, To the Bass, To the Level, To the Place, Keep the Charge.\n* **Circuit**: Sway and supply: Bias Sway, How Fast, Charge and Speed, Weak Supply, Comes Back In, Unequal Valves.\n* **Path**: Round and through: Low Goes Round, Top Goes Round, Loudspeaker.\n* **Out**: In and out: Same Loudness.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
-   "demo": {
-    "takes": [
-     {
-      "name": "Tired Capacitor",
-      "src": "audio/takes/experiment-09-1.m4a",
-      "dry": "audio/takes/dry-rhodes2.m4a",
-      "note": "Electric piano. The loud chords leave the circuit charged, and the next notes sag into it."
-     },
-     {
-      "name": "Oil And Paper Bass",
-      "src": "audio/takes/experiment-09-2.m4a",
-      "dry": "audio/takes/dry-bass.m4a",
-      "note": "Synth bass through three leaky old valve stages."
-     },
-     {
-      "name": "Grid Slam",
-      "src": "audio/takes/experiment-09-3.m4a",
-      "dry": "audio/takes/dry-drums3.m4a",
-      "note": "Drums. Each hard hit chokes the valve for a moment after it."
-     }
-    ]
-   },
+   "body": "GRUDGE is a valve distortion, from a little warmth to something torn apart. There are three valves: Round, Hard and Torn. The bias can be starved, so quiet notes fall away and loud ones spit, or overfed, so it turns fat and close. An overdrive switch hits the last valve much harder, and a transformer gives the low end its weight.\n\nIt also remembers. Loud playing soaks into a capacitor, and what is held there makes the valves thin and sour until it has forgiven you. The loudness stays level however hard it is driven, so what is heard is the sound and not the volume.\n\n### Try these first\n* **DRIVE**: How hard the valves are hit: warm, thick, then broken.\n* **BIAS**: Where the last valve rests, from starved to overfed.\n* **SOAK**: How much a loud passage is held against you.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Valve**: Which valve and how well it is fed: Weak Supply, Comes Back In, Unequal Valves, Bias Sway, How Fast, Charge and Speed, Cold Valves, Warm Up In.\n* **Grudge**: How much is remembered, for how long, and in which of ten capacitors.\n* **Memory**: What the charge does: To the Drive, To the Bite, To the Bass, To the Level, To the Place, Keep the Charge.\n* **Iron**: The transformer and the edges: Iron, Size of the Iron, Firm Bass, Low Goes Round, Top Goes Round, Loudspeaker.\n* **Out**: Mix, level and Same Loudness.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-09.webp",
    "vst3": "GRUDGE",
    "ground": "red",
    "live": {
     "size": [
      2792,
-     1410
+     1320
     ],
     "wide": [
-     2792,
-     984
+     2790,
+     886
     ],
-    "v": "0681f9c1",
+    "v": "efe61cd1",
     "sound": {
-     "first": 1
+     "first": 1,
+     "presets": [
+      "Long Memory",
+      "Starved",
+      "Tired Capacitor"
+     ]
     }
    },
    "price": 49
@@ -2833,11 +2816,11 @@
    "tags": [
     "Data"
    ],
-   "tagline": "A playhead reads any file, and statistical measures of its data become modulation.",
+   "tagline": "A puppet that remembers what is played and performs it back, with a file pulling his strings.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
-   "hidden": true,
+   "hidden": false,
    "images": [
     {
      "src": "images/experiment-37-lab.webp",
@@ -2859,44 +2842,27 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/PUPPETEER-macOS-VST3.zip"
     }
    ],
-   "body": "PUPPETEER reads through any file with a playhead and converts statistical measurements of the data into modulation signals that drive its internal effects.\n\n### Measurements\nThe file is read in chunks, and six measures are computed per chunk, each becoming a modulation lane:\n\n* **ENTROPY**: Shannon entropy of the bytes.\n* **ORDER**: Predictability of the byte sequence.\n* **NOVELTY**: Dissimilarity from preceding chunks. It spikes at boundaries between data types.\n* **PERIOD**: Periodicity. Tabular data produces a steady pulse.\n* **ROUGH and LEVEL**: Byte-to-byte variation, and mean distance from the midpoint.\n\nSix patch cords route these lanes to 16 internal destinations, each with independent depth.\n\n### Processing\n* **THE SIEVE**: A filter bank shaped by the chunk's byte histogram, so the shape of the data becomes a spectrum. English text yields vowel-like formants; sparse files yield a single bass resonance.\n* **VOICE**: Four tuned resonators whose pitch is derived from the data's repeat length, quantised to a scale, so successive chunks form an arpeggio.\n* **RAW**: The bytes themselves as audio, fed before THE SIEVE.\n* **Further stages**: Resonant filter, bit reduction, wavefolder, data-clocked gate and delay.\n\n### Reader\n* **Chunk size and rate**: Free or host-synced.\n* **Motion**: Forward, reverse, ping-pong, random, or seeking the densest or sparsest regions.\n* **DISTILL**: Skips low-information regions and retains active ones; applied automatically to sparse files.\n* **MUTATE**: Alters bytes as they are read, changing both the measurements and the sound.\n* **INFECT**: Writes incoming audio back into the file in memory, so the data being read gradually becomes the signal itself. Nothing is written to disk; REVERT restores the source.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **File**: What the hand does with it: Each Note Throws It Back, Walks Past What It Knows, The File Decides How Loud.\n* **Road**: How it walks: When It Reads, One Step With Every Note, Hurries Where It Is Thick Or Thin, It Stumbles.\n* **Lanes**: What moves it and what does not: Hard Or Soft Moves It More, It Calms When You Rest, It Only Feels Big Changes.\n* **Patch**: All cables at once: All Cables Stronger Or Weaker, The Cables Take Turns, One Turn Lasts, The Pull Comes Late.\n* **Modes**: Good and bad habits: Everything Upside Down, A Slow Wave Underneath, One Wave Takes, Moves Only Every So Many Steps.\n* **Sieve**: What goes past it: Left And Right Other Holes, Each Note Slips In First, The Bass Goes Round It.\n* **Mangle**: What your playing does to it: Each Note Opens Or Shuts It, Only Hard Notes Break, Broken On One Side Only, It Shuts When You Stop.\n* **Voice**: The hand on the strings: When The Strings Sing, The Strings Are Strummed, The Strings Stand Apart.\n* **Corrupt**: How the rot spreads: Each Note Rots It More, Rotten At One End, When The Worm Eats.\n* **Space**: When it answers: When The Echo Is Heard, Echoes Go Dark Or Thin, Hard Notes Echo Longer, When The Bytes Are Heard.\n* **Out**: How much of it you get: Hard Or Soft Is Changed More, It Comes In Slowly, The Bass Stays Your Own, Quiet And Loud Alike.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
-   "demo": {
-    "takes": [
-     {
-      "name": "Weather Report",
-      "src": "audio/takes/experiment-37-1.m4a",
-      "dry": "audio/takes/dry-strings.m4a",
-      "note": "String machine filtered by how unpredictable a file is."
-     },
-     {
-      "name": "The Data Has Rhythm",
-      "src": "audio/takes/experiment-37-2.m4a",
-      "dry": "audio/takes/dry-band.m4a",
-      "note": "A band stepped in sixteenths by a file."
-     },
-     {
-      "name": "Small Numbers Singing",
-      "src": "audio/takes/experiment-37-3.m4a",
-      "dry": "audio/takes/dry-felt.m4a",
-      "note": "Felt piano while the file plucks notes of its own."
-     }
-    ]
-   },
+   "body": "PUPPETEER remembers what is played into it and does something else with it. At full Mix the original is gone, and only the puppet is heard.\n\n### What he does\n* **Holds Still**: One moment, frozen.\n* **Stammers**: The last note, again and again, in time.\n* **Walks Backwards**: Phrases in reverse.\n* **Mixes It Up**: The last bars, cut up and put in another order.\n* **Falls Apart**: The sound comes loose into a cloud.\n* **Drags Along**: A slow, late crowd of him.\n* **Rocks**: Each note forwards, then backwards.\n* **Winds Up**: Faster and faster, then he lets go.\n* **Follows You**: The gentle one. He only sways with the playing.\n\n### Six strings\nAny file can be dropped in: a picture, a text, a recording. What is in it is felt by six senses, and each pulls a string that moves some part of him. Another file is another performance.\n\n### Try these first\n* **WHAT HE DOES**: The nine acts above. The words beside the puppet can be clicked while playing.\n* **HOW FAR FROM YOU**: Drag him towards YOU, and the original sound comes back in.\n* **MADE OF**: Wood, cloth, tin, stone, water, paper or skin. It changes how he moves and how he sounds.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Puppet**: What he does, how long the pieces are, how loose he is and how often something new comes.\n* **Strings**: What each of the six strings feels in the file, what it moves, and how far.\n* **File**: Which file, and which part of it.\n* **Road**: How the file is walked through: how fast, in which direction, and whether it stumbles.\n* **Senses**: How strongly each sense feels.\n* **Manners**: How each sense becomes a movement.\n* **Body**: What he is made of, weight and warmth.\n* **Theatre**: The house he plays in, from a puppet box to a stone church.\n* **Echo**: Notes that are thrown, and four kinds of echo.\n* **Double**: A low voice underneath, and a shadow behind.\n* **Rewrite**: The same file, read as something else. Nothing on the disk is changed.\n* **Out**: The puppet against the original, and the level.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-37.webp",
    "vst3": "PUPPETEER",
    "ground": "amber",
    "live": {
     "size": [
      2792,
-     738
+     682
     ],
     "wide": [
      2790,
-     738
+     681
     ],
-    "v": "899a731d",
+    "v": "6b77e21e",
     "sound": {
-     "first": 3
+     "first": 1,
+     "presets": [
+      "The Puppet Show",
+      "Frozen In The Church",
+      "Says It Again And Again"
+     ]
     }
    },
    "price": 49
@@ -3908,17 +3874,17 @@
   {
    "id": "experiment-51",
    "name": "ENTANGLE",
-   "subtitle": "The Quantum Entanglement Bus",
+   "subtitle": "",
    "kind": "Effect",
    "tags": [
     "Spectral",
     "Dynamics"
    ],
-   "tagline": "Two linked instances, on two tracks, that continuously shape each other.",
+   "tagline": "Two tracks tied together with a rope, so each one changes the other.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
-   "hidden": true,
+   "hidden": false,
    "images": [
     {
      "src": "images/experiment-51-lab.webp",
@@ -3940,42 +3906,20 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/ENTANGLE-macOS-VST3.zip"
     }
    ],
-   "body": "ENTANGLE links two tracks so that each shapes the other.\n\n### Establishing the bond\nInsert one instance on each track, assign both the same BOND letter and opposite SPIN. Instances discover each other only within the same project, and a bond indicator confirms the link.\n\n### Interactions\n* **EXCLUSION**: Each track ducks the frequencies where its partner is dominant.\n* **UNCERTAINTY**: Each track takes on its partner's timbre.\n* **COLLAPSE**: The partner's transients pull this track's phase toward its own.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Couple**: When they are tied: Their Strikes Or The Ringing, The Other Comes Late, The Other Lingers, Notes They Share Or Not, The Bond Breathes, One Breath Takes, They Take Turns.\n* **Timbre**: What it borrows, what it keeps: Their Colour Only Above, Their Body On My Notes, As Bright As The Other, I Darken When They Play, My Weak Notes Give In, My Strikes Stay Mine, I Move As They Move.\n* **Observe**: Which hits, and what they do: Only Hits Above, Which Hits Count, Hard Hits Count More, The Hit Comes Again, It Comes Again After, A Hit Moves Me Aside, A Hit Opens Or Shuts Me, A Hit Holds Me Still.\n* **Output**: Where the two of them stand: They Stand Apart, Their Side Or The Other, Quiet Without The Other, Only What Has Changed, My Low Stays Mine Below, They Walk In Circles, One Round Takes.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
-   "demo": {
-    "takes": [
-     {
-      "name": "Drums That Sing The Chord",
-      "src": "audio/takes/experiment-51-1.m4a",
-      "dry": "audio/takes/dry-drums.m4a",
-      "note": "Drums on one track, a string machine on another. The drums take on its chord."
-     },
-     {
-      "name": "Make Room",
-      "src": "audio/takes/experiment-51-2.m4a",
-      "dry": "audio/takes/dry-rhodes2.m4a",
-      "note": "Electric piano and drums. Wherever a drum sounds, the piano steps out of its way."
-     },
-     {
-      "name": "One Body",
-      "src": "audio/takes/experiment-51-3.m4a",
-      "dry": "audio/takes/dry-choir.m4a",
-      "note": "Choir and thumb piano, sharing one spectrum."
-     }
-    ]
-   },
+   "body": "ENTANGLE ties two tracks together. Put it on both, choose the same rope letter, and they find each other. On one track alone it is tied to a shadow of the playing itself.\n\n### Six ties\n* **Room**: It steps back when the other plays.\n* **Ring**: It rings on the notes the other plays.\n* **Open**: The hits of the other open it.\n* **Answer**: What is played comes back in the gaps of the other.\n* **Swing**: The hits of the other swing it aside.\n* **Melt**: It moves and sounds as the other does.\n\n### Try these first\n* **TIE**: Which of the six it is.\n* **HOW TIED**: How strongly they pull.\n* **THE OTHER IN ME**: How much of the other track is let in.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Couple**: When they are tied: Their Strikes Or The Ringing, The Other Comes Late, The Other Lingers, Where We Agree Or Differ, The Rope Breathes, One Breath Takes, They Take Turns.\n* **Timbre**: What it borrows, what it keeps: Their Sound Only Above, Their Body On My Notes, As Bright As The Other, I Darken When They Play, My Loud Moments Resist, My Strikes Stay Mine, I Move As They Move.\n* **Observe**: Which hits, and what they do: Only Hits Above, Hard Hits Count More, The Hit Comes Again, It Comes Again After, A Hit Moves Me Aside, A Hit Opens Or Shuts Me, A Hit Throws Me In The Room.\n* **Output**: Where the two of them stand: They Stand Apart, Their Side Or The Other, Quiet Without The Other, Only What Has Changed, My Low Stays Mine Below, They Walk In Circles, One Round Takes.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-51.webp",
    "vst3": "ENTANGLE",
    "ground": "red",
    "live": {
     "size": [
      2792,
-     1380
+     1284
     ],
     "wide": [
      2792,
      910
     ],
-    "v": "57ded9ed",
+    "v": "8e5a8d13",
     "sound": {
      "mate": [
       1,
@@ -3984,7 +3928,12 @@
       2
      ],
      "gain": 0.6,
-     "first": 0
+     "first": 0,
+     "presets": [
+      "Drums That Sing The Chord",
+      "Make Room",
+      "After You"
+     ]
     }
    },
    "price": 49
@@ -4482,14 +4431,14 @@
   {
    "id": "experiment-55",
    "name": "RUBBLE",
-   "subtitle": "The Cryptographic Breakbeat Engine",
+   "subtitle": "",
    "kind": "Instrument",
    "tags": [
     "Sampler",
     "Data",
     "Instrument"
    ],
-   "tagline": "A slicer with no sequencer: a rolling hash over any file generates the groove.",
+   "tagline": "Hold one key: any file becomes a groove, in phrases with gaps, bursts and answers.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -4515,42 +4464,28 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/RUBBLE-macOS-VST3.zip"
     }
    ],
-   "body": "RUBBLE is a sample slicer without pattern memory. Holding a key sends a read head through any file in blocks; each block is hashed to a 32-bit word, and its eight nybbles become eight LANES routed to slice, pitch, pan, level, reverse, ratchet, filter, bit reduction and drive. The same file at the same offset always yields the same groove.\n\n### Design\n* **CHAOS**: A continuum from the intact sample to fully hash-driven playback. At 0, step *n* plays slice *n*, so the break plays straight; higher values let the hash take over. A working groove is progressively deconstructed rather than assembled from noise.\n* **Built-in kit**: Sixteen synthesised drums arranged as a breakbeat in sequence, so a fresh instance is musical from the first key press.\n* **PULSE**: Weights the trigger threshold by metric position, establishing a downbeat. Negative values are anti-metric.\n* **BLOCK**: The structural control. Small blocks track local texture and repeat wherever the file repeats; large blocks shatter it.\n* **Seven hash functions**: Ordered by diffusion, the weaker ones being the most musical. STIR adds finaliser rounds to scramble a legible word.\n* **SPAN and EVOLVE**: Wrap the read head into a fixed loop, then let each repetition drift from its own start.\n* **Polyphony**: Each held key is an independent read head far apart in the file, so a chord becomes a polyrhythm.\n\n### The pictures\nTHE SLIDE shows every hit as a rock tumbling down the slope. THE MOUNTAIN is the file as a range of peaks, with a skier as the read head. THE PUNCHED TAPE shows the eight lanes of the digest. Any file can be dropped anywhere: audio is sliced, anything else is hashed.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **File**: What the file is like just there: Thick Places Play More, Big Bytes Hit Harder, Thick Places Ring Longer, The File Sets The Side.\n* **Engine**: The longer you hold: It Gathers As You Hold, It Gathers For, It Leaves You A Bar, The Last Beat Fills Up, The One Always Falls.\n* **Digest**: Which way through the file: It Says The Beat Again, Every Second Round Backwards, Each Key Its Own Place, Each Key Starts From The Top.\n* **Lanes**: When the lanes move: Hard Keys Throw Further, The Lanes Wake Slowly, Weak Beats Move More, One Throw Lasts.\n* **Kit**: The drummers' manners: Hard Keys Ring Longer, Never The Same Piece Twice, Ghosts In The Gaps, Each Piece Its Own Side, Rings Until The Next One.\n* **Tone**: Which hits get which colour: It Opens As You Hold, Soft Hits Are Darker, The Low Drums Stay Clean, Dirt Between The Beats.\n* **Space**: Who gets the room: Only The Last One Echoes, The Low Drums Stay Dry, The Echo Waits, The Echo Goes.\n* **Out**: Coming and going: Let Go, It Comes To Rest, It Comes In Softly, Bass In The Middle, Your Touch Counts, More Keys, Softer Each.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
-   "demo": {
-    "takes": [
-     {
-      "name": "Landslide In Five",
-      "src": "audio/takes/experiment-55-1.m4a",
-      "note": "One held key. The rhythm is worked out by a checksum."
-     },
-     {
-      "name": "One Bit Heavier",
-      "src": "audio/takes/experiment-55-2.m4a",
-      "note": "One held key, fast. Change a single bit and the whole pattern falls differently."
-     },
-     {
-      "name": "Rubble Lullaby",
-      "src": "audio/takes/experiment-55-3.m4a",
-      "note": "One held key, slow, with more air between the stones."
-     }
-    ]
-   },
+   "body": "RUBBLE is a sample slicer that makes its own rhythm. Hold a key, and it reads through any file and works out from the bytes which slice falls when, how high, how loud and from which side. The same place in the same file always gives the same groove.\n\nThe hits come in phrases: gaps, bursts, long and short notes, and a last bar that turns. The coming bars can be drawn in the first picture of the Engine tab with HIT, REST, LONG, SHORT, ROLL and SNOW.\n\n### Try these first\n* **EBB AND FLOW**: From an even stream to phrases that rush and rest.\n* **YOU OR FILE**: How much of the rhythm is drawn by hand, and how much is the file's.\n* **NEXT VARIATION**: Another take on the same groove.\n* **CHAOS**: At nothing the break plays straight. Turned up, the file takes it apart.\n\nAny file can be dropped in: audio is cut into slices, anything else is read as rhythm. There is a kit of sixteen drums inside, so it plays from the first key. Two keys are two readers, and a chord is a polyrhythm.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **File**: What the file is like just there: Thick Places Play More, Big Bytes Hit Harder, Thick Places Ring Longer, The File Sets The Side.\n* **Engine**: What the phrase does: Bursts, Ahead Of The Beat, The Last Bar Turns, Long And Short, It Gathers As You Hold, It Gathers For, The Last Beat Fills Up.\n* **Digest**: Which way through the file: It Says The Beat Again, Every Second Round Backwards, Each Key Its Own Place, Each Key Starts From The Top.\n* **Lanes**: When the lanes move: Hard Keys Throw Further, The Lanes Wake Slowly, Weak Beats Move More, One Throw Lasts.\n* **Kit**: The drummers' manners: Hard Keys Ring Longer, Never The Same Piece Twice, Ghosts In The Gaps, Each Piece Its Own Side, Rings Until The Next One.\n* **Tone**: Which hits get which colour: It Opens As You Hold, Soft Hits Are Darker, The Low Drums Stay Clean, Dirt Between The Beats.\n* **Space**: Who gets the room: Only The Last One Echoes, The Low Drums Stay Dry, The Echo Waits, The Echo Goes.\n* **Out**: Coming and going: Let Go, It Comes To Rest, It Comes In Softly, Bass In The Middle, Your Touch Counts, More Keys, Softer Each.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-55.webp",
    "vst3": "RUBBLE",
    "ground": "amber",
    "live": {
     "size": [
      2792,
-     832
+     802
     ],
     "wide": [
      2792,
      772
     ],
-    "v": "976f83d0",
+    "v": "48e5e558",
     "sound": {
      "keys": "hold",
-     "material": 1
+     "material": 1,
+     "presets": [
+      "Landslide In Five",
+      "The Drummer Answers",
+      "Rubble Lullaby"
+     ]
     }
    },
    "price": 59
@@ -4558,13 +4493,13 @@
   {
    "id": "experiment-56",
    "name": "PINWHEEL",
-   "subtitle": "The Analytic Prism Oscillator",
+   "subtitle": "",
    "kind": "Instrument",
    "tags": [
     "Instrument",
     "Spectral"
    ],
-   "tagline": "Any audio file transformed into a scannable, morphable synthesiser oscillator.",
+   "tagline": "Drop in any sound and play it as a synthesiser.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -4590,26 +4525,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/PINWHEEL-macOS-VST3.zip"
     }
    ],
-   "body": "PINWHEEL converts any audio file into a synthesiser oscillator, using the analytic signal to extract clean single-cycle frames.\n\n### Principle\n* **Frames**: The file is analysed into 32 single-cycle frames that can be scanned and morphed, with controls that reshape their harmonic content.\n* **PRISM**: A single-sideband frequency shift that moves the entire spectrum by a fixed number of hertz, rendering it inharmonic.\n\n### Further features\n* **PERC mode**: Slices the file across the keyboard.\n* **XY pad**: Direct performance control of scan and morph.\n* **User presets**.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Prism**: Who sees which colour: Each Key Has Its Own Colour, Hard Notes Look Further In, Every Chord Turns The Glass, Each Ear Sees Another Side, When The Shift Is Heard, Low Notes Stay In Tune.\n* **Spectrum**: How the partials behave: Two Frames At Once, Each Ear Has Its Own Frame, Soft Notes Have Fewer Partials, The Top Falls Away As It Rings, Where It Is Hollow, It Moves In Steps.\n* **Modulator**: What gets shaken, and when: When It Is Shaken, Only Hard Notes Are Shaken, Which Notes Are Shaken, Every Other Chord Is Left Alone, Half The Copies Stay Clean, It Calms Down When You Let Go.\n* **Voice**: How the notes arrive: Chords Roll In, The Copies Come One By One, Old Notes Step Back, Who Rings Longer, Soft Notes Come In Slowly, The Keyboard From Left To Right.\n* **Filter**: What lets the light in: Hard Notes Open It, Which Ear Is Darker, Every Fourth Chord Is Bright, The Longer You Play, Chords Are Darker Than Single Notes, When You Let Go.\n* **Motion**: Whose wave it is: The Wave Makes It Louder And Softer, Every Note Starts Its Own Wave, The Wave Comes In After, High Notes Wave Faster, The Wave Jumps, Each Note Of A Chord Waves Alone, It Walks Only While You Play.\n* **Effects**: Paper, parrots and doors: Hard Notes Fold, Which Ear Hears The Fold, The Echo Waits Until You Rest, Every Echo Is, No Bass In The Room Below, The Room Opens When You Rest.\n* **Output**: Who stands where: Bass Stays In The Middle Below, The Softer The Wider, Soft Notes Come Forward, Chords As Loud As Single Notes, Which Notes Weigh More, Every Chord From The Other Side.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
-   "demo": {
-    "takes": [
-     {
-      "name": "Prism On A Windowsill",
-      "src": "audio/takes/experiment-56-1.m4a",
-      "note": "Slow chords. Every partial is moved by the same number of cycles, so the beating never repeats."
-     },
-     {
-      "name": "Shifted Bronze",
-      "src": "audio/takes/experiment-56-2.m4a",
-      "note": "Bells whose overtones have been slid sideways."
-     },
-     {
-      "name": "Deep Sideband",
-      "src": "audio/takes/experiment-56-3.m4a",
-      "note": "A bass line with a hard inner edge."
-     }
-    ]
-   },
+   "body": "PINWHEEL turns a recording into an oscillator. Drop a voice, a piano note or anything else on the window, and it can be played on the keys. There is a sound in it from the start.\n\n### Principle\n* **Frames**: The sound is cut into 32 short waves. They can be walked through, blended and bent.\n* **PRISM**: Moves every overtone by the same number of hertz, so the sound turns to glass or bronze.\n\n### Further features\n* **PERC mode**: Slices the sound across the keyboard.\n* **XY pad**: Direct control of the walk through the waves.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Prism**: Who sees which colour: Each Key Has Its Own Colour, Hard Notes Look Further In, Every Chord Turns The Glass, Each Ear Sees Another Side, When The Shift Is Heard, Low Notes Stay In Tune.\n* **Spectrum**: How the partials behave: Two Frames At Once, Each Ear Has Its Own Frame, Soft Notes Have Fewer Partials, The Top Falls Away As It Rings, Where It Is Hollow, It Moves In Steps.\n* **Modulator**: What gets shaken, and when: When It Is Shaken, Only Hard Notes Are Shaken, Which Notes Are Shaken, Every Other Chord Is Left Alone, Half The Copies Stay Clean, It Calms Down When You Let Go.\n* **Voice**: How the notes arrive: Chords Roll In, The Copies Come One By One, Old Notes Step Back, Who Rings Longer, Soft Notes Come In Slowly, The Keyboard From Left To Right.\n* **Filter**: What lets the light in: Hard Notes Open It, Which Ear Is Darker, Every Fourth Chord Is Bright, The Longer You Play, Chords Are Darker Than Single Notes, When You Let Go.\n* **Motion**: Whose wave it is: The Wave Makes It Louder And Softer, Every Note Starts Its Own Wave, The Wave Comes In After, High Notes Wave Faster, The Wave Jumps, Each Note Of A Chord Waves Alone, It Walks Only While You Play.\n* **Effects**: Paper, parrots and doors: Hard Notes Fold, Which Ear Hears The Fold, The Echo Waits Until You Rest, Every Echo Is, No Bass In The Room Below, The Room Opens When You Rest.\n* **Output**: Who stands where: Bass Stays In The Middle Below, The Softer The Wider, Soft Notes Come Forward, Chords As Loud As Single Notes, Which Notes Weigh More, Every Chord From The Other Side.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-56.webp",
    "vst3": "PINWHEEL",
    "ground": "blue",
@@ -4622,10 +4538,15 @@
      2792,
      813
     ],
-    "v": "d409b2bc",
+    "v": "970795af",
     "sound": {
      "keys": "synth",
-     "material": "note"
+     "material": "note",
+     "presets": [
+      "Prism On A Windowsill",
+      "Shifted Bronze",
+      "Deep Sideband"
+     ]
     }
    },
    "price": 59
@@ -4786,14 +4707,14 @@
   {
    "id": "experiment-58",
    "name": "HOPSCOTCH",
-   "subtitle": "The Prime-Factor Breakbeat Orrery",
+   "subtitle": "",
    "kind": "Instrument",
    "tags": [
     "Instrument",
     "Sampler",
     "Data"
    ],
-   "tagline": "A drum machine of six rings with prime-number lengths, derived from a file's bytes.",
+   "tagline": "Six rings of drums that almost never line up again, with a map to find your way.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -4819,44 +4740,30 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/HOPSCOTCH-macOS-VST3.zip"
     }
    ],
-   "body": "HOPSCOTCH is a drum machine built from six rotating rings whose lengths are prime numbers derived from a file's bytes.\n\n### Principle\n* **Prime periods**: Rings of prime length rarely coincide, so the combined pattern takes a very long time to repeat.\n* **SYZYGY**: Whenever three rings align, that alignment becomes the downbeat.\n\n### Controls\n* **PRIMACY**: From near-regular to highly irregular periods.\n* **ECCENTRICITY**: A groove that accelerates and decelerates around each ring, like an elliptical orbit.\n* **Gear ratios**: Set independently per ring.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Orrery**: Who turns, and when: Rings Wake One By One, One Ring Always Rests, A Held Low Key, Inner Or Outer Rings, Silence After A Meeting.\n* **Seed**: Another way through the bytes: The Bytes Move On Every, And Come Home After, Turns Played Backwards, Some Hits Sit Out, A Soft Hit Before One.\n* **Clock**: The habits of the clock: All Start Again Every, Rushes Or Drags The Bar, First Hits Bounce, Bounces Come Within, The Pattern Breathes, One Breath Takes.\n* **I to VI**: The manners of each ring: Rests Its Turn, Alone Or Together, Left Or Right, Dark Or Bright.\n* **Kit**: What the slices put up with: Slices Get Tired, The Last Hit Rings On, A Neighbour Steps In, A Struck Key Rings, A Held Key Repeats.\n* **Tone**: The colour of one hit: Later Hits Are Darker, Hits Open Or Close, Bright When They Meet, The Body Or The Blow, In A Wooden Box.\n* **Space**: Who stands where: The Room For Meetings, Who Gets The Echo, The Echo Counts Steps, Outer Rings Stand Far, The Room Steps Aside, Hits Go Round You.\n* **Output**: On the way out: Nothing Below, Small Sounds Come Up, Rings Make Way For Keys, Meetings In The Middle.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
-   "demo": {
-    "takes": [
-     {
-      "name": "Small Planets, Big Drum",
-      "src": "audio/takes/experiment-58-1.m4a",
-      "note": "One held key. Six rings of prime length pass in and out of line."
-     },
-     {
-      "name": "Tin Moons",
-      "src": "audio/takes/experiment-58-2.m4a",
-      "note": "One held key. Light metal parts on uneven orbits."
-     },
-     {
-      "name": "Never In Line Again",
-      "src": "audio/takes/experiment-58-3.m4a",
-      "note": "One held key. This pattern takes years to repeat."
-     }
-    ]
-   },
+   "body": "HOPSCOTCH is a drum machine made of six rings. Each has a prime number of steps, taken from the bytes of a file, so the pattern takes a very long time to repeat. When three rings meet, that is the downbeat.\n\n### The map\nThe Map tab shows where everything is: a row for every ring, a square for every sound, and a stone that hops to the one being heard. Click a square to hear it, or drag it to another sound or another ring.\n\n### Inside, keys or both\nIt can play its own pattern, be played from the keyboard or a track, or both at once. In a music program the pattern can be dragged out as MIDI, dropped on a track and edited there.\n\n### Try these first\n* **WHO PLAYS**: Inside, Keys or Both.\n* **ONLY ONE RING**: Hear one ring by itself.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Map**: Every ring and every sound: Who Plays, Notes Go Out As, Only One Ring, and a switch to silence each ring.\n* **Orrery**: Who turns, and when: Rings Wake One By One, One Ring Always Rests, A Held Low Key, Inner Or Outer Rings, Silence After A Meeting.\n* **Seed**: Another way through the bytes: The Bytes Move On Every, And Come Home After, Turns Played Backwards, Some Hits Sit Out, A Soft Hit Before One.\n* **Clock**: The habits of the clock: All Start Again Every, Rushes Or Drags The Bar, First Hits Bounce, Bounces Come Within, The Pattern Breathes, One Breath Takes.\n* **I to VI**: The manners of each ring: Rests Its Turn, Alone Or Together, Left Or Right, Dark Or Bright.\n* **Kit**: What the slices put up with: Slices Get Tired, The Last Hit Rings On, A Neighbour Steps In, A Struck Key Rings, A Held Key Repeats.\n* **Tone**: The colour of one hit: Later Hits Are Darker, Hits Open Or Close, Bright When They Meet, The Body Or The Blow, In A Wooden Box.\n* **Space**: Who stands where: The Room For Meetings, Who Gets The Echo, The Echo Counts Steps, Outer Rings Stand Far, The Room Steps Aside, Hits Go Round You.\n* **Output**: On the way out: Nothing Below, Small Sounds Come Up, Rings Make Way For Keys, Meetings In The Middle.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-58.webp",
    "vst3": "HOPSCOTCH",
    "ground": "blue",
    "live": {
     "size": [
      2792,
-     716
+     663
     ],
     "wide": [
-     2790,
-     715
+     2792,
+     663
     ],
-    "v": "94fcd5e9",
+    "v": "d02dfb42",
     "sound": {
      "keys": "hold",
      "material": 1,
      "trim": -6,
-     "host": 1
+     "host": 1,
+     "presets": [
+      "Small Planets, Big Drum",
+      "Tin Moons",
+      "Never In Line Again"
+     ]
     }
    },
    "price": 59
@@ -4864,13 +4771,13 @@
   {
    "id": "experiment-59",
    "name": "MANNEQUIN",
-   "subtitle": "The Likeness Engine",
+   "subtitle": "",
    "kind": "Instrument",
    "tags": [
     "Instrument",
     "Spectral"
    ],
-   "tagline": "A single sample resynthesised as a playable instrument, with its body resonance preserved.",
+   "tagline": "One recording, played on every key, with a body that stays its own size.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -4896,26 +4803,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/MANNEQUIN-macOS-VST3.zip"
     }
    ],
-   "body": "MANNEQUIN rebuilds a single sample as a playable instrument.\n\n### Principle\n* **Analysis**: The sample is decomposed into its harmonic and noise components, after which the original is discarded.\n* **Playback**: When other pitches are played, the harmonics transpose while the body resonance (the formant structure) stays fixed, unlike a conventional sampler, which shifts both.\n\nSources with strong vibrato, such as the voice, resynthesise with more noise than the original.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Model**: The likeness, changed: Deeper Or Flatter Body, The Root Of The Note, A Finger On The String, Where It Is Touched, The Faint Ones Go, Each One Breathes, How Slowly.\n* **Time**: How a note grows old: Begins Somewhere Else, They Arrive In Turn, Who Comes First, The Top Dies First, Let Go, It Runs On, Touch Sets The Pace.\n* **Envelope**: Breath and tail: Low Notes Take Longer, The Note Breathes, One Breath, The Tail Goes.\n* **Air**: When there is air, and where: Air At The Start, No Air Below, No Air Above, Air Follows Touch, Bite Follows Touch, A Softer Bite.\n* **Play**: Who plays, and who plays after: Low Left, High Right, High Notes Brighter, Never Twice The Same, Old Notes Step Back, The Ghost Plays It Again, How Long After.\n* **Output**: How it leaves: The Stove, Darker Or Thinner, Bass In The Middle.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
-   "demo": {
-    "takes": [
-     {
-      "name": "Portrait In Low Light",
-      "src": "audio/takes/experiment-59-1.m4a",
-      "note": "Slow chords on an instrument rebuilt from one held string note."
-     },
-     {
-      "name": "Seven Foot Violin",
-      "src": "audio/takes/experiment-59-2.m4a",
-      "note": "A melody on the same string note, with a body larger than any violin that was built."
-     },
-     {
-      "name": "Bells Cast From A Voice",
-      "src": "audio/takes/experiment-59-3.m4a",
-      "note": "One sung “oh”, its overtones pulled apart until it rings like metal."
-     }
-    ]
-   },
+   "body": "MANNEQUIN makes an instrument out of one recording. Every note is the real recording, and the body it sounds in stays the same size while the notes move, so high notes do not sound small or sped up.\n\nFive instruments stand ready: a felt piano, a cello, humming, a pump organ and a horn. Drop in one long note of your own, and it takes their place.\n\n### Try these first\n* **SOUND**: The five instruments, or your own.\n* **OCTAVE BELOW**: The same recording once more, an octave lower, under every note.\n* **DEPTH**: A deep, soft tone under every note.\n* **BODY SIZE**: A smaller or a bigger instrument, at the same pitch.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The other tabs add more of them:\n\n* **Model**: The likeness, changed: Deeper Or Flatter Body, The Root Of The Note, A Finger On The String, Where It Is Touched, The Faint Ones Go, Each One Breathes, How Slowly.\n* **Time**: How a note grows old: Begins Somewhere Else, They Arrive In Turn, Who Comes First, The Top Dies First, Let Go, It Runs On, Touch Sets The Pace.\n* **Envelope**: Breath and tail: Low Notes Take Longer, The Note Breathes, One Breath, The Tail Goes.\n* **Air**: When there is air, and where: Air At The Start, No Air Below, No Air Above, Air Follows Touch, Bite Follows Touch, A Softer Bite.\n* **Play**: Who plays, and who plays after: Low Left, High Right, High Notes Brighter, Never Twice The Same, Old Notes Step Back, The Ghost Plays It Again, How Long After.\n* **Output**: How it leaves: The Stove, Darker Or Thinner, Bass In The Middle.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-59.webp",
    "vst3": "MANNEQUIN",
    "ground": "blue",
@@ -4928,13 +4816,17 @@
      2790,
      795
     ],
-    "v": "e5fdb6d1",
+    "v": "ef712b38",
     "sound": {
      "keys": "synth",
      "material": "note",
-     "start": 2,
      "settle": 400,
-     "trim": -1
+     "trim": -1,
+     "presets": [
+      "Portrait In Low Light",
+      "Seven Foot Cello",
+      "A Hall Of Horns"
+     ]
     }
    },
    "price": 59
@@ -5364,7 +5256,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/STEPLADDER-macOS-VST3.zip"
     }
    ],
-   "body": "STEPLADDER builds a sound out of eight rungs: a bow, a reed, a horn, an amplified string, a valve, a drum, a throat and a pipe.\n\nEvery new note climbs onto the one before it, and the two disturb each other. The upper note pushes, shakes, crushes or chokes the lower one, so the same three keys in another order are another sound. Pull out the lowest note and the others lurch, fall a rung and find their feet again, in tune.\n\n### Try these first\n* **WEIGHT**: How heavily each new note stands on the one before it. The wheel leans in further.\n* **HOW**: What a note does to the one standing on it: it pushes into its body, shakes it, crushes both into one valve, or chokes it so it only gets out in between.\n* **WOBBLE**: The higher the pile, the more it sways. Whoever carries too long gets tired, slips a rung and climbs back. Pull out the lowest note and the others lurch.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Ladder**: Eight machines, and every note on the last. Weight, How, Muscle, Shape, Wobble, Rungs, First Rung, Sub, Ground, Let Go.\n* **Motion**: Which rung is next, and what a held note does. Climb, Held Notes, Every, Melt, Kick, Free Pace, New Start, Vibrato, Slide.\n* **Touch**: How a note begins and ends. Attack, Decay, Hold, Release, Knock, Touch, Voices, Bend Range.\n* **Filter**: What is cut from the top. Cutoff, Edge, Sweep, Sweep Time, Follow, Kind.\n* **Output**: Amp, Wide, Cupboard, Speaker, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "body": "STEPLADDER builds a sound out of eight rungs: a bow, a reed, a horn, an amplified string, a valve, a drum, a throat and a pipe.\n\nEvery new note climbs onto the one before it. The one on top is shaken, pressed down or choked by the one below, or rings in its body, so the same three keys in another order are another sound. Pull out the lowest note and the others lurch and find their feet again, in tune.\n\nIt is clean, chords too, until Dirt is turned up.\n\n### Try these first\n* **WEIGHT**: How heavily each new note stands on the one before it. The wheel leans in further.\n* **HOW**: What a note does to the one standing on it: it rings in its body, shakes it, presses it down, or chokes it so it only gets out in between.\n* **DIRT**: At 0 everything stays clean. Up: the machines growl and tear, and the notes grind on each other.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Ladder**: Eight machines, and every note on the last. Weight, How, Muscle, Shape, Wobble, Rungs, First Rung, Sub, Ground, Let Go.\n* **Motion**: Which rung is next, and what a held note does. Climb, Held Notes, Every, Melt, Kick, Free Pace, New Start, Vibrato, Slide.\n* **Touch**: How a note begins and ends. Attack, Decay, Hold, Release, Knock, Touch, Voices, Bend Range.\n* **Filter**: What is cut from the top. Cutoff, Edge, Sweep, Sweep Time, Follow, Kind.\n* **Output**: Amp, Wide, Cupboard, Speaker, Output, Dirt.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-67.webp",
    "vst3": "STEPLADDER",
    "ground": "blue",
@@ -5377,7 +5269,7 @@
      2792,
      1250
     ],
-    "v": "d5ed63d6",
+    "v": "ec148df7",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5424,20 +5316,20 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/GOBSTOPPER-macOS-VST3.zip"
     }
    ],
-   "body": "GOBSTOPPER has four layers of waves, one inside the other, like a hard sweet. The whole keyboard shares it, and every key has its own place on it.\n\nEach note licks a little off. A hard note bites a chip out. Under the shell another layer appears, so a phrase ends with a different sound than it began. Leave it alone and it heals. Click the big picture for a new one.\n\n### Try these first\n* **BITE**: A hard note bites a chip out of the sweet, and there you hear what lies under it in every turn of the tone.\n* **LICK TIME**: How long a held key takes to lick its place on the sweet away, down to the heart, layer by layer. Short notes take a little each. The wheel and aftertouch go deeper.\n* **HEAL TIME**: How long the sweet takes to grow whole again when you leave a place alone. All the way up it never does.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Layers**: Four waves inside each other. Outside, Second, Third, Heart, Thick 1, Thick 2, Thick 3, Size 1, Size 2, Size 3, Size 4, Sub.\n* **Lick**: One sweet for the whole keyboard, and playing wears it down. Lick Time, Bite, Heal Time, Stain, Stain How, Melt, At Heart, New Sweet, Slide.\n* **Touch**: How a note begins and ends. Attack, Decay, Hold, Release, Touch, Voices, Bend Range.\n* **Filter**: What is covered at the top. Cutoff, Edge, Sweep, Sweep Time, Kind.\n* **Output**: Desk, Tape, Wide, Slap, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "body": "GOBSTOPPER has four layers of waves, one inside the other, like a hard sweet. The whole keyboard shares it, and every key has its own place on it.\n\nPlaying wears it down, and the next layer appears. How it is eaten can also be drawn: a row of up to sixteen bites, each as deep as it is drawn, in time with the song or at its own speed. Random decides how far the bites may stray, and at nothing the same playing sounds the same every time.\n\n### Try these first\n* **BITES**: How deep the whole row of bites goes. At 0 there are none, and only your playing wears the sweet down.\n* **RANDOM**: How far each bite may stray from what you drew. At 0 nothing is left to chance: the same playing sounds the same every time.\n* **BITE**: A hard note bites a chip out of the sweet, and there you hear what lies under it in every turn of the tone.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Layers**: Four waves inside each other. Outside, Second, Third, Heart, Thick 1, Thick 2, Thick 3, Size 1, Size 2, Size 3, Size 4, Sub.\n* **Bites**: Draw how deep each bite goes, one after the other. Bites, Random, Close Up, How Many, Time, Song Speed, Own Speed, New Note, Next Round, Bite 1 to 16.\n* **Lick**: One sweet for the whole keyboard, and playing wears it down. Lick Time, Bite, Heal Time, Stain, Stain How, Melt, At Heart, New Sweet, Slide.\n* **Touch**: How a note begins and ends. Attack, Decay, Hold, Release, Touch, Voices, Bend Range.\n* **Filter**: What is covered at the top. Cutoff, Edge, Sweep, Sweep Time, Kind.\n* **Output**: Desk, Tape, Wide, Slap, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-68.webp",
    "vst3": "GOBSTOPPER",
    "ground": "amber",
    "live": {
     "size": [
      2792,
-     1410
+     1284
     ],
     "wide": [
-     2792,
-     1341
+     2789,
+     1283
     ],
-    "v": "4cac6f01",
+    "v": "2b699a3b",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5544,26 +5436,26 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/PLUGHOLE-macOS-VST3.zip"
     }
    ],
-   "body": "PLUGHOLE starts with a very deep sub bass. Around it is a hole that swallows what is played. The note goes under and comes back up as a bowed bass, a growling chest or a torn speaker, an octave down, then further, in steps.\n\nThe last notes wait down there in a crowd. The mouth of the hole has manners of its own: it chews, gargles, chokes and belches.\n\n### Try these first\n* **SWALLOW**: How much of what you play is dragged under, and comes back up from below. At nothing the hole leaves you alone.\n* **WHAT RISES**: What your notes have turned into when they come back up: bowed double basses, a growling chest, a torn loudspeaker.\n* **TURN TIME**: How long the hole takes for each mouthful, when the song clock is off.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Hole**: It takes your notes, and they come back up. Sink, Swallow, What Rises, Turn Time, Slower, Crowd, Song Clock, Falls To, Growl.\n* **Beasts**: How many, how big, how rough. Layers, Family, Size, Press, Grit, Under.\n* **Grate**: The grate over the hole, and what is stuck in it. Cutoff, Edge, Kind, Bite, Torn, Clog.\n* **Mouth**: The mouth that shapes the sound. Mouth, Chew, Lips, Teeth, Rasp, Habit.\n* **Touch**: How a note begins, and how it is swallowed. Attack, Breath, Release, Last Gulp, Touch, Voices, Bend Range.\n* **Output**: Wide, Warm, Cave, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "body": "PLUGHOLE is a hole that swallows what is played. The note goes under and comes back up lower down, in steps, never sliding.\n\nNine different voices live in it: a throat, a plucked rope, bows, pipes, warm water, horns, a squeezebox, a singing wire and a rubber duck. The water has five ways of taking the notes: round, down, in gulps, one by one or like a tide.\n\nIt is clean and round until the dirt is turned up.\n\n### Try these first\n* **WHO SINGS**: Who lives down there. Nine quite different ones: a throat, a plucked rope, bows, pipes, warm water, horns, a squeezebox, a singing wire, a rubber duck.\n* **THE WATER**: How the water takes the notes. Round: they circle. Down: faster and faster, and gone. Gulps: they swell and are cut. One By One: they take turns. Tide: slowly in and out.\n* **SWALLOW**: How much of what you play is dragged under, and comes back up from below. At nothing the hole leaves you alone.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Hole**: It takes your notes, and they come back up. Sink, Swallow, What Rises, Turn Time, Slower, Crowd, Song Clock, Falls To, Growl, The Water, Pull.\n* **Beasts**: How many, how big, how rough. Layers, Family, Size, Press, Grit, Under, Who Sings, Floor.\n* **Grate**: The grate over the hole, and what is stuck in it. Cutoff, Edge, Kind, Bite, Torn, Clog.\n* **Mouth**: The mouth that shapes the sound. Mouth, Chew, Lips, Teeth, Rasp, Habit.\n* **Touch**: How a note begins, and how it is swallowed. Attack, Breath, Release, Last Gulp, Touch, Voices, Bend Range.\n* **Output**: Wide, Warm, Cave, Output, Basin.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-70.webp",
    "vst3": "PLUGHOLE",
    "ground": "red",
    "live": {
     "size": [
      2792,
-     1284
+     1209
     ],
     "wide": [
-     2789,
-     1283
+     2792,
+     1143
     ],
-    "v": "95f8d8e3",
+    "v": "8369595a",
     "sound": {
      "keys": "synth",
      "presets": [
       "Pull The Plug",
-      "The Crowd",
-      "Burping Contest"
+      "Old Rope",
+      "Brass Bath"
      ]
     }
    },
@@ -5604,7 +5496,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/SKIPSTONE-macOS-VST3.zip"
     }
    ],
-   "body": "In SKIPSTONE a key does not play one note but one throw. The note hops over the water, quicker and quicker, and every touch lands on something real: gut, a dirty clavinet, a muted bass, scraped piano wire, a palm on a hide, a broken amp.\n\nEach hop gets muddier, or is washed clean. Then the notes stay as a bowed growl or a howl, all through one overloaded amp.\n\n### Try these first\n* **MUD**: To the right: every hop is dirtier, darker and heavier. To the left: it starts filthy and is washed clean.\n* **BOW TO HOWL**: What it sings with. Left: a heavy bow on the strings. Right: the strings howl at the amplifier.\n* **OVERLOAD**: Everything goes through one small amplifier. High: it has had enough.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Stones**: The stone is the sound of every touch. Stone, Turns Into, Wear, Mud, Hard, Ring, Weight, Hand.\n* **Throw**: How it skips, and where it lands. Hops, Flat, First Hop, In Song, Lands On, Way, Reach, Throws, Uneven, Touch, Voices, Slide, Bend Range.\n* **Water**: What stays: a bow, or a howl. Hum, Bow To Howl, Swell, After, Ripples, Lapping, Hum Height, Deep Water.\n* **Tone**: Reeds, and a light that every touch turns. Cutoff, Edge, Flash, Follow.\n* **Output**: Overload, Wide, Sag, Torn, Spring, Spring Time, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "body": "In SKIPSTONE a key does not play one note but one throw. The note hops over the water, quicker and quicker, and every touch is something real: a thumb on gut, a clavinet, a muted bass, felt on piano wire, a short bow, a reed, a palm on a hide or breath over a jug.\n\nOn the way one stone can turn into another, and each hop can be darker than the last. Then the notes stay and sing on. It is clean until Dirt is turned up, and every string has a small amplifier of its own.\n\n### Try these first\n* **STONE**: What every touch is: a thumb on gut, a clavinet, a muted bass, felt on piano wire, a short bow, a reed, a palm on a hide, breath over a jug.\n* **WEAR**: How soon on the way it turns into the other one. At zero every hop is the same stone.\n* **HUM**: When the hops run together, the notes they touched stay and sing on.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Stones**: The stone is the sound of every touch. Stone, Turns Into, Wear, Mud, Hard, Ring, Weight, Hand.\n* **Throw**: How it skips, and where it lands. Hops, Flat, First Hop, In Song, Lands On, Way, Reach, Throws, Uneven, Touch, Voices, Slide, Bend Range.\n* **Water**: What stays: a bow, or a string that sings. Hum, Bow To Howl, Swell, After, Ripples, Lapping, Hum Height, Deep Water.\n* **Tone**: Reeds, and a light that every touch turns. Cutoff, Edge, Flash, Follow.\n* **Output**: Dirt, Wide, Sag, Torn, Spring, Spring Time, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-71.webp",
    "vst3": "SKIPSTONE",
    "ground": "red",
@@ -5617,7 +5509,7 @@
      2789,
      1318
     ],
-    "v": "6e5858a5",
+    "v": "f8b87bf8",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5664,7 +5556,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/CROCKERY-macOS-VST3.zip"
     }
    ],
-   "body": "CROCKERY is clay rubbing on clay, hoarse and low. All the notes held stand on one tower. It leans with the playing: hard hits, wide jumps, high notes and the mod wheel. Leaning dishes growl and shake together. Too far, and the whole tower comes down in tune, then stacks itself again.\n\nBig pots stand below the notes: sub harmonies at a half, a third and a quarter.\n\n### Try these first\n* **WOBBLY**: How easily the tower leans. Hard hits, wide jumps and high notes push it over further.\n* **GROWL**: The more it leans, the harder the dishes press on each other: they growl and groan together.\n* **FALLS AT**: Low: a small lean brings the whole tower down. All the way up: it never falls.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Tower**: All your notes stand on one foot. Wobbly, Push, Growl, Tremble, Falls At, Crash, Fall Time, After That.\n* **Clay**: What the dishes are made of. Clay, Dish Size, Press, Scrape, Grit, Hollow, Dishes.\n* **Pots**: A half, a third and a quarter, under everything. Half, Third, Quarter, Pots Under.\n* **Lid**: A lid on the pot and a fire under it. Cutoff, Edge, Kind, Lean Lifts, Kiln.\n* **Hand**: How a dish is put on, turned and let go. Clack, Put On, Grind, Pace, Spin, Let Go, Settle, Touch, Turning, Keys, Bend Range.\n* **Output**: Wide, Jar, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "body": "CROCKERY is singing dishes. They are played by a wet finger on the rim, by breath or by the palm of a hand.\n\nAll the notes held stand on one tower. It leans with the playing: hard hits, wide jumps, high notes and the mod wheel. Leaning dishes groan and shake together. Too far, and the whole tower comes down in tune, then stacks itself again.\n\nBig pots stand below the notes: a half, a third and a quarter. Grit and Kiln Dirt start at nothing.\n\n### Try these first\n* **PLAYED BY**: A wet finger that rubs the rim, breath across the mouth, or the palm of a hand.\n* **WOBBLY**: How easily the tower leans. Hard hits, wide jumps and high notes push it over further.\n* **FALLS AT**: Low: a small lean brings the whole tower down. All the way up: it never falls.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Tower**: All your notes stand on one foot. Wobbly, Push, Growl, Tremble, Falls At, Crash, Fall Time, After That.\n* **Clay**: What the dishes are made of. Clay, Dish Size, Press, Scrape, Grit, Hollow, Dishes, Played By.\n* **Pots**: A half, a third and a quarter, under everything. Half, Third, Quarter, Pots Under.\n* **Lid**: A lid on the pot and a fire under it. Cutoff, Edge, Kind, Lean Lifts, Kiln Dirt.\n* **Hand**: How a dish is put on, turned and let go. Clack, Put On, Grind, Pace, Spin, Let Go, Settle, Touch, Turning, Keys, Bend Range.\n* **Output**: Wide, Jar, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-72.webp",
    "vst3": "CROCKERY",
    "ground": "blue",
@@ -5677,7 +5569,7 @@
      2789,
      1283
     ],
-    "v": "aed341d5",
+    "v": "de5c7a65",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -5784,7 +5676,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/TRAMPOLINE-macOS-VST3.zip"
     }
    ],
-   "body": "In TRAMPOLINE every key is somebody jumping on one big shared mat: a heavy skin on creaking springs. When a new key lands, the notes already held are thrown into the air and come down again. Chords, and the order they are played in, change the sound.\n\nThere are eight mats and eight jumpers. One of them is an elephant.\n\n### Try these first\n* **TOSS**: How much one landing throws the others. Hold a chord and play a hard note into it: they all fly up and come down again.\n* **MADE OF**: What the mat is made of: a singing hide, dry canvas, a tractor tyre, wet leather, old bed springs, pudding, wool, or one giant bass string.\n* **JUMPER**: Who jumps: how heavy, how big the feet, how many landings. The elephant sinks in deep, the ball comes back quicker and quicker, the cat has four paws.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Jump**: Who jumps, where, and how often. Jumper, Gravity, Somersault, In Time, Place, Foot, Weight, Again, Stray.\n* **Mat**: What it is made of, and how it swings. Made Of, Landing, Ring, In The Air, Tight, Damp, Hollow.\n* **Springs**: What the notes do to each other. Toss, Growl, Creak, Frame, Wide.\n* **Filter**: How much of the top gets over it. Cutoff, Edge, Bounce, Kind, Follow.\n* **Touch**: How a note begins and ends. Attack, Decay, Hold, Release, Touch, Voices, Slide, Bend Range.\n* **Output**: Amp, Gym, Gym Size, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "body": "In TRAMPOLINE every key is somebody jumping on one big shared mat. When a new key lands, the notes already held are thrown into the air and come down again. Chords, and the order they are played in, change the sound.\n\nThere are eight mats, and each is an instrument of its own: hide, canvas, a tractor tyre, wet leather, bed springs, pudding, wool or one giant bass string. There are eight jumpers, and one of them is an elephant. It is clean until Growl, Creak or Amp is turned up.\n\n### Try these first\n* **MADE OF**: What the mat is made of: a singing hide, dry canvas, a tractor tyre, wet leather, old bed springs, pudding, wool, or one giant bass string.\n* **TOSS**: How much one landing throws the others. Hold a chord and play a hard note into it: they all fly up and come down again.\n* **JUMPER**: Who jumps: how heavy, how big the feet, how many landings. The elephant sinks in deep, the ball comes back quicker and quicker, the cat has four paws.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Jump**: Who jumps, where, and how often. Jumper, Gravity, Somersault, In Time, Place, Foot, Weight, Again, Stray.\n* **Mat**: What it is made of, and how it swings. Made Of, Landing, Ring, In The Air, Tight, Damp, Hollow.\n* **Springs**: What the notes do to each other. Toss, Growl, Creak, Frame, Wide.\n* **Filter**: How much of the top gets over it. Cutoff, Edge, Bounce, Kind, Follow.\n* **Touch**: How a note begins and ends. Attack, Decay, Hold, Release, Touch, Voices, Slide, Bend Range.\n* **Output**: Amp, Gym, Gym Size, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-74.webp",
    "vst3": "TRAMPOLINE",
    "ground": "blue",
@@ -5797,7 +5689,7 @@
      2789,
      1283
     ],
-    "v": "06aa2034",
+    "v": "8b12c676",
     "sound": {
      "keys": "synth",
      "presets": [
@@ -6059,7 +5951,7 @@
     "Instrument",
     "Physical Modelling"
    ],
-   "tagline": "A reed and a gut string behind moving slats, and the notes are jealous.",
+   "tagline": "Two voices behind moving slats, and the notes are jealous.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -6085,26 +5977,26 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/JALOUSIE-macOS-VST3.zip"
     }
    ],
-   "body": "Every note in JALOUSIE is a couple: a smoky low reed and a bowed gut string that shake each other and take turns breathing. They are heard through slats that cut the sound into strips.\n\nThey are also jealous. A new note steals the breath of the one beside it, which turns hoarse and fights its way back. The order of the notes matters.\n\n### Try these first\n* **JEALOUS**: How much of the breath a note takes from the others. At the top only one may speak, and they fight for it as long as you hold.\n* **TAKE TURNS**: Down: both speak at once. Up: one lets the other finish, and then comes the answer.\n* **SHUT**: How far the slats shut. Five of them cut every note into strips of shadow.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Couple**: Two of them in every note, tied together. Him, Her, He Sits, Take Sides, Bond, Take Turns, Breathing, Press, Dig In.\n* **Slats**: Five strips of shadow over every note. Shut, Speed, Own Pace, Two Eyes, Snap, Song Clock.\n* **Rival**: There is not enough breath for everybody. Who, Jealous, Temper, Sulk, Grip.\n* **Smoke**: How rough, how slow, how long, how deep. Smoke, Swell, Stay, Cellar.\n* **Filter**: How much light comes in. Kind, Cutoff, Edge, Sweep, Fall.\n* **Output**: Release, Wide, Warm, Room, Touch, Voices, Slide, Bend Range, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "body": "Every note in JALOUSIE is a couple. He breathes, and can be seven different people: reeds, a flute, a warm hum, a muted horn, round brass. She is a string, in eight ways: gut, double bass, steel wire, cellos, plucked, howling, a ghost or a rubber band. They shake each other and take turns.\n\nThey are heard through slats that cut the sound into strips. They are also jealous: a new note takes the breath of the one beside it, which fights its way back.\n\n### Try these first\n* **HIM**: The one who breathes: a hollow reed, a smoky one, two reeds at once, a horn with a hat over it, a flute, a warm hum of soft voices, round brass.\n* **HER**: The one with the strings. Bowed: gut, a double bass an octave down, a steel wire, cellos. Howling into an old amp. Plucked. A ghost that sings for ever. A rubber band.\n* **AFFAIR**: How long it lasts. As you hold it. A kiss, and over. A sigh. A long goodbye. A heartbeat. A message in Morse. The last two go as fast as Breathing.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Couple**: Two of them in every note, tied together. Him, Her, He Sits, Take Sides, Bond, Take Turns, Breathing, Press, Dig In, Affair, Floor.\n* **Slats**: Five strips of shadow over every note. Shut, Speed, Own Pace, Two Eyes, Snap, Song Clock, Light.\n* **Rival**: There may not be enough breath for everybody. Who, Jealous, Temper, Sulk, Grip.\n* **Smoke**: How rough, how slow, how long, how deep. Smoke, Swell, Stay, Cellar.\n* **Filter**: How much light comes in. Kind, Cutoff, Edge, Sweep, Fall.\n* **Output**: Release, Wide, Warm, Room, Touch, Voices, Slide, Bend Range, Output, Where.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-79.webp",
    "vst3": "JALOUSIE",
    "ground": "blue",
    "live": {
     "size": [
      2792,
-     1209
+     1140
     ],
     "wide": [
-     2789,
-     1207
+     2792,
+     1140
     ],
-    "v": "d228487e",
+    "v": "c04009a0",
     "sound": {
      "keys": "synth",
      "presets": [
       "Nosy Neighbour",
-      "Two On The Stairs",
-      "Slammed Door"
+      "Venetian Shuffle",
+      "Attic Window"
      ]
     }
    },
@@ -6119,7 +6011,7 @@
     "Instrument",
     "Physical Modelling"
    ],
-   "tagline": "Every key is a hole in the same tree, and a second key breaks the first one open.",
+   "tagline": "Every key is a hole in the same tree, and a second key can break the first one open.",
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
@@ -6145,7 +6037,7 @@
      "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/KNOTHOLE-macOS-VST3.zip"
     }
    ],
-   "body": "In KNOTHOLE all the keys are holes in one tree. Hold a note and the wood strains, tight and dark, until it cracks open and says something else. Then it strains again.\n\nA second key breaks the first one open, and what lies between and below the two notes comes out. Eight trees are eight different things: a reed, lips, wind, a bowed branch, a drum, creaking wood, a swarm.\n\n### Try these first\n* **TREE**: Eight trees, eight ways to make wood speak.\n* **STRAIN**: Held wood strains, tight and dark, until it gives: a hole cracks open, says something else and takes the air from the others.\n* **SPLIT**: How far a second key breaks the first one open. All the way up only the split is left.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Tree**: What speaks, and how it hardens. Tree, Blow, Bite, Trunk, Age, Tongue, Harden, How Soon.\n* **Face**: A second key breaks the first one open. Split, Left Eye, Right Eye, Mouth, Swap, Every, Song Clock.\n* **Voices**: What the notes share. Graft, Lean, Linger, Strain, Roots.\n* **Filter**: Cutoff, edge and sweep. Kind, Cutoff, Edge, Sweep, Fall.\n* **Touch**: How a breath begins and ends. Attack, Decay, Hold, Release, Touch, Vibrato, Voices, Slide, Bend Range.\n* **Output**: Wide, Warm, Room, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "body": "In KNOTHOLE all the keys are holes in one tree, and there are eight trees, each with its own way of making wood speak. A chord is only its notes, and it breathes slowly while it is held.\n\nTurn up Split, and a second key breaks the first one open: clear tones that belong to neither come out between and below them. Pure Chords tunes the notes to each other until they stand perfectly still.\n\nIt is clean until Age or Warm is turned up.\n\n### Try these first\n* **TREE**: Eight trees, eight ways to make wood speak.\n* **SPLIT**: A second key breaks the first one open: clear tones that belong to neither. All the way up only they are left. One key alone gets an octave below.\n* **PURE CHORDS**: At nothing it is tuned like every other instrument. Up: the notes of a chord lean together until they stand perfectly still, which is a little off a piano.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Tree**: What speaks, and how it hardens. Tree, Blow, Bite, Trunk, Age, Tongue, Harden, How Soon.\n* **Face**: A second key breaks the first one open. Split, Left Eye, Right Eye, Mouth, Swap, Every, Song Clock.\n* **Voices**: What the notes share. Graft, Lean, Linger, Strain, Roots, Pure Chords.\n* **Filter**: Cutoff, edge and sweep. Kind, Cutoff, Edge, Sweep, Fall.\n* **Touch**: How a breath begins and ends. Attack, Decay, Hold, Release, Touch, Vibrato, Voices, Slide, Bend Range.\n* **Output**: Wide, Warm, Room, Output.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
    "poster": "images/posters/experiment-80.webp",
    "vst3": "KNOTHOLE",
    "ground": "red",
@@ -6158,7 +6050,7 @@
      2789,
      1283
     ],
-    "v": "596d1f69",
+    "v": "f2195878",
     "sound": {
      "keys": "synth",
      "presets": [
