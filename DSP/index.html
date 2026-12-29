@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=lab18">
+<link rel="stylesheet" href="css/site.css?v=lab19">
 </head>
 <body>
 <!-- TESTER NOTICE START: a small banner on top of every page. To take it away, delete this block. -->
@@ -66,7 +66,7 @@
     ['Synth', 'Synths', 'synthesizer synthesiser instrument keys'], ['Sampler', 'Samplers', 'sample instrument keys recording'], ['Rhythm', 'Rhythm', 'drums beats percussion groove loop'],
     ['Delay', 'Delays', 'echo tape looper'], ['Reverb', 'Reverbs', 'room hall space echo'], ['Distortion', 'Distortion', 'drive fuzz saturation overdrive amp warm'], ['Dynamics', 'Dynamics', 'compressor compression limiter loud'],
     ['Pitch', 'Pitch', 'bass sub octave vibrato wow flutter'], ['Sustain', 'Sustain', 'drone hold freeze pad resonator'], ['Tone', 'Tone', 'eq filter spectral color'], ['Stereo and surround', 'Stereo and surround', 'pan width spatial wide'],
-    ['Second player', 'Second players', 'harmony choir answer accompaniment'], ['Sound design', 'Sound design', 'glitch weird transform granular'], ['Practice tool', 'Practice tools', 'chords harmony learn midi'], ['Other', 'Others', '']];
+    ['Sound design', 'Sound design', 'glitch weird transform granular harmony choir answer accompaniment'], ['Practice tool', 'Practice tools', 'chords harmony learn midi'], ['Other', 'Others', '']];
   const typeOf = p => (TYPES.find(t => t[0] === p.type) || TYPES[p.kind === 'Instrument' ? 0 : TYPES.length - 1]);
   let way = 'name', only = '';
   try { const w = localStorage.getItem('dsp-arrange'); if (w === 'mix' || w === 'type') way = w; } catch (e) {}
@@ -146,6 +146,8 @@
     if (box.firstChild) box.firstChild.scrollLeft = at;
     box.onclick = e => { const b = e.target.closest('button'); if (!b) return; only = b.dataset.only; fillGrid(); [...box.querySelectorAll('button')].find(x => x.dataset.only === only).focus({ preventScroll: true }); };
   }
+  let columns = 0; const across = el => getComputedStyle(el).gridTemplateColumns.split(' ').length;
+  window.addEventListener('resize', () => { const el = document.querySelector('.shelves'); if (!el) return; const probe = document.createElement('div'); probe.className = 'wall'; el.after(probe); const n = across(probe); probe.remove(); if (n !== columns) fillGrid(); });
   function fillGrid() {
     const grid = document.getElementById('grid'); kinds();
     arrange.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.way === way));
@@ -159,7 +161,14 @@
         ${plate(p, n++ > 11)}
         <span class="tag"><span class="kind">${esc(typeOf(p)[0])}</span>${esc(p.tagline)}</span>
       </a>`, wall = ps => `<section class="wall">${ps.map(card).join('')}</section>`;
-    grid.innerHTML = way === 'type' && !query ? TYPES.map(t => [t, shown.filter(p => typeOf(p) === t)]).filter(g => g[1].length).map(([t, ps]) => `<h2 class="shelf">${esc(t[1])} <i>${ps.length}</i></h2>${wall(ps)}`).join('') : shown.length ? wall(shown) : '';
+    if (way !== 'type' || query) { grid.innerHTML = shown.length ? wall(shown) : ''; return; }
+    // by type: small shelves stand side by side, so that no line holds one lonely plugin
+    grid.innerHTML = '<div class="wall shelves"></div>'; const all = grid.firstChild, cols = columns = across(all), rest = TYPES.map(t => [t, shown.filter(p => typeOf(p) === t)]).filter(g => g[1].length), row = [];
+    while (rest.length) {
+      let g = rest.shift(), free = cols;
+      while (g) { row.push(g); free -= Math.min(free, g[1].length); const fits = rest.filter(x => x[1].length <= free), next = fits.find(x => x[1].length === Math.max(...fits.map(y => y[1].length))); g = next && rest.splice(rest.indexOf(next), 1)[0]; }
+    }
+    all.innerHTML = row.map(([t, ps]) => `<section class="group" style="grid-column: span ${Math.min(cols, ps.length)}"><h2 class="shelf">${esc(t[1])} <i>${ps.length}</i></h2><div class="wall">${ps.map(card).join('')}</div></section>`).join('');
   }
   // every plugin's own title plate; one without a picture gets its name on plain enamel
   function plate(p, lazy) {
