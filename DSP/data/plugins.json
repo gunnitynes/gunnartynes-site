@@ -6214,7 +6214,7 @@
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
-   "hidden": false,
+   "hidden": true,
    "images": [
     {
      "src": "images/experiment-82-lab.webp",
