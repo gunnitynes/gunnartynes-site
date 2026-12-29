@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=lab15">
+<link rel="stylesheet" href="css/site.css?v=lab16">
 </head>
 <body>
 <!-- TESTER NOTICE START: a small banner on top of every page. To take it away, delete this block. -->
@@ -36,7 +36,9 @@
   <span class="spacer"></span>
   <span class="count" id="count"></span>
   <a class="cartlink" id="cartLink" href="#/cart" hidden></a>
+  <div class="arrange" id="arrange" role="group" aria-label="Arrange by" hidden><span>Arrange by</span><button data-way="mix">Mixed</button><button data-way="name">Name</button><button data-way="type">Type</button></div>
   <div class="find" id="find">
+    <input id="q" type="search" placeholder="Search…" aria-label="Search plugins by name or sound" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     <button id="findBtn" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
     </button>
@@ -70,12 +72,20 @@
   try { const w = localStorage.getItem('dsp-arrange'); if (w === 'name' || w === 'type') way = w; } catch (e) {}
   const byName = (a, b) => a.name.localeCompare(b.name);
   const arranged = () => way === 'mix' ? list : [...list].sort((a, b) => (way === 'type' ? TYPES.indexOf(typeOf(a)) - TYPES.indexOf(typeOf(b)) : 0) || byName(a, b));
-  let wantFind = false;
-  const openFind = () => {
-    const q = document.getElementById('q'); if (!q) { wantFind = true; gridScroll = 0; location.hash = '#/'; return; }
-    window.scrollTo(0, 0); q.focus({ preventScroll: true }); q.select();
+  const find = document.getElementById('find'), q = document.getElementById('q'), arrange = document.getElementById('arrange');
+  const redo = () => { if (document.getElementById('grid')) { window.scrollTo(0, 0); fillGrid(); } else { gridScroll = 0; location.hash = '#/'; } };
+  const openFind = () => { find.classList.add('open'); q.focus({ preventScroll: true }); q.select(); };
+  const closeFind = () => { const had = query; q.value = query = ''; find.classList.remove('open'); q.blur(); if (had && document.getElementById('grid')) redo(); };
+  document.getElementById('findBtn').onmousedown = e => e.preventDefault();      // the field keeps the cursor, so a second press closes it
+  document.getElementById('findBtn').onclick = () => find.classList.contains('open') ? closeFind() : openFind();
+  q.oninput = () => { query = q.value.trim(); redo(); };
+  q.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); closeFind(); } else if (e.key === 'Enter') q.blur(); };
+  q.onblur = () => { if (!q.value) find.classList.remove('open'); };
+  arrange.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    way = b.dataset.way; only = ''; try { localStorage.setItem('dsp-arrange', way); } catch (e) {}
+    redo();
   };
-  document.getElementById('findBtn').onclick = openFind;
   const esc = window.escapeHtml;
 
   fetch('data/plugins.json', { cache: 'no-cache' })
@@ -107,6 +117,7 @@
   let markText = '';
   function head(p, away) {
     const m = document.getElementById('mark'); if (m) { markText = markText || m.textContent; m.textContent = p || away ? '◀︎ All plugins' : markText; }
+    arrange.hidden = !!(p || away);
     document.getElementById('count').textContent = p ? (arranged().indexOf(p) + 1) + ' / ' + list.length : away ? '' : list.length + ' plugins';
   }
 
@@ -122,40 +133,27 @@
     document.title = s.title || 'Plugins';
     paintGround('');
     const plays = list.filter(canSound).length;
-    app.innerHTML = `${plays ? `<section class="hello"><h1>Try them right here</h1><p>${plays === list.length ? 'Every plugin on this page works' : plays + ' of these plugins work'} in your browser, with sound. Pick one, press <b>Try it now</b> and turn its knobs. On a computer you can also scan a code and play it from your phone. There is nothing to install.</p></section>` : ''}${sorter()}<div id="grid"></div>`;
-    mountSorter(); fillGrid();
-    requestAnimationFrame(() => { window.scrollTo(0, gridScroll); if (wantFind) { wantFind = false; openFind(); } });
+    app.innerHTML = `${plays ? `<section class="hello"><h1>Try them right here</h1><p>${plays === list.length ? 'Every plugin on this page works' : plays + ' of these plugins work'} in your browser, with sound. Pick one, press <b>Try it now</b> and turn its knobs. On a computer you can also scan a code and play it from your phone. There is nothing to install.</p></section>` : ''}<div id="kinds"></div><div id="grid"></div>`;
+    fillGrid();
+    requestAnimationFrame(() => window.scrollTo(0, gridScroll));
   }
-  function sorter() {
-    const used = TYPES.filter(t => list.some(p => typeOf(p) === t));
-    return `<section class="sorter" aria-label="Find and arrange">
-      <div class="seek"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="Search by name or sound" aria-label="Search plugins" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(query)}"></div>
-      <div class="arrange" role="group" aria-label="Arrange by"><span>Arrange by</span>${[['mix', 'Mixed'], ['name', 'Name'], ['type', 'Type']].map(w => `<button data-way="${w[0]}">${w[1]}</button>`).join('')}</div>
-      <div class="kinds" role="group" aria-label="Show only one type"><button data-only="">All <i>${list.length}</i></button>${used.map(t => `<button data-only="${esc(t[0])}">${esc(t[1])} <i>${list.filter(p => typeOf(p) === t).length}</i></button>`).join('')}</div>
-      <p class="found" id="found" role="status"></p>
-    </section>`;
-  }
-  function mountSorter() {
-    const box = app.querySelector('.sorter'), q = document.getElementById('q');
-    q.oninput = () => { query = q.value.trim(); fillGrid(); };
-    q.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); if (q.value) { q.value = query = ''; fillGrid(); } else q.blur(); } else if (e.key === 'Enter') q.blur(); };
-    box.onclick = e => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.way) { way = b.dataset.way; try { localStorage.setItem('dsp-arrange', way); } catch (e) {} }
-      else if ('only' in b.dataset) only = b.dataset.only;
-      else { q.value = query = only = ''; }
-      fillGrid();
-    };
+  // under the header: how many the search found, or, arranged by type, a row of types to show alone
+  function kinds() {
+    const box = document.getElementById('kinds'), used = TYPES.filter(t => list.some(p => typeOf(p) === t));
+    if (query || way !== 'type') only = '';
+    const old = box.querySelector('.kinds'), at = old ? old.scrollLeft : 0;
+    box.innerHTML = query || way !== 'type' ? '' : `<div class="kinds" role="group" aria-label="Show only one type"><button data-only="" aria-pressed="${!only}">All <i>${list.length}</i></button>${used.map(t => `<button data-only="${esc(t[0])}" aria-pressed="${only === t[0]}">${esc(t[1])} <i>${list.filter(p => typeOf(p) === t).length}</i></button>`).join('')}</div>`;
+    if (box.firstChild) box.firstChild.scrollLeft = at;
+    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; only = b.dataset.only; fillGrid(); [...box.querySelectorAll('button')].find(x => x.dataset.only === only).focus({ preventScroll: true }); };
   }
   function fillGrid() {
-    const grid = document.getElementById('grid'), box = app.querySelector('.sorter');
+    const grid = document.getElementById('grid'); kinds();
+    arrange.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.way === way));
     const points = new Map(list.map(p => [p, score(p)]));
     let shown = arranged().filter(p => points.get(p) && (!only || typeOf(p)[0] === only));
     if (shown.filter(p => points.get(p) > 1).length > 3) shown = shown.filter(p => !query || points.get(p) > 1);      // the long texts only count when little else answers
     if (query) shown = [...shown].sort((a, b) => points.get(b) - points.get(a));      // the best answers first
-    box.querySelectorAll('[data-way]').forEach(b => b.setAttribute('aria-pressed', b.dataset.way === way));
-    box.querySelectorAll('[data-only]').forEach(b => b.setAttribute('aria-pressed', b.dataset.only === only));
-    document.getElementById('found').innerHTML = query || only ? `<span>${shown.length ? `${shown.length} of ${list.length} plugins` : 'No plugin matches that.'}</span> <button>Show all</button>` : '';
+    if (query) document.getElementById('kinds').innerHTML = `<p class="found" role="status">${shown.length ? `${shown.length} of ${list.length} plugins` : 'No plugin matches that.'}</p>`;
     let n = 0;
     const card = p => `<a class="card" href="#/${p.id}">
         ${plate(p, n++ > 11)}
