@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=lab17">
+<link rel="stylesheet" href="css/site.css?v=lab18">
 </head>
 <body>
 <!-- TESTER NOTICE START: a small banner on top of every page. To take it away, delete this block. -->
@@ -339,15 +339,15 @@
   // two fingers (or the two buttons) make the plugin larger and move it; one finger still turns its knobs
   function zoomer(sheet, run) {
     const box = sheet.querySelector('.box'), hint = sheet.querySelector('.zoom p'), fingers = new Map();
-    let W = 0, H = 0, z = 1, x = 0, y = 0, from = null, both = false, before = null, since = 0, fine = 0;
+    let W = 0, H = 0, z = 1, low = 1, x = 0, y = 0, from = null, both = false, before = null, since = 0, fine = 0;
     const tall = () => matchMedia('(orientation: portrait)').matches;
     function place() {
-      const keys = sheet.querySelector('.keys'), w = box.clientWidth, t = tall() ? 112 : 0, b = box.clientHeight - (tall() && keys ? keys.offsetHeight + 16 : 0), put = (at, size, lo, hi) => size <= hi - lo ? lo + (hi - lo - size) / 2 : Math.min(lo, Math.max(hi - size, at));
+      const keys = sheet.querySelector('.keys'), w = box.clientWidth, t = !tall() ? 0 : sheet.classList.contains('keyed') ? 58 : 112, b = box.clientHeight - (tall() && keys ? keys.offsetHeight + 16 : 0), put = (at, size, lo, hi) => size <= hi - lo ? lo + (hi - lo - size) / 2 : Math.min(lo, Math.max(hi - size, at));
       x = put(x, W * z, 0, w); y = put(y, H * z, t, b); box.style.transformOrigin = '0 0'; box.style.transform = `translate(${x}px, ${y}px) scale(${z})`;
-      sheet.dataset.zoom = z.toFixed(2); hint.textContent = z > 1.01 ? 'Move it with two fingers.' : tall() ? 'Pinch to zoom in, or turn your phone on its side.' : 'Pinch to zoom in.';
+      sheet.dataset.zoom = z.toFixed(2); hint.textContent = z > 1.01 ? 'Move it with two fingers.' : sheet.classList.contains('keyed') ? 'Play the keys below. Pinch to zoom in.' : tall() ? 'Pinch to zoom in, or turn your phone on its side.' : 'Pinch to zoom in.';
       clearTimeout(fine); fine = setTimeout(() => { if (sheet.isConnected && run()) run().sharp(z); }, 180);
     }
-    const about = (to, mx, my, ox = mx, oy = my, x0 = x, y0 = y, z0 = z) => { z = Math.min(5, Math.max(1, to)); x = mx - (ox - x0) * z / z0; y = my - (oy - y0) * z / z0; place(); };
+    const about = (to, mx, my, ox = mx, oy = my, x0 = x, y0 = y, z0 = z) => { z = Math.min(5, Math.max(low, to)); x = mx - (ox - x0) * z / z0; y = my - (oy - y0) * z / z0; place(); };
     const hold = () => { const p = [...fingers.values()].slice(0, 2), q = p[1] || p[0], l = box.offsetLeft, t = box.offsetTop; return { mx: (p[0][0] + q[0]) / 2 - l, my: (p[0][1] + q[1]) / 2 - t, d: Math.hypot(p[0][0] - q[0], p[0][1] - q[1]) }; };
     const grip = () => { from = fingers.size ? { ...hold(), x, y, z } : null; };
     sheet.addEventListener('pointerdown', e => {
@@ -365,17 +365,18 @@
     sheet.addEventListener('pointerup', up, true); sheet.addEventListener('pointercancel', up, true);
     for (const n of ['gesturestart', 'gesturechange']) sheet.addEventListener(n, e => e.preventDefault());
     sheet.querySelectorAll('[data-z]').forEach(b => b.onclick = () => about(z * (b.dataset.z > 0 ? 1.6 : 1 / 1.6), box.clientWidth / 2, H * z / 2 + y));
-    return (w, h) => { W = w; H = h; place(); };
+    return (w, h) => { W = w; H = h; const whole = z <= low * 1.01; low = !tall() && sheet.classList.contains('keyed') && h ? Math.min(1, box.clientHeight / h) : 1; z = whole ? low : Math.max(low, z); place(); };      // on its side the keys take room: the whole plugin stands above them
   }
 
-  // the same sound over the whole screen of a phone: play, what goes in, with or without the plugin
+  // the same sound over the whole screen of a phone. An effect: play, what goes in, with or without the plugin. An instrument: only its keys
   function sheetBar(sheet) {
     const s = sounding; if (!s) return () => {};
+    if (s.now().keys) { const kb = document.createElement('div'); sheet.append(kb); s.board(kb, 1, false); kb.classList.add('small'); sheet.classList.add('sounds', 'keyed'); s.arm(); return () => s.unboard(kb); }
     const bar = document.createElement('div'); bar.className = 'bar'; bar.innerHTML = `<button class="bp"></button><button class="bn"></button><button class="bd"></button>`; sheet.append(bar); sheet.classList.add('sounds');
-    const [bp, bn, bd] = bar.children, st = s.now(); let kb = null;
-    bp.onclick = s.toggle; bn.onclick = () => s.choose((s.now().sel + 1) % s.now().n); bd.onclick = () => s.setDry(!s.now().dry); if (st.keys) { bd.remove(); kb = document.createElement('div'); sheet.append(kb); s.board(kb, 1, false); kb.classList.add('small'); }
+    const [bp, bn, bd] = bar.children;
+    bp.onclick = s.toggle; bn.onclick = () => s.choose((s.now().sel + 1) % s.now().n); bd.onclick = () => s.setDry(!s.now().dry);
     const off = s.watch(() => { const n = s.now(); bp.textContent = n.busy ? 'Loading…' : n.on ? 'Stop' : 'Play'; bn.textContent = n.name; bn.setAttribute('aria-label', n.name + '. Press for the next one'); bd.textContent = n.dry ? 'Dry' : 'Plugin'; bd.setAttribute('aria-label', n.dry ? 'Without the plugin. Press to hear it' : 'With the plugin. Press to hear it without'); });
-    return () => { off(); if (kb) s.unboard(kb); };
+    return off;
   }
 
   // ---------------- listening: each take is one preset; DRY is the same music without the plugin ----------------
