@@ -1,6 +1,6 @@
 // Plays a recording (or keys) through the plugin itself. The engine runs in the browser's audio thread (sound.js); the window on
 // the page is a second copy of the same plugin, which hears the same thing for its picture and passes on everything that is changed in it.
-import { PHRASES } from "./phrases.js?v=1a66e240";
+import { PHRASES } from "./phrases.js?v=b1ec8b22";
 const RATE = 48000, REST = 12000, INK = "#1c1c1b", AMBER = "#e8a838", CREAM = "#f7f5ee", RED = "#d94e28";
 export const able = () => !!(window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly && window.OfflineAudioContext);
 // a download that fails is tried again twice; after that it is the connection's fault (net), never the browser's
@@ -127,7 +127,7 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
     rig.node.port.postMessage ({ tempo: [item().bpm, at, 1] });
   }
   function halt() { if (keys) { if (rolling) { rolling = false; rig?.node.port.postMessage ({ roll: false }); sleep(); } return; } if (!src) return; at = pos(); const o = src; src = null; o.forEach (({ s, g }) => { g.gain.setTargetAtTime (0, ctx.currentTime, .008); s.stop (ctx.currentTime + .08); }); sleep(); }
-  const NET = "The sound could not be loaded. Check your connection and press play again.";
+  const NET = "The sound could not be loaded. Check your connection and " + (keys ? "play a note again." : "press play again.");
   const tell = t => { note = t; say.textContent = t; say.hidden = !t; };
   async function start() {
     if (over) return; want = true; context().resume(); label();      // inside the click, or the browser keeps it silent
@@ -176,7 +176,8 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
 
   // ---- keys: the drawn ones, the computer's, and a MIDI keyboard if one is allowed
   const ears = [], boards = []; let midi = null, octave = 0, last = -1, letters = false; const listen = (t, n, f, o) => { t.addEventListener (n, f, o); ears.push ([t, [n, f], o]); };
-  const light = (n, on) => boards.forEach (b => b.querySelector (`[data-n="${n}"]`)?.classList.toggle ("down", on));
+  const caps = new Map ([...root.querySelectorAll ("[data-cap]")].map (b => [b.dataset.cap, b]));
+  const light = (n, on) => { caps.get (LETTERS[n - 48 - octave * 12])?.classList.toggle ("down", on); boards.forEach (b => b.querySelector (`[data-n="${n}"]`)?.classList.toggle ("down", on)); };
   async function key (n, on, vel = 100) {
     if (over || n < 0 || n > 127) return; if (on) { if (held.has (n)) return; held.set (n, vel); last = n; light (n, true); context().resume(); if (!rig) { tell ("Loading…"); try { await ready(); tell (""); } catch (e) { if (over) return; if (!e?.net) return fail ("error"); tell (NET); return; } if (over) return; if (!held.has (n)) { if (last === n) { wake(); play1 (n, vel); } return; } } wake(); } else { if (!held.delete (n)) return; light (n, false); if (!held.size) sleep(); }
     const m = [on ? 0x90 : 0x80, n, on ? vel : 0]; rig?.node.port.postMessage ({ midi: [m] }); if (fed) stage.current()?.M._web_midi (...m);
@@ -213,7 +214,7 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
   function sheet (c) { const d = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round (w * d) || c.height !== Math.round (h * d)) { c.width = Math.round (w * d); c.height = Math.round (h * d); } const g = c.getContext ("2d"); g.setTransform (d, 0, 0, d, 0, 0); g.clearRect (0, 0, w, h); return [g, w, h]; }
   let drawn = "";
   function draw() {
-    const w0 = cv.clientWidth; if (!w0) return; const p = pos(), D = dur(), k = [w0, cv.clientHeight, sel, dry, Math.round (p * 25), !!buf(), devicePixelRatio].join(); if (k !== drawn) {
+    const w0 = cv.clientWidth; if (!w0) return meter(); const p = pos(), D = dur(), k = [w0, cv.clientHeight, sel, dry, Math.round (p * 25), !!buf(), devicePixelRatio].join(); if (k !== drawn) {
       drawn = k; const [g, w, h] = sheet (cv), x1 = D ? p / D * w : 0, mid = h / 2; g.fillStyle = AMBER; g.globalAlpha = .16; for (let x = 0; x < w; x += w / 8) g.fillRect (x, 0, 1, h); g.fillRect (0, mid, w, 1); g.globalAlpha = 1;
       if (keys) { const P = item(), ns = P.notes.map (n => n[1]), lo = Math.min (...ns) - 2, hi = Math.max (...ns) + 2; for (const [b, n, , d] of P.notes) { const x = b / P.beats * w, on = beat >= b && beat < b + d; g.fillStyle = on && rolling ? CREAM : x < x1 ? AMBER : "#7a5a24"; g.fillRect (x + 1, h - 12 - (n - lo) / (hi - lo) * (h - 24) - 3, Math.max (3, d / P.beats * w - 2), 6); } }
       else { const e = recordings.get (item().src), n = Math.floor (w / 5); if (e?.peaks) for (let i = 0; i < n; i++) { let m = 0; for (let q = Math.floor (i / n * 480), z = Math.max (q + 1, Math.floor ((i + 1) / n * 480)); q < z; q++) m = Math.max (m, e.peaks[q]); const a = Math.max (1.5, m ** .8 * (mid - 6)), j = ((i * 37) % 7 - 3) * .4; g.fillStyle = i * 5 < x1 ? (dry ? CREAM : AMBER) : (dry ? "#6d6c66" : "#7a5a24"); g.beginPath(); g.moveTo (i * 5, mid - a + j); g.lineTo (i * 5 + 3.4, mid - a - j); g.lineTo (i * 5 + 3.4, mid + a + j); g.lineTo (i * 5, mid + a - j); g.fill(); } }

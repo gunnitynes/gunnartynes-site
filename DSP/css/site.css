@@ -88,9 +88,10 @@ main:has(.detail) { max-width: 2200px; }
 .demo { display: grid; grid-template-columns: minmax(0, 1fr); }
 .strip { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 0 20px; align-items: center; padding: 12px 24px 16px 18px; } .strip:empty { display: none; } .strip::before, .strip::after { content: none; }
 .strip .play { width: 62px; height: 62px; } .demo .strip h3 { margin: 0 0 8px; } .strip .takes { margin: 0; } .strip .takes button { min-height: 40px; flex-basis: 110px; }
-.type { display: flex; align-items: center; gap: 16px; padding-left: 20px; border-left: 1.5px solid var(--ink); } .type p { margin: 0; width: 17.5em; font-size: 13.5px; line-height: 1.35; } .type b { display: block; font-weight: 700; font-size: 14.5px; }
-.type .on, .typing .type .off, .letters.on, .typing .letters:not(.on) { display: none; } .typing .type .on { display: inline; } .typing .letters.on { display: block; }
-.typing .type .dry i { background: var(--amber); }
+.strip .byhand { grid-column: 1 / -1; display: flex; align-items: center; gap: 26px; padding-left: 6px; } .byhand .tell { flex: 1 1 auto; } .demo .strip .tell h3 { margin: 0 0 3px; font-size: 21px; } .tell p, .strip .bytouch { margin: 0; font-size: 15px; line-height: 1.35; } .strip .bytouch { grid-column: 1 / -1; } .bytouch { display: none; } #openLive em { font-style: normal; }
+.byhand .on, .typing .byhand .off, .letters.on, .typing .letters:not(.on) { display: none; } .typing .byhand .on { display: block; } .typing .letters.on { display: block; }
+.typing .byhand .dry i { background: var(--amber); }
+.caps { flex: none; display: grid; gap: 4px; opacity: .4; } .typing .caps { opacity: 1; } .caps span { display: flex; gap: 4px; } .caps span:first-child { padding-left: 17px; } .caps b, .caps i { width: 30px; height: 30px; } .caps b { display: grid; place-items: center; font-weight: 700; font-size: 13px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--cream); color: var(--ink); } .caps span:first-child b { background: var(--ink); color: var(--cream); } .caps span b.down { background: var(--amber); color: var(--ink); }
 .deck.solo { grid-template-columns: minmax(0, 1fr) 132px; margin-top: 18px; } h2 + .deck.solo { margin-top: 0; }
 h2 + .keys { margin-top: 0; }
 
@@ -134,7 +135,7 @@ h2 + .keys { margin-top: 0; }
 .keys .white { height: 100%; background: var(--cream); border-right: 1.5px solid var(--ink); } .keys .black { height: 60%; background: var(--ink); color: var(--cream); z-index: 1; border-radius: 0 0 4px 4px; }
 .keys button.down { background: var(--amber); color: var(--ink); } .keys button:focus-visible { outline-offset: -4px; z-index: 2; }
 .under { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; } .under button { min-height: 40px; padding: 6px 14px; font-weight: 700; font-size: 13.5px; background: var(--olive); color: var(--cream); border-radius: 4px; } .under button:hover { background: var(--ink); } .letters { margin: 0 0 0 6px; font-size: 14px; }
-@media (pointer: coarse) { .letters, .type { display: none; } }
+@media (pointer: coarse) { .letters, .byhand, .strip .byhand { display: none; } .bytouch { display: block; } }
 
 /* ---- the plugin itself ---- */
 .stage { display: block; width: 100%; background: var(--ink); padding: 10px; cursor: zoom-in; }
@@ -234,7 +235,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding: 18px
   .ways { grid-template-columns: minmax(0, 1fr); }
   .meter { display: none; } .deck { grid-template-columns: 76px minmax(0, 1fr); } .deck.solo { grid-template-columns: minmax(0, 1fr); }
   .top { grid-template-columns: 150px minmax(0, 1fr); gap: 0 24px; } .logo { width: 150px; height: 150px; align-self: start; } .how { grid-column: 1 / -1; padding: 0 0 18px 22px; margin-top: 14px; }
-  .strip { grid-template-columns: 62px minmax(0, 1fr); gap: 14px 18px; } .strip > .dry, .type { grid-column: 1 / -1; justify-self: start; } .type { padding: 0; border: 0; }
+  .strip { grid-template-columns: 62px minmax(0, 1fr); gap: 14px 18px; } .strip > .dry { grid-column: 1 / -1; justify-self: start; } .strip .byhand { flex-wrap: wrap; gap: 14px 22px; padding: 0; } .byhand .tell { flex: 1 1 260px; }
 }
 @media (max-width: 680px) {
   :root { --gap: 10px; }

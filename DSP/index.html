@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=lab16">
+<link rel="stylesheet" href="css/site.css?v=lab17">
 </head>
 <body>
 <!-- TESTER NOTICE START: a small banner on top of every page. To take it away, delete this block. -->
@@ -202,16 +202,17 @@
   // the plugin itself, playing: what goes in, and which preset it stands on
   const picks = (p, takes) => takes.length ? takes : (p.live.sound.presets || []).map(name => ({ name }));      // a plugin without finished recordings can still name a few presets
   const canSound = p => !!(p.live && p.live.sound && DATA.site.sources && window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly && window.OfflineAudioContext);
-  const KEYNAMES = { synth: ['Rhythm', 'Slow chords', 'Melody', 'Bass line'], hold: ['One held key', 'Four keys in turn', 'Two keys together', 'Short taps'], finger: ['One finger', 'Rhythm', 'Climbing', 'Long and slow'], names: ['Two, five, one', 'Rhythm', 'A minor story', 'Borrowed chords'] };
-  const typeSwitch = `<div class="type"><button class="dry" id="typeKeys" role="switch" aria-checked="false" aria-label="Play notes with the computer keyboard"><span>Off</span><i></i><span>On</span></button><p><b>Computer keyboard</b><span class="off">Turn on to play notes by typing</span><span class="on">A to P play, Z and X change octave</span></p></div>`;
+  // an instrument: the visitor plays it, with the letters laid out as they lie on the keyboard (upper row: the black keys)
+  const CAPS = ['W E . T Y U . O P', 'A S D F G H J K L'].map(r => `<span>${r.split(' ').map(c => c === '.' ? '<i></i>' : `<b data-cap="${c.toLowerCase()}">${c}</b>`).join('')}</span>`).join('');
+  const handRow = `<div class="byhand"><button class="dry" id="typeKeys" role="switch" aria-checked="false" aria-label="Play notes with the computer keyboard"><span>Off</span><i></i><span>On</span></button><div class="tell"><h3>Play it with your computer keyboard</h3><p class="off">Switch it on, then press the letters to play notes.</p><p class="on">Press the letters to play notes. Z and X change the octave.</p></div><div class="caps" aria-hidden="true">${CAPS}</div></div><p class="bytouch">Press <b>Try it now</b>, or play the keys further down.</p><button id="demoPlay" hidden></button>`;
   const ownButton = what => `<button class="own" data-own="${what}" aria-pressed="false"><i></i><span>Your own audio</span></button>`, OWNLINE = `<p class="ownline" id="ownSay" role="status">Choose a file or drop it here. It stays on this device and is not uploaded.</p><input type="file" id="ownFile" accept="audio/*,.wav,.mp3,.m4a,.aac,.aif,.aiff,.flac,.ogg" hidden>`;
   function livePanel(p, takes, part) {
-    const how = p.live.sound, keys = how.keys, src = how.sources || DATA.site.sources, list = keys ? KEYNAMES[keys].map(name => ({ name })) : src;
-    if (part === 'strip') return `<button class="play" id="demoPlay" aria-label="Play">${KNOB}</button>
-          <div class="feed"><h3>${keys ? 'Let it play' : 'Play this through it'}</h3>${buttons(list, keys ? 'What it plays' : 'Recording', 'data-src', how.first || 0).replace('"takes"', '"takes four"').replace(/<\/div>$/, keys ? '</div>' : ownButton('src') + '</div>')}${keys ? '' : OWNLINE}</div>
-          ${keys ? typeSwitch : drySwitch}`;
+    const how = p.live.sound, keys = how.keys, src = how.sources || DATA.site.sources;
+    if (part === 'strip') return keys ? handRow : `<button class="play" id="demoPlay" aria-label="Play">${KNOB}</button>
+          <div class="feed"><h3>Play this through it</h3>${buttons(src, 'Recording', 'data-src', how.first || 0).replace('"takes"', '"takes four"').replace(/<\/div>$/, ownButton('src') + '</div>')}${OWNLINE}</div>
+          ${drySwitch}`;
     return `${keys ? `<h2>Play it yourself</h2><div id="keys"></div><div class="under"><button data-shift="-1">Lower</button><button data-shift="1">Higher</button><button id="useMidi" hidden>Use a MIDI keyboard</button><p class="letters">Click the keys, or switch on the computer keyboard.</p><p class="letters on">A to P play notes. Z and X move down and up.</p></div>` : '<h2>Now playing</h2>'}
-          ${deck.replace(/<button class="play"[^]*?<\/button>/, '').replace('"deck"', '"deck solo"')}
+          ${deck.replace(/<button class="play"[^]*?<\/button>/, '').replace('"deck"', keys ? '"deck solo" hidden' : '"deck solo"')}
           ${how.material ? `<h3>${keys ? 'Make it out of this' : 'The second sound it uses'}</h3>${buttons(src, 'Recording it is made of', 'data-mat', -1).replace('"takes"', '"takes four"').replace(/<\/div>$/, (keys ? ownButton('mat') : '') + '</div>')}${keys ? OWNLINE : ''}` : ''}
           ${picks(p, takes).length ? `<div hidden><h3>Presets</h3>${buttons(picks(p, takes), 'Presets', 'data-i')}</div>` : ''}
           <div class="said"><p id="liveSay" role="status" hidden></p>${how.mate ? '<p>This plugin joins two tracks, so a second recording plays beside the one you choose.</p>' : ''}${how.on ? `<p>${esc(p.name)} only reads the notes. What you hear is its practice sound, switched on for this page.</p>` : ''}${takes.length ? '<button class="other" id="toTakes" hidden>Hear the finished recordings</button>' : ''}</div>`;
@@ -257,7 +258,7 @@
         </section>
         <section class="demo" id="demo" aria-label="Try it">
         <div class="panel strip" id="strip">${sounds ? livePanel(p, takes, 'strip') : ''}</div>
-        ${p.live ? `<div class="live" id="live"><picture><source media="(pointer: coarse), (max-width: 820px)" srcset="live/${p.id}.webp" width="${p.live.size[0]}" height="${p.live.size[1]}"><img src="live/${p.id}-wide.webp" alt="${esc(p.name)} on screen" width="${p.live.wide[0]}" height="${p.live.wide[1]}"></picture><button class="open" id="openLive"><span><b>Try it now</b><small>${sounds ? p.live.sound.keys ? 'Play the keys and turn any knob' : 'Press to hear it, then turn any knob' : 'Turn any knob'}</small></span></button></div>` : ''}
+        ${p.live ? `<div class="live" id="live"><picture><source media="(pointer: coarse), (max-width: 820px)" srcset="live/${p.id}.webp" width="${p.live.size[0]}" height="${p.live.size[1]}"><img src="live/${p.id}-wide.webp" alt="${esc(p.name)} on screen" width="${p.live.wide[0]}" height="${p.live.wide[1]}"></picture><button class="open" id="openLive"><span><b>Try it now</b><small>${sounds ? p.live.sound.keys ? '<em class="byhand">Play it with your computer keyboard</em><em class="bytouch">Play the keys and turn any knob</em>' : 'Press to hear it, then turn any knob' : 'Turn any knob'}</small></span></button></div>` : ''}
         ${sounds ? `<section class="panel phone" id="phone" hidden><svg viewBox="0 0 74 104" aria-hidden="true"><g transform="rotate(-9 37 52)"><path d="M12 7 61 4l2 92-49 3z" fill="#1c1c1b"/><path d="M17 17 57 15l1 66-40 2z" fill="#f7f5ee"/><circle cx="28" cy="31" r="8" fill="#d94e28"/><circle cx="47" cy="30" r="8" fill="#1c1c1b"/><path d="M28 31l-4-6M47 30l5-5" stroke="#f7f5ee" stroke-width="2.5"/><path d="M21 48h32v6H21z" fill="#2c5aa0"/><path d="M21 60h21v6H21z" fill="#e8a838"/><circle cx="38" cy="89" r="3.4" fill="#f7f5ee"/></g></svg>
           <div><h2>Play it from your phone</h2><p id="phoneSay">Show the code and point your phone's camera at it. The controls open on the phone, and you can turn them, slide them or tilt the phone. The sound stays on this computer. There is nothing to install.</p></div><button class="show" id="showCode">Show the code</button></section>` : ''}
         ${takes.length || sounds ? `<div class="panel more" id="more">${sounds ? livePanel(p, takes) : listenPanel(takes)}</div>` : ''}
@@ -301,7 +302,7 @@
     // what the phone row says once the code is out
     const phoneSays = ({ phones, trouble, stuck }) => {
       const say = document.getElementById('phoneSay'), row = document.getElementById('phone'); if (!say || gone) return; row.classList.toggle('here', phones > 0); say.setAttribute('role', 'status');
-      say.textContent = phones ? (phones === 1 ? 'Your phone is connected. ' : phones + ' phones are connected. ') + `${p.live.sound && p.live.sound.keys ? 'Press play or use the keys here' : 'Press play here'}, and move the controls on the phone. Keep this page open.`
+      say.textContent = phones ? (phones === 1 ? 'Your phone is connected. ' : phones + ' phones are connected. ') + `${p.live.sound && p.live.sound.keys ? 'Play here with the computer keyboard' : 'Press play here'}, and move the controls on the phone. Keep this page open.`
         : stuck ? 'A phone scanned the code but could not get through. Put it on the same Wi-Fi as this computer, and switch off any VPN on either of them.'
         : trouble ? 'The phone connection does not get through right now. It keeps trying. Everything else on this page still works.' : "The code is on the plugin. Point your phone's camera at it and open the link. It works best with both on the same Wi-Fi. Keep this page open.";
       document.getElementById('showCode').textContent = 'Show the code again';
