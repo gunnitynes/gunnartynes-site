@@ -125,7 +125,8 @@
      "first": 2
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Second player"
   },
   {
    "id": "experiment-02",
@@ -201,7 +202,8 @@
      "first": 2
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-03",
@@ -278,7 +280,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sound design"
   },
   {
    "id": "experiment-04",
@@ -355,7 +358,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-05",
@@ -433,7 +437,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Reverb"
   },
   {
    "id": "experiment-06",
@@ -511,7 +516,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sustain"
   },
   {
    "id": "experiment-07",
@@ -588,7 +594,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sustain"
   },
   {
    "id": "experiment-08",
@@ -665,7 +672,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Reverb"
   },
   {
    "id": "experiment-09",
@@ -724,7 +732,8 @@
      ]
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Distortion"
   },
   {
    "id": "experiment-10",
@@ -800,7 +809,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sound design"
   },
   {
    "id": "experiment-11",
@@ -877,7 +887,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Distortion"
   },
   {
    "id": "experiment-12",
@@ -954,7 +965,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-13",
@@ -1031,7 +1043,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Reverb"
   },
   {
    "id": "experiment-14",
@@ -1108,7 +1121,8 @@
      "first": 0
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Dynamics"
   },
   {
    "id": "experiment-15",
@@ -1185,7 +1199,8 @@
      "first": 3
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Pitch"
   },
   {
    "id": "experiment-16",
@@ -1262,7 +1277,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-17",
@@ -1339,7 +1355,8 @@
      "first": 1
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Distortion"
   },
   {
    "id": "experiment-18",
@@ -1416,7 +1433,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sound design"
   },
   {
    "id": "experiment-19",
@@ -1492,7 +1510,8 @@
      "first": 1
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Delay"
   },
   {
    "id": "experiment-20",
@@ -1568,7 +1587,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-21",
@@ -1645,7 +1665,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Tone"
   },
   {
    "id": "experiment-22",
@@ -1722,7 +1743,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Second player"
   },
   {
    "id": "experiment-23",
@@ -1799,7 +1821,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Second player"
   },
   {
    "id": "experiment-24",
@@ -1877,7 +1900,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sustain"
   },
   {
    "id": "experiment-25",
@@ -1955,7 +1979,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sustain"
   },
   {
    "id": "experiment-26",
@@ -2033,7 +2058,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Tone"
   },
   {
    "id": "experiment-27",
@@ -2111,7 +2137,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Distortion"
   },
   {
    "id": "experiment-28",
@@ -2188,7 +2215,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Rhythm"
   },
   {
    "id": "experiment-29",
@@ -2266,7 +2294,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Rhythm"
   },
   {
    "id": "experiment-30",
@@ -2346,7 +2375,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Tone"
   },
   {
    "id": "experiment-31",
@@ -2423,7 +2453,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sustain"
   },
   {
    "id": "experiment-32",
@@ -2500,7 +2531,8 @@
      "first": 2
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Dynamics"
   },
   {
    "id": "experiment-33",
@@ -2576,7 +2608,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Distortion"
   },
   {
    "id": "experiment-34",
@@ -2653,7 +2686,8 @@
      "first": 3
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Pitch"
   },
   {
    "id": "experiment-35",
@@ -2729,7 +2763,8 @@
      "first": 1
     }
    },
-   "price": 39
+   "price": 39,
+   "type": "Pitch"
   },
   {
    "id": "experiment-36",
@@ -2806,7 +2841,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Reverb"
   },
   {
    "id": "experiment-37",
@@ -2865,7 +2901,8 @@
      ]
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sound design"
   },
   {
    "id": "experiment-38",
@@ -2941,7 +2978,8 @@
      "first": 0
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Dynamics"
   },
   {
    "id": "experiment-39",
@@ -3018,7 +3056,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Reverb"
   },
   {
    "id": "experiment-40",
@@ -3095,7 +3134,8 @@
      "first": 2
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Pitch"
   },
   {
    "id": "experiment-41",
@@ -3173,7 +3213,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Tone"
   },
   {
    "id": "experiment-42",
@@ -3249,7 +3290,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-43",
@@ -3327,7 +3369,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Stereo and surround"
   },
   {
    "id": "experiment-44",
@@ -3405,7 +3448,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Stereo and surround"
   },
   {
    "id": "experiment-45",
@@ -3483,7 +3527,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Tone"
   },
   {
    "id": "experiment-46",
@@ -3560,7 +3605,8 @@
      "first": 2
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sustain"
   },
   {
    "id": "experiment-47",
@@ -3637,7 +3683,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-48",
@@ -3715,7 +3762,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sustain"
   },
   {
    "id": "experiment-49",
@@ -3792,7 +3840,8 @@
      "first": 0
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Stereo and surround"
   },
   {
    "id": "experiment-50",
@@ -3869,7 +3918,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-51",
@@ -3936,7 +3986,8 @@
      ]
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Sound design"
   },
   {
    "id": "experiment-52",
@@ -4013,7 +4064,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Reverb"
   },
   {
    "id": "experiment-53",
@@ -4090,7 +4142,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-54",
@@ -4168,7 +4221,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Tone"
   },
   {
    "id": "experiment-61",
@@ -4192,7 +4246,8 @@
    ],
    "video": "",
    "links": [],
-   "body": "PROCRUSTES stretches and reorders notes in time without ever changing pitch.\n\n### The constraint\nEvery output sample is an input sample played forward or backward at unity speed, so nothing is resampled.\n\n### Controls\n* **BED**: Target note duration.\n* **FIT**: How strictly notes are conformed to it.\n* **SHEAR**: Duration varies with pitch, so a chord separates in time.\n* **Paths**: Five traversal patterns through each note: FORWARD, EBB, CRAB, FOLD and TIDE."
+   "body": "PROCRUSTES stretches and reorders notes in time without ever changing pitch.\n\n### The constraint\nEvery output sample is an input sample played forward or backward at unity speed, so nothing is resampled.\n\n### Controls\n* **BED**: Target note duration.\n* **FIT**: How strictly notes are conformed to it.\n* **SHEAR**: Duration varies with pitch, so a chord separates in time.\n* **Paths**: Five traversal patterns through each note: FORWARD, EBB, CRAB, FOLD and TIDE.",
+   "type": "Delay"
   },
   {
    "id": "experiment-64",
@@ -4270,7 +4325,8 @@
      "trim": 6
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Tone"
   },
   {
    "id": "experiment-65",
@@ -4348,7 +4404,8 @@
      "first": 0
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Rhythm"
   },
   {
    "id": "experiment-66",
@@ -4426,7 +4483,8 @@
      "first": 2
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Tone"
   },
   {
    "id": "experiment-55",
@@ -4488,7 +4546,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Rhythm"
   },
   {
    "id": "experiment-56",
@@ -4549,7 +4608,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Sampler"
   },
   {
    "id": "experiment-62",
@@ -4624,7 +4684,8 @@
      "trim": -3
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-57",
@@ -4702,7 +4763,8 @@
      "trim": 5
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-58",
@@ -4766,7 +4828,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Rhythm"
   },
   {
    "id": "experiment-59",
@@ -4829,7 +4892,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Sampler"
   },
   {
    "id": "experiment-60",
@@ -5140,7 +5204,8 @@
      "trim": 9
     }
    },
-   "price": 39
+   "price": 39,
+   "type": "Practice tool"
   },
   {
    "id": "experiment-63",
@@ -5219,7 +5284,8 @@
      "first": 0
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Sampler"
   },
   {
    "id": "experiment-67",
@@ -5279,7 +5345,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-68",
@@ -5339,7 +5406,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-69",
@@ -5399,7 +5467,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-70",
@@ -5459,7 +5528,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-71",
@@ -5519,7 +5589,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-72",
@@ -5579,7 +5650,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-73",
@@ -5639,7 +5711,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-74",
@@ -5699,7 +5772,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-75",
@@ -5759,7 +5833,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-76",
@@ -5819,7 +5894,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-77",
@@ -5879,7 +5955,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-78",
@@ -5940,7 +6017,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Sampler"
   },
   {
    "id": "experiment-79",
@@ -6000,7 +6078,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-80",
@@ -6060,7 +6139,8 @@
      ]
     }
    },
-   "price": 59
+   "price": 59,
+   "type": "Synth"
   },
   {
    "id": "experiment-81",
@@ -6119,7 +6199,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-82",
@@ -6178,7 +6259,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Delay"
   },
   {
    "id": "experiment-83",
@@ -6237,7 +6319,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Distortion"
   },
   {
    "id": "experiment-84",
@@ -6296,7 +6379,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Reverb"
   },
   {
    "id": "experiment-85",
@@ -6355,7 +6439,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Second player"
   },
   {
    "id": "experiment-86",
@@ -6414,7 +6499,8 @@
      "first": 1
     }
    },
-   "price": 49
+   "price": 49,
+   "type": "Dynamics"
   }
  ]
 }

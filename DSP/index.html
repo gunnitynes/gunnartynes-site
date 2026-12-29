@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=lab14">
+<link rel="stylesheet" href="css/site.css?v=lab15">
 </head>
 <body>
 <!-- TESTER NOTICE START: a small banner on top of every page. To take it away, delete this block. -->
@@ -37,7 +37,6 @@
   <span class="count" id="count"></span>
   <a class="cartlink" id="cartLink" href="#/cart" hidden></a>
   <div class="find" id="find">
-    <input id="q" type="search" placeholder="Search…" aria-label="Search plugins" autocomplete="off">
     <button id="findBtn" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
     </button>
@@ -60,16 +59,23 @@
   const app = document.getElementById('app');
   const lb = document.getElementById('lightbox');
   let DATA = null, list = [], query = '', gridScroll = 0;
-  const find = document.getElementById('find'), q = document.getElementById('q');
-  const openFind = () => { find.classList.add('open'); q.focus(); };
-  const closeFind = () => { q.value = ''; query = ''; find.classList.remove('open'); if (document.getElementById('grid')) fillGrid(); };
-  document.getElementById('findBtn').onclick = () => find.classList.contains('open') && !q.value ? closeFind() : openFind();
-  q.addEventListener('input', () => {
-    query = q.value.trim();
-    if (!document.getElementById('grid')) { gridScroll = 0; location.hash = '#/'; } else { window.scrollTo(0, 0); fillGrid(); }
-  });
-  q.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeFind(); q.blur(); } });
-  q.addEventListener('blur', () => { if (!q.value) find.classList.remove('open'); });
+  // ---------------- finding and arranging ----------------
+  const TYPES = [      // the shelves in their order: name of one, name of the shelf, other words people search for
+    ['Synth', 'Synths', 'synthesizer synthesiser instrument keys'], ['Sampler', 'Samplers', 'sample instrument keys recording'], ['Rhythm', 'Rhythm', 'drums beats percussion groove loop'],
+    ['Delay', 'Delays', 'echo tape looper'], ['Reverb', 'Reverbs', 'room hall space echo'], ['Distortion', 'Distortion', 'drive fuzz saturation overdrive amp warm'], ['Dynamics', 'Dynamics', 'compressor compression limiter loud'],
+    ['Pitch', 'Pitch', 'bass sub octave vibrato wow flutter'], ['Sustain', 'Sustain', 'drone hold freeze pad resonator'], ['Tone', 'Tone', 'eq filter spectral color'], ['Stereo and surround', 'Stereo and surround', 'pan width spatial wide'],
+    ['Second player', 'Second players', 'harmony choir answer accompaniment'], ['Sound design', 'Sound design', 'glitch weird transform granular'], ['Practice tool', 'Practice tools', 'chords harmony learn midi'], ['Other', 'Others', '']];
+  const typeOf = p => (TYPES.find(t => t[0] === p.type) || TYPES[p.kind === 'Instrument' ? 0 : TYPES.length - 1]);
+  let way = 'mix', only = '';
+  try { const w = localStorage.getItem('dsp-arrange'); if (w === 'name' || w === 'type') way = w; } catch (e) {}
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const arranged = () => way === 'mix' ? list : [...list].sort((a, b) => (way === 'type' ? TYPES.indexOf(typeOf(a)) - TYPES.indexOf(typeOf(b)) : 0) || byName(a, b));
+  let wantFind = false;
+  const openFind = () => {
+    const q = document.getElementById('q'); if (!q) { wantFind = true; gridScroll = 0; location.hash = '#/'; return; }
+    window.scrollTo(0, 0); q.focus({ preventScroll: true }); q.select();
+  };
+  document.getElementById('findBtn').onclick = openFind;
   const esc = window.escapeHtml;
 
   fetch('data/plugins.json', { cache: 'no-cache' })
@@ -101,31 +107,61 @@
   let markText = '';
   function head(p, away) {
     const m = document.getElementById('mark'); if (m) { markText = markText || m.textContent; m.textContent = p || away ? '◀︎ All plugins' : markText; }
-    document.getElementById('count').textContent = p ? (list.indexOf(p) + 1) + ' / ' + list.length : away ? '' : list.length + ' plugins';
+    document.getElementById('count').textContent = p ? (arranged().indexOf(p) + 1) + ' / ' + list.length : away ? '' : list.length + ' plugins';
   }
 
   // ---------------- grid ----------------
-  function matches(p) {
-    if (!query) return true;
-    const hay = (p.name + ' ' + p.subtitle + ' ' + p.tagline + ' ' + p.tags.join(' ') + ' ' + p.body).toLowerCase();
-    return query.toLowerCase().split(/\s+/).every(w => hay.includes(w));
+  // how well a plugin answers the search: 4 its name begins so, 3 in the name, 2 its type or its one line, 1 only in the long text, 0 not at all
+  function score(p) {
+    if (!query) return 1;
+    const name = p.name.toLowerCase(), near = [p.kind, ...typeOf(p), p.tags.join(' '), p.subtitle, p.tagline].join(' ').toLowerCase(), far = ' ' + p.body.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ');
+    return Math.min(...query.toLowerCase().split(/\s+/).map(w => name.startsWith(w) ? 4 : name.includes(w) ? 3 : near.includes(w) ? 2 : far.includes(' ' + w) ? 1 : 0));
   }
   function showGrid() {
     const s = DATA.site || {};
     document.title = s.title || 'Plugins';
     paintGround('');
     const plays = list.filter(canSound).length;
-    app.innerHTML = `${plays ? `<section class="hello"><h1>Try them right here</h1><p>${plays === list.length ? 'Every plugin on this page works' : plays + ' of these plugins work'} in your browser, with sound. Pick one, press <b>Try it now</b> and turn its knobs. On a computer you can also scan a code and play it from your phone. There is nothing to install.</p></section>` : ''}<section class="wall" id="grid"></section>`;
-    fillGrid();
-    requestAnimationFrame(() => window.scrollTo(0, gridScroll));
+    app.innerHTML = `${plays ? `<section class="hello"><h1>Try them right here</h1><p>${plays === list.length ? 'Every plugin on this page works' : plays + ' of these plugins work'} in your browser, with sound. Pick one, press <b>Try it now</b> and turn its knobs. On a computer you can also scan a code and play it from your phone. There is nothing to install.</p></section>` : ''}${sorter()}<div id="grid"></div>`;
+    mountSorter(); fillGrid();
+    requestAnimationFrame(() => { window.scrollTo(0, gridScroll); if (wantFind) { wantFind = false; openFind(); } });
+  }
+  function sorter() {
+    const used = TYPES.filter(t => list.some(p => typeOf(p) === t));
+    return `<section class="sorter" aria-label="Find and arrange">
+      <div class="seek"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="Search by name or sound" aria-label="Search plugins" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(query)}"></div>
+      <div class="arrange" role="group" aria-label="Arrange by"><span>Arrange by</span>${[['mix', 'Mixed'], ['name', 'Name'], ['type', 'Type']].map(w => `<button data-way="${w[0]}">${w[1]}</button>`).join('')}</div>
+      <div class="kinds" role="group" aria-label="Show only one type"><button data-only="">All <i>${list.length}</i></button>${used.map(t => `<button data-only="${esc(t[0])}">${esc(t[1])} <i>${list.filter(p => typeOf(p) === t).length}</i></button>`).join('')}</div>
+      <p class="found" id="found" role="status"></p>
+    </section>`;
+  }
+  function mountSorter() {
+    const box = app.querySelector('.sorter'), q = document.getElementById('q');
+    q.oninput = () => { query = q.value.trim(); fillGrid(); };
+    q.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); if (q.value) { q.value = query = ''; fillGrid(); } else q.blur(); } else if (e.key === 'Enter') q.blur(); };
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.way) { way = b.dataset.way; try { localStorage.setItem('dsp-arrange', way); } catch (e) {} }
+      else if ('only' in b.dataset) only = b.dataset.only;
+      else { q.value = query = only = ''; }
+      fillGrid();
+    };
   }
   function fillGrid() {
-    const grid = document.getElementById('grid');
-    const shown = list.filter(matches);
-    grid.innerHTML = shown.length ? shown.map((p, i) => `<a class="card" href="#/${p.id}">
-        ${plate(p, i > 11)}
-        <span class="tag">${p.kind && p.kind !== 'Effect' ? `<span class="kind">${esc(p.kind)}</span>` : ''}${esc(p.tagline)}</span>
-      </a>`).join('') : '<p class="empty">Nothing matches that search.</p>';
+    const grid = document.getElementById('grid'), box = app.querySelector('.sorter');
+    const points = new Map(list.map(p => [p, score(p)]));
+    let shown = arranged().filter(p => points.get(p) && (!only || typeOf(p)[0] === only));
+    if (shown.filter(p => points.get(p) > 1).length > 3) shown = shown.filter(p => !query || points.get(p) > 1);      // the long texts only count when little else answers
+    if (query) shown = [...shown].sort((a, b) => points.get(b) - points.get(a));      // the best answers first
+    box.querySelectorAll('[data-way]').forEach(b => b.setAttribute('aria-pressed', b.dataset.way === way));
+    box.querySelectorAll('[data-only]').forEach(b => b.setAttribute('aria-pressed', b.dataset.only === only));
+    document.getElementById('found').innerHTML = query || only ? `<span>${shown.length ? `${shown.length} of ${list.length} plugins` : 'No plugin matches that.'}</span> <button>Show all</button>` : '';
+    let n = 0;
+    const card = p => `<a class="card" href="#/${p.id}">
+        ${plate(p, n++ > 11)}
+        <span class="tag"><span class="kind">${esc(typeOf(p)[0])}</span>${esc(p.tagline)}</span>
+      </a>`, wall = ps => `<section class="wall">${ps.map(card).join('')}</section>`;
+    grid.innerHTML = way === 'type' && !query ? TYPES.map(t => [t, shown.filter(p => typeOf(p) === t)]).filter(g => g[1].length).map(([t, ps]) => `<h2 class="shelf">${esc(t[1])} <i>${ps.length}</i></h2>${wall(ps)}`).join('') : shown.length ? wall(shown) : '';
   }
   // every plugin's own title plate; one without a picture gets its name on plain enamel
   function plate(p, lazy) {
@@ -207,11 +243,11 @@
 
   function showDetail(p) {
     if (!app.querySelector('.detail')) gridScroll = window.scrollY;
-    const i = list.indexOf(p);
-    const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
+    const row = arranged(), i = row.indexOf(p);
+    const prev = row[(i - 1 + row.length) % row.length], next = row[(i + 1) % row.length];
     document.title = p.name + (subOf(p) ? ' — ' + subOf(p) : '');
     paintGround(p.ground || 'olive');
-    const facts = [['Type', p.kind], ['Status', p.status], ['Version', p.version]].filter(f => f[1]);
+    const facts = [['Type', p.kind === 'Effect' && typeOf(p)[0] !== 'Other' ? typeOf(p)[0] + ' effect' : typeOf(p)[0]], ['Status', p.status], ['Version', p.version]].filter(f => f[1]);
     const img = p.images[0], takes = takesOf(p), sounds = canSound(p);
     app.innerHTML = `
       <article class="detail">

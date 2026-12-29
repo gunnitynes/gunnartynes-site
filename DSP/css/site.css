@@ -24,8 +24,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .spacer { flex: 1; }
 .count { font: 700 15px var(--fig); letter-spacing: .04em; color: var(--amber); white-space: nowrap; }
 .find { display: flex; align-items: center; }
-.find input { width: 0; opacity: 0; border: 0; border-bottom: 2px solid var(--amber); border-radius: 0; background: none; color: var(--cream); font: 500 16px var(--sans); padding: 4px 0; transition: width .2s; outline: none; -webkit-appearance: none; }
-.find.open input { width: 200px; opacity: 1; }
 .find button { width: 40px; height: 40px; display: grid; place-items: center; }
 .find button:hover { color: var(--amber); }
 
@@ -42,6 +40,20 @@ main { flex: 1; width: 100%; max-width: 1500px; margin: 0 auto; padding: 22px; }
 .card .kind { display: block; font-weight: 700; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin-bottom: 3px; }
 .card:hover .tag { background: var(--cream); }
 .empty { color: var(--cream); padding: 40px 0; }
+
+/* finding and arranging */
+.sorter { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 26px; align-items: center; margin-bottom: var(--gap); padding: 16px 24px 20px; background: var(--putty); }
+.seek { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; padding: 0 14px; background: var(--cream); border: 2px solid var(--ink); border-radius: 4px; } .seek:focus-within { outline: 3px solid var(--amber); outline-offset: 2px; } .seek svg { flex: none; }
+.seek input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: 500 17px var(--sans); outline: none; -webkit-appearance: none; appearance: none; } .seek input::placeholder { color: #5d5f58; opacity: 1; }
+.arrange { display: flex; align-items: center; gap: 8px; } .arrange span { margin-right: 6px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.sorter button { min-height: 44px; padding: 6px 15px; font-weight: 700; font-size: 14px; line-height: 1.2; white-space: nowrap; background: var(--olive); color: var(--cream); border-radius: 4px; box-shadow: 0 4px 0 var(--ink); }
+.sorter button:hover { background: #3d413b; } .sorter button[aria-pressed=true] { background: var(--ink); transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.sorter i, .shelf i { font: 700 .95em var(--fig); color: var(--amber); margin-left: 3px; }
+.kinds { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 11px 8px; } .kinds button { min-height: 38px; padding: 5px 12px; font-size: 13.5px; }
+.found { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; margin: 4px 0 0; font-weight: 700; font-size: 15px; } .found:empty { display: none; } .found button { min-height: 36px; background: var(--red); } .found button:hover { background: #c9421e; }
+.shelf { margin: 30px 0 var(--gap); color: var(--cream); font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; line-height: 1.1; scroll-margin-top: 70px; } .shelf:first-child { margin-top: 20px; }
+@media (max-width: 860px) { .sorter { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 680px) { .sorter { padding: 14px 16px 18px; } .arrange button { flex: 1; padding: 6px 8px; } .kinds { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 8px; scrollbar-width: none; } .kinds::-webkit-scrollbar { display: none; } .kinds button { flex: none; min-height: 44px; } }
 
 /* ---- one machine ---- */
 main:has(.detail) { max-width: 2200px; }
@@ -226,7 +238,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding: 18px
   main { padding: 10px; }
   .band { padding: 0 8px 0 14px; gap: 10px; }
   .mark { font-size: 12.5px; gap: 9px; letter-spacing: .06em; }
-  .find.open input { width: 130px; } .find.open ~ .none, .band:has(.find.open) .count { display: none; }
+  
   .wall { grid-template-columns: 1fr 1fr; }
   .card .tag { font-size: 12.5px; padding: 9px 10px 12px; }
   .panel { padding: 18px 16px 24px; }
