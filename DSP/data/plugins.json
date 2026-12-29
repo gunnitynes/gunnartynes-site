@@ -18,7 +18,7 @@
     "name": "Piano",
     "src": "live/felt.m4a",
     "bpm": 72,
-    "length": 20.0,
+    "length": 20,
     "edge": 0.1,
     "note": [
      1.24,
@@ -29,7 +29,7 @@
     "name": "Voice",
     "src": "live/voice.m4a",
     "bpm": 96,
-    "length": 15.0,
+    "length": 15,
     "edge": 0.1,
     "note": [
      3.75,
@@ -3543,7 +3543,7 @@
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
-   "hidden": false,
+   "hidden": true,
    "images": [
     {
      "src": "images/experiment-46-lab.webp",
