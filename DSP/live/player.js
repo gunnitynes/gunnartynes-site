@@ -1,6 +1,6 @@
 // Plays a recording (or keys) through the plugin itself. The engine runs in the browser's audio thread (sound.js); the window on
 // the page is a second copy of the same plugin, which hears the same thing for its picture and passes on everything that is changed in it.
-import { PHRASES } from "./phrases.js?v=658dcd17";
+import { PHRASES } from "./phrases.js?v=1a66e240";
 const RATE = 48000, REST = 12000, INK = "#1c1c1b", AMBER = "#e8a838", CREAM = "#f7f5ee", RED = "#d94e28";
 export const able = () => !!(window.AudioWorkletNode && window.DecompressionStream && window.WebAssembly && window.OfflineAudioContext);
 // a download that fails is tried again twice; after that it is the connection's fault (net), never the browser's
@@ -240,6 +240,8 @@ export function player (root, { id, live, sources, preset, stage, base, giveUp }
   const near = new IntersectionObserver (e => { if (e.some (x => x.isIntersecting)) { near.disconnect(); if (!over) fetchTake (sel).catch (() => {}); } }, { rootMargin: "200px" }); near.observe (root); frame();
   return {
     toggle, stop, end, keep, choose, setDry, board,
+    /** an instrument made ready inside a click, without a note: the visitor plays the first one */
+    async arm() { if (over || rig) return; context().resume(); tell ("Loading…"); try { await ready(); if (over) return; tell (""); wake(); } catch (e) { if (over) return; if (!e?.net) return fail ("error"); tell (NET); } },
     /** a preset chosen below the glass: the open window takes it and passes it on; with no window open the sound takes it itself */
     preset (name) { preset = name; touch(); if (!stage.current() && rig) { kept = null; rig.node.port.postMessage ({ program: name }); sent = null; } else if (!stage.current()) kept = null; },
     now: () => ({ on: !!src || rolling || want, busy: want && !src && !rolling, name: item().name, sel, n: list.length, dry, keys: !!keys }), watch (f) { watchers.add (f); f(); return () => watchers.delete (f); }, unboard (b) { boards.splice (boards.indexOf (b), 1); },
