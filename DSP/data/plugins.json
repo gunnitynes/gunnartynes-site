@@ -1215,7 +1215,7 @@
    "status": "In development",
    "version": "1.3",
    "formats": "AU · VST3",
-   "hidden": false,
+   "hidden": true,
    "images": [
     {
      "src": "images/experiment-16-lab.webp",
