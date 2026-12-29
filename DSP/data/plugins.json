@@ -3621,7 +3621,7 @@
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
-   "hidden": false,
+   "hidden": true,
    "images": [
     {
      "src": "images/experiment-47-lab.webp",
@@ -4159,7 +4159,7 @@
    "status": "In development",
    "version": "",
    "formats": "AU · VST3",
-   "hidden": false,
+   "hidden": true,
    "images": [
     {
      "src": "images/experiment-54-lab.webp",
