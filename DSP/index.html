@@ -36,7 +36,7 @@
   <span class="spacer"></span>
   <span class="count" id="count"></span>
   <a class="cartlink" id="cartLink" href="#/cart" hidden></a>
-  <div class="arrange" id="arrange" role="group" aria-label="Arrange by" hidden><span>Arrange by</span><button data-way="mix">Mixed</button><button data-way="name">Name</button><button data-way="type">Type</button></div>
+  <div class="arrange" id="arrange" role="group" aria-label="Arrange by" hidden><span>Arrange by</span><button data-way="name">Name</button><button data-way="type">Type</button><button data-way="mix">Mixed</button></div>
   <div class="find" id="find">
     <input id="q" type="search" placeholder="Search…" aria-label="Search plugins by name or sound" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     <button id="findBtn" aria-label="Search" title="Search">
@@ -68,8 +68,8 @@
     ['Pitch', 'Pitch', 'bass sub octave vibrato wow flutter'], ['Sustain', 'Sustain', 'drone hold freeze pad resonator'], ['Tone', 'Tone', 'eq filter spectral color'], ['Stereo and surround', 'Stereo and surround', 'pan width spatial wide'],
     ['Second player', 'Second players', 'harmony choir answer accompaniment'], ['Sound design', 'Sound design', 'glitch weird transform granular'], ['Practice tool', 'Practice tools', 'chords harmony learn midi'], ['Other', 'Others', '']];
   const typeOf = p => (TYPES.find(t => t[0] === p.type) || TYPES[p.kind === 'Instrument' ? 0 : TYPES.length - 1]);
-  let way = 'mix', only = '';
-  try { const w = localStorage.getItem('dsp-arrange'); if (w === 'name' || w === 'type') way = w; } catch (e) {}
+  let way = 'name', only = '';
+  try { const w = localStorage.getItem('dsp-arrange'); if (w === 'mix' || w === 'type') way = w; } catch (e) {}
   const byName = (a, b) => a.name.localeCompare(b.name);
   const arranged = () => way === 'mix' ? list : [...list].sort((a, b) => (way === 'type' ? TYPES.indexOf(typeOf(a)) - TYPES.indexOf(typeOf(b)) : 0) || byName(a, b));
   const find = document.getElementById('find'), q = document.getElementById('q'), arrange = document.getElementById('arrange');

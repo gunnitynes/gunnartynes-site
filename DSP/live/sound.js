@@ -1,10 +1,10 @@
 // Runs in the browser's audio thread: the plugin's own engine, without its window.
-import "./sound-first.js?v=a6c77234";
+import "./sound-first.js?v=658dcd17";
 const WARM = 40, LIMIT = 0.94;
 registerProcessor ("onto-plugin", class extends AudioWorkletProcessor {
   constructor ({ processorOptions: o }) {
     super(); this.on = false; this.gone = false; this.busy = this.blocks = this.turn = 0; this.warm = 0; this.gain = 1; this.held = [new Float32Array (128), new Float32Array (128)]; this.bad = this.limited = 0; this.last = 0;
-    this.B = o.block || 128; this.settle = o.settle || 0; this.trim = 10 ** ((o.trim || 0) / 20); this.fill = 0; this.phrase = null; this.roll = false; this.beat = 0; this.live = [];
+    this.B = o.block || 128; this.settle = o.settle || 0; this.run = o.run || 0; this.trim = 10 ** ((o.trim || 0) / 20); this.fill = 0; this.phrase = null; this.roll = false; this.beat = 0; this.live = [];
     this.port.onmessage = ({ data }) => { if (data.stop) { this.gone = true; this.M = null; return; } if (this.on) try { this.hear (data); } catch (e) { this.fail (e); } };
     this.start (o).catch (e => this.fail (e));
   }
@@ -57,7 +57,7 @@ registerProcessor ("onto-plugin", class extends AudioWorkletProcessor {
     if (this.gone) return false; if (!this.made) return true;
     try {
       const M = this.M, t = Date.now(), n = output[0].length;
-      if (!this.on) { const busy = M._web_idle(); if (++this.warm >= WARM && Date.now() - this.made >= this.settle && (!busy || this.warm > 15000)) { this.late = M._web_latency(); this.ready(); } return true; }
+      if (!this.on) { const busy = M._web_idle(); if (++this.warm >= WARM && Date.now() - this.made >= this.settle && (!busy || this.warm > 15000)) { if (this.run > 0) { this.run--; for (const a of this.at) M.HEAPF32.fill (0, a, a + this.B); M._web_render(); return true; } this.late = M._web_latency(); this.ready(); } return true; }
       if (this.host) { if (this.host.size) this.more = 1.5 * sampleRate; else if (this.more > 0) this.more -= n; const go = this.roll || this.more > 0 ? 1 : 0; if (go !== this.runs) M._web_tempo (0, -1, this.runs = go); }
       if ((this.turn = (this.turn + 1) % 8) === 0) { const busy = M._web_idle(); if (this.wait !== undefined && ++this.wait > 4 && !busy) { this.wait = undefined; this.port.postMessage ({ loaded: true }); } }
       if (this.phrase && this.roll) this.play (n);
