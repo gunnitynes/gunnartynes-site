@@ -6501,6 +6501,926 @@
    },
    "price": 49,
    "type": "Dynamics"
+  },
+  {
+   "id": "experiment-87",
+   "name": "MONGREL",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Generative"
+   ],
+   "tagline": "Every key you play is a child of the keys before it.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-87-lab.webp",
+     "thumb": "images/experiment-87-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-87-tab1.webp",
+     "thumb": "images/experiment-87-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-87-tab2.webp",
+     "thumb": "images/experiment-87-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/MONGREL-macOS-VST3.zip"
+    }
+   ],
+   "body": "Play a note on MONGREL and an animal answers. Play another and a relative is heard: some of its parents' growl, metal or breath, and something new. After a few bars there is a whole family, and no two keys sound quite alike.\n\nLet them come in packs, keep them close to their parents or let strangers in. Stop the changing, and every key keeps its voice.\n\n### Try these first\n* **MUTATE**: How much of a child comes from nowhere. At 0 there is only what the parents had.\n* **LITTER**: How many are born with every key.\n* **SOUND**: Keep changing: new sounds are born as you play. Stop changing: every key keeps the sound it has, and it is saved with your song.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Breed**: How much every new key has from the ones before it, and how much is new. Mutate, Strays, Loyal, Proud, Sound.\n* **Family**: Click one in the picture and every new key comes from it alone. First, Second, Parents.\n* **Pack**: How many come at once, and what they do to each other. Litter, Unlike, Pack, Wag, Off, Singing, Leash, Step, Age.\n* **Waves**: Shape two waves by hand and let the animals sing with them. Your Waves, Wave 1, Wave 2, Mix, Meeting, Warp 1, Warp 2, Tune 2, Fine 2, Roam, Inherit.\n* **Voice**: In the middle they are as they were born. Growl, Metal, Throat, Breath, Belly.\n* **Harmonic**: Draw the bars in the picture. Over and Under say how loud they are. Over, Under, Excite, Bloom, Shimmer, Kin, Under 5, Under 4, Under 3, Under 2, Over 2, Over 3, Over 4, Over 5, Over 6, Over 7, Over 8.\n* **Sample**: Drop a recording anywhere on the window and mix it with the animals. Blend, Place, Blood, Travel, Grain.\n* **Filter**: Ten kinds, each with its own temper. The mod wheel opens them. Filter, Bright, Peak, Snap, Colour, Touch, Sway.\n* **Tone**: How hard it is pushed, how warm, how much wood and life. Drive, Warmth, Body, Life.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-87.webp",
+   "vst3": "MONGREL",
+   "ground": "blue",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     927
+    ],
+    "wide": [
+     2792,
+     919
+    ],
+    "v": "456ff72e",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "First Litter",
+      "Slow Herd",
+      "Eels"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-88",
+   "name": "HUBBUB",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Generative"
+   ],
+   "tagline": "Every key is a small crowd of creatures that listen to each other.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-88-lab.webp",
+     "thumb": "images/experiment-88-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-88-tab1.webp",
+     "thumb": "images/experiment-88-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-88-tab2.webp",
+     "thumb": "images/experiment-88-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/HUBBUB-macOS-VST3.zip"
+    }
+   ],
+   "body": "Hold a key on HUBBUB and a handful of peepers, frogs, owls or crickets start calling around that note. They can fall into step with the song, or keep out of each other's way. A new note makes the shy ones go quiet for a moment.\n\nAround them lies a place that rings along: wires, a hollow log, a tin roof, reeds, a pond or glasses. It is silent until somebody calls.\n\n### Try these first\n* **AGREE**: To the right they fall into step, with each other and with the song. To the left everybody keeps out of everybody's way. In the middle nobody cares.\n* **FIRST KIND**: Who most of them are: a high peep, a trill, a croak, a hollow toad, a metal buzz, a knock on wood, a soft hoot, or a breath with wings.\n* **ANSWER**: From the crowd alone, to both, to the night alone. The night is silent until somebody calls.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Crowd**: Two kinds of creatures, and how many of them every key has. First Kind, Second Kind, Both, Crowd, Kin, Stray.\n* **Clock**: Whether they fall into step, and what scares them. Beat, Agree, Wild, Shy, Time, Back.\n* **Call**: What one creature sings each time. Length, Notes, Slide, Size, Growl, Far.\n* **Night**: Silent until somebody calls, then it rings along. Ground, Answer, Ring, Colour, Deep, Spill.\n* **Sample**: Drop a recording anywhere on the window and the creatures call with it. Blend, Place, Travel, Grain.\n* **Tone**: The filter, and how hard it is pushed. Filter, Bright, Drive, Warmth, Peak, Snap, Touch, Body, Life.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-88.webp",
+   "vst3": "HUBBUB",
+   "ground": "blue",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     1150
+    ],
+    "wide": [
+     2792,
+     1150
+    ],
+    "v": "b321e957",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "Warm Night",
+      "Frog Choir",
+      "Log Dance"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-89",
+   "name": "BABUSHKA",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Generative"
+   ],
+   "tagline": "One shape is the tone, the tremble, the beat, the bar and the phrase.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-89-lab.webp",
+     "thumb": "images/experiment-89-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-89-tab1.webp",
+     "thumb": "images/experiment-89-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-89-tab2.webp",
+     "thumb": "images/experiment-89-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/BABUSHKA-macOS-VST3.zip"
+    }
+   ],
+   "body": "Choose a shape in BABUSHKA, or draw one. It is heard as the tone of the note, and again, much slower, as the way the note trembles, pulses and swells. Change the shape and all of it changes together.\n\nInside sits a second sound: wood, glass, a choir, a string or a bell. Two more parts can be added above every key, and a deep voice below.\n\n### Try these first\n* **SHAPE**: Eight shapes, and the one you draw yourself. It is the wave you hear and the form of every rhythm.\n* **INSIDE**: How clearly the shape is drawn again inside itself, small, and again inside that. It gets brighter, and the rhythm gets finer.\n* **BEAT**: How much the third doll does.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Shape**: Draw in the picture. The wave and all the rhythms change with it. Shape, Edge, Lean, Inside, Twist, Pair.\n* **Dolls**: The same shape as a tremble, a beat, a bar and a phrase, and how much each of them does. Round, Phrase, Bar, Beat, Tremble, Nest, Starts, Time.\n* **Moves**: Drag up and down in the picture to choose. Phrase Moves, Bar Moves, Beat Moves, Tremble Moves, Slide.\n* **Heart**: Something struck, sung, plucked or bowed inside the smallest one. Heart, Solid, Colour, Ring, Heart Tune.\n* **Harmony**: Two more voices above every key you play. Harmony, First Part, Second Part, Opens, In Key.\n* **Sub**: It counts the waves of the key, so it is always in tune. Sub, Form, Divide, Under.\n* **Sample**: Drop a recording anywhere on the window and blend it with the synth. Blend, Place, Travel, Grain.\n* **Tone**: The filter, and how hard it is pushed. Filter, Bright, Drive, Warmth, Peak, Snap, Touch, Body, Life.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-89.webp",
+   "vst3": "BABUSHKA",
+   "ground": "amber",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     991
+    ],
+    "wide": [
+     2789,
+     990
+    ],
+    "v": "8c5b1537",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "Five Sisters",
+      "Lullaby",
+      "Tiny Factory"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-90",
+   "name": "MOIRE",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Texture"
+   ],
+   "tagline": "One note, laid over itself until the copies start to move.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-90-lab.webp",
+     "thumb": "images/experiment-90-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-90-tab1.webp",
+     "thumb": "images/experiment-90-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-90-tab2.webp",
+     "thumb": "images/experiment-90-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/MOIRE-macOS-VST3.zip"
+    }
+   ],
+   "body": "MOIRE puts several copies of the same note on top of each other, slightly out of place. As they slide, the tone opens, closes and beats, slowly or in time with the song.\n\nDrop in a recording and its own waves take the place of the drawn one. Fold and Tangle push it from smooth to growling, while a steady low tone holds the bottom.\n\n### Try these first\n* **EDGE**: How loud the outer copies are. Low is smooth, high is crisp and leaves echoes between the harmonics.\n* **COPIES**: How many are laid over each other. Few make slow, wide waves; many make each harmonic a sharp point.\n* **FOLD**: What all the copies make together is folded back on itself. It opens up when they meet and calms when they part.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Wave**: The drawn wave, from sine to a needle thin pulse. Waveshape, Sway, Fan, Bend.\n* **Copies**: How many copies, how loud the outer ones are, and how exactly they lie. Copies, Edge, Twist.\n* **Time**: How long the copies take to slide apart and meet again. Turn, Steps, Sync, Speed, Apart.\n* **Sample**: Drop a recording anywhere on the window and its own tone becomes the copies. Mix, Place, Travel, Itself.\n* **Shape**: What is done to all the copies together. Fold, Tangle, Ring, Height.\n* **Tone**: How bright it is, and what moves the brightness. Bright, Peak, Touch, Lift.\n* **Ground**: The note itself, one and two octaves below, and the heat on everything. Steady, Sub, Deep, Drive, Warmth.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-90.webp",
+   "vst3": "MOIRE",
+   "ground": "red",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     1064
+    ],
+    "wide": [
+     2792,
+     1064
+    ],
+    "v": "d470a838",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "Opening Titles",
+      "Three Against Four",
+      "Glass Clock"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-91",
+   "name": "PEDALO",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Texture"
+   ],
+   "tagline": "Notes that pedal together, pull on each other and rock like a small boat.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-91-lab.webp",
+     "thumb": "images/experiment-91-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-91-tab1.webp",
+     "thumb": "images/experiment-91-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-91-tab2.webp",
+     "thumb": "images/experiment-91-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/PEDALO-macOS-VST3.zip"
+    }
+   ],
+   "body": "In PEDALO two notes held together push each other's tone around, turning slowly against one another. Six boats give six kinds of sound, from a plain wave to a small crowd, a voice and a bell.\n\nDrop in a recording and it becomes the lake the notes travel over. Push makes the riders pedal in time, so a held chord pulses.\n\n### Try these first\n* **BOAT**: 0 WAVE glides, 1 CROWD is six singers, 2 VOICE has vowels, 3 WIND breathes, 4 STRING is plucked or bowed, 5 BELL. Between two: both.\n* **REACH**: How strongly the other key works on the sound. The mod wheel goes further.\n* **PUSH**: The riders push the pedals in turns, in time with the song, and the sound opens with every push.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Boat**: Six engines on one dial, and the wave they are made of. Boat, Colour, Lake, Chop.\n* **Lake**: Where on the wave and in the recording the notes are, and how they drift. Place, Travel, Apart, Gather.\n* **Riders**: Which other key works on a note, how hard, and how cleanly the two are tuned. Partner, Gear, Reach, Together, Pure, Turning, Bend, Wake.\n* **Push**: Pedalling in time with the song, and rocking the boat. Push, Length, Bump, Breathe.\n* **Sample**: Drop a recording anywhere on the window: how much of each, and how they meet. Blend, Blend How, Seam, Stretch, Even.\n* **Tone**: How bright, how deep, how hot. Bright, Peak, Sweep, Keel, Drive, Warmth.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-91.webp",
+   "vst3": "PEDALO",
+   "ground": "blue",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     1150
+    ],
+    "wide": [
+     2792,
+     1150
+    ],
+    "v": "c8818db3",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "Sunday On The Lake",
+      "Knee Trouble",
+      "The Ferryman's Fiddle"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-92",
+   "name": "CARDIGAN",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Generative"
+   ],
+   "tagline": "A synth that knits every row of its wave from the row before, for as long as you hold.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-92-lab.webp",
+     "thumb": "images/experiment-92-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-92-tab1.webp",
+     "thumb": "images/experiment-92-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-92-tab2.webp",
+     "thumb": "images/experiment-92-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/CARDIGAN-macOS-VST3.zip"
+    }
+   ],
+   "body": "A note held on CARDIGAN does not stand still. Its wave is knitted again row by row, in time with the song, so the tone keeps changing: smooth and round, hollow, turned over, or never the same twice. The pattern can also be drawn by hand.\n\nFold bends the wave over itself, from soft to buzzing. Wool makes it loose, fuzzy or full of dropped stitches. A recording can be blended in, or spun into the wave itself.\n\n### Try these first\n* **PATTERN**: The stitch. Plain rounds the wave off, Rib makes it hollow, Cable never sounds the same twice, Moss turns it over, Lace lets a hole pass through, Fair Isle leaps to its overtones. Drawn: your own chart.\n* **CHANGE**: How much of the pattern goes into every row.\n* **FOLD**: The wave is folded over itself, once, twice, five times. From warm to a dense, moving metal. The mod wheel does the same.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Pattern**: The stitch, how fast the rows go, and when it begins again. Draw your own in the picture. Pattern, Rows, Again, Change, Flow.\n* **Wave**: Two of twelve waves, what lies between them, and a second tone that shakes them. From, To, Morph, Twist, Ratio, Octave, Flatten.\n* **Thread**: How far the wave is folded over itself, and what the cat does with it. Fold, Lean, Crease, Each Row, Pull.\n* **Wool**: Loose or tight, clean or woolly, and how one note hangs on to the next. Tight, Fuzz, Slips, Carry, Needles, Lag.\n* **Sample**: Drop a recording anywhere on the window: blend it in, spin it into yarn, or knit it along. Blend, Place, Spin, Travel, Weave, Knit In.\n* **Tone**: The filter, the pluck, the low end and the heat. Filter, Bright, Peak, Snap, Sub, Touch, Drive, Warmth.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-92.webp",
+   "vst3": "CARDIGAN",
+   "ground": "olive",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     1150
+    ],
+    "wide": [
+     2792,
+     1150
+    ],
+    "v": "b045310a",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "First Row",
+      "Armchair",
+      "Teaspoon"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-93",
+   "name": "ZIPPER",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Performance"
+   ],
+   "tagline": "Two whole synths on one keyboard, and a zip that joins them.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-93-lab.webp",
+     "thumb": "images/experiment-93-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-93-tab1.webp",
+     "thumb": "images/experiment-93-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-93-tab2.webp",
+     "thumb": "images/experiment-93-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/ZIPPER-macOS-VST3.zip"
+    }
+   ],
+   "body": "The left synth of ZIPPER sounds when the zip is open, and closing it brings in the right one. One can pour into the other, they can take turns in time, lie on top of each other, share the keyboard, or one can shake the other from inside.\n\nEvery key can pull its own zip, the beat can pull it up and down, or it is held still by hand. Each side can be saws, a pulse, glass, an organ, a string, breath, a folded wave or bells, and a recording can be sewn into either.\n\n### Try these first\n* **JOIN**: Fade: one side pours into the other. Teeth: they take turns in time. Layer: the right one comes on top. Keys: they share the keyboard. Through: the right one is not heard, it shakes the left one from inside.\n* **REACH**: How far the zip closes.\n* **LEFT SOUND**: What this side is: saws, a pulse, glass, an organ, a string, breath, a folded wave or bells.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Zip**: What closing the zip does, who pulls it, how long it takes and how far it goes. Join, Pulled By, Time, Reach, Soft, Teeth, Snag, Order.\n* **Left**: What you hear while the zip is open. Left Sound, Left Shape, Left Bright, Left Move, Left Tune, Left Level, Left Filter, Left Peak, Left Pluck.\n* **Right**: What closing the zip lets in. Right Sound, Right Shape, Right Bright, Right Move, Right Tune, Right Level, Right Filter, Right Peak, Right Pluck.\n* **Sample**: Drop a recording anywhere on the window and sew it into either side. Blend, Sewn Into, Place, Travel, Grain, Weave, Stir.\n* **Ground**: The low end, the hands, the heat and the wood. Sub, Touch, Drive, Warmth, Body, Life.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-93.webp",
+   "vst3": "ZIPPER",
+   "ground": "red",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     1178
+    ],
+    "wide": [
+     2789,
+     1177
+    ],
+    "v": "a3ed35c2",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "New Jacket",
+      "Long Coat",
+      "Pocket Piano"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-94",
+   "name": "SKILLET",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Physical Modelling"
+   ],
+   "tagline": "Every note lands in a hot pan and jumps, on its own pitch or across the chord.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-94-lab.webp",
+     "thumb": "images/experiment-94-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-94-tab1.webp",
+     "thumb": "images/experiment-94-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-94-tab2.webp",
+     "thumb": "images/experiment-94-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/SKILLET-macOS-VST3.zip"
+    }
+   ],
+   "body": "Each key in SKILLET is cooked from two ingredients, such as a string, an electric piano, a hand drum or water drops. Then it jumps: again on the same note, up in steps, or over to the next key held, freely or in time with the song.\n\nAdd corn and more grains pop around every note. The iron pan can ring along underneath. Drop in a recording and it is cut into pieces, with one played on every jump.\n\n### Try these first\n* **MAIN**: What every note is made of: butter is warm saws, noodle a string, spoon an electric piano, pumpkin a hand drum, steam a pipe, iron a struck bar, pepper little cymbals, bubble water drops.\n* **JUMPS**: How many times it falls back into the pan and jumps again.\n* **PATH**: Where every jump lands: on your note, step by step, up the overtones, on the next key you hold, or anywhere.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Recipe**: What every note is cooked from, how it is mixed and how long it rings. Main, Side, Mix, Salt, Ring, Hold, Spice, Soft, Apart.\n* **Lid**: How often it jumps, how long each jump lasts, where it lands and what the landing does. Path, Jumps, Beat, Height, Spring, Burn, Climb.\n* **Corn**: A handful for every key: how many, how soon, how far astray. Heat, Corn, Stray, More.\n* **Pan**: The pan sounds with the lowest key you hold, and the wood under it all. Pan, Iron, Body.\n* **Sample**: Drop a recording anywhere on the window: it is cut into pieces, and every jump plays one. Blend, Place, Length, Pieces, Tune, Way.\n* **Tone**: The filter, the pluck, the hands and the heat. Filter, Bright, Peak, Snap, Drive, Touch, Warmth, Life.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-94.webp",
+   "vst3": "SKILLET",
+   "ground": "olive",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     1150
+    ],
+    "wide": [
+     2792,
+     1150
+    ],
+    "v": "18ed7916",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "First Bite",
+      "Diner Piano",
+      "Kettle At Five"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-95",
+   "name": "AEOLIAN",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Physical Modelling"
+   ],
+   "tagline": "Bowed strings that keep sounding, and grow into higher notes as you hold.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-95-lab.webp",
+     "thumb": "images/experiment-95-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-95-tab1.webp",
+     "thumb": "images/experiment-95-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-95-tab2.webp",
+     "thumb": "images/experiment-95-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/AEOLIAN-macOS-VST3.zip"
+    }
+   ],
+   "body": "Every key in AEOLIAN is a pair of strings, bowed or picked. Hold a note and a higher tone slowly rises out of it, wanders and settles.\n\nUnderneath are deep tones that follow the playing. Around it is a body of wood, a deep box, an amplifier or open air, with as much heat as you want.\n\n### Try these first\n* **FEEDBACK**: How much of what the strings play goes back into them. High, every held note blooms into a harmonic and stays.\n* **BOW**: How fast the bow drags across the strings. At 0 nothing bows them.\n* **SUB**: A tone an octave under every course, rising and falling with it.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **String**: The strings, how thick they are, and the second string of every key. String, Gauge, Bright, Ring, Course, Pair, Detune.\n* **Bow**: How the bow drags across the strings, and a pluck as each key goes down. Bow, Pressure, Place, Rosin, Pick.\n* **Bloom**: What the strings play goes back into them, and a held note blooms into a harmonic. Feedback, Harmonic, Wander, Wander Time, Bloom.\n* **Sub**: One and two octaves under every key, and an octave under whatever the string plays. Sub, Deep, Sub Shape, Octaver.\n* **Body**: What the strings sound through, and how hard they are pushed. Body, Resonance, Drive, Warmth, Shine.\n* **ADSR**: How the bow and the bloom come to a held note, settle and leave it. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-95.webp",
+   "vst3": "AEOLIAN",
+   "ground": "olive",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     1250
+    ],
+    "wide": [
+     2792,
+     1250
+    ],
+    "v": "632f0a3f",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "The Long Bow",
+      "Burning Amp",
+      "Below the Floor"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-96",
+   "name": "MARIONETTE",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Sampler",
+    "Performance"
+   ],
+   "tagline": "One recording pulls the strings of another.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-96-lab.webp",
+     "thumb": "images/experiment-96-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-96-tab1.webp",
+     "thumb": "images/experiment-96-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-96-tab2.webp",
+     "thumb": "images/experiment-96-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/MARIONETTE-macOS-VST3.zip"
+    }
+   ],
+   "body": "MARIONETTE plays two recordings at once. The first is the hand, the second is the body. The body is heard, played from the keys, while the loudness, melody and brightness of the hand move it.\n\nStrings tied between the two decide what pulls what. Tight strings follow at once, loose ones lag behind and swing past. When a key is let go, the phrase can come again, a little weaker each time.\n\n### Try these first\n* **LOOSE**: Tight strings follow every movement, loose ones drag the body behind the hand\n* **FOLLOW**: The moving spectrum of the hand becomes a moving filter on the body. 0: the filter stands still. Above 100: exaggerated\n* **REPEATS**: How many times it comes again after you let go\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Strings**: What pulls what. Drag from a peg of the hand to a peg of the body to tie a string, and load or swap the two recordings.\n* **Time**: How fast the hand goes, and where every key joins it. Speed, Fit, Sync, Start, Span, Turn, Crowd, Strike.\n* **Filter**: The colour of the hand becomes a filter on the body. Follow, Blend, Shift, Air, Shake, Low Cut, High Cut, Peak.\n* **Note**: How a note comes, holds, and goes. Octave, Notes, Scale, Key, Attack, Release, Fall, Stamina, Steady, Ring.\n* **Spring**: Tight strings follow at once, loose ones drag and swing. Loose, Swing.\n* **Repeat**: What comes again after you let go. Repeats, Gap, Fade, Leap, Move On.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-96.webp",
+   "vst3": "MARIONETTE",
+   "ground": "amber",
+   "price": 59,
+   "type": "Sampler",
+   "live": {
+    "size": [
+     2792,
+     1331
+    ],
+    "wide": [
+     2789,
+     1094
+    ],
+    "v": "0ac578da",
+    "sound": {
+     "keys": "synth",
+     "material": 1,
+     "presets": [
+      "First Strings",
+      "Borrowed Tune",
+      "Puller Pulled"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-97",
+   "name": "OVERT TONES",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Sampler",
+    "Spectral"
+   ],
+   "tagline": "Play any recording as an instrument in which every overtone keeps its own time.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-97-lab.webp",
+     "thumb": "images/experiment-97-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-97-tab1.webp",
+     "thumb": "images/experiment-97-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-97-tab2.webp",
+     "thumb": "images/experiment-97-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/OVERT-TONES-macOS-VST3.zip"
+    }
+   ],
+   "body": "Drop in a recording and play it from the keys. OVERT TONES builds each note from overtones found at different moments of that recording, so one key can hold several places at once. The real recording sounds inside the note as well, as much or as little as you like.\n\nThe overtones can drift apart, circle at their own pace, run backwards or arrive one by one in time with the song. When a key is let go, the note can come back as answers, each taken from another place. Behind it all the recording itself can run quietly, read by a strip that bends under the mouse.\n\n### Try these first\n* **FLESH**: How much of the real recording, its own waveform, is inside each note. 0: only overtones.\n* **WAY**: Still: overtones drift slowly apart. Orbit: each circles at its own pace, one key is many rhythms. Back: time runs backwards. Unfold: they arrive one by one on the beat. Scatter: they keep jumping.\n* **ANSWERS**: After you let go, the note is found again this many times, each time somewhere else in the recording.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Map**: Time runs to the right, pitch upwards. Your notes stand where they were found. From, Fits Itself, Wildness.\n* **Flesh**: The recording itself, inside every note. Flesh, Split, Start, Plays, Decay, Reverse, Octave.\n* **Character**: Red is what your notes take, the cream line is what the recording has. Amount, Colour, Breath, Strike, Partials, Gesture, One Moment.\n* **Hand**: How the overtones move, and how the note comes and goes. Way, Attack, Release, Tones, Wander, Pace, Reach, In Tune.\n* **Pulse**: Sixteen steps cut into what you play. Draw across the posts. Pulse, Step, Length, Turn.\n* **Mirror**: One wave of the recording is the mirror the sound is folded in. Mirror, Heat, Facet.\n* **Body**: The strongest tones of the recording, hung up as chimes. Body, Ring, Size.\n* **Line**: The recording behind your notes, and the strip of paper it is read with. Recording, Sieve, Speed, Pull, Tilt, Ripple.\n* **Tide**: How the recording rises and falls, slowed down, moves the sound. Tide, Sway, Roam, One Tide.\n* **Echo**: After you let go it is found again, each time somewhere else. Answers, Gap, Fade.\n* **Output**: Space, Spread, Notes, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-97.webp",
+   "vst3": "OVERT TONES",
+   "ground": "blue",
+   "price": 59,
+   "type": "Sampler",
+   "live": {
+    "size": [
+     2792,
+     970
+    ],
+    "wide": [
+     2792,
+     970
+    ],
+    "v": "06d22ff9",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "Glass Hours",
+      "Night Choir",
+      "One By One"
+     ],
+     "material": 1
+    }
+   }
+  },
+  {
+   "id": "experiment-98",
+   "name": "CONNECTOME",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Generative",
+    "Sampler"
+   ],
+   "tagline": "Six recordings that listen to each other and answer.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-98-lab.webp",
+     "thumb": "images/experiment-98-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-98-tab1.webp",
+     "thumb": "images/experiment-98-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-98-tab2.webp",
+     "thumb": "images/experiment-98-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/CONNECTOME-macOS-VST3.zip"
+    }
+   ],
+   "body": "Drop up to six sounds into CONNECTOME. Each one becomes a cell in a web. When one plays, it tells the cells it is linked to, and they answer with notes or with pieces of their own recording. Press a key and it begins; let go and it runs on for a while, then stops.\n\nThe longer it plays, the more the cells pick up from each other: they borrow pieces, some links grow stronger and others fade. The recordings can be cut up dry, stretched into slow pads, poured out in small drops, worn down on a tape loop, plucked on strings or given a voice. A good stretch can be caught with Loop.\n\n### Try these first\n* **TALK**: How much the cells listen to each other. At 0 they are six soloists, at 100 one body.\n* **ENGINE**: Cut: the recording, exact and dry. Bloom: an endless pad. Liquid: smooth grains. Tape: a loop that wears out. Strings: it plucks strings. Vox: it sings vowels.\n* **PLAY**: Web: it plays by itself with the clock, and keys poke it. Hold: only while you hold keys, in their scale. Keys: you play the recordings and the web answers. Echo: a key plays one cell, the others echo it.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Web**: Six recordings in a web. When one plays, it tells the cells it is linked to, and they answer. Drag from cell to cell for a link. Web, Play, Mode, Loop, Loop Snap, Route.\n* **Cells**: Drop sounds on the cells. Drag the bars for how loud each one is. A kit is all of it in one folder, with the sounds. Level 1, Level 2, Level 3, Level 4, Level 5, Level 6, Mute 1, Mute 2, Mute 3, Mute 4, Mute 5, Mute 6, Engine 1, Engine 2, Engine 3, Engine 4, Engine 5, Engine 6.\n* **Sample**: Drag over the sound to choose the part a cell may use. Click a slice to leave it out. Tune 1, Tune 2, Tune 3, Tune 4, Tune 5, Tune 6, Fine 1, Fine 2, Fine 3, Fine 4, Fine 5, Fine 6.\n* **Field**: How often the cells want to play, how much they listen, learn and drift. Density, Talk, Learn, Mutate, Chaos.\n* **Time**: How fast messages travel, how long the notes are, and how it swings. Rate, Length, Swing, Clock.\n* **Engine**: What turns a recording into sound. Every cell plays through this one unless it has its own. The next three pages hold the dials of all six. Engine, Texture.\n* **Cut**: Cut is the recording itself, chopped. Bloom is an endless pad made out of it. Cut Gate, Cut Drop, Cut Reverse, Cut Repeat, Cut Crush, Cut Alias, Bloom Size, Bloom Drift, Bloom Width, Bloom Shimmer, Bloom Swell, Bloom Tilt.\n* **Liquid**: Liquid pours the recording out in smooth grains. Tape plays it into a loop that wears out. Liquid Grain, Liq. Density, Liquid Flow, Liquid Spray, Liquid Bend, Liquid Chord, Tape Loop, Tape Persist, Tape Age, Tape Speed, Tape Wow, Tape Loop Mix.\n* **String**: Strings plucked by the recording. Vox gives it a mouth. String Decay, String Bright, String Stiff, Str. Sympathy, String Pick, String Dry, Vox Vowel, Vox Shift, Vox Reso, Vox Glide, Vox Drive, Vox Dry.\n* **Shape**: Notes and hits each have their own. The picture shows the one Mode is on. Attack, Decay, Sustain, Release, Hit Attack, Hit Decay, Hit Sustain, Hit Release.\n* **Pitch**: The key, the scale, how far a cell may leap, and how many notes it plays at once. Root, Scale, Range, Voices.\n* **Tuning**: What each recording really contains, on a wheel. Click a number and everything plays in the tuning of that recording. Field, Friction, Temper, Gravity, Migrate, Reach.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-98.webp",
+   "vst3": "CONNECTOME",
+   "ground": "red",
+   "price": 59,
+   "type": "Sampler",
+   "live": {
+    "size": [
+     2792,
+     823
+    ],
+    "wide": [
+     2790,
+     822
+    ],
+    "v": "03fafff8",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "First Words",
+      "Harp Of Six",
+      "The Workshop"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-99",
+   "name": "TURNSTILE",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Performance"
+   ],
+   "tagline": "One gate for the whole chord, and every key gets its turn.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-99-lab.webp",
+     "thumb": "images/experiment-99-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-99-tab1.webp",
+     "thumb": "images/experiment-99-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-99-tab2.webp",
+     "thumb": "images/experiment-99-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/TURNSTILE-macOS-VST3.zip"
+    }
+   ],
+   "body": "TURNSTILE lets only one note through at a time. Hold a chord and the keys go through the gate one after another, so fast that the chord melts into one new tone. Slow it down and the same chord trembles, then falls apart into a run of notes.\n\nTwo oscillators play it: one is the wave at the gate, the other the waves of the ones who wait. The gate itself can be iron, brass, rubber, wood, bone, smoke, enamel or wire. Drop in a recording and it goes through the gate as well.\n\n### Try these first\n* **TURN**: How long everybody may stay at the gate. Left: one single wave each, and the chord melts into one tone. Middle: it trembles. Right: a run of notes.\n* **BREATHE**: Everybody steps forward and back a little, each in its own time, so a held chord keeps changing.\n* **MADE OF**: What the gate is made of. Coat says how much you hear of it.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Line**: Who goes through the gate when, and for how long. Turn, On Beat, Order, Share, Breathe, Vary.\n* **Osc**: One stands at the gate, the other is everybody who waits. Osc 1, Shape 1, Osc 2, Shape 2, Roam, Level 1, Level 2, Tune 2, Fine 2, Cross.\n* **Gate**: One gate or two, how high, and who comes along with every key. Gates, Apart, Brings, Gap, Height, Tuning.\n* **Made Of**: The material, and how a key strikes it. Made Of, Coat, Pluck, Strike.\n* **Sample**: Drop a recording anywhere on the window and blend it with the synth. Blend, Place, Travel, Grain.\n* **Filter**: Ten kinds, each with its own temper. Filter, Bright, Peak, Snap, Colour, Touch, Sway, Sway Every.\n* **Tone**: How hard it is pushed, how warm, how much wood and life. Drive, Warmth, Body, Life.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-99.webp",
+   "vst3": "TURNSTILE",
+   "ground": "red",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     1064
+    ],
+    "wide": [
+     2792,
+     1064
+    ],
+    "v": "0f1f6d67",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "Show Your Ticket",
+      "Rush Hour",
+      "The Last Train"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-100",
+   "name": "SCUTTLEBUTT",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Generative"
+   ],
+   "tagline": "Every key repeats what it heard from another key, and gets it a little wrong.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-100-lab.webp",
+     "thumb": "images/experiment-100-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-100-tab1.webp",
+     "thumb": "images/experiment-100-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-100-tab2.webp",
+     "thumb": "images/experiment-100-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/SCUTTLEBUTT-macOS-VST3.zip"
+    }
+   ],
+   "body": "Hold one key on SCUTTLEBUTT and it speaks plainly. Add a second and it listens to the first, and its tone bends with what it hears. With a whole chord the story goes from key to key and changes on the way.\n\nOn the beat, news arrives and the keys pass it on. Harder playing gives the story more bite. Drop in a recording, and the keys tell each other about that instead.\n\n### Try these first\n* **TRUST**: How much they believe what they hear. At 0 everybody keeps their own sound.\n* **LISTENS TO**: Whom every key listens to: the one below, the one above, a ring, the newest, the deepest or the loudest. The one it hears decides its colour.\n* **TWIST**: How much of what they have heard themselves they pass on. The story gets stranger from key to key.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Story**: Who listens to whom, and how much of it they believe. Trust, Listens To, Travels, Twist, Truth, Doubt.\n* **Osc**: One is the voice you hear, the other is what is whispered into its ear. Osc 1, Shape 1, Osc 2, Shape 2, Roam, Level 1, Level 2, Tune 2, Fine 2, Cross.\n* **News**: On the beat the story jumps to the next key; a struck key is brightest at first. News, News Every, Bite, Fades.\n* **Tongue**: The material of the voice, and what a key does that is all alone. Tongue, Coat, Alone, Mutters, Pair.\n* **Sample**: Drop a recording anywhere on the window and blend it with the synth. Blend, Place, Travel, Grain.\n* **Filter**: Ten kinds, each with its own temper. Filter, Bright, Peak, Snap, Colour, Touch, Sway, Sway Every.\n* **Tone**: How hard it is pushed, how warm, how much wood and life. Drive, Warmth, Body, Life.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-100.webp",
+   "vst3": "SCUTTLEBUTT",
+   "ground": "amber",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     1064
+    ],
+    "wide": [
+     2792,
+     1064
+    ],
+    "v": "f63d2e87",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "Did You Hear",
+      "Bronze Telephone",
+      "The Walls Have Ears"
+     ]
+    }
+   }
+  },
+  {
+   "id": "experiment-101",
+   "name": "TWILL",
+   "subtitle": "",
+   "kind": "Instrument",
+   "tags": [
+    "Instrument",
+    "Rhythm"
+   ],
+   "tagline": "Hold a chord and its notes pass over and under each other like threads in a cloth.",
+   "status": "In development",
+   "version": "",
+   "formats": "AU · VST3",
+   "hidden": false,
+   "images": [
+    {
+     "src": "images/experiment-101-lab.webp",
+     "thumb": "images/experiment-101-lab-thumb.webp"
+    },
+    {
+     "src": "images/experiment-101-tab1.webp",
+     "thumb": "images/experiment-101-tab1-thumb.webp"
+    },
+    {
+     "src": "images/experiment-101-tab2.webp",
+     "thumb": "images/experiment-101-tab2-thumb.webp"
+    }
+   ],
+   "video": "",
+   "links": [
+    {
+     "label": "Download VST3 · macOS",
+     "url": "https://github.com/gunnitynes/gunnartynes-site/releases/download/dsp-vst3/TWILL-macOS-VST3.zip"
+    }
+   ],
+   "body": "Hold a chord on TWILL and some notes come to the front while others go behind, row by row, in time with the song. The notes at the back keep sounding, with a wave of their own, so the chord moves without stopping.\n\nThere are seven weaves, or the cloth can be drawn by hand. The thread can be wool, silk, wire, paper and more, and a recording can be woven in.\n\n### Try these first\n* **WEAVE**: The pattern of over and under. The last one is yours: click the squares in the picture to draw it.\n* **LIFT**: How much nearer and brighter over is than under.\n* **THREAD**: What the threads are made of. Coat says how much you hear of it.\n\n### Behind the tabs\nThe first tab, ALL, holds the main controls. The others hold the rest:\n\n* **Weave**: Click the squares at the left to draw a cloth of your own; at the right is the other side. Weave, Row, Yarn, Slip, Shuttle, Other Side.\n* **Osc**: One is a key that lies over, the other is a key that lies under. Osc 1, Shape 1, Osc 2, Shape 2, Roam, Level 1, Level 2, Tune 2, Fine 2, Cross.\n* **Crossing**: Softly or plucked, and how much nearer over is than under. Crossing, Tight, Rings, Lift.\n* **Thread**: Wool, silk, hemp, wire, paper, nylon, felt or hair. Thread, Coat, Pair.\n* **Sample**: Drop a recording anywhere on the window and blend it with the synth. Blend, Place, Travel, Grain.\n* **Filter**: Ten kinds, each with its own temper. Filter, Bright, Peak, Snap, Colour, Touch, Sway, Sway Every.\n* **Tone**: How hard it is pushed, how warm, how much wood and life. Drive, Warmth, Body, Life.\n* **ADSR**: Attack, decay, sustain, release. Attack, Decay, Sustain, Release.\n* **Output**: Space, Spread, Tone, Volume.\n\nThe pictures in the tabs can be played: take hold of them and drag.\n",
+   "poster": "images/posters/experiment-101.webp",
+   "vst3": "TWILL",
+   "ground": "blue",
+   "price": 59,
+   "type": "Synth",
+   "live": {
+    "size": [
+     2792,
+     1064
+    ],
+    "wide": [
+     2792,
+     1064
+    ],
+    "v": "357584ca",
+    "sound": {
+     "keys": "synth",
+     "presets": [
+      "Two Over Two Under",
+      "Lace For A Ghost",
+      "Three Three Two"
+     ]
+    }
+   }
   }
  ]
 }
