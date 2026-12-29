@@ -1838,7 +1838,7 @@
    "status": "In development",
    "version": "1.19",
    "formats": "AU · VST3",
-   "hidden": false,
+   "hidden": true,
    "images": [
     {
      "src": "images/experiment-24-lab.webp",
